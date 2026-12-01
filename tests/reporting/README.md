@@ -28,4 +28,29 @@ python3 tests/reporting/check_quarterly.py /path/to/actual.json
 
 Use the fixture run names and capture the activation and repayment facts from the warehouse plus quarter rows from the published reporting query. Preserve rows as returned, including any duplicates, and normalize UTC timestamps and integer cents to the fixture's representation. Capture the ODS facts independently at each common cutoff and use them in place of the warehouse facts in a second comparison. The checker accepts rows in any order and exits with status 1 on a mismatch.
 
-For the next working session, settle how the reader's published source cutoff and batch ID will identify the same committed ODS snapshot used in reconciliation. That mapping is needed to test common-cutoff parity and to prove a failed publication leaves the previous verified snapshot visible. The live acceptance run also needs to exercise a publication failure and repair, plus entitled and denied reads. The fixture's timestamps describe visibility in this scenario and leave engine, deployment, checkpoint, and authorization choices open.
+## Run the three-store acceptance test
+
+Set `MYSQLD_BIN` and `MYSQL_CLIENT_BIN` to the MySQL 8 server and client executables, or put both on PATH. From the repository root run the following with Python 3.12.
+
+```sh
+python3.12 -m venv /tmp/quarterly-venv
+/tmp/quarterly-venv/bin/python -m pip install -r reporting/requirements.txt
+/tmp/quarterly-venv/bin/python -u tests/reporting/live_quarterly.py
+```
+
+The harness initializes a private, socket-only MySQL server, creates the dashboard ODS and reporting database, and starts a fresh loader process for each run against one persistent DuckDB file. Only the disposable instance receives the fictional accounts, test session clocks and induced failures. It closes and removes its stores on exit. The final line is `PASS disposable three-store quarterly pipeline`.
+
+The coordinator reads the ODS **base tables** and visible journal IDs at a stable commit boundary. The loader independently reads the scoped projections inside its own consistent snapshot. The harness compares complete ordered facts in DuckDB, quarters from real reporting readers, and both normalized result sets with `expected.json`. Connections have a controlled clock for the two fixture cutoffs. The log also records actual UTC load times and the post-commit observation. For manual use and rerun semantics see the [operator commands](../../README.md#quarterly-reporting) and [executed evidence](../../docs/evidence/quarterly-pipeline.md).
+
+## Repayment on the integrated ODS
+
+Run `python3 tests/reporting/repayment_flow.py` with the same MySQL binaries and
+reporting environment. The command posts the remaining $102.04 on loan 401 through
+its gateway, checks the receipt and three allocations, follows the correlated
+history and Auditor detail, and verifies two same-day loads and a replay.
+Add `--upgrade dashboard` or `--upgrade quarterly` to exercise the populated
+requests-only predecessor, with or without the existing journal. The quarterly
+variant also preserves the existing warehouse checkpoint and reporting publication.
+
+The owner-correction regression above uses the pre-cutover schema, where fixture
+owners could edit posted facts. The integrated run uses the immutable final schema.

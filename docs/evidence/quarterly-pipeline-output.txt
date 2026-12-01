@@ -1,0 +1,129 @@
+MySQL version, server UUID: ('8.0.46', 'e11a8e7c-edb8-11f1-bac2-1a70e32304ab')
+Actual stores: micro_lending_dev micro_lending_reporting /tmp/quarterly-n1ljnbsk/warehouse.duckdb
+quarterly_admin | GRANT USAGE ON *.* TO `quarterly_admin`@`localhost` | GRANT SELECT ON `micro_lending_reporting`.`publishedquarterly` TO `quarterly_admin`@`localhost`
+  SELECT * FROM micro_lending_dev.Repayment -> denied (1142)
+  SELECT * FROM micro_lending_reporting.QuarterlyTotals -> denied (1142)
+  DELETE FROM micro_lending_reporting.QuarterlyTotals WHERE 1=0 -> denied (1142)
+quarterly_auditor | GRANT USAGE ON *.* TO `quarterly_auditor`@`localhost` | GRANT SELECT ON `micro_lending_reporting`.`publishedquarterly` TO `quarterly_auditor`@`localhost`
+  SELECT * FROM micro_lending_dev.Repayment -> denied (1142)
+  SELECT * FROM micro_lending_reporting.QuarterlyTotals -> denied (1142)
+  DELETE FROM micro_lending_reporting.QuarterlyTotals WHERE 1=0 -> denied (1142)
+quarterly_extract | GRANT USAGE ON *.* TO `quarterly_extract`@`localhost` | GRANT SELECT ON `micro_lending_dev`.`quarterlyactivation` TO `quarterly_extract`@`localhost` | GRANT SELECT ON `micro_lending_dev`.`quarterlychange` TO `quarterly_extract`@`localhost` | GRANT SELECT ON `micro_lending_dev`.`quarterlyrepayment` TO `quarterly_extract`@`localhost`
+  SELECT * FROM micro_lending_dev.`User` -> denied (1142)
+  DELETE FROM micro_lending_dev.QuarterlyChange WHERE 1=0 -> denied (1142)
+quarterly_publish | GRANT USAGE ON *.* TO `quarterly_publish`@`localhost` | GRANT SELECT, UPDATE (`batch_id`, `source_cutoff`) ON `micro_lending_reporting`.`quarterlypublication` TO `quarterly_publish`@`localhost` | GRANT SELECT, INSERT, DELETE ON `micro_lending_reporting`.`quarterlytotals` TO `quarterly_publish`@`localhost`
+  SELECT * FROM micro_lending_dev.Repayment -> denied (1142)
+  DROP TABLE micro_lending_reporting.QuarterlyTotals -> denied (1142)
+quarterly_denied | GRANT USAGE ON *.* TO `quarterly_denied`@`localhost`
+  SELECT quarter,activated_count,funded_principal_cents,repaid_principal_cents,batch_id,source_cutoff FROM micro_lending_reporting.PublishedQuarterly ORDER BY quarter -> denied (1142)
+Manual load: /private/tmp/cs437-quarterly-env/bin/python reporting/load_quarterly.py --warehouse /tmp/quarterly-n1ljnbsk/warehouse.duckdb --quarters 2026-Q1 2026-Q2 2026-Q3
+Same ODS | Auditor | April 1 dashboard SQL: (datetime.date(2026, 4, 1), datetime.datetime(2026, 4, 1, 12, 0), 0, 0, Decimal('0.00'), Decimal('23.45'))
+Bootstrap from populated ODS: activation and repayment predate journal installation
+Load started at 2026-12-01T18:56:15.021508+00:00
+Verified publication batch=919405b9-e70a-40ee-a6a0-c8f6a6698a8a source_cutoff=2026-04-01T12:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 2345
+2026-Q3 0 0 0
+initial | batch 919405b9-e70a-40ee-a6a0-c8f6a6698a8a | cutoff 2026-04-01T12:00:00Z | visible IDs []
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 0), ('2026-Q2', 0, 0, 2345), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-04-01T00:00:00Z", "principal_cents": 2345}]}
+DuckDB v1.4.3 persisted column segments: [('event_at', 'TIMESTAMP', True), ('loan_id', 'UBIGINT', True), ('principal_cents', 'DECIMAL(18,0)', True)]
+COMMIT PostRepayment controlled ODS transaction: (datetime.datetime(2026, 12, 1, 18, 56, 15, 125577), Decimal('17.68'))
+Same ODS | Auditor | April 1 dashboard SQL: (datetime.date(2026, 4, 1), datetime.datetime(2026, 4, 1, 13, 0), 0, 0, Decimal('0.00'), Decimal('41.13'))
+Load started at 2026-12-01T18:56:15.126164+00:00
+EXPECTED loader failure: Quarterly load failed: Constraint Error: Duplicate key "loan_id: 401" violates unique constraint.
+PASS failed warehouse transaction preserved its prior facts, seen set, batch and reader publication
+Load started at 2026-12-01T18:56:15.218933+00:00
+EXPECTED loader failure: Quarterly load failed: (1644, 'induced publication failure')
+PASS failed publication | durable pending ('d1c672ed-cacf-4bb8-9cb1-c45b8bc71993', datetime.datetime(2026, 4, 1, 13, 0), False) | reader still sees ([{'quarter': '2026-Q1', 'activated_count': 1, 'funded_principal_cents': 12549, 'repaid_principal_cents': 0}, {'quarter': '2026-Q2', 'activated_count': 0, 'funded_principal_cents': 0, 'repaid_principal_cents': 2345}, {'quarter': '2026-Q3', 'activated_count': 0, 'funded_principal_cents': 0, 'repaid_principal_cents': 0}], ('919405b9-e70a-40ee-a6a0-c8f6a6698a8a', datetime.datetime(2026, 4, 1, 12, 0)))
+Load started at 2026-12-01T18:56:15.303650+00:00
+Resuming verified warehouse batch d1c672ed-cacf-4bb8-9cb1-c45b8bc71993
+Verified publication batch=d1c672ed-cacf-4bb8-9cb1-c45b8bc71993 source_cutoff=2026-04-01T13:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 4113
+2026-Q3 0 0 0
+incremental | batch d1c672ed-cacf-4bb8-9cb1-c45b8bc71993 | cutoff 2026-04-01T13:00:00Z | visible IDs [1]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 0), ('2026-Q2', 0, 0, 4113), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-04-01T00:00:00Z", "principal_cents": 2345}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 1768}]}
+Load started at 2026-12-01T18:56:15.379177+00:00
+Verified publication batch=d1c672ed-cacf-4bb8-9cb1-c45b8bc71993 source_cutoff=2026-04-01T13:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 4113
+2026-Q3 0 0 0
+replay | batch d1c672ed-cacf-4bb8-9cb1-c45b8bc71993 | cutoff 2026-04-01T13:00:00Z | visible IDs [1]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 0), ('2026-Q2', 0, 0, 4113), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-04-01T00:00:00Z", "principal_cents": 2345}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 1768}]}
+Stored Q2 load deltas: [(1, 0, 0, 2345), (2, 0, 0, 1768)]
+Durable attempt outcomes: [('publication', 'failed', 1), ('publication', 'verified', 3), ('warehouse', 'failed', 1), ('warehouse', 'replay', 1), ('warehouse', 'verified', 2)]
+PASS independent expected.json vs both actual ODS/reader and DuckDB/reader exports, including exact fixture UTC cutoffs
+overlap | open writer 55 allocated 2 | writer 56 committed higher IDs [3, 4]
+Load started at 2026-12-01T18:56:15.463738+00:00
+Verified publication batch=134bcdc0-ced6-4339-862b-910cc82e8875 source_cutoff=2026-04-01T13:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 4656
+2026-Q3 0 0 0
+higher IDs committed first | batch 134bcdc0-ced6-4339-862b-910cc82e8875 | cutoff 2026-04-01T13:00:00Z | visible IDs [1, 3, 4]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 0), ('2026-Q2', 0, 0, 4656), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-04-01T00:00:00Z", "principal_cents": 2345}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 2000}, {"loan_id": 401, "repayment_number": 3, "event_at": "2026-04-01T12:31:00Z", "principal_cents": 311}]}
+Load started at 2026-12-01T18:56:15.555839+00:00
+Verified publication batch=3f512cbf-415c-47f4-9c13-58bc521fdd60 source_cutoff=2026-04-01T13:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 1901
+2026-Q2 0 0 2311
+2026-Q3 0 0 0
+lower ID committed late | batch 3f512cbf-415c-47f4-9c13-58bc521fdd60 | cutoff 2026-04-01T13:00:00Z | visible IDs [1, 2, 3, 4]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 1901), ('2026-Q2', 0, 0, 2311), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 1901}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 2000}, {"loan_id": 401, "repayment_number": 3, "event_at": "2026-04-01T12:31:00Z", "principal_cents": 311}]}
+Load started at 2026-12-01T18:56:15.642718+00:00
+Verified publication batch=3f512cbf-415c-47f4-9c13-58bc521fdd60 source_cutoff=2026-04-01T13:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 1901
+2026-Q2 0 0 2311
+2026-Q3 0 0 0
+after rollback | batch 3f512cbf-415c-47f4-9c13-58bc521fdd60 | cutoff 2026-04-01T13:00:00Z | visible IDs [1, 2, 3, 4]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 1901), ('2026-Q2', 0, 0, 2311), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 1901}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 2000}, {"loan_id": 401, "repayment_number": 3, "event_at": "2026-04-01T12:31:00Z", "principal_cents": 311}]}
+PASS rollback discarded journal ID 5 and left all published rows and batch unchanged
+Load started at 2026-12-01T18:56:15.722246+00:00
+Verified publication batch=7cd58d85-62b5-4a02-bdf4-709abfd79255 source_cutoff=2026-04-01T13:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 1901
+2026-Q2 0 0 2311
+2026-Q3 0 0 0
+corrected repayment key | batch 7cd58d85-62b5-4a02-bdf4-709abfd79255 | cutoff 2026-04-01T13:00:00Z | visible IDs [1, 2, 3, 4, 6, 7]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 1901), ('2026-Q2', 0, 0, 2311), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 1901}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 2000}, {"loan_id": 401, "repayment_number": 4, "event_at": "2026-04-01T12:31:00Z", "principal_cents": 311}]}
+Load started at 2026-12-01T18:56:15.811131+00:00
+EXPECTED loader failure: Quarterly load failed: (1644, 'induced publication failure')
+Load started at 2026-12-01T18:56:15.893523+00:00
+Resuming verified warehouse batch e2330522-5807-469c-8b41-e618d7386dbf
+Verified publication batch=e2330522-5807-469c-8b41-e618d7386dbf source_cutoff=2026-04-01T13:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 1901
+2026-Q2 0 0 2000
+2026-Q3 0 0 0
+removed repayment, restored from pending batch | batch e2330522-5807-469c-8b41-e618d7386dbf | cutoff 2026-04-01T13:00:00Z | visible IDs [1, 2, 3, 4, 6, 7, 8]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 1901), ('2026-Q2', 0, 0, 2000), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 1901}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 2000}]}
+Load started at 2026-12-01T18:56:15.970690+00:00
+Verified publication batch=07cd180c-1094-45aa-a95b-3cac5116884b source_cutoff=2026-04-01T13:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 0 0 1901
+2026-Q2 1 12549 2000
+2026-Q3 0 0 0
+next batch includes later activation correction | batch 07cd180c-1094-45aa-a95b-3cac5116884b | cutoff 2026-04-01T13:00:00Z | visible IDs [1, 2, 3, 4, 6, 7, 8, 9]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 0, 0, 1901), ('2026-Q2', 1, 12549, 2000), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-04-01T00:00:00Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 1901}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 2000}]}
+Load started at 2026-12-01T18:56:16.063388+00:00
+Resuming verified warehouse batch 07cd180c-1094-45aa-a95b-3cac5116884b
+Verified publication batch=07cd180c-1094-45aa-a95b-3cac5116884b source_cutoff=2026-04-01T13:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 0 0 1901
+2026-Q2 1 12549 2000
+2026-Q3 0 0 0
+PASS recovered missing local acknowledgement of committed report, same batch and rows
+PASS disposable three-store quarterly pipeline
