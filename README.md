@@ -25,12 +25,11 @@ are source/export pairs, not competing specifications.
 
 ## Implemented scope
 
-The current complete build has **21 tables, 138 columns, 33 foreign keys, 58 CHECKs,
-33 procedures, two functions, four views and four triggers**. This comprises the
-original 15 lending tables, two permission tables, three request-workflow tables
-and one table that tracks changes to each day's submitted-request list.
-The JSON dictionary and original lending diagram verifier retain the 15-table baseline;
-the extension contracts and executable build describe the additional objects.
+The installed ODS has **33 base tables, 287 columns, 34 foreign keys, 67 CHECKs,
+48 procedures, four functions, eight views and 53 triggers**. It includes eight
+typed history mirrors. The original design validator covers 15 lending entities.
+The separate warehouse uses DuckDB. A second MySQL schema serves the quarterly report.
+[Integrated verification](docs/evidence/integrated-wave.md)
 
 Implemented operations include account/role/status management, borrower profile saving,
 Draft creation/editing/cancellation, and same-connection submission preparation/finish.
@@ -40,12 +39,16 @@ Request procedures resolve required permissions and allowed transitions from tab
 Business changes and required success audits commit atomically; failures are observed
 separately after rollback, with local fallback when database evidence cannot be written.
 
-**Remaining work:** automated assessment, review/approval, funding, activation,
-expiration, repayment allocation/completion, delinquency workers, the full lending
-API/UI and production encryption coordination. Seeded financial records demonstrate
-reports, not executable financial workflows. General failure-role/target attribution
-and protected Administrator/Auditor audit-history reads also remain open. The global
-policy mutex and single-process sessions are documented scaling boundaries.
+An execute-only gateway can post a repayment on an owned active loan, return its
+receipt and allocate principal. The final allocation settles the loan. Administrators
+and Auditors can open all four daily dashboard drill-downs. Dedicated SQL readers
+can inspect permitted historical fields and reconstruct the covered state at a UTC instant.
+[Repayment evidence](docs/evidence/repayment-posting.md) · [Dashboard evidence](docs/evidence/dashboard-financial-drilldowns.md) · [History evidence](docs/evidence/temporal-history.md)
+
+Remaining work includes Tyler’s automatic assessment, review, funding and activation,
+expiry, the borrower repayment screen, scheduled and on-demand delinquency, the
+Audit Trail screen, database-verifiable human delegation and production encryption coordination.
+[Completion plan](docs/Final_Completion_Plan.md)
 
 ## Validation
 
@@ -68,7 +71,7 @@ then rerun the check. Use that interpreter for the suites below.
 - **Python unit tests.** `Ran 9 tests` followed by `OK` verifies console helpers,
   including password hashing, sessions, input handling, retry logic and telemetry.
   These tests run without MySQL.
-- **Design validator.** `PASS: 5023 design assertions` includes 57 targeted
+- **Design validator.** `PASS: 5030 design assertions` includes 57 targeted
   audit-contract cases. It checks the original 15-entity lending model, fixture and
   reference calculations, and diagram export consistency. Its count reflects
   artifact checks. Executable database behavior is covered by the integration suite.
@@ -102,12 +105,24 @@ for the upgrade check, so run it from a checkout that includes those commits.
 `ALL EXPANDED INTEGRATION CHECKS PASSED` confirms the full run, including 45 midterm
 and 87 early-workflow checks, entitlement and workflow SQL, migration preservation,
 runtime privileges, authenticated HTTP, concurrent policy edits and observability.
-Full financial workflow validation remains outstanding.
+The combined settlement and report check runs with the reporting dependencies using `python3 tests/reporting/repayment_flow.py`.
 
 The expanded suite previously passed on **MySQL 26.7.0**. Milestones records the
 **MySQL 8.4.6** results for an earlier implementation. A run that
 stops with `Set MYSQLD_BIN and MYSQL_CLIENT_BIN to installed MySQL binaries` still
 needs both executables before the SQL and HTTP checks can begin.
+
+## Evaluator build
+
+From a checkout containing the selected tag, prepare the private local MySQL instance
+and Python environment in the [evaluator guide](docs/Evaluator_Build.md). Then run:
+
+```sh
+bash build/evaluate_release.sh "$RELEASE_TAG" "$EVALUATOR_HOME/run" "$RELEASE_SHA"
+```
+
+The output records the resolved commit, input hashes, ODS census, warehouse facts,
+publication and scoped reader checks. See the [scratch-tag run](docs/evidence/integrated-wave.md).
 
 ## Fresh build and demonstration
 
@@ -124,6 +139,63 @@ Setup refuses an existing database. Do not rebuild existing development data.
 [manifest.txt](database/manifest.txt) lists the SQL order; the main schema is followed
 by functions, permission/workflow definitions, routines, triggers and reference seeds.
 The fictional financial fixture is optional and restricted to dedicated demo/test DBs.
+
+### Quarterly reporting
+
+From the repository root, install the loader in a Python 3.12 virtual environment.
+Keep the warehouse file in a private directory and reuse its absolute path on every run.
+
+```sh
+python3.12 -m venv /tmp/quarterly-venv
+/tmp/quarterly-venv/bin/python -m pip install -r reporting/requirements.txt
+```
+
+The ODS manifest installs the capture triggers and two projection views in
+`micro_lending_dev`. Set `ENTITLEMENTS_DATABASE=micro_lending_dev` for both the
+dashboard and loader to use this clean build, and point both connections at the
+same MySQL server. For the dashboard gateway, apply the [console grants](database/entitlements_console_grants.sql)
+with the ODS name changed to `micro_lending_dev`. Both programs otherwise default
+to `micro_lending_midterm_demo`. To use an existing dashboard ODS, install
+`database/02_programmability/013_quarterly_source.sql` once in that database before
+the first load. Use its name in the three extractor grants. The first snapshot
+includes rows that predate capture.
+
+As the local MySQL installer, create the reporting database once, provision
+the four dedicated local accounts, then apply the grants. MySQL 8 can provision
+each new account with `CREATE USER 'account_name'@'localhost' IDENTIFIED BY RANDOM PASSWORD`
+in a private session. Save its generated password privately. The grant script names
+the extractor, publisher, Administrator reader and Auditor reader accounts.
+
+```sh
+mysql --login-path=cs437 < database/quarterly_reporting.sql
+# Provision quarterly_extract, quarterly_publish, quarterly_admin and quarterly_auditor here.
+mysql --login-path=cs437 < database/quarterly_grants.sql
+```
+
+For an intraday refresh, supply the local server's socket path in `MYSQL_UNIX_SOCKET`
+and the two service passwords in `ODS_PASSWORD` and `REPORT_PASSWORD` through your
+private environment. Set `WAREHOUSE_PATH` to the absolute path of the file you want
+the first run to create. The same command initializes, refreshes or resumes the warehouse.
+
+```sh
+export ENTITLEMENTS_DATABASE=micro_lending_dev ODS_USER=quarterly_extract REPORT_USER=quarterly_publish
+/tmp/quarterly-venv/bin/python reporting/load_quarterly.py \
+  --warehouse "$WAREHOUSE_PATH" --quarters 2026-Q1 2026-Q2 2026-Q3
+```
+
+To query the published batch as an entitled reader, use that reader's own login. Amounts are
+simulated principal in integer cents.
+
+```sh
+mysql --socket="$MYSQL_UNIX_SOCKET" -u quarterly_auditor -p micro_lending_reporting \
+  -e 'SELECT quarter, activated_count, funded_principal_cents, repaid_principal_cents, batch_id, source_cutoff FROM PublishedQuarterly ORDER BY quarter'
+```
+
+The [technical design](docs/Technical_Design_Document.md#83-quarterly-extraction-and-publication)
+explains the source boundary and retry behavior. The [quarterly test instructions](tests/reporting/README.md)
+build all three stores in a disposable directory.
+
+### Midterm demonstration
 
 For a fresh dedicated presentation database:
 
@@ -149,12 +221,24 @@ For an existing database at **189ed0f**, back up and stop callers before the one
 `bash build/upgrade_request_workflow.sh` migration. It preserves business/history rows;
 DDL is not atomic, so inspect a partial failure before retrying. Earlier upgrade scripts
 are pinned to their historical target commits and must be used in the documented order.
-For dashboard access on a workflow database that predates the dashboard objects, install
-`database/02_programmability/012_daily_ods_metrics.sql` once with callers stopped
-after the workflow upgrade. The historical upgrade script installs the workflow objects.
-Reapply reviewed [runtime grants](database/entitlements_console_grants.sql) after
-routine replacement, adapting database/account names. No development database was
-migrated as part of the current follow-up implementation.
+For a requests-only dashboard at `8fb8b54`, stop application and ETL writers, drain
+transactions and take a restorable backup before running the one-time upgrade.
+It accepts that baseline with or without the original quarterly journal and preserves
+existing revision counters, financial rows and journal IDs. Existing DuckDB and reporting
+stores can continue using their existing schemas. The following command targets the ODS
+selected by `MYSQL_DATABASE` and the private `MYSQL_LOGIN_PATH`.
+
+```sh
+bash build/upgrade_final_wave.sh
+```
+
+If a DDL step fails, keep writers stopped. Inspect the printed path and MySQL error,
+restore the pre-upgrade backup into a fresh target, and apply the approved upgrade there.
+Reapply the [console grants](database/entitlements_console_grants.sql), [repayment grant](database/repayment_grants.sql)
+and [named history-reader grants](database/temporal_reader_grants.sql) using the intended schema,
+accounts and actual reader IDs. When installing quarterly reporting for the first time,
+also follow the quarterly setup above. Older pre-dashboard databases need their documented
+historical migration sequence to reach the requests-only baseline first.
 
 Follow [private provisioning and runtime setup](docs/Entitlements.md#run-upgrade-and-test)
 to create a fictional administrator password and a narrowly privileged database account.

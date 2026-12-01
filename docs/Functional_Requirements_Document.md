@@ -4,6 +4,8 @@
 
 > **Implementation baseline:** At `0e5679b`, the original 15 lending tables plus the [entitlement](Entitlements.md) and [workflow](Table_Driven_Workflows.md) extensions total 20 tables, 136 columns, and 33 foreign keys. Account/profile and early request operations, SQL reports, the administration console, event/change audit, and local telemetry have implementation evidence. Later lending workflows, the final dashboard and metadata-driven lending UI, the warehouse/reporting pipeline, protected temporal audit reads, and database-bound human identity remain release work. Seeded funding and repayments support report and constraint checks. The console identifies the actor from its web session, and several ODS routines still take an actor ID as input. Executed evidence and host limitations are recorded in the [testing index](Testing_Index.md) and [baseline verification](evidence/baseline-verification.md).
 
+> The December 1 [quarterly pipeline verification](evidence/quarterly-pipeline.md) records the subsequent FR-39–42 implementation and the outstanding borrower repayment walkthrough.
+
 ## Micro-Lending Platform
 
 ### 1. Project Identification

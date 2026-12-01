@@ -59,7 +59,8 @@ A basic same-origin HTML/JavaScript UI demonstrates FR-33. These are planned cho
 §2.4 pins candidate direct versions and distinguishes them from tested implementation versions.
 
 Browser → authenticated Command/Query API → MySQL; worker → restricted routines → MySQL.
-There is no distributed transaction or independent service database. No transaction
+Lending commands commit within the ODS. Quarterly extraction and publication have
+separate durable stores and recovery boundaries (§8.3). No lending transaction
 stays open while waiting for a reviewer, lender, or user input. For implemented commands, procedures own their whole-action transactions and helpers
 do not commit. Submission retains one connection from prepare through finish. The
 application-owned transaction approach in the original full-release proposal is
@@ -1066,6 +1067,102 @@ An InnoDB row in `DashboardSubmissionDay` tracks each affected day's revision. T
 This design stores one counter per affected day and one small comparison per login. It avoids retaining a transaction between clicks or copying a day's requests for each reader. Changes after the cutoff on the selected day can cause an extra refresh. Concurrent submission writers for that day serialize on its counter. The ordered index supports the day range and page order. Scale measurements belong to AC-47.
 
 **Authorization and delegation.** Both exposed routines require an active account and an active Administrator or Auditor membership with both `request.read/ALL` and `loan.read/ALL` on the same role. Each summary and page rechecks this scope, including a request using an existing handle. The shared console gateway receives two additional EXECUTE grants. The private INVOKER routine and its helpers have no runtime grant. MySQL currently trusts the gateway to pass the actor from its authenticated session. A holder of the gateway credential could claim another actor in a direct routine call. AC-44 still requires database-verifiable, action-bound delegation. [Implementation evidence](evidence/dashboard-screen.md)
+
+The integrated dashboard applies the same refresh contract to loans activated, funded
+principal and repayments posted. The first two drill-downs share an activation revision
+and one row per loan. Repayment pages use a separate revision and the composite loan/payment
+key. Summary, counts and per-day revisions come from one read view. Each page rechecks
+authorization before validating its revision. The browser tests reconciled all four tiles.
+[Financial dashboard contract and evidence](evidence/dashboard-financial-drilldowns.md)
+
+The implemented repayment procedure and allocation trigger follow §6.3. The procedure
+propagates the action correlation to child triggers and restores the previous session
+context. At settlement the payment, allocations, loan version and two success events
+share that ID. Eight mirrors track typed payloads and half-open validity intervals from
+an explicit cutover. Dedicated reader logins are bound to a user and rechecked on each
+protected read. Write versions record the technical login and reserve verified-human
+attribution for FR-47. [Repayment](evidence/repayment-posting.md) · [Temporal SQL](evidence/temporal-history.md)
+
+### 8.3 Quarterly extraction and publication
+
+FR-39 through FR-42 use the same MySQL database as the dashboard, a persistent
+DuckDB file, and the separate MySQL database `micro_lending_reporting`. An operator
+runs the Python loader after a business commit or repeatedly during the day. MySQL
+captures affected keys inside the business transaction. DuckDB stores one current
+fact per business key and aggregates in SQL. The reporting database serves
+platform-wide summaries to local Administrator and Auditor BI accounts.
+The console and extractor share the `ENTITLEMENTS_DATABASE` setting. For the
+verified clean build both use `micro_lending_dev` on one MySQL server.
+
+| Grain | Dashboard ODS source and approved extract | DuckDB target and transformation | Reporting output |
+| --- | --- | --- | --- |
+| One activation per loan | `QuarterlyActivation` joins `Loan.RequestID` to `LoanRequest.RequestID` inside the ODS. Return `Loan.LoanID`, `Loan.ActivatedAt` and `LoanRequest.Principal × 100`. | `activations(loan_id, event_at, principal_cents)`, keyed by loan ID. UTC microseconds and exact integer cents. | Count activations and sum simulated funded principal once per activated loan. A request funded in several commitments contributes its principal once. |
+| One posted repayment | `QuarterlyRepayment` returns `Repayment.LoanID`, `RepaymentNumber`, `PostedAt` and `Amount × 100`. | `repayments(loan_id, repayment_number, event_at, principal_cents)`, keyed by both identifiers. UTC microseconds and exact integer cents. | Sum simulated repaid principal once per posted payment. Installment allocations do not participate in the calculation. |
+| One change notification | `QuarterlyChange(change_id, loan_id, repayment_number)`. Zero in the last column identifies an activation. Each actual repayment number is positive. | The loader records the observed IDs in `seen_changes`. Re-read the affected keys from the two projections. Remove the fact when the key has disappeared. | Technical IDs and individual facts are visible only to the loader and warehouse operator. |
+| One platform row per selected quarter | ODS facts supply an independent comparison at the same snapshot. | Group by the UTC year and quarter of `event_at`. Fill every selected quarter and each absent measure with zero. | `PublishedQuarterly(quarter, activated_count, funded_principal_cents, repaid_principal_cents, batch_id, source_cutoff)`. Both monetary measures are simulated principal. |
+
+**Capture and corrections.** InnoDB triggers journal inserts, deletes and changes
+to a projected value. A change to the business key marks both its old and new keys.
+A change to joined request principal marks the associated loan using a current
+locking read. Existing lending restrictions still apply. These mechanisms refresh
+authorized source changes and support controlled correction tests. They do not
+give a borrower a financial reversal operation. The extractor receives SELECT
+on the two definer views and the three-column journal. Request IDs are used for
+the join inside MySQL. Neither that join key nor lender, borrower, receipt,
+assessment, credential or contact fields leave in a fact.
+
+**Commit visibility.** Each extraction opens an InnoDB repeatable-read consistent
+snapshot. A batch identifies that snapshot's committed journal membership and the
+facts verified in it. The source cutoff is the UTC clock label observed for that
+read view. The clock alone cannot reconstruct membership. Business event times
+determine quarters, including the final microsecond of March and midnight on April 1.
+The first extraction reads all current facts and all visible journal IDs in the
+same view. This also initializes an ODS that already held loans before capture
+was installed.
+
+For subsequent loads the eligible changes are all visible IDs absent from the
+warehouse's durable seen set. If one writer allocates ID 10 and stays open while
+another commits ID 11, the first load can record 11 alone. A later load can still
+consume 10. A rollback leaves no journal row. Coalescing affected keys and reading
+their current values in the same snapshot handles multiple corrections, key moves
+and deletes even when the original events fall in previously published quarters.
+The design trades an intraday scan of retained journal IDs and full fact
+verification for straightforward recovery at course-project scale. A high-volume
+deployment would need separate measurement and a retention/checkpoint design.
+
+**Checkpoints and recovery.** Within one DuckDB transaction the loader applies
+changes, compares sorted keys, event times and cents with every ODS fact in the
+source read view, then compares the warehouse aggregates with a separately
+computed MySQL aggregate. It commits the facts, newly seen IDs and the verified
+batch together. `seen_changes.batch_seq` gives the first batch that saw each ID.
+Selecting membership through a given sequence recovers its exact committed
+journal boundary. The batch records the source identity, cutoff, parent, selected
+quarters, fact counts and number of new changes. `batch_quarters` retains the
+totals and signed deltas for every selected quarter. A newly selected quarter
+uses zero as its comparison. Failed checks roll back warehouse progress.
+
+The publisher locks the singleton report row, checks its expected parent batch,
+replaces the quarterly rows, and reads back every stored row and the new batch
+metadata before committing one InnoDB transaction. Other sessions keep reading the
+previous report until commit. On an error, the verified warehouse batch remains
+pending. Run the same command with the same warehouse and quarter selection to
+publish it. A second invocation then picks up changes that committed during recovery.
+If MySQL committed before DuckDB recorded publication success, the retry recognizes
+the batch ID and verifies the committed rows and cutoff. A different report parent
+stops the writer. DuckDB's file lock permits only one loader process at a time
+per warehouse. An unchanged run rechecks all three stores and keeps the batch
+ID and cutoff. Inspect `batches`, `batch_quarters` and `attempts` in the file
+for stage outcomes, comparisons and failure details.
+
+Keep the ODS journal, warehouse, and reporting head together across runs. ODS
+restore, reseed, TRUNCATE or trigger removal requires a coordinated rebaseline
+before resuming the loader. The reporting database's publisher can replace summary
+rows and update the publication pointer. Each entitled BI login receives SELECT on
+the published view only. The installer and warehouse operator hold separate access.
+These local SQL accounts implement the BI demonstration. The application's future
+database-bound human delegation remains tracked under AC-44.
+
+[Manual setup and refresh](../README.md#quarterly-reporting) · [Live acceptance run](evidence/quarterly-pipeline.md)
 
 ## 9. Build and operational evidence
 

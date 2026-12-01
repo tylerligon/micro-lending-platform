@@ -1,0 +1,785 @@
+Integrated verification transcript
+scratch-integrated-wave / c2b3ca20c0a4e65f808bc8181fb387132834a413
+
+unit 0
+
+OK
+design 0
+Including 57 targeted audit-contract regression cases.
+Complete fixture/reference calculations only. MySQL load, API, races, rollback, application encryption and native draw.io UI round-trip NOT executed.
+oracle 0
+PASS rejected replay repayments duplicate key (401, 2)
+PASS rejected initial quarters duplicate key ('2026-Q3',)
+shared 0
+PASS two HTTP sessions, independent audit actors, concurrent edits, revocation, last-admin race, logout, denial deduplication, audit fallback and redaction
+ALL EXPANDED INTEGRATION CHECKS PASSED
+financial 0
+PASS HTTP fixed-cutoff rollback, staged and committed late loan and repayment, 409 on all affected pages and 403 after revocation
+PASS separate correction fixture: amount-only and key corrections, moves, deletes and joined principal changes
+repay 0
+PASS installed on populated historical seed; original receipt replayed verbatim and next cent posted
+PASS repayment command on disposable MySQL
+generate 0
+temporal 0
+PASS delete/reinsert, explicit rollback and required-capture failure: source/open predecessor preserved; separate Failed and Denied attempts survive actual mysqld restart.
+PASS actual sp_post_repayment for $200 final settlement: 1 payment, 1 allocation and 1 Repaid history; 1 completion + 1 posting audit + 1 quarterly journal insert; exact replay unchanged.
+quarterly 0
+PASS recovered missing local acknowledgement of committed report, same batch and rows
+PASS disposable three-store quarterly pipeline
+flow 0
+PASS identical receipt, unchanged completion, ODS/DuckDB keys, journal, report batch and cents
+PASS integrated settlement, history, dashboard and three-store replay
+dashupgrade 0
+PASS identical receipt, unchanged completion, ODS/DuckDB keys, journal, report batch and cents
+PASS integrated settlement, history, dashboard and three-store replay
+quarterupgrade 0
+PASS identical receipt, unchanged completion, ODS/DuckDB keys, journal, report batch and cents
+PASS integrated settlement, history, dashboard and three-store replay
+release-matrix 0
+PASS partial migration 3d4533dc11e6f41a9c702c4e8f18c37b9f2e7b40: 1064 after one committed CHECK drop; original records preserved; backup restored into a fresh schema and approved migration reapplied
+ALL RELEASE CHECKS PASSED
+
+=== eval ===
+2026-12-01T22:00:54Z bootstrap Requested tag scratch-integrated-wave
+2026-12-01T22:00:54Z bootstrap Resolved tag object 3f7ee1bede6430da40c978b866ae5fb61e9f0911 commit c2b3ca20c0a4e65f808bc8181fb387132834a413 tree 98c24ec87f06b4ca373e8f08dbd2f45a69a4908a launcher HEAD c2b3ca20c0a4e65f808bc8181fb387132834a413
+2026-12-01T22:00:54.261479+00:00 START database/manifest.txt
+2026-12-01T22:00:54.264008+00:00 PASS database/manifest.txt
+2026-12-01T22:00:54.264044+00:00 START preflight/tools-and-config
+2026-12-01T22:00:54.274677+00:00 PASS preflight/tools-and-config
+2026-12-01T22:00:54.274761+00:00 START preflight/mysql-and-empty-targets
+2026-12-01T22:00:54.309464+00:00 Ready: MySQL 8.0.46; target schemas and localhost accounts are absent
+2026-12-01T22:00:54.309636+00:00 PASS preflight/mysql-and-empty-targets
+2026-12-01T22:00:54.309682+00:00 START database/00_create_database.sql
+2026-12-01T22:00:54.316489+00:00 PASS database/00_create_database.sql
+2026-12-01T22:00:54.316571+00:00 START build/release_registry.sql
+2026-12-01T22:00:54.328712+00:00 PASS build/release_registry.sql
+2026-12-01T22:00:54.389946+00:00 START tests/sql/environment.sql
+2026-12-01T22:00:54.397750+00:00 PASS tests/sql/environment.sql
+2026-12-01T22:00:54.407411+00:00 START database/schema.sql
+2026-12-01T22:00:54.453271+00:00 PASS database/schema.sql
+2026-12-01T22:00:54.463730+00:00 START database/02_programmability/010_views.sql
+2026-12-01T22:00:54.471795+00:00 PASS database/02_programmability/010_views.sql
+2026-12-01T22:00:54.480947+00:00 START database/02_programmability/011_midterm_reports.sql
+2026-12-01T22:00:54.490153+00:00 PASS database/02_programmability/011_midterm_reports.sql
+2026-12-01T22:00:54.499467+00:00 START database/02_programmability/020_functions.sql
+2026-12-01T22:00:54.507787+00:00 PASS database/02_programmability/020_functions.sql
+2026-12-01T22:00:54.516481+00:00 START database/02_programmability/024_entitlement_tables.sql
+2026-12-01T22:00:54.527077+00:00 PASS database/02_programmability/024_entitlement_tables.sql
+2026-12-01T22:00:54.536591+00:00 START database/02_programmability/025_entitlements.sql
+2026-12-01T22:00:54.546073+00:00 PASS database/02_programmability/025_entitlements.sql
+2026-12-01T22:00:54.555082+00:00 START database/02_programmability/026_request_workflow.sql
+2026-12-01T22:00:54.568353+00:00 PASS database/02_programmability/026_request_workflow.sql
+2026-12-01T22:00:54.577997+00:00 START database/02_programmability/030_procedures.sql
+2026-12-01T22:00:54.590844+00:00 PASS database/02_programmability/030_procedures.sql
+2026-12-01T22:00:54.600344+00:00 START database/02_programmability/031_draft_cancellation.sql
+2026-12-01T22:00:54.608444+00:00 PASS database/02_programmability/031_draft_cancellation.sql
+2026-12-01T22:00:54.617665+00:00 START database/02_programmability/040_triggers.sql
+2026-12-01T22:00:54.625285+00:00 PASS database/02_programmability/040_triggers.sql
+2026-12-01T22:00:54.634470+00:00 START database/02_programmability/041_request_delete_guard.sql
+2026-12-01T22:00:54.643257+00:00 PASS database/02_programmability/041_request_delete_guard.sql
+2026-12-01T22:00:54.653265+00:00 START database/02_programmability/012_dashboard_submission_storage.sql
+2026-12-01T22:00:54.667864+00:00 PASS database/02_programmability/012_dashboard_submission_storage.sql
+2026-12-01T22:00:54.678049+00:00 START database/02_programmability/012_daily_ods_metrics.sql
+2026-12-01T22:00:54.698655+00:00 PASS database/02_programmability/012_daily_ods_metrics.sql
+2026-12-01T22:00:54.708487+00:00 START database/02_programmability/013_quarterly_source.sql
+2026-12-01T22:00:54.722144+00:00 PASS database/02_programmability/013_quarterly_source.sql
+2026-12-01T22:00:54.732510+00:00 START database/04_seed/010_reference_data.sql
+2026-12-01T22:00:54.740288+00:00 PASS database/04_seed/010_reference_data.sql
+2026-12-01T22:00:54.748964+00:00 START database/04_seed/015_permissions.sql
+2026-12-01T22:00:54.756602+00:00 PASS database/04_seed/015_permissions.sql
+2026-12-01T22:00:54.765673+00:00 START database/04_seed/016_request_workflow.sql
+2026-12-01T22:00:54.773868+00:00 PASS database/04_seed/016_request_workflow.sql
+2026-12-01T22:00:54.782625+00:00 START database/04_seed/020_midterm_sample_data.sql
+2026-12-01T22:00:54.798042+00:00 PASS database/04_seed/020_midterm_sample_data.sql
+2026-12-01T22:00:54.807729+00:00 START database/02_programmability/035_repayments.sql
+2026-12-01T22:00:54.824617+00:00 PASS database/02_programmability/035_repayments.sql
+2026-12-01T22:00:54.834489+00:00 START database/02_programmability/050_temporal_capture.sql
+2026-12-01T22:00:54.883910+00:00 PASS database/02_programmability/050_temporal_capture.sql
+2026-12-01T22:00:54.894456+00:00 START database/02_programmability/051_temporal_attributes.sql
+2026-12-01T22:00:54.905487+00:00 PASS database/02_programmability/051_temporal_attributes.sql
+2026-12-01T22:00:54.915029+00:00 START database/02_programmability/052_temporal_reads.sql
+2026-12-01T22:00:54.924547+00:00 PASS database/02_programmability/052_temporal_reads.sql
+2026-12-01T22:00:54.934206+00:00 START database/migrations/050_temporal_baseline.sql
+2026-12-01T22:00:54.946329+00:00 PASS database/migrations/050_temporal_baseline.sql
+2026-12-01T22:00:54.956220+00:00 START database/quarterly_reporting.sql
+2026-12-01T22:00:54.966784+00:00 PASS database/quarterly_reporting.sql
+2026-12-01T22:00:54.976257+00:00 START provision/local-service-accounts
+2026-12-01T22:00:54.993075+00:00 PASS provision/local-service-accounts
+2026-12-01T22:00:55.002530+00:00 START database/entitlements_console_grants.sql
+2026-12-01T22:00:55.012887+00:00 PASS database/entitlements_console_grants.sql
+2026-12-01T22:00:55.021958+00:00 START database/quarterly_grants.sql
+2026-12-01T22:00:55.030229+00:00 PASS database/quarterly_grants.sql
+2026-12-01T22:00:55.039503+00:00 START database/repayment_grants.sql
+2026-12-01T22:00:55.046935+00:00 PASS database/repayment_grants.sql
+2026-12-01T22:00:55.055984+00:00 START database/temporal_reader_grants.sql
+2026-12-01T22:00:55.063852+00:00 PASS database/temporal_reader_grants.sql
+2026-12-01T22:00:55.072936+00:00 START database/05_validation/010_object_validation.sql
+2026-12-01T22:00:55.084109+00:00 PASS database/05_validation/010_object_validation.sql
+2026-12-01T22:00:55.093221+00:00 START validate/ods-fixture-and-key-lookup
+2026-12-01T22:00:55.134516+00:00 PASS validate/ods-fixture-and-key-lookup
+2026-12-01T22:00:55.144296+00:00 START reporting/load_quarterly.py
+2026-12-01T22:00:55.226095+00:00 PASS reporting/load_quarterly.py
+2026-12-01T22:00:55.236104+00:00 START validate/warehouse-and-report-readers
+2026-12-01T22:00:55.247998+00:00 PASS validate/warehouse-and-report-readers
+2026-12-01T22:00:55.258322+00:00 START register/verified-store-versions
+2026-12-01T22:00:55.268424+00:00 PASS register/verified-store-versions
+2026-12-01T22:00:55.287267+00:00 BUILD PASSED scratch-integrated-wave c2b3ca20c0a4e65f808bc8181fb387132834a413 (574ee3f836094fc0b57836936cec5039)
+BASELINE row counts ((2, 4, 5),)
+PASS tagged grants ta_admin authorized procedure; direct LoanHistory denied 1142
+PASS tagged grants ta_auditor authorized procedure; direct LoanHistory denied 1142
+PASS tagged grants repay_gateway authorized procedure; direct LoanHistory denied 1142
+PASS exact integrated tag, three stores, seeded historical cutover and scoped runtime accounts
+
+=== unit ===
+test_actor_comes_from_session_not_payload (test_console.ConsoleTests.test_actor_comes_from_session_not_payload) ... ok
+test_alert_requires_sustained_condition_and_has_investigation_links (test_console.ConsoleTests.test_alert_requires_sustained_condition_and_has_investigation_links) ... ok
+test_alerts_fire_recover_and_fallback_failure_stays_visible (test_console.ConsoleTests.test_alerts_fire_recover_and_fallback_failure_stays_visible) ... ok
+test_histogram_gauge_and_prometheus_export (test_console.ConsoleTests.test_histogram_gauge_and_prometheus_export) ... ok
+test_independent_hashed_sessions_and_expiry (test_console.ConsoleTests.test_independent_hashed_sessions_and_expiry) ... ok
+test_literals_never_interpolate_sql (test_console.ConsoleTests.test_literals_never_interpolate_sql) ... ok
+test_passwords_and_placeholder_rejection (test_console.ConsoleTests.test_passwords_and_placeholder_rejection) ... ok
+test_retry_only_explicit_rollback_errors (test_console.ConsoleTests.test_retry_only_explicit_rollback_errors) ... ok
+test_version_type (test_console.ConsoleTests.test_version_type) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.101s
+
+OK
+
+=== design ===
+PASS: 5042 design assertions; 15 entities / 114 attributes / 27 FKs; 3 ERD + 2 application SVGs source-matched.
+Including 57 targeted audit-contract regression cases.
+Complete fixture/reference calculations only. MySQL load, API, races, rollback, application encryption and native draw.io UI round-trip NOT executed.
+
+=== oracle ===
+PASS initial, incremental, and replay snapshots (exact cents, distinct fact keys, one row per quarter)
+Deltas in order of activated count, funded cents, and repaid cents
+initial -> incremental 2026-Q1 +0 +0 +0
+initial -> incremental 2026-Q2 +0 +0 +1768
+initial -> incremental 2026-Q3 +0 +0 +0
+incremental -> replay 2026-Q1 +0 +0 +0
+incremental -> replay 2026-Q2 +0 +0 +0
+incremental -> replay 2026-Q3 +0 +0 +0
+PASS rejected initial activations fields differ from the approved projection
+PASS rejected initial repayments fields differ from the approved projection
+PASS rejected initial quarters fields differ from the approved projection
+PASS rejected initial snapshot fields differ from the approved projection
+PASS rejected initial quarters ('2026-Q1',) activated_count expected 1, got True
+PASS rejected incremental quarters ('2026-Q2',) repaid_principal_cents expected 4113, got 4114
+PASS rejected replay repayments duplicate key (401, 2)
+PASS rejected initial quarters duplicate key ('2026-Q3',)
+
+=== shared ===
+MySQL server 8.0.46
+server_version	database_name
+8.0.46	micro_lending_dev
+rows_after_rollback
+0
+Amount
+12.34
+table_count	column_count	foreign_key_count	check_count	procedure_count	function_count	view_count	trigger_count
+33	287	34	67	48	4	8	53
+TABLE_NAME	ENGINE
+AuditChange	InnoDB
+AuditEvent	InnoDB
+BorrowerProfile	InnoDB
+BorrowerProfileHistory	InnoDB
+DashboardFinancialDay	InnoDB
+DashboardSubmissionDay	InnoDB
+FundingCommitment	InnoDB
+FundingCommitmentHistory	InnoDB
+Installment	InnoDB
+InstallmentHistory	InnoDB
+Loan	InnoDB
+LoanHistory	InnoDB
+LoanRequest	InnoDB
+LoanRequestHistory	InnoDB
+OperationReceipt	InnoDB
+OversightNote	InnoDB
+Permission	InnoDB
+QuarterlyChange	InnoDB
+Repayment	InnoDB
+RepaymentAllocation	InnoDB
+RepaymentAllocationHistory	InnoDB
+RepaymentHistory	InnoDB
+RequestEvaluation	InnoDB
+RequestEvaluationHistory	InnoDB
+RequestWorkflowAction	InnoDB
+RequestWorkflowState	InnoDB
+RequestWorkflowTransition	InnoDB
+Role	InnoDB
+RolePermission	InnoDB
+TemporalCoverage	InnoDB
+TemporalReaderBinding	InnoDB
+User	InnoDB
+UserRole	InnoDB
+TABLE_NAME	COLUMN_NAME	COLLATION_NAME
+Role	RoleCode	utf8mb4_0900_bin
+User	AccountStatus	utf8mb4_0900_bin
+User	LoginName	utf8mb4_0900_ai_ci
+UserRole	RoleCode	utf8mb4_0900_bin
+PASS normal setup_local.sh and build_database.sh on empty disposable MySQL
+PASS FR-34 / AC-31 dashboard SQL: UTC boundaries, exact cents, cutoff, event grain and scope
+DayUTC	CutoffUTC	RequestsSubmitted	LoansActivated	FundedPrincipal	RepaymentsPosted
+2026-09-12	2026-09-12 12:00:00.000000	3	2	1200.02	420.03 (Administrator)
+2026-09-12	2026-09-12 12:00:00.000000	3	2	1200.02	420.03 (Auditor)
+Dashboard denial: Borrower and Auditor after each grant revocation returned 1644 (45000), no rows
+PASS runtime private routines, source/revision table denials and SQL page cap
+Initial application password provisioned with redacted audit. Start with a separate runtime login path.
+Initial application password provisioned with redacted audit. Start with a separate runtime login path.
+PASS HTTP tied requests: page one IDs 201–220 (20); page two IDs 221–225 (5)
+PASS HTTP query/context/actor denials; Auditor page 2 denied after revocation; exact IDs after restoration
+PASS HTTP fixed-noon late commit: 3 to 409 to 4; new keys 103,104,111,109
+PASS Chromium 158.0.8127.89: Administrator/Auditor sign-in, empty day, fixed cutoff, late-commit joint refresh, 20/5 rows, Previous and sign-out
+PASS late-commit diagnostic at fixed cutoff: displayed count 3 with keys 103, 104, 109; fresh SQL detail keys 103, 104, 109, 111; refreshed count 4
+table_count	column_count	foreign_key_count	check_count	procedure_count	function_count	view_count	trigger_count
+33	287	34	67	48	4	8	53
+TABLE_NAME	ENGINE
+AuditChange	InnoDB
+AuditEvent	InnoDB
+BorrowerProfile	InnoDB
+BorrowerProfileHistory	InnoDB
+DashboardFinancialDay	InnoDB
+DashboardSubmissionDay	InnoDB
+FundingCommitment	InnoDB
+FundingCommitmentHistory	InnoDB
+Installment	InnoDB
+InstallmentHistory	InnoDB
+Loan	InnoDB
+LoanHistory	InnoDB
+LoanRequest	InnoDB
+LoanRequestHistory	InnoDB
+OperationReceipt	InnoDB
+OversightNote	InnoDB
+Permission	InnoDB
+QuarterlyChange	InnoDB
+Repayment	InnoDB
+RepaymentAllocation	InnoDB
+RepaymentAllocationHistory	InnoDB
+RepaymentHistory	InnoDB
+RequestEvaluation	InnoDB
+RequestEvaluationHistory	InnoDB
+RequestWorkflowAction	InnoDB
+RequestWorkflowState	InnoDB
+RequestWorkflowTransition	InnoDB
+Role	InnoDB
+RolePermission	InnoDB
+TemporalCoverage	InnoDB
+TemporalReaderBinding	InnoDB
+User	InnoDB
+UserRole	InnoDB
+TABLE_NAME	COLUMN_NAME	COLLATION_NAME
+Role	RoleCode	utf8mb4_0900_bin
+User	AccountStatus	utf8mb4_0900_bin
+User	LoginName	utf8mb4_0900_ai_ci
+UserRole	RoleCode	utf8mb4_0900_bin
+table_count	column_count	foreign_key_count	check_count	procedure_count	function_count	view_count	trigger_count
+33	287	34	67	48	4	8	53
+TABLE_NAME	ENGINE
+AuditChange	InnoDB
+AuditEvent	InnoDB
+BorrowerProfile	InnoDB
+BorrowerProfileHistory	InnoDB
+DashboardFinancialDay	InnoDB
+DashboardSubmissionDay	InnoDB
+FundingCommitment	InnoDB
+FundingCommitmentHistory	InnoDB
+Installment	InnoDB
+InstallmentHistory	InnoDB
+Loan	InnoDB
+LoanHistory	InnoDB
+LoanRequest	InnoDB
+LoanRequestHistory	InnoDB
+OperationReceipt	InnoDB
+OversightNote	InnoDB
+Permission	InnoDB
+QuarterlyChange	InnoDB
+Repayment	InnoDB
+RepaymentAllocation	InnoDB
+RepaymentAllocationHistory	InnoDB
+RepaymentHistory	InnoDB
+RequestEvaluation	InnoDB
+RequestEvaluationHistory	InnoDB
+RequestWorkflowAction	InnoDB
+RequestWorkflowState	InnoDB
+RequestWorkflowTransition	InnoDB
+Role	InnoDB
+RolePermission	InnoDB
+TemporalCoverage	InnoDB
+TemporalReaderBinding	InnoDB
+User	InnoDB
+UserRole	InnoDB
+TABLE_NAME	COLUMN_NAME	COLLATION_NAME
+Role	RoleCode	utf8mb4_0900_bin
+User	AccountStatus	utf8mb4_0900_bin
+User	LoginName	utf8mb4_0900_ai_ci
+UserRole	RoleCode	utf8mb4_0900_bin
+
+PASS 45 midterm checks, entitlement SQL and table-driven workflow regressions
+PASS 87 early-workflow checks
+PASS upgrade preserves users, requests, memberships and audit history; upgraded commands work
+Initial application password provisioned with redacted audit. Start with a separate runtime login path.
+Initial application password provisioned with redacted audit. Start with a separate runtime login path.
+PASS runtime cannot write base users, read raw audit or execute internal lock helper
+PASS console runtime denied EXECUTE on the private dashboard routine (1370 / 42000)
+PASS real connection failure, local fallback alert, recovery write and protected monitoring
+PASS PDF metrics, trace links and measured remediation: p50 213.31 -> 23.62 ms; p95 218.60 -> 45.06 ms
+PASS two HTTP sessions, independent audit actors, concurrent edits, revocation, last-admin race, logout, denial deduplication, audit fallback and redaction
+ALL EXPANDED INTEGRATION CHECKS PASSED
+
+=== financial ===
+MySQL 8.0.46
+PASS clean manifest build
+PASS SQL projections and grains, midnight and inclusive microsecond cutoff, cap, scope and private grants
+PASS canonical-run fixture enforces immutable repayment and activation time
+PASS HTTP Administrator and Auditor boundary/empty days and 20/5 pages for all three metrics; 25 loans, $15000.25 funded, $228.25 repaid; invalid bounds, filters, sorts and contexts denied
+PASS Chromium 158.0.8127.89: all financial tiles, safe columns, 20/5 and 20/6 pages, exact cents, boundary and empty days, metric-specific refresh, visible data cleared on revocation
+PASS HTTP fixed-cutoff rollback, staged and committed late loan and repayment, 409 on all affected pages and 403 after revocation
+PASS separate correction fixture: amount-only and key corrections, moves, deletes and joined principal changes
+
+=== repay ===
+MySQL 8.0.46 on a private socket with TCP disabled
+GRANT USAGE ON *.* TO `repayment_runtime`@`localhost`
+GRANT EXECUTE ON PROCEDURE `micro_lending_dev`.`sp_post_repayment` TO `repayment_runtime`@`localhost`
+PASS validation, whole overpayment rejection, owner/missing privacy, selected role and execute-only grants
+PASS $250 -> $200 + $50; independent remainders 0/150/200, paid 250, outstanding 350, completions 0
+PASS byte-identical retry, conflicts by amount/target/action, inactive and revoked-permission replay denied
+PASS child trigger used the posting context; restored absent/supplied context on success, replay and failure
+PASS KILL CONNECTION 35 after uncommitted final allocation, Repaid transition and LoanCompleted; fresh connection matched all before-state rows, prior $400 retained
+PASS failed posting audit rolled back final allocation, trigger audit, loan change, receipt and journal
+PASS integrated temporal capture: final loan, payment, allocation and both success events share one context
+PASS restricted owner posted $150 + $200; paid 600, outstanding 0; 3 posting audits, 1 completion, correct initiator/context/time; exact replay after settlement; immutable loan, schedule, events and receipts
+  observed both posting connections (37, 38) waiting in InnoDB
+  observed both posting connections (39, 40) waiting in InnoDB
+  observed both posting connections (41, 42) waiting in InnoDB
+PASS clearing the only overdue installment leaves $400 future principal, Active/Current
+PASS concurrent exact replay, concurrent conflicting reuse, $300/$300 against $350 -> one post, $50 remaining; caller-scoped keys
+PASS six-installment cent reconciliation, cross-loan FK and excess allocation rejected
+PASS installed on populated historical seed; original receipt replayed verbatim and next cent posted
+PASS repayment command on disposable MySQL
+
+=== generate ===
+(no output, exit 0)
+=== temporal ===
+Private socket-only MySQL 8.0.46
+PASS schema drift: added unreviewed source column refuses cutover and leaves coverage empty.
+PASS populated upgrade: 3/6/13/5/2/6/4/5 typed BASELINE rows, all 64 columns and generated values match; repeat cutover refused.
+PASS empty install then fixture: 3/6/13/5/2/6/4/5 typed INSERT rows, all 64 columns and generated values match; repeat cutover refused.
+PASS scoped reads: all eight tables under request 101; Administrator/Auditor projections, pre-coverage error, raw read/write, helper, revoked, borrower and unbound denials.
+PASS open writer invisible to separate Auditor; killed connection restores both tables; permitted key move closes and opens at one instant.
+PASS live profile/draft/submit: ciphertext-only diff masked, case-only purpose retained, request+evaluation+event share correlation; NULL -> reviewed -> NULL across exact half-open windows.
+PASS induced clock tie: zero-width intermediate versions retained; latest version wins at shared boundary.
+PASS delete/reinsert, explicit rollback and required-capture failure: source/open predecessor preserved; separate Failed and Denied attempts survive actual mysqld restart.
+PASS actual sp_post_repayment for $200 final settlement: 1 payment, 1 allocation and 1 Repaid history; 1 completion + 1 posting audit + 1 quarterly journal insert; exact replay unchanged.
+
+=== quarterly ===
+MySQL version, server UUID: ('8.0.46', 'c9574cca-edd2-11f1-82f2-66a2f9f8f0c8')
+Actual stores: micro_lending_dev micro_lending_reporting /tmp/quarterly-d1kolcvo/warehouse.duckdb
+quarterly_admin | GRANT USAGE ON *.* TO `quarterly_admin`@`localhost` | GRANT SELECT ON `micro_lending_reporting`.`publishedquarterly` TO `quarterly_admin`@`localhost`
+  SELECT * FROM micro_lending_dev.Repayment -> denied (1142)
+  SELECT * FROM micro_lending_reporting.QuarterlyTotals -> denied (1142)
+  DELETE FROM micro_lending_reporting.QuarterlyTotals WHERE 1=0 -> denied (1142)
+quarterly_auditor | GRANT USAGE ON *.* TO `quarterly_auditor`@`localhost` | GRANT SELECT ON `micro_lending_reporting`.`publishedquarterly` TO `quarterly_auditor`@`localhost`
+  SELECT * FROM micro_lending_dev.Repayment -> denied (1142)
+  SELECT * FROM micro_lending_reporting.QuarterlyTotals -> denied (1142)
+  DELETE FROM micro_lending_reporting.QuarterlyTotals WHERE 1=0 -> denied (1142)
+quarterly_extract | GRANT USAGE ON *.* TO `quarterly_extract`@`localhost` | GRANT SELECT ON `micro_lending_dev`.`quarterlyactivation` TO `quarterly_extract`@`localhost` | GRANT SELECT ON `micro_lending_dev`.`quarterlychange` TO `quarterly_extract`@`localhost` | GRANT SELECT ON `micro_lending_dev`.`quarterlyrepayment` TO `quarterly_extract`@`localhost`
+  SELECT * FROM micro_lending_dev.`User` -> denied (1142)
+  DELETE FROM micro_lending_dev.QuarterlyChange WHERE 1=0 -> denied (1142)
+quarterly_publish | GRANT USAGE ON *.* TO `quarterly_publish`@`localhost` | GRANT SELECT, UPDATE (`batch_id`, `source_cutoff`) ON `micro_lending_reporting`.`quarterlypublication` TO `quarterly_publish`@`localhost` | GRANT SELECT, INSERT, DELETE ON `micro_lending_reporting`.`quarterlytotals` TO `quarterly_publish`@`localhost`
+  SELECT * FROM micro_lending_dev.Repayment -> denied (1142)
+  DROP TABLE micro_lending_reporting.QuarterlyTotals -> denied (1142)
+quarterly_denied | GRANT USAGE ON *.* TO `quarterly_denied`@`localhost`
+  SELECT quarter,activated_count,funded_principal_cents,repaid_principal_cents,batch_id,source_cutoff FROM micro_lending_reporting.PublishedQuarterly ORDER BY quarter -> denied (1142)
+Manual load: /private/tmp/cs437-quarterly-env/bin/python reporting/load_quarterly.py --warehouse /tmp/quarterly-d1kolcvo/warehouse.duckdb --quarters 2026-Q1 2026-Q2 2026-Q3
+Same ODS | Auditor | April 1 dashboard SQL: (datetime.date(2026, 4, 1), datetime.datetime(2026, 4, 1, 12, 0), 0, 0, Decimal('0.00'), Decimal('23.45'))
+Bootstrap from populated ODS: activation and repayment predate journal installation
+Load started at 2026-12-01T22:01:41.998509+00:00
+Verified publication batch=b9ca4127-0447-42e4-912b-3ee6f1243ef8 source_cutoff=2026-04-01T12:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 2345
+2026-Q3 0 0 0
+initial | batch b9ca4127-0447-42e4-912b-3ee6f1243ef8 | cutoff 2026-04-01T12:00:00Z | visible IDs []
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 0), ('2026-Q2', 0, 0, 2345), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-04-01T00:00:00Z", "principal_cents": 2345}]}
+DuckDB v1.4.3 persisted column segments: [('event_at', 'TIMESTAMP', True), ('loan_id', 'UBIGINT', True), ('principal_cents', 'DECIMAL(18,0)', True)]
+COMMIT PostRepayment controlled ODS transaction: (datetime.datetime(2026, 12, 1, 22, 1, 42, 119317), Decimal('17.68'))
+Same ODS | Auditor | April 1 dashboard SQL: (datetime.date(2026, 4, 1), datetime.datetime(2026, 4, 1, 13, 0), 0, 0, Decimal('0.00'), Decimal('41.13'))
+Load started at 2026-12-01T22:01:42.119888+00:00
+EXPECTED loader failure: Quarterly load failed: Constraint Error: Duplicate key "loan_id: 401" violates unique constraint.
+PASS failed warehouse transaction preserved its prior facts, seen set, batch and reader publication
+Load started at 2026-12-01T22:01:42.206740+00:00
+EXPECTED loader failure: Quarterly load failed: (1644, 'induced publication failure')
+PASS failed publication | durable pending ('94a02095-d561-4f5b-9e10-13af4cc34410', datetime.datetime(2026, 4, 1, 13, 0), False) | reader still sees ([{'quarter': '2026-Q1', 'activated_count': 1, 'funded_principal_cents': 12549, 'repaid_principal_cents': 0}, {'quarter': '2026-Q2', 'activated_count': 0, 'funded_principal_cents': 0, 'repaid_principal_cents': 2345}, {'quarter': '2026-Q3', 'activated_count': 0, 'funded_principal_cents': 0, 'repaid_principal_cents': 0}], ('b9ca4127-0447-42e4-912b-3ee6f1243ef8', datetime.datetime(2026, 4, 1, 12, 0)))
+Load started at 2026-12-01T22:01:42.298382+00:00
+Resuming verified warehouse batch 94a02095-d561-4f5b-9e10-13af4cc34410
+Verified publication batch=94a02095-d561-4f5b-9e10-13af4cc34410 source_cutoff=2026-04-01T13:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 4113
+2026-Q3 0 0 0
+incremental | batch 94a02095-d561-4f5b-9e10-13af4cc34410 | cutoff 2026-04-01T13:00:00Z | visible IDs [1]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 0), ('2026-Q2', 0, 0, 4113), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-04-01T00:00:00Z", "principal_cents": 2345}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 1768}]}
+Load started at 2026-12-01T22:01:42.381692+00:00
+Verified publication batch=94a02095-d561-4f5b-9e10-13af4cc34410 source_cutoff=2026-04-01T13:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 4113
+2026-Q3 0 0 0
+replay | batch 94a02095-d561-4f5b-9e10-13af4cc34410 | cutoff 2026-04-01T13:00:00Z | visible IDs [1]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 0), ('2026-Q2', 0, 0, 4113), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-04-01T00:00:00Z", "principal_cents": 2345}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 1768}]}
+Stored Q2 load deltas: [(1, 0, 0, 2345), (2, 0, 0, 1768)]
+Durable attempt outcomes: [('publication', 'failed', 1), ('publication', 'verified', 3), ('warehouse', 'failed', 1), ('warehouse', 'replay', 1), ('warehouse', 'verified', 2)]
+PASS independent expected.json vs both actual ODS/reader and DuckDB/reader exports, including exact fixture UTC cutoffs
+overlap | open writer 55 allocated 3 | writer 56 committed higher IDs [4, 5]
+Load started at 2026-12-01T22:01:42.477943+00:00
+Verified publication batch=524f59b2-f343-4813-879b-10bf080db80a source_cutoff=2026-04-03T12:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 4656
+2026-Q3 0 0 0
+higher IDs committed first | batch 524f59b2-f343-4813-879b-10bf080db80a | cutoff 2026-04-03T12:00:00Z | visible IDs [1, 2, 4, 5]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 0), ('2026-Q2', 0, 0, 4656), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-04-02T00:00:00Z", "principal_cents": 2345}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 2000}, {"loan_id": 401, "repayment_number": 3, "event_at": "2026-04-01T12:31:00Z", "principal_cents": 311}]}
+Load started at 2026-12-01T22:01:42.575621+00:00
+Verified publication batch=920abf71-b3ef-48b7-9239-1a50a95c8d7a source_cutoff=2026-04-03T12:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 1901
+2026-Q2 0 0 2311
+2026-Q3 0 0 0
+lower ID committed late | batch 920abf71-b3ef-48b7-9239-1a50a95c8d7a | cutoff 2026-04-03T12:00:00Z | visible IDs [1, 2, 3, 4, 5]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 1901), ('2026-Q2', 0, 0, 2311), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 1901}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 2000}, {"loan_id": 401, "repayment_number": 3, "event_at": "2026-04-01T12:31:00Z", "principal_cents": 311}]}
+Load started at 2026-12-01T22:01:42.671277+00:00
+Verified publication batch=920abf71-b3ef-48b7-9239-1a50a95c8d7a source_cutoff=2026-04-03T12:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 1901
+2026-Q2 0 0 2311
+2026-Q3 0 0 0
+after rollback | batch 920abf71-b3ef-48b7-9239-1a50a95c8d7a | cutoff 2026-04-03T12:00:00Z | visible IDs [1, 2, 3, 4, 5]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 1901), ('2026-Q2', 0, 0, 2311), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 1901}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 2000}, {"loan_id": 401, "repayment_number": 3, "event_at": "2026-04-01T12:31:00Z", "principal_cents": 311}]}
+PASS rollback discarded journal ID 6 and left all published rows and batch unchanged
+Load started at 2026-12-01T22:01:42.756207+00:00
+Verified publication batch=820a64eb-17d7-452c-89f3-c4a16828cee1 source_cutoff=2026-04-03T12:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 1901
+2026-Q2 0 0 2311
+2026-Q3 0 0 0
+corrected repayment key | batch 820a64eb-17d7-452c-89f3-c4a16828cee1 | cutoff 2026-04-03T12:00:00Z | visible IDs [1, 2, 3, 4, 5, 7, 8]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 1901), ('2026-Q2', 0, 0, 2311), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 1901}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 2000}, {"loan_id": 401, "repayment_number": 4, "event_at": "2026-04-01T12:31:00Z", "principal_cents": 311}]}
+Load started at 2026-12-01T22:01:42.846307+00:00
+EXPECTED loader failure: Quarterly load failed: (1644, 'induced publication failure')
+Load started at 2026-12-01T22:01:42.927056+00:00
+Resuming verified warehouse batch 219c6c5d-4b86-4111-927c-4bc4d2c7fc11
+Verified publication batch=219c6c5d-4b86-4111-927c-4bc4d2c7fc11 source_cutoff=2026-04-03T12:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 1901
+2026-Q2 0 0 2000
+2026-Q3 0 0 0
+removed repayment, restored from pending batch | batch 219c6c5d-4b86-4111-927c-4bc4d2c7fc11 | cutoff 2026-04-03T12:00:00Z | visible IDs [1, 2, 3, 4, 5, 7, 8, 9]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 1, 12549, 1901), ('2026-Q2', 0, 0, 2000), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 1901}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 2000}]}
+Load started at 2026-12-01T22:01:43.007596+00:00
+Verified publication batch=30747170-0b79-47cb-a826-e2104a147d5e source_cutoff=2026-04-03T12:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 0 0 1901
+2026-Q2 1 12549 2000
+2026-Q3 0 0 0
+next batch includes later activation correction | batch 30747170-0b79-47cb-a826-e2104a147d5e | cutoff 2026-04-03T12:00:00Z | visible IDs [1, 2, 3, 4, 5, 7, 8, 9, 10]
+  reader (quarter, activated count, funded cents, repaid cents): [('2026-Q1', 0, 0, 1901), ('2026-Q2', 1, 12549, 2000), ('2026-Q3', 0, 0, 0)]
+  reconciled ODS/DuckDB keys, UTC events, cents: {"activations": [{"loan_id": 401, "event_at": "2026-04-01T00:00:00Z", "principal_cents": 12549}], "repayments": [{"loan_id": 401, "repayment_number": 1, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 1901}, {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 2000}]}
+Load started at 2026-12-01T22:01:43.103961+00:00
+Resuming verified warehouse batch 30747170-0b79-47cb-a826-e2104a147d5e
+Verified publication batch=30747170-0b79-47cb-a826-e2104a147d5e source_cutoff=2026-04-03T12:00:00Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 0 0 1901
+2026-Q2 1 12549 2000
+2026-Q3 0 0 0
+PASS recovered missing local acknowledgement of committed report, same batch and rows
+PASS disposable three-store quarterly pipeline
+
+=== flow ===
+quarterly_admin | GRANT USAGE ON *.* TO `quarterly_admin`@`localhost` | GRANT SELECT ON `micro_lending_reporting`.`publishedquarterly` TO `quarterly_admin`@`localhost`
+  SELECT * FROM micro_lending_dev.Repayment -> denied (1142)
+  SELECT * FROM micro_lending_reporting.QuarterlyTotals -> denied (1142)
+  DELETE FROM micro_lending_reporting.QuarterlyTotals WHERE 1=0 -> denied (1142)
+quarterly_auditor | GRANT USAGE ON *.* TO `quarterly_auditor`@`localhost` | GRANT SELECT ON `micro_lending_reporting`.`publishedquarterly` TO `quarterly_auditor`@`localhost`
+  SELECT * FROM micro_lending_dev.Repayment -> denied (1142)
+  SELECT * FROM micro_lending_reporting.QuarterlyTotals -> denied (1142)
+  DELETE FROM micro_lending_reporting.QuarterlyTotals WHERE 1=0 -> denied (1142)
+quarterly_extract | GRANT USAGE ON *.* TO `quarterly_extract`@`localhost` | GRANT SELECT ON `micro_lending_dev`.`quarterlyactivation` TO `quarterly_extract`@`localhost` | GRANT SELECT ON `micro_lending_dev`.`quarterlychange` TO `quarterly_extract`@`localhost` | GRANT SELECT ON `micro_lending_dev`.`quarterlyrepayment` TO `quarterly_extract`@`localhost`
+  SELECT * FROM micro_lending_dev.`User` -> denied (1142)
+  DELETE FROM micro_lending_dev.QuarterlyChange WHERE 1=0 -> denied (1142)
+quarterly_publish | GRANT USAGE ON *.* TO `quarterly_publish`@`localhost` | GRANT SELECT, UPDATE (`batch_id`, `source_cutoff`) ON `micro_lending_reporting`.`quarterlypublication` TO `quarterly_publish`@`localhost` | GRANT SELECT, INSERT, DELETE ON `micro_lending_reporting`.`quarterlytotals` TO `quarterly_publish`@`localhost`
+  SELECT * FROM micro_lending_dev.Repayment -> denied (1142)
+  DROP TABLE micro_lending_reporting.QuarterlyTotals -> denied (1142)
+quarterly_denied | GRANT USAGE ON *.* TO `quarterly_denied`@`localhost`
+  SELECT quarter,activated_count,funded_principal_cents,repaid_principal_cents,batch_id,source_cutoff FROM micro_lending_reporting.PublishedQuarterly ORDER BY quarter -> denied (1142)
+Verified publication batch=b394653b-7637-4a5b-ac9b-b2dbc09866ba source_cutoff=2026-12-01T22:01:45.796490Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 2345
+2026-Q4 0 0 0
+2026-12-01T22:01:45.739821+00:00 batch=b394653b-7637-4a5b-ac9b-b2dbc09866ba cutoff=2026-12-01 22:01:45.796490 journal=[1, 2] repaid_cents=[('2026-Q1', 0), ('2026-Q2', 2345), ('2026-Q4', 0)]
+Auditor summary=0.00 detail=()
+Procedure receipt {"amount": "102.04", "loanID": "401", "loanState": "Repaid", "allocations": [{"amount": "18.38", "installmentNumber": 1}, {"amount": "41.83", "installmentNumber": 2}, {"amount": "41.83", "installmentNumber": 3}], "operationID": "4", "repaymentNumber": 2, "outstandingAfter": "0.00"}
+Verified publication batch=84b327c3-5fea-4cb0-b41a-befed03a46a1 source_cutoff=2026-12-01T22:01:45.894542Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 2345
+2026-Q4 0 0 10204
+2026-12-01T22:01:45.835915+00:00 batch=84b327c3-5fea-4cb0-b41a-befed03a46a1 cutoff=2026-12-01 22:01:45.894542 journal=[1, 2, 3] repaid_cents=[('2026-Q1', 0), ('2026-Q2', 2345), ('2026-Q4', 10204)]
+loan 401 Active -> Repaid at 2026-12-01 22:01:45.832619; allocations=((1, Decimal('18.38')), (2, Decimal('41.83')), (3, Decimal('41.83'))); events=(('LoanCompleted',), ('RepaymentPosted',))
+Auditor summary=102.04 detail=((401, 2, datetime.datetime(2026, 12, 1, 22, 1, 45, 832619), Decimal('102.04')),)
+history=(('Active', datetime.datetime(2026, 12, 1, 22, 1, 45, 835061), 'INSERT', 'root@localhost'), ('Repaid', None, 'UPDATE', 'repay_gateway@localhost')); action correlation IDs=(('CCB1B234EDD211F1B97EE0FC4D8CD68E',), ('CCB1B234EDD211F1B97EE0FC4D8CD68E',), ('CCB1B234EDD211F1B97EE0FC4D8CD68E',), ('CCB1B234EDD211F1B97EE0FC4D8CD68E',), ('CCB1B234EDD211F1B97EE0FC4D8CD68E',), ('CCB1B234EDD211F1B97EE0FC4D8CD68E',), ('CCB1B234EDD211F1B97EE0FC4D8CD68E',))
+Verified publication batch=84b327c3-5fea-4cb0-b41a-befed03a46a1 source_cutoff=2026-12-01T22:01:45.894542Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 2345
+2026-Q4 0 0 10204
+2026-12-01T22:01:45.981451+00:00 batch=84b327c3-5fea-4cb0-b41a-befed03a46a1 cutoff=2026-12-01 22:01:45.894542 journal=[1, 2, 3] repaid_cents=[('2026-Q1', 0), ('2026-Q2', 2345), ('2026-Q4', 10204)]
+history=(('Active', datetime.datetime(2026, 12, 1, 22, 1, 45, 835061), 'INSERT', 'root@localhost'), ('Repaid', None, 'UPDATE', 'repay_gateway@localhost')); action correlation IDs=(('CCB1B234EDD211F1B97EE0FC4D8CD68E',), ('CCB1B234EDD211F1B97EE0FC4D8CD68E',), ('CCB1B234EDD211F1B97EE0FC4D8CD68E',), ('CCB1B234EDD211F1B97EE0FC4D8CD68E',), ('CCB1B234EDD211F1B97EE0FC4D8CD68E',), ('CCB1B234EDD211F1B97EE0FC4D8CD68E',), ('CCB1B234EDD211F1B97EE0FC4D8CD68E',))
+PASS identical receipt, unchanged completion, ODS/DuckDB keys, journal, report batch and cents
+PASS integrated settlement, history, dashboard and three-store replay
+
+=== dashupgrade ===
+Applying database/migrations/040_dashboard_routines.sql to micro_lending_dev
+Applying database/02_programmability/012_daily_ods_metrics.sql to micro_lending_dev
+Applying database/02_programmability/013_quarterly_source.sql to micro_lending_dev
+Applying database/02_programmability/035_repayments.sql to micro_lending_dev
+Applying database/02_programmability/050_temporal_capture.sql to micro_lending_dev
+Applying database/02_programmability/051_temporal_attributes.sql to micro_lending_dev
+Applying database/02_programmability/052_temporal_reads.sql to micro_lending_dev
+Applying database/migrations/050_temporal_baseline.sql to micro_lending_dev
+Applying database/05_validation/010_object_validation.sql to micro_lending_dev
+table_count	column_count	foreign_key_count	check_count	procedure_count	function_count	view_count	trigger_count
+33	287	34	67	48	4	8	53
+TABLE_NAME	ENGINE
+AuditChange	InnoDB
+AuditEvent	InnoDB
+BorrowerProfile	InnoDB
+BorrowerProfileHistory	InnoDB
+DashboardFinancialDay	InnoDB
+DashboardSubmissionDay	InnoDB
+FundingCommitment	InnoDB
+FundingCommitmentHistory	InnoDB
+Installment	InnoDB
+InstallmentHistory	InnoDB
+Loan	InnoDB
+LoanHistory	InnoDB
+LoanRequest	InnoDB
+LoanRequestHistory	InnoDB
+OperationReceipt	InnoDB
+OversightNote	InnoDB
+Permission	InnoDB
+QuarterlyChange	InnoDB
+Repayment	InnoDB
+RepaymentAllocation	InnoDB
+RepaymentAllocationHistory	InnoDB
+RepaymentHistory	InnoDB
+RequestEvaluation	InnoDB
+RequestEvaluationHistory	InnoDB
+RequestWorkflowAction	InnoDB
+RequestWorkflowState	InnoDB
+RequestWorkflowTransition	InnoDB
+Role	InnoDB
+RolePermission	InnoDB
+TemporalCoverage	InnoDB
+TemporalReaderBinding	InnoDB
+User	InnoDB
+UserRole	InnoDB
+TABLE_NAME	COLUMN_NAME	COLLATION_NAME
+Role	RoleCode	utf8mb4_0900_bin
+User	AccountStatus	utf8mb4_0900_bin
+User	LoginName	utf8mb4_0900_ai_ci
+UserRole	RoleCode	utf8mb4_0900_bin
+Upgrade complete. Apply the documented runtime grants before restarting callers.
+PASS populated upgrade from 8fb8b54e7c7ae80ee922c5e77c63d0cc2a3b3f0b journal=False; verified 21 prior tables, eight baseline key sets, second invocation refused before DDL
+quarterly_admin | GRANT USAGE ON *.* TO `quarterly_admin`@`localhost` | GRANT SELECT ON `micro_lending_reporting`.`publishedquarterly` TO `quarterly_admin`@`localhost`
+  SELECT * FROM micro_lending_dev.Repayment -> denied (1142)
+  SELECT * FROM micro_lending_reporting.QuarterlyTotals -> denied (1142)
+  DELETE FROM micro_lending_reporting.QuarterlyTotals WHERE 1=0 -> denied (1142)
+quarterly_auditor | GRANT USAGE ON *.* TO `quarterly_auditor`@`localhost` | GRANT SELECT ON `micro_lending_reporting`.`publishedquarterly` TO `quarterly_auditor`@`localhost`
+  SELECT * FROM micro_lending_dev.Repayment -> denied (1142)
+  SELECT * FROM micro_lending_reporting.QuarterlyTotals -> denied (1142)
+  DELETE FROM micro_lending_reporting.QuarterlyTotals WHERE 1=0 -> denied (1142)
+quarterly_extract | GRANT USAGE ON *.* TO `quarterly_extract`@`localhost` | GRANT SELECT ON `micro_lending_dev`.`quarterlyactivation` TO `quarterly_extract`@`localhost` | GRANT SELECT ON `micro_lending_dev`.`quarterlychange` TO `quarterly_extract`@`localhost` | GRANT SELECT ON `micro_lending_dev`.`quarterlyrepayment` TO `quarterly_extract`@`localhost`
+  SELECT * FROM micro_lending_dev.`User` -> denied (1142)
+  DELETE FROM micro_lending_dev.QuarterlyChange WHERE 1=0 -> denied (1142)
+quarterly_publish | GRANT USAGE ON *.* TO `quarterly_publish`@`localhost` | GRANT SELECT, UPDATE (`batch_id`, `source_cutoff`) ON `micro_lending_reporting`.`quarterlypublication` TO `quarterly_publish`@`localhost` | GRANT SELECT, INSERT, DELETE ON `micro_lending_reporting`.`quarterlytotals` TO `quarterly_publish`@`localhost`
+  SELECT * FROM micro_lending_dev.Repayment -> denied (1142)
+  DROP TABLE micro_lending_reporting.QuarterlyTotals -> denied (1142)
+quarterly_denied | GRANT USAGE ON *.* TO `quarterly_denied`@`localhost`
+  SELECT quarter,activated_count,funded_principal_cents,repaid_principal_cents,batch_id,source_cutoff FROM micro_lending_reporting.PublishedQuarterly ORDER BY quarter -> denied (1142)
+Verified publication batch=3490763d-4e1d-4cc4-befa-5740e8587500 source_cutoff=2026-12-01T22:01:48.566902Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 2345
+2026-Q4 0 0 0
+2026-12-01T22:01:48.509713+00:00 batch=3490763d-4e1d-4cc4-befa-5740e8587500 cutoff=2026-12-01 22:01:48.566902 journal=[] repaid_cents=[('2026-Q1', 0), ('2026-Q2', 2345), ('2026-Q4', 0)]
+Auditor summary=0.00 detail=()
+Procedure receipt {"amount": "102.04", "loanID": "401", "loanState": "Repaid", "allocations": [{"amount": "18.38", "installmentNumber": 1}, {"amount": "41.83", "installmentNumber": 2}, {"amount": "41.83", "installmentNumber": 3}], "operationID": "4", "repaymentNumber": 2, "outstandingAfter": "0.00"}
+Verified publication batch=1dddea48-8a08-4be7-af94-9fac791b8eb8 source_cutoff=2026-12-01T22:01:48.713389Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 2345
+2026-Q4 0 0 10204
+2026-12-01T22:01:48.656007+00:00 batch=1dddea48-8a08-4be7-af94-9fac791b8eb8 cutoff=2026-12-01 22:01:48.713389 journal=[1] repaid_cents=[('2026-Q1', 0), ('2026-Q2', 2345), ('2026-Q4', 10204)]
+loan 401 Active -> Repaid at 2026-12-01 22:01:48.652492; allocations=((1, Decimal('18.38')), (2, Decimal('41.83')), (3, Decimal('41.83'))); events=(('LoanCompleted',), ('RepaymentPosted',))
+Auditor summary=102.04 detail=((401, 2, datetime.datetime(2026, 12, 1, 22, 1, 48, 652492), Decimal('102.04')),)
+history=(('Active', datetime.datetime(2026, 12, 1, 22, 1, 48, 655176), 'BASELINE', 'root@localhost'), ('Repaid', None, 'UPDATE', 'repay_gateway@localhost')); action correlation IDs=(('CE600B80EDD211F1BDDE3658186EE222',), ('CE600B80EDD211F1BDDE3658186EE222',), ('CE600B80EDD211F1BDDE3658186EE222',), ('CE600B80EDD211F1BDDE3658186EE222',), ('CE600B80EDD211F1BDDE3658186EE222',), ('CE600B80EDD211F1BDDE3658186EE222',), ('CE600B80EDD211F1BDDE3658186EE222',))
+Verified publication batch=1dddea48-8a08-4be7-af94-9fac791b8eb8 source_cutoff=2026-12-01T22:01:48.713389Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 2345
+2026-Q4 0 0 10204
+2026-12-01T22:01:48.756079+00:00 batch=1dddea48-8a08-4be7-af94-9fac791b8eb8 cutoff=2026-12-01 22:01:48.713389 journal=[1] repaid_cents=[('2026-Q1', 0), ('2026-Q2', 2345), ('2026-Q4', 10204)]
+history=(('Active', datetime.datetime(2026, 12, 1, 22, 1, 48, 655176), 'BASELINE', 'root@localhost'), ('Repaid', None, 'UPDATE', 'repay_gateway@localhost')); action correlation IDs=(('CE600B80EDD211F1BDDE3658186EE222',), ('CE600B80EDD211F1BDDE3658186EE222',), ('CE600B80EDD211F1BDDE3658186EE222',), ('CE600B80EDD211F1BDDE3658186EE222',), ('CE600B80EDD211F1BDDE3658186EE222',), ('CE600B80EDD211F1BDDE3658186EE222',), ('CE600B80EDD211F1BDDE3658186EE222',))
+PASS identical receipt, unchanged completion, ODS/DuckDB keys, journal, report batch and cents
+PASS integrated settlement, history, dashboard and three-store replay
+
+=== quarterupgrade ===
+Verified publication batch=f60148d1-2784-498b-9cc3-f52466dd05ae source_cutoff=2026-12-01T22:01:51.992520Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 2345
+2026-Q4 0 0 0
+2026-12-01T22:01:51.936056+00:00 batch=f60148d1-2784-498b-9cc3-f52466dd05ae cutoff=2026-12-01 22:01:51.992520 journal=[1, 2] repaid_cents=[('2026-Q1', 0), ('2026-Q2', 2345), ('2026-Q4', 0)]
+Applying database/migrations/040_dashboard_routines.sql to micro_lending_dev
+Applying database/02_programmability/012_daily_ods_metrics.sql to micro_lending_dev
+Applying database/02_programmability/035_repayments.sql to micro_lending_dev
+Applying database/02_programmability/050_temporal_capture.sql to micro_lending_dev
+Applying database/02_programmability/051_temporal_attributes.sql to micro_lending_dev
+Applying database/02_programmability/052_temporal_reads.sql to micro_lending_dev
+Applying database/migrations/050_temporal_baseline.sql to micro_lending_dev
+Applying database/05_validation/010_object_validation.sql to micro_lending_dev
+table_count	column_count	foreign_key_count	check_count	procedure_count	function_count	view_count	trigger_count
+33	287	34	67	48	4	8	53
+TABLE_NAME	ENGINE
+AuditChange	InnoDB
+AuditEvent	InnoDB
+BorrowerProfile	InnoDB
+BorrowerProfileHistory	InnoDB
+DashboardFinancialDay	InnoDB
+DashboardSubmissionDay	InnoDB
+FundingCommitment	InnoDB
+FundingCommitmentHistory	InnoDB
+Installment	InnoDB
+InstallmentHistory	InnoDB
+Loan	InnoDB
+LoanHistory	InnoDB
+LoanRequest	InnoDB
+LoanRequestHistory	InnoDB
+OperationReceipt	InnoDB
+OversightNote	InnoDB
+Permission	InnoDB
+QuarterlyChange	InnoDB
+Repayment	InnoDB
+RepaymentAllocation	InnoDB
+RepaymentAllocationHistory	InnoDB
+RepaymentHistory	InnoDB
+RequestEvaluation	InnoDB
+RequestEvaluationHistory	InnoDB
+RequestWorkflowAction	InnoDB
+RequestWorkflowState	InnoDB
+RequestWorkflowTransition	InnoDB
+Role	InnoDB
+RolePermission	InnoDB
+TemporalCoverage	InnoDB
+TemporalReaderBinding	InnoDB
+User	InnoDB
+UserRole	InnoDB
+TABLE_NAME	COLUMN_NAME	COLLATION_NAME
+Role	RoleCode	utf8mb4_0900_bin
+User	AccountStatus	utf8mb4_0900_bin
+User	LoginName	utf8mb4_0900_ai_ci
+UserRole	RoleCode	utf8mb4_0900_bin
+Upgrade complete. Apply the documented runtime grants before restarting callers.
+Verified publication batch=f60148d1-2784-498b-9cc3-f52466dd05ae source_cutoff=2026-12-01T22:01:51.992520Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 2345
+2026-Q4 0 0 0
+2026-12-01T22:01:52.201853+00:00 batch=f60148d1-2784-498b-9cc3-f52466dd05ae cutoff=2026-12-01 22:01:51.992520 journal=[1, 2] repaid_cents=[('2026-Q1', 0), ('2026-Q2', 2345), ('2026-Q4', 0)]
+PASS existing warehouse and reporting publication survived ODS cutover and replay
+PASS populated upgrade from 8fb8b54e7c7ae80ee922c5e77c63d0cc2a3b3f0b journal=True; verified 22 prior tables, eight baseline key sets, second invocation refused before DDL
+quarterly_admin | GRANT USAGE ON *.* TO `quarterly_admin`@`localhost` | GRANT SELECT ON `micro_lending_reporting`.`publishedquarterly` TO `quarterly_admin`@`localhost`
+  SELECT * FROM micro_lending_dev.Repayment -> denied (1142)
+  SELECT * FROM micro_lending_reporting.QuarterlyTotals -> denied (1142)
+  DELETE FROM micro_lending_reporting.QuarterlyTotals WHERE 1=0 -> denied (1142)
+quarterly_auditor | GRANT USAGE ON *.* TO `quarterly_auditor`@`localhost` | GRANT SELECT ON `micro_lending_reporting`.`publishedquarterly` TO `quarterly_auditor`@`localhost`
+  SELECT * FROM micro_lending_dev.Repayment -> denied (1142)
+  SELECT * FROM micro_lending_reporting.QuarterlyTotals -> denied (1142)
+  DELETE FROM micro_lending_reporting.QuarterlyTotals WHERE 1=0 -> denied (1142)
+quarterly_extract | GRANT USAGE ON *.* TO `quarterly_extract`@`localhost` | GRANT SELECT ON `micro_lending_dev`.`quarterlyactivation` TO `quarterly_extract`@`localhost` | GRANT SELECT ON `micro_lending_dev`.`quarterlychange` TO `quarterly_extract`@`localhost` | GRANT SELECT ON `micro_lending_dev`.`quarterlyrepayment` TO `quarterly_extract`@`localhost`
+  SELECT * FROM micro_lending_dev.`User` -> denied (1142)
+  DELETE FROM micro_lending_dev.QuarterlyChange WHERE 1=0 -> denied (1142)
+quarterly_publish | GRANT USAGE ON *.* TO `quarterly_publish`@`localhost` | GRANT SELECT, UPDATE (`batch_id`, `source_cutoff`) ON `micro_lending_reporting`.`quarterlypublication` TO `quarterly_publish`@`localhost` | GRANT SELECT, INSERT, DELETE ON `micro_lending_reporting`.`quarterlytotals` TO `quarterly_publish`@`localhost`
+  SELECT * FROM micro_lending_dev.Repayment -> denied (1142)
+  DROP TABLE micro_lending_reporting.QuarterlyTotals -> denied (1142)
+quarterly_denied | GRANT USAGE ON *.* TO `quarterly_denied`@`localhost`
+  SELECT quarter,activated_count,funded_principal_cents,repaid_principal_cents,batch_id,source_cutoff FROM micro_lending_reporting.PublishedQuarterly ORDER BY quarter -> denied (1142)
+Verified publication batch=f60148d1-2784-498b-9cc3-f52466dd05ae source_cutoff=2026-12-01T22:01:51.992520Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 2345
+2026-Q4 0 0 0
+2026-12-01T22:01:52.311010+00:00 batch=f60148d1-2784-498b-9cc3-f52466dd05ae cutoff=2026-12-01 22:01:51.992520 journal=[1, 2] repaid_cents=[('2026-Q1', 0), ('2026-Q2', 2345), ('2026-Q4', 0)]
+Auditor summary=0.00 detail=()
+Procedure receipt {"amount": "102.04", "loanID": "401", "loanState": "Repaid", "allocations": [{"amount": "18.38", "installmentNumber": 1}, {"amount": "41.83", "installmentNumber": 2}, {"amount": "41.83", "installmentNumber": 3}], "operationID": "4", "repaymentNumber": 2, "outstandingAfter": "0.00"}
+Verified publication batch=d2d63d3a-1774-4057-a1cb-a6d928e70ce0 source_cutoff=2026-12-01T22:01:52.459581Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 2345
+2026-Q4 0 0 10204
+2026-12-01T22:01:52.402693+00:00 batch=d2d63d3a-1774-4057-a1cb-a6d928e70ce0 cutoff=2026-12-01 22:01:52.459581 journal=[1, 2, 3] repaid_cents=[('2026-Q1', 0), ('2026-Q2', 2345), ('2026-Q4', 10204)]
+loan 401 Active -> Repaid at 2026-12-01 22:01:52.399273; allocations=((1, Decimal('18.38')), (2, Decimal('41.83')), (3, Decimal('41.83'))); events=(('LoanCompleted',), ('RepaymentPosted',))
+Auditor summary=102.04 detail=((401, 2, datetime.datetime(2026, 12, 1, 22, 1, 52, 399273), Decimal('102.04')),)
+history=(('Active', datetime.datetime(2026, 12, 1, 22, 1, 52, 401842), 'BASELINE', 'root@localhost'), ('Repaid', None, 'UPDATE', 'repay_gateway@localhost')); action correlation IDs=(('D09BD118EDD211F18290F3117C3AACB2',), ('D09BD118EDD211F18290F3117C3AACB2',), ('D09BD118EDD211F18290F3117C3AACB2',), ('D09BD118EDD211F18290F3117C3AACB2',), ('D09BD118EDD211F18290F3117C3AACB2',), ('D09BD118EDD211F18290F3117C3AACB2',), ('D09BD118EDD211F18290F3117C3AACB2',))
+Verified publication batch=d2d63d3a-1774-4057-a1cb-a6d928e70ce0 source_cutoff=2026-12-01T22:01:52.459581Z
+quarter activated_count funded_principal_cents repaid_principal_cents
+2026-Q1 1 12549 0
+2026-Q2 0 0 2345
+2026-Q4 0 0 10204
+2026-12-01T22:01:52.555499+00:00 batch=d2d63d3a-1774-4057-a1cb-a6d928e70ce0 cutoff=2026-12-01 22:01:52.459581 journal=[1, 2, 3] repaid_cents=[('2026-Q1', 0), ('2026-Q2', 2345), ('2026-Q4', 10204)]
+history=(('Active', datetime.datetime(2026, 12, 1, 22, 1, 52, 401842), 'BASELINE', 'root@localhost'), ('Repaid', None, 'UPDATE', 'repay_gateway@localhost')); action correlation IDs=(('D09BD118EDD211F18290F3117C3AACB2',), ('D09BD118EDD211F18290F3117C3AACB2',), ('D09BD118EDD211F18290F3117C3AACB2',), ('D09BD118EDD211F18290F3117C3AACB2',), ('D09BD118EDD211F18290F3117C3AACB2',), ('D09BD118EDD211F18290F3117C3AACB2',), ('D09BD118EDD211F18290F3117C3AACB2',))
+PASS identical receipt, unchanged completion, ODS/DuckDB keys, journal, report batch and cents
+PASS integrated settlement, history, dashboard and three-store replay
+
+=== release-matrix ===
+Scratch committed base 8fb8b54e7c7ae80ee922c5e77c63d0cc2a3b3f0b
+Scratch overlay paths: build/evaluate_release.sh build/release_build.py build/release_registry.sql database/02_programmability/013_quarterly_source.sql database/quarterly_reporting.sql database/quarterly_grants.sql reporting/load_quarterly.py reporting/requirements.txt database/manifest.txt (quarterly entry)
+Scratch evaluator tag scratch-release 609e8d80fd84e82b56fdf1a0f550bcd571535a0c
+PASS missing-tag: 2026-12-01T22:01:55Z bootstrap FAILED Exact tag does-not-exist is missing. Fetch refs/tags/does-not-exist from your reviewed remote.
+PASS branch-is-not-a-tag: 2026-12-01T22:01:55Z bootstrap FAILED Exact tag branch-only is missing. Fetch refs/tags/branch-only from your reviewed remote.
+PASS commit-is-not-a-tag: 2026-12-01T22:01:55Z bootstrap FAILED Exact tag 609e8d80fd84e82b56fdf1a0f550bcd571535a0c is missing. Fetch refs/tags/609e8d80fd84e82b56fdf1a0f550bcd571535a0c from your reviewed remote.
+PASS expected-sha-mismatch: 2026-12-01T22:01:55Z bootstrap FAILED Expected commit does not match resolved commit 609e8d80fd84e82b56fdf1a0f550bcd571535a0c for scratch-release.
+PASS missing-tagged-file: 2026-12-01T22:01:55.880925+00:00 FAIL database/manifest.txt: Missing regular tagged file database/quarterly_grants.sql. Check the release and manifest.
+PASS invalid-manifest-order: 2026-12-01T22:01:56.115072+00:00 FAIL database/manifest.txt: Manifest must begin with the canonical database creation and schema, without duplicate files.
+PASS missing-config: 2026-12-01T22:01:56.350181+00:00 FAIL preflight/tools-and-config: Set an absolute MYSQL_UNIX_SOCKET and a private MYSQL_LOGIN_PATH.
+PASS missing-python: 2026-12-01T22:01:56Z bootstrap FAILED Missing Python. Set PYTHON_BIN to the prepared Python 3.12 interpreter.
+PASS missing-client: 2026-12-01T22:01:56.639729+00:00 FAIL preflight/tools-and-config: Missing mysql client. Set MYSQL_BIN to the MySQL 8 client executable.
+PASS connection-failure: 2026-12-01T22:01:56.886084+00:00 FAIL preflight/mysql-and-empty-targets: MySQL ERROR 2002 (HY000). Check that the dedicated socket is accepting MySQL connections.
+PASS occupied-micro_lending_midterm_demo: 2026-12-01T22:01:57.175672+00:00 FAIL preflight/mysql-and-empty-targets: Existing target schema detected (ODS, reporting, or build_admin). Use a fresh server.
+PASS occupied-micro_lending_reporting: 2026-12-01T22:01:57.505143+00:00 FAIL preflight/mysql-and-empty-targets: Existing target schema detected (ODS, reporting, or build_admin). Use a fresh server.
+PASS occupied-build_admin: 2026-12-01T22:01:57.825148+00:00 FAIL preflight/mysql-and-empty-targets: Existing target schema detected (ODS, reporting, or build_admin). Use a fresh server.
+PASS occupied-service-account: 2026-12-01T22:01:58.158176+00:00 FAIL preflight/mysql-and-empty-targets: Existing release service account detected. Use a fresh server.
+PASS occupied warehouse output preserved
+PASS exact annotated scratch tag, dirty overlays ignored, scoped grants, three store stamps and complete SQL step log
+Version evidence: {"PyMySQL": "1.1.2", "duckdb": "1.4.3", "mysql_client": "8.0.46", "mysql_server": "8.0.46", "python": "3.12.11", "warehouse_engine": "v1.4.3"}
+Validation evidence: {"fixture_rows": {"AuditChange": 208, "AuditEvent": 61, "BorrowerProfile": 3, "FundingCommitment": 5, "Installment": 6, "Loan": 2, "LoanRequest": 6, "OperationReceipt": 9, "OversightNote": 2, "Repayment": 4, "RepaymentAllocation": 5, "RequestEvaluation": 13, "Role": 4, "User": 7, "UserRole": 8}, "ods_census": {"checks": 58, "columns": 141, "foreign_keys": 33, "functions": 2, "procedures": 33, "tables": 22, "triggers": 11, "views": 6}, "publication": {"batch_id": "e8afafcb-81cf-4822-9c19-d4f683b1f5b0", "quarters": [["2026-Q1", 0, 0, 0], ["2026-Q2", 0, 0, 0], ["2026-Q3", 2, 150000, 30000], ["2026-Q4", 0, 0, 45000]], "source_cutoff_utc": "2026-12-01T22:01:59.150659Z", "verified_readers": ["quarterly_admin", "quarterly_auditor"], "warehouse_facts": [2, 4]}, "repayment_lookup": {"access_type": "const", "key": "PRIMARY"}}
+PASS repeat-on-built-server: 2026-12-01T22:01:59.550781+00:00 FAIL preflight/mysql-and-empty-targets: Existing target schema detected (ODS, reporting, or build_admin). Use a fresh server.
+PASS inline fixture marker: seven users existed before the following install step
+PASS ddl-failure: 2026-12-01T22:02:01.145643+00:00 FAIL database/02_programmability/010_views.sql: MySQL ERROR 1064 (42000), line 15. Check the SQL syntax in the tagged script at the reported line.
+PASS validation-failure: 2026-12-01T22:02:02.068544+00:00 FAIL database/05_validation/010_object_validation.sql: Tagged SQL validation reported a failure. Inspect the tagged validation script.
+PASS analytic-drift: 2026-12-01T22:02:03.149394+00:00 FAIL validate/warehouse-and-report-readers: Warehouse totals differ from the hand-calculated historical fixture.
+PASS ODS migration scratch-ods-v1 189ed0f95dbf34f34d392f87e8ee2d9c33192bf4 -> scratch-ods-v2 b00bbe1547e28e2b39ef41dcede146b47cfd2b35
+Preserved ordered business and audit snapshots. Fixture counts: {"AuditChange": 208, "AuditEvent": 61, "BorrowerProfile": 3, "FundingCommitment": 5, "Installment": 6, "Loan": 2, "LoanRequest": 6, "OperationReceipt": 9, "OversightNote": 2, "Repayment": 4, "RepaymentAllocation": 5, "RequestEvaluation": 13, "User": 7, "UserRole": 8}
+ODS version evidence: {"create_request_definition_sha256": ["65fb4747eb0f033ca453977e694919900ea7be72e6936910c5be053f33ee65d5", "920888050fc4554b38c328cad526e468978c9e8ee03c74bdc9694b16f40d2571"], "migration_sql_sha256": "b3eb6ae73f9218ed76a581db74e2972f013233ede68ba2a9a55ed5d77a6d1c0e", "workflow_tables": [0, 3]}
+PASS partial migration 3d4533dc11e6f41a9c702c4e8f18c37b9f2e7b40: 1064 after one committed CHECK drop; original records preserved; backup restored into a fresh schema and approved migration reapplied
+ALL RELEASE CHECKS PASSED

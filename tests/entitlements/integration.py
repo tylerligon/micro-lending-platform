@@ -176,9 +176,9 @@ def main():
                 check_daily_ods_metrics(sql, db, commands, screen)
             for db in ['micro_lending_midterm_test','micro_lending_workflow_test']:
                 sql(f'CREATE DATABASE {db} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;')
-                for path in paths:sql((ROOT/path).read_text(),db)
                 if db=='micro_lending_midterm_test':
-                    sql((ROOT/'database/04_seed/020_midterm_sample_data.sql').read_text(),db)
+                    with patch.dict(os.environ, {'MYSQL_BIN': str(setup_wrapper)}):
+                        subprocess.run(['bash','build/build_database.sh','--sample',db],cwd=ROOT,check=True)
                     result=sql((ROOT/'tests/sql/midterm_demo.sql').read_text(),db)
                     assert result.stdout.splitlines()[-2:] == ['PassedMidtermChecks', '45']
                     sql((ROOT/'tests/sql/entitlements.sql').read_text(),db)
@@ -186,13 +186,20 @@ def main():
                     print(sql((ROOT/'database/05_validation/010_object_validation.sql').read_text(),db).stdout,flush=True)
                     print('PASS 45 midterm checks, entitlement SQL and table-driven workflow regressions',flush=True)
                 else:
+                    for path in paths:sql((ROOT/path).read_text(),db)
                     result=sql((ROOT/'tests/sql/early_workflows.sql').read_text(),db)
                     assert '\npassed_checks\n87\n' in '\n' + result.stdout, 'Expected 87 early-workflow checks'
                     print('PASS 87 early-workflow checks',flush=True)
             # Upgrade from committed 1deed92, retaining existing business/audit records.
             upgrade='upgrade_test';sql('CREATE DATABASE '+upgrade+' CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;')
-            for path in [p for p in paths if not any(x in p for x in ('024_', '025_', '026_', '015_permissions', '016_request', '012_daily_ods_metrics'))]:
-                old=subprocess.run(['git','show','1deed928192f0f203e4f780e1b1a87daa957951a:'+path],cwd=ROOT,text=True,capture_output=True,check=True).stdout
+            revision = '1deed928192f0f203e4f780e1b1a87daa957951a'
+            historical_manifest = subprocess.check_output(
+                ['git', 'show', revision + ':database/manifest.txt'], cwd=ROOT, text=True
+            )
+            for path in historical_manifest.splitlines():
+                if not path.startswith('database/') or '00_create_database' in path or '/05_validation/' in path:
+                    continue
+                old = subprocess.check_output(['git', 'show', revision + ':' + path], cwd=ROOT, text=True)
                 sql(old,upgrade)
             sql("INSERT INTO `User`(UserID,LoginName,DisplayName,PublicAlias,PrivateEmailCipher,PasswordHash) VALUES(1,'preserve','Preserve','preserve',X'01','test'); INSERT INTO UserRole(UserID,RoleCode) VALUES(1,'Borrower'); INSERT INTO BorrowerProfile(UserID,MonthlyIncomeCipher,ExternalObligationsCipher) VALUES(1,X'01',X'01'); CALL sp_create_loan_request(1,'Preserved Draft','300',3);",upgrade)
             snapshot='SELECT * FROM `User`; SELECT * FROM LoanRequest; SELECT * FROM UserRole; SELECT * FROM AuditEvent; SELECT * FROM AuditChange;'

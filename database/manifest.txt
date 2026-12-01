@@ -14,11 +14,17 @@ database/02_programmability/030_procedures.sql
 database/02_programmability/031_draft_cancellation.sql
 database/02_programmability/040_triggers.sql
 database/02_programmability/041_request_delete_guard.sql
+database/02_programmability/012_dashboard_submission_storage.sql
 database/02_programmability/012_daily_ods_metrics.sql
+database/02_programmability/013_quarterly_source.sql
 database/04_seed/010_reference_data.sql
 database/04_seed/015_permissions.sql
 database/04_seed/016_request_workflow.sql
-database/05_validation/010_object_validation.sql
-
-# Optional fictional midterm seed: dedicated demo/test DB ONLY, never automatic on dev.
+# Optional historical seed on dedicated demo/test DBs. Import before temporal cutover.
 # database/04_seed/020_midterm_sample_data.sql
+database/02_programmability/035_repayments.sql
+database/02_programmability/050_temporal_capture.sql
+database/02_programmability/051_temporal_attributes.sql
+database/02_programmability/052_temporal_reads.sql
+database/migrations/050_temporal_baseline.sql
+database/05_validation/010_object_validation.sql

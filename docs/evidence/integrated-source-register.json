@@ -1,0 +1,209 @@
+{
+  "tag": "scratch-integrated-wave",
+  "tag_object": "3f7ee1bede6430da40c978b866ae5fb61e9f0911",
+  "commit": "c2b3ca20c0a4e65f808bc8181fb387132834a413",
+  "tree": "98c24ec87f06b4ca373e8f08dbd2f45a69a4908a",
+  "launcher_head": "c2b3ca20c0a4e65f808bc8181fb387132834a413",
+  "manifest": [
+    "database/00_create_database.sql",
+    "database/schema.sql",
+    "database/02_programmability/010_views.sql",
+    "database/02_programmability/011_midterm_reports.sql",
+    "database/02_programmability/020_functions.sql",
+    "database/02_programmability/024_entitlement_tables.sql",
+    "database/02_programmability/025_entitlements.sql",
+    "database/02_programmability/026_request_workflow.sql",
+    "database/02_programmability/030_procedures.sql",
+    "database/02_programmability/031_draft_cancellation.sql",
+    "database/02_programmability/040_triggers.sql",
+    "database/02_programmability/041_request_delete_guard.sql",
+    "database/02_programmability/012_dashboard_submission_storage.sql",
+    "database/02_programmability/012_daily_ods_metrics.sql",
+    "database/02_programmability/013_quarterly_source.sql",
+    "database/04_seed/010_reference_data.sql",
+    "database/04_seed/015_permissions.sql",
+    "database/04_seed/016_request_workflow.sql",
+    "database/02_programmability/035_repayments.sql",
+    "database/02_programmability/050_temporal_capture.sql",
+    "database/02_programmability/051_temporal_attributes.sql",
+    "database/02_programmability/052_temporal_reads.sql",
+    "database/migrations/050_temporal_baseline.sql",
+    "database/05_validation/010_object_validation.sql"
+  ],
+  "ods_install": [
+    "database/00_create_database.sql",
+    "database/schema.sql",
+    "database/02_programmability/010_views.sql",
+    "database/02_programmability/011_midterm_reports.sql",
+    "database/02_programmability/020_functions.sql",
+    "database/02_programmability/024_entitlement_tables.sql",
+    "database/02_programmability/025_entitlements.sql",
+    "database/02_programmability/026_request_workflow.sql",
+    "database/02_programmability/030_procedures.sql",
+    "database/02_programmability/031_draft_cancellation.sql",
+    "database/02_programmability/040_triggers.sql",
+    "database/02_programmability/041_request_delete_guard.sql",
+    "database/02_programmability/012_dashboard_submission_storage.sql",
+    "database/02_programmability/012_daily_ods_metrics.sql",
+    "database/02_programmability/013_quarterly_source.sql",
+    "database/04_seed/010_reference_data.sql",
+    "database/04_seed/015_permissions.sql",
+    "database/04_seed/016_request_workflow.sql",
+    "database/04_seed/020_midterm_sample_data.sql",
+    "database/02_programmability/035_repayments.sql",
+    "database/02_programmability/050_temporal_capture.sql",
+    "database/02_programmability/051_temporal_attributes.sql",
+    "database/02_programmability/052_temporal_reads.sql",
+    "database/migrations/050_temporal_baseline.sql"
+  ],
+  "files": {
+    "database/manifest.txt": {
+      "git_blob": "870bd21c0e3ef7d9201fdaaa25232f85363aebe2",
+      "sha256": "37bb5c48dbe0c5280910956d9e3ab651c3bc922fb8c2135a950da385d7235ae3"
+    },
+    "database/00_create_database.sql": {
+      "git_blob": "f589a14f9e81729888c250220967a91cc62eced0",
+      "sha256": "777c6f7e91fd9d9fe59002962e10aa276f92ec0045b4adc5e1c83f7f1424ce31"
+    },
+    "database/schema.sql": {
+      "git_blob": "79ac46a554d773f928b56fcd6e55a1deaaca1a70",
+      "sha256": "6d477599a983057874769f93f38baa9c0701e618515a9f4d88978caf33208e2d"
+    },
+    "database/02_programmability/010_views.sql": {
+      "git_blob": "7562ac41067088a3df012aadb84c0df4b117dd82",
+      "sha256": "36617d40d5a9d67985bd3274b87ed6f80c9ce0358bf3fa89c7d6f10c84d9a4cd"
+    },
+    "database/02_programmability/011_midterm_reports.sql": {
+      "git_blob": "1e4a34ed270040631bfc18800252be8fbd5c8a86",
+      "sha256": "035db14ddfec20414f5ebbe29bea12a7d1458049987ca37527d0f945ad3f15f1"
+    },
+    "database/02_programmability/020_functions.sql": {
+      "git_blob": "a6d07acfa9be165824e68d364b7780dd4e18c682",
+      "sha256": "d81ab68f562cf50c02863ddc469a19017570a31e34c9f8ec48997284bacf2884"
+    },
+    "database/02_programmability/024_entitlement_tables.sql": {
+      "git_blob": "328c6db04f32262f953e7a0c39ec5e6721fe4b33",
+      "sha256": "2321cc14ee30ada44c6547b306dcaa3145abd1eafacbc3cc34907297869a3baf"
+    },
+    "database/02_programmability/025_entitlements.sql": {
+      "git_blob": "cca446566770f439ed4ea37c47941f3517c6eb8c",
+      "sha256": "c19fc231ebf617353b8ec1b6db80a88e6fa9d8c22d056c93218646c58adebff2"
+    },
+    "database/02_programmability/026_request_workflow.sql": {
+      "git_blob": "1adff8285d0df6927f4ce57cbbf808b203a1d578",
+      "sha256": "a141b2dcc74705f22a35ea684fc971e228152c5e0e86911a3ca2dace4b365515"
+    },
+    "database/02_programmability/030_procedures.sql": {
+      "git_blob": "4e7574bc10ab15183a2d7bcf77cdf448e2fbadad",
+      "sha256": "260192310c27e056e70d312df298a7f94ff0148579a12c934901f2f20cacf17c"
+    },
+    "database/02_programmability/031_draft_cancellation.sql": {
+      "git_blob": "9f134d776db585d84c7fabe750844d8d9e19c343",
+      "sha256": "31a901e33b344b3fb771c12b83e6ba429f5a8a5f0f15969d8d57c948da63cc27"
+    },
+    "database/02_programmability/040_triggers.sql": {
+      "git_blob": "7913ece399d178c7f76290f4727e907278059ca6",
+      "sha256": "4e29db41bbf55f2ecf536c9c652f51bee00ec46aa7161f2fd656d06bdf2a8288"
+    },
+    "database/02_programmability/041_request_delete_guard.sql": {
+      "git_blob": "16dd2216b694ee6c6c13cff0fff4e8fdea4102eb",
+      "sha256": "ec5a3b6c34497e9956c1829e25551b8bcff75cf23c908ae9cb42ee6109241187"
+    },
+    "database/02_programmability/012_dashboard_submission_storage.sql": {
+      "git_blob": "024240c21ec1591f9070a4502748235dd0a55dbf",
+      "sha256": "7adc0bd7e59c19a88a196a96b3bcb10a46bd2afcfc212d81ed5267be657b7131"
+    },
+    "database/02_programmability/012_daily_ods_metrics.sql": {
+      "git_blob": "b8f95f71da94fdc579210b12c3d02ea14141ade5",
+      "sha256": "81b43627a8035a9d11f60b60d0324d625e6a53da1b18980cae40d53ee3c48d6d"
+    },
+    "database/02_programmability/013_quarterly_source.sql": {
+      "git_blob": "94c10a2f4837ef978eb7ee164ed0920b8ff2b77e",
+      "sha256": "7ecb3f6beac9f97a5f5538545f324b27b268d0f31236362a131effb0f2792163"
+    },
+    "database/04_seed/010_reference_data.sql": {
+      "git_blob": "2e0970bdd720ad8d8d2906869c8bf9616913130a",
+      "sha256": "55190df8c350c73eb81d82f09e4f9c994290a85cb60b03dc34eed6737dd888b9"
+    },
+    "database/04_seed/015_permissions.sql": {
+      "git_blob": "f41b1fc74c7b8cf9a2e7318c90c458a6cafd842d",
+      "sha256": "cd35ee6fa4aa21f9696213989e0e0826a2b37a89db7c47b07334f46f8e683591"
+    },
+    "database/04_seed/016_request_workflow.sql": {
+      "git_blob": "8f9f79ea834b95e5a86f4e174532e3eea735b008",
+      "sha256": "33b2b284234ac84bb327bd673b6cba7c44c547e311c83ff62d95e69abcb65aca"
+    },
+    "database/02_programmability/035_repayments.sql": {
+      "git_blob": "ab7879915fce6293b77dcca172760e9f307ef33e",
+      "sha256": "3b49514a21e38f6eb7b087dd3a7b5422b36cb6aad7a3662dbfc61b3f3aea2fb7"
+    },
+    "database/02_programmability/050_temporal_capture.sql": {
+      "git_blob": "1ee373fd1334b7ad21b55cf9b6e7b3342f10c80e",
+      "sha256": "107b314a1b811ef9dc8c216be90f3810fe484f9bc6d607803853276363024c9a"
+    },
+    "database/02_programmability/051_temporal_attributes.sql": {
+      "git_blob": "25e2a1be0397747522e6191aa6dc282d3e33cfa2",
+      "sha256": "dd81f8d140cd482cca2db98d0fbcb580760775a277b619370515ba535cb8e167"
+    },
+    "database/02_programmability/052_temporal_reads.sql": {
+      "git_blob": "522a743d507dfccc9526bc4c83a1d667e205cafe",
+      "sha256": "6a827f8c57c75c1d595f7d64037a1c26d619caa3052d9060d8c735b6a22fe9fe"
+    },
+    "database/migrations/050_temporal_baseline.sql": {
+      "git_blob": "c2a99a1c6f924b3f67a865cce21799d246574233",
+      "sha256": "d68211929225533e826b08eeabf4fb2b991a08295a92ea2d3c70a8c6dcc7fffe"
+    },
+    "database/05_validation/010_object_validation.sql": {
+      "git_blob": "fa8bc224c1ea0644c92b8c42fabd175b01c11b9d",
+      "sha256": "fd6c15391eace13cd4b4a749fedca129837f5b0465974cdd6fc3afdf0d61ee04"
+    },
+    "tests/sql/environment.sql": {
+      "git_blob": "4c5cb1610c27783a166871981b982d53fd99daab",
+      "sha256": "cc9b266dfdab1b0bae2965265c5a09d6433fac8d64de3cab5fa491015036ceaf"
+    },
+    "build/release_registry.sql": {
+      "git_blob": "2bdd99d9d7b83e13fd813fe502fb84c4758c4181",
+      "sha256": "c275ee646d1f103a3c7254b4e54167b990b24d4ce905d721f1c663f13102c9f9"
+    },
+    "database/quarterly_reporting.sql": {
+      "git_blob": "9cfd99d743618db3afe564f6993d691eff2ce954",
+      "sha256": "89406a955b5d166b4003d45f9332491ff2bfabd11b18042b8e892b3c0ba174c5"
+    },
+    "database/04_seed/020_midterm_sample_data.sql": {
+      "git_blob": "661c5ee8811f93dc22a60b0f612931691729a3db",
+      "sha256": "49063327968cbaa55c1d1356b4454c810181dc4bd9fb814b5449336d21f914ff"
+    },
+    "database/entitlements_console_grants.sql": {
+      "git_blob": "ef6b9d308d5b3af9831e4f26c47a13863eef15e1",
+      "sha256": "0fd4b723c60fbd53b2ecd1deefcd26698c6ddf9ea57b9b80b04fd7556d8d05d7"
+    },
+    "database/quarterly_grants.sql": {
+      "git_blob": "ed96927fc07d0b1d98f18cb481cb7bdb80dd49c7",
+      "sha256": "be3a6b8def743880691cf95c22a2eb2312ffe4b8992148799e541435a86b0524"
+    },
+    "reporting/load_quarterly.py": {
+      "git_blob": "809ae1718b484e605050b81f4189699c040d5b7c",
+      "sha256": "145bdbdc8b9454a125f60a649dc809a175ad4498f5106ad7380f450bfae3760b"
+    },
+    "reporting/requirements.txt": {
+      "git_blob": "7e257105ec8963ee33c4a1988101167c39fd7f85",
+      "sha256": "22cb8cb4edf317a260f4145fb6cf510b69ffeb809da73425817ee6c0b831d5ec"
+    },
+    "build/evaluate_release.sh": {
+      "git_blob": "acccd94339d1e4c344f337ac8f839168493f92a6",
+      "sha256": "183a5741925d21bcaae8f41bc8e20a79877b78424984da0cd5a7b6be49c0e53a"
+    },
+    "build/release_build.py": {
+      "git_blob": "bec29b0ae8c3c17f975e9db99d46f3720e6f06c1",
+      "sha256": "ebd19472f2d19e102736270aeca71afff93254e3bbdba8d0734e367a7a7645f7"
+    },
+    "database/repayment_grants.sql": {
+      "git_blob": "17933350031564f5e819320ebefb85b2cff27bef",
+      "sha256": "5429e1f69ea3f2d8de9a47e8974f796b396c75cb92e3dea27653d71d5bb0a50e"
+    },
+    "database/temporal_reader_grants.sql": {
+      "git_blob": "4dbed09e42e104faeb162e627809674e554ad278",
+      "sha256": "0bc47c350948691b810c9f715788dde237ba8d6cba046140ebb711bf0fa696a3"
+    }
+  }
+}
