@@ -1,11 +1,13 @@
--- Private INVOKER routines. The gateway has EXECUTE only on the two public
--- DEFINER entry points below. All callers enter on a fresh connection.
-CREATE TABLE DashboardSubmissionDay (
+-- The gateway has EXECUTE only on the public sp_dashboard_* DEFINER entry
+-- points. Each read entry point expects a fresh connection.
+CREATE TABLE DashboardFinancialDay (
     DayUTC DATE PRIMARY KEY,
-    Revision BIGINT UNSIGNED NOT NULL
+    ActivationRevision BIGINT UNSIGNED NOT NULL,
+    RepaymentRevision BIGINT UNSIGNED NOT NULL
 ) ENGINE = InnoDB;
 
-CREATE INDEX ix_dashboard_submitted ON LoanRequest (SubmittedAt, RequestID);
+CREATE INDEX ix_dashboard_activated ON Loan (ActivatedAt, LoanID);
+CREATE INDEX ix_dashboard_posted ON Repayment (PostedAt, LoanID, RepaymentNumber);
 
 DELIMITER //
 
@@ -39,12 +41,17 @@ CREATE PROCEDURE sp_daily_ods_snapshot(
     IN p_Actor BIGINT UNSIGNED,
     IN p_DayUTC DATE,
     IN p_CutoffUTC DATETIME(6),
-    OUT p_Revision BIGINT UNSIGNED
+    IN p_IncludeComparison BOOLEAN
 )
 SQL SECURITY INVOKER
 BEGIN
     DECLARE v_DayStart DATETIME(6);
     DECLARE v_NextMidnight DATETIME(6);
+    DECLARE v_RequestsSubmitted BIGINT UNSIGNED;
+    DECLARE v_LoansActivated BIGINT UNSIGNED;
+    DECLARE v_FundedPrincipal DECIMAL(65,2);
+    DECLARE v_RepaymentCount BIGINT UNSIGNED;
+    DECLARE v_RepaymentsPosted DECIMAL(65,2);
 
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
@@ -61,11 +68,8 @@ BEGIN
     SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
     START TRANSACTION;
     CALL sp_require_dashboard_scope(p_Actor);
-    -- Plain reads here and below share one InnoDB read view.
-    SELECT COALESCE(MAX(Revision), 0) INTO p_Revision
-    FROM DashboardSubmissionDay WHERE DayUTC = p_DayUTC;
 
-    -- One statement gives all four measures the same committed read view.
+    -- The totals and comparison metadata use the same InnoDB read view.
     -- The business-event cutoff is inclusive. The UTC day end is exclusive.
     WITH submitted AS (
         SELECT COUNT(*) AS RequestsSubmitted
@@ -80,15 +84,28 @@ BEGIN
         WHERE l.ActivatedAt >= v_DayStart AND l.ActivatedAt < v_NextMidnight
             AND l.ActivatedAt <= p_CutoffUTC
     ), posted AS (
-        SELECT COALESCE(SUM(Amount), 0.00) AS RepaymentsPosted
+        SELECT COUNT(*) AS RepaymentCount, COALESCE(SUM(Amount), 0.00) AS RepaymentsPosted
         FROM Repayment
         WHERE PostedAt >= v_DayStart AND PostedAt < v_NextMidnight
             AND PostedAt <= p_CutoffUTC
     )
-    SELECT p_DayUTC AS DayUTC, p_CutoffUTC AS CutoffUTC, submitted.RequestsSubmitted,
-        activated.LoansActivated, activated.FundedPrincipal, posted.RepaymentsPosted
+    SELECT submitted.RequestsSubmitted, activated.LoansActivated, activated.FundedPrincipal,
+        posted.RepaymentCount, posted.RepaymentsPosted
+    INTO v_RequestsSubmitted, v_LoansActivated, v_FundedPrincipal, v_RepaymentCount, v_RepaymentsPosted
     FROM submitted CROSS JOIN activated CROSS JOIN posted;
 
+    SELECT p_DayUTC AS DayUTC, p_CutoffUTC AS CutoffUTC, v_RequestsSubmitted AS RequestsSubmitted,
+        v_LoansActivated AS LoansActivated, v_FundedPrincipal AS FundedPrincipal,
+        v_RepaymentsPosted AS RepaymentsPosted;
+    IF p_IncludeComparison THEN
+        SELECT COALESCE(s.Revision, 0) AS Revision,
+            COALESCE(f.ActivationRevision, 0) AS ActivationRevision,
+            COALESCE(f.RepaymentRevision, 0) AS RepaymentRevision,
+            v_RepaymentCount AS RepaymentCount
+        FROM (SELECT p_DayUTC AS DayUTC) AS chosen
+        LEFT JOIN DashboardSubmissionDay AS s ON s.DayUTC = chosen.DayUTC
+        LEFT JOIN DashboardFinancialDay AS f ON f.DayUTC = chosen.DayUTC;
+    END IF;
     COMMIT;
 END //
 
@@ -98,16 +115,13 @@ CREATE PROCEDURE sp_daily_ods_metrics(
 )
 SQL SECURITY INVOKER
 BEGIN
-    DECLARE v_Revision BIGINT UNSIGNED;
-    CALL sp_daily_ods_snapshot(p_Actor, p_DayUTC, p_CutoffUTC, v_Revision);
+    CALL sp_daily_ods_snapshot(p_Actor, p_DayUTC, p_CutoffUTC, FALSE);
 END //
 
 CREATE PROCEDURE sp_dashboard_summary(IN p_Actor BIGINT UNSIGNED, IN p_DayUTC DATE)
 SQL SECURITY DEFINER
 BEGIN
-    DECLARE v_Revision BIGINT UNSIGNED;
-    CALL sp_daily_ods_snapshot(p_Actor, p_DayUTC, UTC_TIMESTAMP(6), v_Revision);
-    SELECT v_Revision AS Revision;
+    CALL sp_daily_ods_snapshot(p_Actor, p_DayUTC, UTC_TIMESTAMP(6), TRUE);
 END //
 
 CREATE PROCEDURE sp_dashboard_requests(
@@ -140,6 +154,118 @@ BEGIN
     LIMIT p_Size OFFSET p_Offset;
     COMMIT;
 END //
+
+CREATE PROCEDURE sp_dashboard_financial_page(
+    IN p_Actor BIGINT UNSIGNED, IN p_DayUTC DATE, IN p_CutoffUTC DATETIME(6),
+    IN p_Revision BIGINT UNSIGNED, IN p_Offset BIGINT UNSIGNED, IN p_Size INT,
+    IN p_Metric VARBINARY(32)
+)
+SQL SECURITY DEFINER
+BEGIN
+    DECLARE v_Revision BIGINT UNSIGNED;
+    DECLARE v_NextMidnight DATETIME(6);
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
+
+    SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+    START TRANSACTION;
+    CALL sp_require_dashboard_scope(p_Actor);
+    SET v_NextMidnight = p_DayUTC + INTERVAL 1 DAY;
+    IF v_NextMidnight IS NULL OR p_CutoffUTC IS NULL OR p_Offset IS NULL
+        OR p_Size IS NULL OR p_Size NOT BETWEEN 1 AND 20
+        OR p_Metric IS NULL OR p_Metric NOT IN ('loans', 'funded-principal', 'repayments') THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid dashboard page';
+    END IF;
+
+    -- Keep the revision and the ordered page in the same committed read view.
+    SELECT COALESCE(MAX(IF(p_Metric = 'repayments', RepaymentRevision, ActivationRevision)), 0)
+    INTO v_Revision
+    FROM DashboardFinancialDay WHERE DayUTC = p_DayUTC;
+    IF NOT (v_Revision <=> p_Revision) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Dashboard refresh required';
+    END IF;
+
+    IF p_Metric = 'repayments' THEN
+        SELECT LoanID, RepaymentNumber, PostedAt, Amount
+        FROM Repayment
+        WHERE PostedAt >= p_DayUTC AND PostedAt < v_NextMidnight AND PostedAt <= p_CutoffUTC
+        ORDER BY PostedAt, LoanID, RepaymentNumber
+        LIMIT p_Size OFFSET p_Offset;
+    ELSEIF p_Metric = 'funded-principal' THEN
+        SELECT l.LoanID, l.ActivatedAt, q.Principal
+        FROM Loan AS l
+        JOIN LoanRequest AS q ON q.RequestID = l.RequestID
+        WHERE l.ActivatedAt >= p_DayUTC AND l.ActivatedAt < v_NextMidnight AND l.ActivatedAt <= p_CutoffUTC
+        ORDER BY l.ActivatedAt, l.LoanID
+        LIMIT p_Size OFFSET p_Offset;
+    ELSE
+        SELECT LoanID, ActivatedAt
+        FROM Loan
+        WHERE ActivatedAt >= p_DayUTC AND ActivatedAt < v_NextMidnight AND ActivatedAt <= p_CutoffUTC
+        ORDER BY ActivatedAt, LoanID
+        LIMIT p_Size OFFSET p_Offset;
+    END IF;
+    COMMIT;
+END //
+
+CREATE PROCEDURE sp_dashboard_touch_financial_days(
+    IN p_Activation BOOLEAN, IN p_OldAt DATETIME(6), IN p_NewAt DATETIME(6)
+)
+SQL SECURITY INVOKER
+BEGIN
+    -- A same-day correction advances once. A move advances both days.
+    INSERT INTO DashboardFinancialDay (DayUTC, ActivationRevision, RepaymentRevision)
+    SELECT affected.DayUTC, p_Activation, NOT p_Activation
+    FROM (SELECT DATE(p_OldAt) AS DayUTC UNION SELECT DATE(p_NewAt)) AS affected
+    WHERE affected.DayUTC IS NOT NULL
+    ORDER BY affected.DayUTC
+    ON DUPLICATE KEY UPDATE ActivationRevision = ActivationRevision + p_Activation,
+        RepaymentRevision = RepaymentRevision + (NOT p_Activation);
+END //
+
+CREATE TRIGGER trg_dashboard_loan_insert AFTER INSERT ON Loan
+FOR EACH ROW CALL sp_dashboard_touch_financial_days(TRUE, NULL, NEW.ActivatedAt) //
+
+CREATE TRIGGER trg_dashboard_loan_update AFTER UPDATE ON Loan
+FOR EACH ROW
+BEGIN
+    IF NEW.LoanID <> OLD.LoanID OR NEW.RequestID <> OLD.RequestID
+        OR NEW.ActivatedAt <> OLD.ActivatedAt THEN
+        CALL sp_dashboard_touch_financial_days(TRUE, OLD.ActivatedAt, NEW.ActivatedAt);
+    END IF;
+END //
+
+CREATE TRIGGER trg_dashboard_loan_delete AFTER DELETE ON Loan
+FOR EACH ROW CALL sp_dashboard_touch_financial_days(TRUE, OLD.ActivatedAt, NULL) //
+
+CREATE TRIGGER trg_dashboard_principal_update AFTER UPDATE ON LoanRequest
+FOR EACH ROW
+BEGIN
+    DECLARE v_ActivatedAt DATETIME(6);
+    IF NEW.Principal <> OLD.Principal THEN
+        -- The FK locks the request on assignment. Use a current read to
+        -- account for a loan committed after this writer's earlier snapshot.
+        SELECT ActivatedAt INTO v_ActivatedAt
+        FROM Loan WHERE RequestID = NEW.RequestID FOR SHARE;
+        IF v_ActivatedAt IS NOT NULL THEN
+            CALL sp_dashboard_touch_financial_days(TRUE, v_ActivatedAt, NULL);
+        END IF;
+    END IF;
+END //
+
+CREATE TRIGGER trg_dashboard_repayment_insert AFTER INSERT ON Repayment
+FOR EACH ROW CALL sp_dashboard_touch_financial_days(FALSE, NULL, NEW.PostedAt) //
+
+CREATE TRIGGER trg_dashboard_repayment_update AFTER UPDATE ON Repayment
+FOR EACH ROW
+BEGIN
+    IF NEW.LoanID <> OLD.LoanID OR NEW.RepaymentNumber <> OLD.RepaymentNumber
+        OR NEW.PostedAt <> OLD.PostedAt OR NEW.Amount <> OLD.Amount THEN
+        CALL sp_dashboard_touch_financial_days(FALSE, OLD.PostedAt, NEW.PostedAt);
+    END IF;
+END //
+
+CREATE TRIGGER trg_dashboard_repayment_delete AFTER DELETE ON Repayment
+FOR EACH ROW CALL sp_dashboard_touch_financial_days(FALSE, OLD.PostedAt, NULL) //
 
 -- RequestID is immutable and deletes are prohibited by the retention trigger.
 -- Invalidate each affected day when the submission time changes.

@@ -25,3 +25,4 @@ GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_set_request_transition 
 -- Only scoped dashboard reads. Private routines and lending tables stay closed.
 GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_dashboard_summary TO 'console_operator'@'localhost';
 GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_dashboard_requests TO 'console_operator'@'localhost';
+GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_dashboard_financial_page TO 'console_operator'@'localhost';

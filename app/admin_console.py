@@ -21,6 +21,14 @@ from security import Sessions, hash_password, verify_password
 from telemetry import Telemetry
 
 
+DASHBOARD_FINANCIAL_PAGES = {
+    '/dashboard/loans': ('loans', 'ActivationRevision', 'LoansActivated'),
+    '/dashboard/funded-principal': ('funded-principal', 'ActivationRevision', 'LoansActivated'),
+    '/dashboard/repayments': ('repayments', 'RepaymentRevision', 'RepaymentCount'),
+}
+DASHBOARD_POST_PATHS = {'/dashboard/summary', '/dashboard/requests', *DASHBOARD_FINANCIAL_PAGES}
+
+
 def literal(value):
     if value is None: return 'NULL'
     if type(value) in (int, bool): return str(int(value))
@@ -267,28 +275,40 @@ def make_server(port=8765, telemetry=None, sessions=None):
                 day = date.fromisoformat(data['day'])
                 if day.year < 1000 or day == date.max:
                     raise ValueError('Unsupported day')
-                totals, revision = self.db.query(
+                totals, detail = self.db.query(
                     f'CALL sp_dashboard_summary({literal(self.db.actor)},{literal(day)});')
+                detail.update(RequestsSubmitted=totals['RequestsSubmitted'], LoansActivated=totals['LoansActivated'])
                 context = {'id': secrets.token_urlsafe(24), 'day': totals['DayUTC'],
-                           'cutoff': totals['CutoffUTC'], 'revision': int(revision['Revision']),
-                           'count': int(totals['RequestsSubmitted'])}
+                           'cutoff': totals['CutoffUTC'], 'detail': detail}
                 sessions.set_dashboard(token, context)
                 self.reply(200, {'metrics': totals, 'context': context['id']})
                 return
 
             if set(data) != {'context', 'day', 'offset', 'size'}:
-                raise ValueError('Unsupported request page parameters')
+                raise ValueError('Unsupported dashboard page parameters')
             offset, size = data['offset'], data['size']
             if type(offset) is not int or not 0 <= offset <= 2**63-1 or type(size) is not int or not 1 <= size <= 20:
                 raise ValueError('Invalid page bounds')
             context = session.get('dashboard')
             if not context or data['context'] != context['id'] or data['day'] != context['day']:
                 raise ActionError('REFRESH_REQUIRED', 409)
-            args = [self.db.actor, context['day'], context['cutoff'], context['revision'], offset, size]
-            rows = self.db.query('CALL sp_dashboard_requests('+','.join(map(literal, args))+');')
+            detail = context['detail']
+            metric = DASHBOARD_FINANCIAL_PAGES.get(self.path)
+            procedure = 'sp_dashboard_requests'
+            revision, count = 'Revision', 'RequestsSubmitted'
+            if metric:
+                name, revision, count = metric
+                procedure = 'sp_dashboard_financial_page'
+            args = [self.db.actor, context['day'], context['cutoff'], int(detail[revision]), offset, size]
+            if metric:
+                args.append(name)
+            rows = self.db.query(f"CALL {procedure}({','.join(map(literal, args))});")
             end = offset + len(rows)
-            self.reply(200, {'rows': rows, 'offset': offset,
-                             'next_offset': end if end < context['count'] else None})
+            total_rows = int(detail[count])
+            result = {'rows': rows, 'offset': offset, 'next_offset': end if end < total_rows else None}
+            if metric:
+                result['total_rows'] = detail[count]
+            self.reply(200, result)
 
         def handle_action(self):
             if self.path == '/login' and self.command=='POST': self.login(); return
@@ -319,7 +339,7 @@ def make_server(port=8765, telemetry=None, sessions=None):
             import hmac
             if not hmac.compare_digest(self.headers.get('X-CSRF-Token',''),row['csrf']):
                 raise ActionError('INVALID_INPUT',403)
-            if self.path in ('/dashboard/summary', '/dashboard/requests'):
+            if self.path in DASHBOARD_POST_PATHS:
                 self.dashboard(token, row)
                 return
             if self.path=='/logout':
@@ -336,7 +356,7 @@ def make_server(port=8765, telemetry=None, sessions=None):
             self.db = Database(context=context,telemetry=telemetry,parent_span=span)
             telemetry.gauge('http_requests_in_progress',delta=1)
             telemetry.count('http_requests_total')
-            operation = self.path if self.path in ('/','/dashboard','/dashboard/summary','/dashboard/requests','/login','/logout','/session','/matrix','/monitoring','/metrics','/trace','/role','/permission','/membership','/workflow') else '/unknown'
+            operation = self.path if self.path in DASHBOARD_POST_PATHS or self.path in ('/','/dashboard','/login','/logout','/session','/matrix','/monitoring','/metrics','/trace','/role','/permission','/membership','/workflow') else '/unknown'
             try:
                 self.handle_action()
                 telemetry.count('requests_success')

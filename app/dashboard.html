@@ -23,9 +23,11 @@ button:focus-visible,input:focus-visible { outline: 3px solid #12766c; outline-o
 .card strong { display: block; font: 600 1.75rem/1.6 system-ui; font-variant-numeric: tabular-nums }
 button.card { background: #e4f2ec; border-color: #7ba499 }
 button.card:hover { background: #d5eae0 }
+button.card[aria-pressed="true"] { border-color: #245f58; box-shadow: inset 0 0 0 1px #245f58 }
 #cutoff,.sub,.paging { color: #446063 }
 .sub { display: block; font-size: .85rem }
 table { width: 100%; margin: 1rem 0; border-collapse: collapse; background: white; font-variant-numeric: tabular-nums }
+.table-scroll { overflow-x: auto }
 th,td { text-align: left; border-bottom: 1px solid #d1ded8; padding: .5rem .75rem }
 th { background: #e3ebe6 }
 [hidden] { display: none !important }
@@ -49,22 +51,41 @@ th { background: #e3ebe6 }
 <section id="summary" aria-label="Daily metrics" hidden>
 <p id="cutoff"></p>
 <div class="cards">
-<button class="card" id="requests">Requests submitted<strong id="RequestsSubmitted"></strong><span class="sub">View requests →</span></button>
-<div class="card">Loans activated<strong id="LoansActivated"></strong></div>
-<div class="card">Funded principal<strong id="FundedPrincipal"></strong><span class="sub">Simulated principal</span></div>
-<div class="card">Repayments posted<strong id="RepaymentsPosted"></strong><span class="sub">Simulated principal</span></div>
+<button class="card" id="requests" aria-controls="detail" aria-pressed="false">Requests submitted<strong id="RequestsSubmitted"></strong><span class="sub">View requests →</span></button>
+<button class="card" id="loans" aria-controls="detail" aria-pressed="false">Loans activated<strong id="LoansActivated"></strong><span class="sub">View loans →</span></button>
+<button class="card" id="funded-principal" aria-controls="detail" aria-pressed="false">Funded principal<strong id="FundedPrincipal"></strong><span class="sub">Simulated principal</span></button>
+<button class="card" id="repayments" aria-controls="detail" aria-pressed="false">Repayments posted<strong id="RepaymentsPosted"></strong><span class="sub">Simulated principal</span></button>
 </div></section>
-<section id="detail" hidden>
-<h2>Submitted requests</h2>
-<table><thead><tr><th scope="col">Request ID</th><th scope="col">Submitted at (UTC)</th></tr></thead><tbody id="rows"></tbody></table>
-<div class="paging"><span id="range"></span><button id="prev">Previous</button><button id="next">Next</button></div>
+<section id="detail" aria-labelledby="detail-title" hidden>
+<h2 id="detail-title"></h2>
+<div class="table-scroll"><table><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="paging"><span id="range" aria-live="polite"></span><button id="prev">Previous</button><button id="next">Next</button></div>
 </section>
 </main>
 <script>
 'use strict';
 const el = id => document.getElementById(id);
 const size = 20;
-let csrf, comparison, offset = 0, nextOffset, busy = false;
+const details = {
+  requests: {
+    title: 'Submitted requests', empty: 'No requests submitted',
+    columns: [['RequestID', 'Request ID'], ['SubmittedAt', 'Submitted at (UTC)']]
+  },
+  loans: {
+    title: 'Activated loans', empty: 'No loans activated',
+    columns: [['LoanID', 'Loan ID'], ['ActivatedAt', 'Activated at (UTC)']]
+  },
+  'funded-principal': {
+    title: 'Funded principal by loan', empty: 'No funded loans',
+    columns: [['LoanID', 'Loan ID'], ['ActivatedAt', 'Activated at (UTC)'], ['Principal', 'Simulated principal', '$']]
+  },
+  repayments: {
+    title: 'Posted repayments', empty: 'No repayments posted',
+    columns: [['LoanID', 'Loan ID'], ['RepaymentNumber', 'Repayment number'], ['PostedAt', 'Posted at (UTC)'],
+      ['Amount', 'Simulated principal', '$']]
+  }
+};
+let csrf, comparison, selectedMetric, offset = 0, nextOffset, busy = false;
 el('day').value = new Date().toISOString().slice(0,10);
 
 async function api(path, body) {
@@ -78,8 +99,16 @@ async function api(path, body) {
 }
 function clearResults() {
   comparison = null;
+  offset = 0;
+  nextOffset = null;
+  selectMetric(null);
   el('summary').hidden = el('detail').hidden = true;
   el('rows').replaceChildren();
+  el('range').textContent = '';
+}
+function selectMetric(metric) {
+  selectedMetric = metric;
+  for (const name of Object.keys(details)) el(name).setAttribute('aria-pressed', name === metric);
 }
 function signedIn(token) {
   csrf = token;
@@ -99,7 +128,7 @@ async function run(action) {
       ROLE_REQUIRED:'Your account does not have dashboard access.',
       ACCOUNT_INACTIVE:'This account is inactive.',
       NOT_AUTHENTICATED:'Sign in to continue.',
-      REFRESH_REQUIRED:'Requests changed again. Refresh the dashboard to continue.'
+      REFRESH_REQUIRED:'Dashboard data changed again. Refresh the dashboard to continue.'
     })[error.message] || 'Unable to load the dashboard. Try again.';
   } finally {
     document.querySelectorAll('button,input').forEach(node => node.disabled = false);
@@ -118,26 +147,37 @@ async function loadSummary() {
   el('cutoff').textContent = 'Evaluation cutoff · ' + m.CutoffUTC + ' UTC';
   el('summary').hidden = false;
 }
-async function loadPage(start, canRefresh = true) {
+async function loadPage(metric, start, canRefresh = true) {
   let page;
   try {
-    page = await api('/dashboard/requests', {context:comparison.context, day:comparison.metrics.DayUTC, offset:start, size});
+    page = await api('/dashboard/' + metric, {context:comparison.context, day:comparison.metrics.DayUTC, offset:start, size});
   } catch (error) {
     if (error.message !== 'REFRESH_REQUIRED' || !canRefresh) throw error;
     await loadSummary();
-    await loadPage(0, false);
+    await loadPage(metric, 0, false);
     el('status').textContent = 'Dashboard refreshed. Showing the updated totals and first page.';
     return;
   }
+  const {title, columns, empty} = details[metric];
+  selectMetric(metric);
   offset = page.offset;
   nextOffset = page.next_offset;
-  const rows = page.rows.map(({RequestID, SubmittedAt}) => {
+  const headers = columns.map(([, label]) => {
+    const cell = document.createElement('th');
+    cell.scope = 'col';
+    cell.textContent = label;
+    return cell;
+  });
+  const rows = page.rows.map(data => {
     const row = document.createElement('tr');
-    for (const value of [RequestID, SubmittedAt]) row.insertCell().textContent = value;
+    for (const [key, , prefix = ''] of columns) row.insertCell().textContent = prefix + data[key];
     return row;
   });
+  const totalRows = page.total_rows ?? comparison.metrics.RequestsSubmitted;
+  el('detail-title').textContent = title;
+  el('columns').replaceChildren(...headers);
   el('rows').replaceChildren(...rows);
-  el('range').textContent = rows.length ? (offset + 1) + '–' + (offset + rows.length) + ' of ' + comparison.metrics.RequestsSubmitted : 'No requests submitted';
+  el('range').textContent = rows.length ? (offset + 1) + '–' + (offset + rows.length) + ' of ' + totalRows : empty;
   el('detail').hidden = false;
 }
 el('signin').onsubmit = event => {
@@ -152,9 +192,9 @@ el('signin').onsubmit = event => {
 };
 el('logout').onclick = () => run(async () => { await api('/logout', {}); clearResults(); signedIn(null); });
 el('refresh').onclick = el('day').onchange = () => run(loadSummary);
-el('requests').onclick = () => run(() => loadPage(0));
-el('prev').onclick = () => run(() => loadPage(Math.max(0, offset - size)));
-el('next').onclick = () => run(() => loadPage(nextOffset));
+for (const metric of Object.keys(details)) el(metric).onclick = () => run(() => loadPage(metric, 0));
+el('prev').onclick = () => run(() => loadPage(selectedMetric, Math.max(0, offset - size)));
+el('next').onclick = () => run(() => loadPage(selectedMetric, nextOffset));
 run(async () => { signedIn((await api('/session')).csrf); await loadSummary(); });
 </script>
 </body></html>
