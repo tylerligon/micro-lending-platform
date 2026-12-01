@@ -1,0 +1,10 @@
+Private socket-only MySQL 8.0.46
+PASS schema drift: added unreviewed source column refuses cutover and leaves coverage empty.
+PASS populated upgrade: 3/6/13/5/2/6/4/5 typed BASELINE rows, all 64 columns and generated values match; repeat cutover refused.
+PASS empty install then fixture: 3/6/13/5/2/6/4/5 typed INSERT rows, all 64 columns and generated values match; repeat cutover refused.
+PASS scoped reads: all eight tables under request 101; Administrator/Auditor projections, pre-coverage error, raw read/write, helper, revoked, borrower and unbound denials.
+PASS open writer invisible to separate Auditor; killed connection restores both tables; permitted key move closes and opens at one instant.
+PASS live profile/draft/submit: ciphertext-only diff masked, case-only purpose retained, request+evaluation+event share correlation; NULL -> reviewed -> NULL across exact half-open windows.
+PASS induced clock tie: zero-width intermediate versions retained; latest version wins at shared boundary.
+PASS delete/reinsert, explicit rollback and required-capture failure: source/open predecessor preserved; separate Failed and Denied attempts survive actual mysqld restart.
+PASS actual sp_post_repayment for $200 final settlement: 1 payment, 1 allocation and 1 Repaid history; 1 completion + 1 posting audit + 1 quarterly journal insert; exact replay unchanged.
