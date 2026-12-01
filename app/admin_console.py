@@ -1,6 +1,7 @@
 """Concurrent, session-authenticated local administration application.
 Run python3 app/admin_console.py after the isolated build; see docs/Entitlements.md.
 """
+from datetime import date
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from http.cookies import SimpleCookie
@@ -37,6 +38,7 @@ def classify(number, message):
     if number == 1205: return ActionError('DB_LOCK_TIMEOUT', 503, number)
     if number in (2002,2003,2006,2013): return ActionError('DB_ERROR',503,number,number in (2006,2013))
     if 'audit' in message.lower() and 'failure' in message.lower(): return ActionError('INTEGRITY_FAILURE',503,number)
+    if number == 1644 and 'Dashboard refresh required' in message: return ActionError('REFRESH_REQUIRED',409)
     if 'version' in message: return ActionError('STALE_VERSION',409,number)
     if 'Owner' in message or 'Owned' in message: return ActionError('OWNER_REQUIRED',403,number)
     if 'Participation' in message: return ActionError('PARTICIPATION_REQUIRED',403,number)
@@ -255,10 +257,46 @@ def make_server(port=8765, telemetry=None, sessions=None):
             self.db.actor = user
             self.reply(200,{'csrf':csrf,'user_id':user},cookie='session='+token+'; HttpOnly; SameSite=Strict; Path=/'+('; Secure' if secure else ''))
 
+        def dashboard(self, token, session):
+            data = self.body()
+            if urlsplit(self.target).query:
+                raise ValueError('Unexpected query parameters')
+            if self.path == '/dashboard/summary':
+                if set(data) != {'day'} or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', data['day']):
+                    raise ValueError('UTC calendar day required')
+                day = date.fromisoformat(data['day'])
+                if day.year < 1000 or day == date.max:
+                    raise ValueError('Unsupported day')
+                totals, revision = self.db.query(
+                    f'CALL sp_dashboard_summary({literal(self.db.actor)},{literal(day)});')
+                context = {'id': secrets.token_urlsafe(24), 'day': totals['DayUTC'],
+                           'cutoff': totals['CutoffUTC'], 'revision': int(revision['Revision']),
+                           'count': int(totals['RequestsSubmitted'])}
+                sessions.set_dashboard(token, context)
+                self.reply(200, {'metrics': totals, 'context': context['id']})
+                return
+
+            if set(data) != {'context', 'day', 'offset', 'size'}:
+                raise ValueError('Unsupported request page parameters')
+            offset, size = data['offset'], data['size']
+            if type(offset) is not int or not 0 <= offset <= 2**63-1 or type(size) is not int or not 1 <= size <= 20:
+                raise ValueError('Invalid page bounds')
+            context = session.get('dashboard')
+            if not context or data['context'] != context['id'] or data['day'] != context['day']:
+                raise ActionError('REFRESH_REQUIRED', 409)
+            args = [self.db.actor, context['day'], context['cutoff'], context['revision'], offset, size]
+            rows = self.db.query('CALL sp_dashboard_requests('+','.join(map(literal, args))+');')
+            end = offset + len(rows)
+            self.reply(200, {'rows': rows, 'offset': offset,
+                             'next_offset': end if end < context['count'] else None})
+
         def handle_action(self):
             if self.path == '/login' and self.command=='POST': self.login(); return
             if self.path=='/' and self.command=='GET':
                 self.reply(200,Path(__file__).with_name('admin.html').read_text(),'text/html; charset=utf-8'); return
+            if self.path == '/dashboard' and self.command == 'GET':
+                self.reply(200, Path(__file__).with_name('dashboard.html').read_text(), 'text/html; charset=utf-8')
+                return
             token,row = self.session()
             if self.command=='GET':
                 if self.path=='/session': self.reply(200,{'csrf':row['csrf'],'user_id':row['user']})
@@ -281,6 +319,9 @@ def make_server(port=8765, telemetry=None, sessions=None):
             import hmac
             if not hmac.compare_digest(self.headers.get('X-CSRF-Token',''),row['csrf']):
                 raise ActionError('INVALID_INPUT',403)
+            if self.path in ('/dashboard/summary', '/dashboard/requests'):
+                self.dashboard(token, row)
+                return
             if self.path=='/logout':
                 sessions.revoke(token)
                 self.reply(200,{},cookie='session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'); return
@@ -295,7 +336,7 @@ def make_server(port=8765, telemetry=None, sessions=None):
             self.db = Database(context=context,telemetry=telemetry,parent_span=span)
             telemetry.gauge('http_requests_in_progress',delta=1)
             telemetry.count('http_requests_total')
-            operation = self.path if self.path in ('/','/login','/logout','/session','/matrix','/monitoring','/metrics','/trace','/role','/permission','/membership','/workflow') else '/unknown'
+            operation = self.path if self.path in ('/','/dashboard','/dashboard/summary','/dashboard/requests','/login','/logout','/session','/matrix','/monitoring','/metrics','/trace','/role','/permission','/membership','/workflow') else '/unknown'
             try:
                 self.handle_action()
                 telemetry.count('requests_success')

@@ -3,9 +3,12 @@
 # Stop if a command fails, so later steps do not run after an error.
 set -e
 
+mysql="${MYSQL_BIN:-/usr/local/mysql/bin/mysql}"
+login="${MYSQL_LOGIN_PATH:-cs437}"
+
 # The saved cs437 login contains our local connection settings; no password here.
 # < sends the SQL file to MySQL for execution.
-/usr/local/mysql/bin/mysql --login-path=cs437 < database/00_create_database.sql
+"$mysql" --login-path="$login" < database/00_create_database.sql
 
 # The database name selects where the temporary environment checks run.
-/usr/local/mysql/bin/mysql --login-path=cs437 micro_lending_dev < tests/sql/environment.sql
+"$mysql" --login-path="$login" micro_lending_dev < tests/sql/environment.sql

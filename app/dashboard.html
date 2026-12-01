@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily lending dashboard</title>
+<style>
+:root { color-scheme: light; font: 16px/1.5 "Inter", system-ui, sans-serif; color: #182f32; background: #f5f7f5 }
+* { box-sizing: border-box }
+body { margin: 0 }
+header { background: #163b3d; color: white; padding: 1rem max(5vw, calc((100vw - 68rem)/2)); display: flex; justify-content: space-between; align-items: center; gap: 1rem }
+main { max-width: 72rem; padding: 2rem clamp(1rem,4vw,2rem); margin: auto }
+h1 { font-size: clamp(2rem,5vw,3rem); letter-spacing: -.045em; line-height: 1.1; margin: .5rem 0 1.5rem }
+h2 { font-size: 1.25rem; margin: 0 }
+form, .controls, .paging { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem }
+label { display: grid; gap: .25rem; font-weight: 600 }
+input,button { font: inherit; padding: .5rem .85rem; border: 1px solid #91aaa8; border-radius: .4rem; background: white; color: inherit }
+button { cursor: pointer; color: #124848; font-weight: 600 }
+button:disabled { opacity: .5; cursor: default }
+button:focus-visible,input:focus-visible { outline: 3px solid #12766c; outline-offset: 3px }
+.cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .75rem; margin: 1rem 0 1.5rem }
+.card { padding: 1rem; background: white; border: 1px solid #cbd7d3; border-radius: .5rem; text-align: left; color: inherit }
+.card strong { display: block; font: 600 1.75rem/1.6 system-ui; font-variant-numeric: tabular-nums }
+button.card { background: #e4f2ec; border-color: #7ba499 }
+button.card:hover { background: #d5eae0 }
+#cutoff,.sub,.paging { color: #446063 }
+.sub { display: block; font-size: .85rem }
+table { width: 100%; margin: 1rem 0; border-collapse: collapse; background: white; font-variant-numeric: tabular-nums }
+th,td { text-align: left; border-bottom: 1px solid #d1ded8; padding: .5rem .75rem }
+th { background: #e3ebe6 }
+[hidden] { display: none !important }
+#status:empty { display: none }
+</style>
+</head>
+<body>
+<header><b>Micro-lending platform</b><button id="logout" hidden>Sign out</button></header>
+<main>
+<h1>Daily lending dashboard</h1>
+<form id="signin" hidden>
+<label>Login<input name="login" autocomplete="username" required></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+<button>Sign in</button>
+</form>
+<div id="filters" class="controls" hidden>
+<label>UTC day<input id="day" type="date" min="1000-01-01" max="9999-12-30" required></label>
+<button id="refresh">Refresh</button>
+</div>
+<p id="status" role="status"></p>
+<section id="summary" aria-label="Daily metrics" hidden>
+<p id="cutoff"></p>
+<div class="cards">
+<button class="card" id="requests">Requests submitted<strong id="RequestsSubmitted"></strong><span class="sub">View requests →</span></button>
+<div class="card">Loans activated<strong id="LoansActivated"></strong></div>
+<div class="card">Funded principal<strong id="FundedPrincipal"></strong><span class="sub">Simulated principal</span></div>
+<div class="card">Repayments posted<strong id="RepaymentsPosted"></strong><span class="sub">Simulated principal</span></div>
+</div></section>
+<section id="detail" hidden>
+<h2>Submitted requests</h2>
+<table><thead><tr><th scope="col">Request ID</th><th scope="col">Submitted at (UTC)</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="paging"><span id="range"></span><button id="prev">Previous</button><button id="next">Next</button></div>
+</section>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const size = 20;
+let csrf, comparison, offset = 0, nextOffset, busy = false;
+el('day').value = new Date().toISOString().slice(0,10);
+
+async function api(path, body) {
+  const options = body === undefined ? {} : {
+    method: 'POST', headers: {'Content-Type':'application/json', 'X-CSRF-Token':csrf || ''}, body: JSON.stringify(body)
+  };
+  const response = await fetch(path, options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error.code);
+  return data;
+}
+function clearResults() {
+  comparison = null;
+  el('summary').hidden = el('detail').hidden = true;
+  el('rows').replaceChildren();
+}
+function signedIn(token) {
+  csrf = token;
+  el('signin').hidden = Boolean(token);
+  el('filters').hidden = el('logout').hidden = !token;
+}
+async function run(action) {
+  if (busy) return;
+  busy = true;
+  document.querySelectorAll('button,input').forEach(node => node.disabled = true);
+  el('status').textContent = '';
+  try { await action(); }
+  catch (error) {
+    clearResults();
+    if (['NOT_AUTHENTICATED','ACCOUNT_INACTIVE'].includes(error.message)) signedIn(null);
+    el('status').textContent = ({
+      ROLE_REQUIRED:'Your account does not have dashboard access.',
+      ACCOUNT_INACTIVE:'This account is inactive.',
+      NOT_AUTHENTICATED:'Sign in to continue.',
+      REFRESH_REQUIRED:'Requests changed again. Refresh the dashboard to continue.'
+    })[error.message] || 'Unable to load the dashboard. Try again.';
+  } finally {
+    document.querySelectorAll('button,input').forEach(node => node.disabled = false);
+    el('prev').disabled = offset === 0;
+    el('next').disabled = nextOffset == null;
+    busy = false;
+  }
+}
+async function loadSummary() {
+  clearResults();
+  if (!el('day').reportValidity()) return;
+  comparison = await api('/dashboard/summary', {day:el('day').value});
+  const m = comparison.metrics;
+  for (const key of ['RequestsSubmitted','LoansActivated']) el(key).textContent = m[key];
+  for (const key of ['FundedPrincipal','RepaymentsPosted']) el(key).textContent = '$' + m[key];
+  el('cutoff').textContent = 'Evaluation cutoff · ' + m.CutoffUTC + ' UTC';
+  el('summary').hidden = false;
+}
+async function loadPage(start, canRefresh = true) {
+  let page;
+  try {
+    page = await api('/dashboard/requests', {context:comparison.context, day:comparison.metrics.DayUTC, offset:start, size});
+  } catch (error) {
+    if (error.message !== 'REFRESH_REQUIRED' || !canRefresh) throw error;
+    await loadSummary();
+    await loadPage(0, false);
+    el('status').textContent = 'Dashboard refreshed. Showing the updated totals and first page.';
+    return;
+  }
+  offset = page.offset;
+  nextOffset = page.next_offset;
+  const rows = page.rows.map(({RequestID, SubmittedAt}) => {
+    const row = document.createElement('tr');
+    for (const value of [RequestID, SubmittedAt]) row.insertCell().textContent = value;
+    return row;
+  });
+  el('rows').replaceChildren(...rows);
+  el('range').textContent = rows.length ? (offset + 1) + '–' + (offset + rows.length) + ' of ' + comparison.metrics.RequestsSubmitted : 'No requests submitted';
+  el('detail').hidden = false;
+}
+el('signin').onsubmit = event => {
+  event.preventDefault();
+  const form = el('signin');
+  const body = Object.fromEntries(new FormData(form));
+  form.elements.password.value = '';
+  run(async () => {
+    signedIn((await api('/login', body)).csrf);
+    await loadSummary();
+  });
+};
+el('logout').onclick = () => run(async () => { await api('/logout', {}); clearResults(); signedIn(null); });
+el('refresh').onclick = el('day').onchange = () => run(loadSummary);
+el('requests').onclick = () => run(() => loadPage(0));
+el('prev').onclick = () => run(() => loadPage(Math.max(0, offset - size)));
+el('next').onclick = () => run(() => loadPage(nextOffset));
+run(async () => { signedIn((await api('/session')).csrf); await loadSummary(); });
+</script>
+</body></html>

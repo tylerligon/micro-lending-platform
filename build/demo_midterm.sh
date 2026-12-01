@@ -16,6 +16,7 @@ login="${MYSQL_LOGIN_PATH:-cs437}"
 "$mysql" --login-path="$login" micro_lending_midterm_demo < database/02_programmability/031_draft_cancellation.sql
 "$mysql" --login-path="$login" micro_lending_midterm_demo < database/02_programmability/040_triggers.sql
 "$mysql" --login-path="$login" micro_lending_midterm_demo < database/02_programmability/041_request_delete_guard.sql
+"$mysql" --login-path="$login" micro_lending_midterm_demo < database/02_programmability/012_daily_ods_metrics.sql
 "$mysql" --login-path="$login" micro_lending_midterm_demo < database/04_seed/010_reference_data.sql
 "$mysql" --login-path="$login" micro_lending_midterm_demo < database/04_seed/015_permissions.sql
 "$mysql" --login-path="$login" micro_lending_midterm_demo < database/04_seed/016_request_workflow.sql

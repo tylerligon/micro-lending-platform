@@ -1055,6 +1055,18 @@ Neither business role can UPDATE/DELETE AuditEvent/AuditChange. Audit append fai
 rolls back the business transaction. Attempt/event append procedures themselves are not
 public endpoints and cannot accept arbitrary event names/field values from the browser.
 
+### 8.2 Daily ODS dashboard and request paging
+
+The dashboard at `/dashboard` posts a UTC calendar day to `/dashboard/summary`. MySQL supplies the inclusive microsecond cutoff. One repeatable-read transaction reads the selected day's submission revision and all four measures at their FRD §10.1 event grains. Each measure uses the selected half-open UTC day and excludes events later than the cutoff. The service preserves decimal amounts as strings through display.
+
+The service retains one comparison per authenticated session. Its random handle identifies the selected day, cutoff, submission revision and count for the **Requests submitted** query. A new summary replaces the handle. Session expiry and logout discard it. A request to `/dashboard/requests` supplies the handle, matching day, nonnegative offset and a size from 1 through 20. The day is the only filter. SQL binds the values, selects only `RequestID` and `SubmittedAt`, orders by `SubmittedAt ASC, RequestID ASC` and applies the limit and offset. The response supplies the rows and the next offset, or null on the last page. Unknown parameters and other operators or orderings are rejected.
+
+An InnoDB row in `DashboardSubmissionDay` tracks each affected day's revision. The insert and update triggers advance it in the transaction that changes submission membership or time. A move across days touches both. Existing guards freeze request IDs and prohibit deletion. A missing revision reads as zero. For each page, the authorization check locks current policy first. The subsequent revision check and bounded select use one committed read view. A changed revision returns HTTP 409 with `REFRESH_REQUIRED` and zero detail rows. The UI discards both results, requests a new summary and opens its first page. A second change during recovery prompts a manual refresh. A permission denial clears the display.
+
+This design stores one counter per affected day and one small comparison per login. It avoids retaining a transaction between clicks or copying a day's requests for each reader. Changes after the cutoff on the selected day can cause an extra refresh. Concurrent submission writers for that day serialize on its counter. The ordered index supports the day range and page order. Scale measurements belong to AC-47.
+
+**Authorization and delegation.** Both exposed routines require an active account and an active Administrator or Auditor membership with both `request.read/ALL` and `loan.read/ALL` on the same role. Each summary and page rechecks this scope, including a request using an existing handle. The shared console gateway receives two additional EXECUTE grants. The private INVOKER routine and its helpers have no runtime grant. MySQL currently trusts the gateway to pass the actor from its authenticated session. A holder of the gateway credential could claim another actor in a direct routine call. AC-44 still requires database-verifiable, action-bound delegation. [Implementation evidence](evidence/dashboard-screen.md)
+
 ## 9. Build and operational evidence
 
 Implement the professor's exact-tag Bash or PowerShell runner and numbered SQL manifest:

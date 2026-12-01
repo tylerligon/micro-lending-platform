@@ -21,3 +21,7 @@ GRANT SELECT ON micro_lending_midterm_demo.RequestWorkflowState TO 'console_oper
 GRANT SELECT ON micro_lending_midterm_demo.RequestWorkflowAction TO 'console_operator'@'localhost';
 GRANT SELECT ON micro_lending_midterm_demo.RequestWorkflowTransition TO 'console_operator'@'localhost';
 GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_set_request_transition TO 'console_operator'@'localhost';
+
+-- Only scoped dashboard reads. Private routines and lending tables stay closed.
+GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_dashboard_summary TO 'console_operator'@'localhost';
+GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_dashboard_requests TO 'console_operator'@'localhost';

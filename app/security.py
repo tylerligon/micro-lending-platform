@@ -56,6 +56,14 @@ class Sessions:
             row['seen'] = now
             return dict(row)
 
+    def set_dashboard(self, token, context):
+        # One opaque comparison per login, replaced on day change or refresh.
+        with self.lock:
+            session = self.rows.get(self.key(token))
+            if session is None:
+                raise ValueError('Session ended')
+            session['dashboard'] = context
+
     def revoke(self, token):
         with self.lock:
             self.rows.pop(self.key(token), None)

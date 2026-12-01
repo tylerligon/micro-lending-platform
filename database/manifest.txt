@@ -14,6 +14,7 @@ database/02_programmability/030_procedures.sql
 database/02_programmability/031_draft_cancellation.sql
 database/02_programmability/040_triggers.sql
 database/02_programmability/041_request_delete_guard.sql
+database/02_programmability/012_daily_ods_metrics.sql
 database/04_seed/010_reference_data.sql
 database/04_seed/015_permissions.sql
 database/04_seed/016_request_workflow.sql

@@ -25,9 +25,10 @@ are source/export pairs, not competing specifications.
 
 ## Implemented scope
 
-The current complete build has **20 tables, 136 columns, 33 foreign keys, 58 CHECKs,
-28 procedures, two functions, four views and two triggers**. This comprises the
-original 15 lending tables, two permission tables and three request-workflow tables.
+The current complete build has **21 tables, 138 columns, 33 foreign keys, 58 CHECKs,
+33 procedures, two functions, four views and four triggers**. This comprises the
+original 15 lending tables, two permission tables, three request-workflow tables
+and one table that tracks changes to each day's submitted-request list.
 The JSON dictionary and original lending diagram verifier retain the 15-table baseline;
 the extension contracts and executable build describe the additional objects.
 
@@ -148,6 +149,9 @@ For an existing database at **189ed0f**, back up and stop callers before the one
 `bash build/upgrade_request_workflow.sh` migration. It preserves business/history rows;
 DDL is not atomic, so inspect a partial failure before retrying. Earlier upgrade scripts
 are pinned to their historical target commits and must be used in the documented order.
+For dashboard access on a workflow database that predates the dashboard objects, install
+`database/02_programmability/012_daily_ods_metrics.sql` once with callers stopped
+after the workflow upgrade. The historical upgrade script installs the workflow objects.
 Reapply reviewed [runtime grants](database/entitlements_console_grants.sql) after
 routine replacement, adapting database/account names. No development database was
 migrated as part of the current follow-up implementation.
@@ -157,6 +161,12 @@ to create a fictional administrator password and a narrowly privileged database 
 Start `python3 app/admin_console.py` and open `http://127.0.0.1:8765`. Set MYSQL_BIN,
 MYSQL_LOGIN_PATH, ENTITLEMENTS_DATABASE and ENTITLEMENTS_LOG_DIR as needed. The console
 binds loopback; HTTPS/public deployment requires the documented deployment review.
+
+Open **Daily lending dashboard** from the console or go directly to `/dashboard`.
+Both Administrator and Auditor can sign in there. To provision an existing active
+Auditor's initial password using the setup login, run
+`python3 app/provision_admin.py USER_ID --role Auditor`. Select a UTC day and click
+**Requests submitted** to see its contributing requests. [Dashboard verification](docs/evidence/dashboard-screen.md)
 
 Logging/metrics/traces and the proposed Critical/High/Warning alert hierarchy are
 specified in [ops/README.md](ops/README.md) and [alerts.json](ops/alerts.json).

@@ -4,7 +4,7 @@ MYSQLD_BIN and MYSQL_CLIENT_BIN select installed binaries. No running/developmen
 from concurrent.futures import ThreadPoolExecutor
 from http.cookiejar import CookieJar
 from pathlib import Path
-import json,os,shutil,socket,subprocess,sys,tempfile,threading,time
+import json,os,select,shutil,socket,subprocess,sys,tempfile,threading,time
 import urllib.request,urllib.error
 from unittest.mock import patch
 
@@ -13,6 +13,127 @@ sys.path.insert(0,str(ROOT/'app'))
 from admin_console import make_server,Database,ActionError
 from security import hash_password
 from telemetry import Telemetry
+
+
+def check_daily_ods_metrics(sql, db, commands, screen):
+    sql((ROOT / 'tests/sql/daily_ods_metrics.sql').read_text(), db)
+
+    day = '2026-09-12'
+    cutoff = f'{day} 12:00:00.000000'
+    header = 'DayUTC\tCutoffUTC\tRequestsSubmitted\tLoansActivated\tFundedPrincipal\tRepaymentsPosted'
+
+    def metrics(actor, selected_day=day, as_of=cutoff):
+        # The ODS uses UTC DATETIME values regardless of the client's time zone.
+        return sql(f"SET SESSION time_zone='-07:00'; CALL sp_daily_ods_metrics({actor}, '{selected_day}', '{as_of}');",
+                   db, ok=False)
+
+    def expect(actor, expected, selected_day=day, as_of=cutoff):
+        result = metrics(actor, selected_day, as_of)
+        assert result.returncode == 0, result.stderr
+        row = '\t'.join((selected_day, as_of, *expected))
+        assert result.stdout.splitlines() == [header, row], (actor, row, result.stdout)
+        return result.stdout.splitlines()[1]
+
+    def expect_denied(actor):
+        result = metrics(actor)
+        assert result.returncode and result.stdout == '', result
+        assert 'ERROR 1644 (45000)' in result.stderr and 'Permission denied' in result.stderr, result.stderr
+
+    # Requests 103, 104, 109. Loans 502 and 504: 600.01 + 600.01.
+    # Payments (502,1), (502,2), (504,1), (501,2): 200.02 + 199.99 + 10.01 + 10.01.
+    midday = ('3', '2', '1200.02', '420.03')
+    admin_midday = expect(5, midday)
+    auditor_midday = expect(6, midday)
+
+    # Change a counted request's state and commit three events one microsecond after cutoff.
+    sql("""
+        START TRANSACTION;
+        UPDATE LoanRequest SET RequestState='Rejected', TerminalReason='Fictional review'
+        WHERE RequestID=103;
+        INSERT INTO LoanRequest (RequestID, BorrowerID, Purpose, Principal, InstallmentCount,
+                                 PolicyCode, RequestState, CreatedAt, SubmittedAt)
+        VALUES (105, 1, 'After cutoff', 100.07, 3, 'D1', 'Funded', '2026-09-11', '2026-09-12 12:00:00.000001');
+        INSERT INTO Loan (LoanID, RequestID, ActivatedAt, LastEvaluatedAt)
+        VALUES (505, 105, '2026-09-12 12:00:00.000001', '2026-09-12 12:00:00.000001');
+        INSERT INTO OperationReceipt (OperationID, CallerUserID, OperationReference, ActionCode)
+        VALUES (606, 1, 'payment-after-cutoff', 'PostRepayment');
+        INSERT INTO Repayment (LoanID, RepaymentNumber, OperationID, Amount, PostedAt)
+        VALUES (501, 3, 606, 2.22, '2026-09-12 12:00:00.000001');
+        INSERT INTO RepaymentAllocation (LoanID, RepaymentNumber, InstallmentNumber, AllocatedPrincipal)
+        VALUES (501, 3, 1, 2.22);
+        COMMIT;
+    """, db)
+
+    for actor in (5, 6):
+        expect(actor, midday)
+        # Remove the at-cutoff request, loan and two equal-amount payments.
+        expect(actor, ('2', '1', '600.01', '400.01'), as_of=f'{day} 11:59:59.999999')
+        # Add request 105, loan 505 (100.07), and payments 2.22 + 3.33 to midday.
+        expect(actor, ('4', '3', '1300.09', '425.58'), as_of='2026-09-13 00:00:00.000001')
+        # Previous day: requests 101, 102, 110, loan 501, payment (501,1).
+        expect(actor, ('3', '1', '300.00', '12.34'), selected_day='2026-09-11')
+        # Next day: requests 106/107, loans 506/507 (100.08 + 100.09), and 4.44 + 5.55.
+        expect(actor, ('2', '2', '200.17', '9.99'), '2026-09-13', '2026-09-13 00:00:00.000001')
+        expect(actor, ('0', '0', '0.00', '0.00'), selected_day='2026-09-10')
+        expect(actor, ('0', '0', '0.00', '0.00'), as_of='2026-09-11 23:59:59.999999')
+
+    expect_denied(1)
+    # Revoke each existing summary grant and show that authorization is rechecked.
+    sql("CALL sp_configure_permission(5,'Auditor','loan.read',NULL,0);", db)
+    expect_denied(6)
+    expect(5, midday)
+    sql("CALL sp_configure_permission(5,'Auditor','loan.read','ALL',1);", db)
+    expect(6, midday)
+    sql("CALL sp_configure_permission(5,'Auditor','request.read',NULL,2);", db)
+    expect_denied(6)
+    sql("CALL sp_configure_permission(5,'Auditor','request.read','ALL',3);", db)
+    expect(6, midday)
+    print('PASS FR-34 / AC-31 dashboard SQL: UTC boundaries, exact cents, cutoff, event grain and scope', flush=True)
+    print(f'{header}\n{admin_midday} (Administrator)\n{auditor_midday} (Auditor)', flush=True)
+    print('Dashboard denial: Borrower and Auditor after each grant revocation returned 1644 (45000), no rows', flush=True)
+
+    screen.prepare()
+    # Independent coordinator read for comparison with the authenticated service.
+    detail_query = f"""
+        SELECT RequestID FROM LoanRequest
+        WHERE SubmittedAt >= '{day}' AND SubmittedAt < DATE_ADD('{day}', INTERVAL 1 DAY)
+            AND SubmittedAt <= '{cutoff}'
+        ORDER BY RequestID;
+    """
+    writer = subprocess.Popen(
+        commands + ['--unbuffered', '--skip-column-names', db],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    )
+    try:
+        writer.stdin.write("""
+            START TRANSACTION;
+            INSERT INTO LoanRequest (RequestID, BorrowerID, Purpose, Principal, InstallmentCount,
+                                     PolicyCode, RequestState, CreatedAt, SubmittedAt)
+            VALUES (111, 1, 'Late commit', 120.00, 3, 'D1', 'Submitted',
+                    '2026-09-11', '2026-09-12 11:30:00');
+            SELECT 'pending commit';
+        """)
+        writer.stdin.flush()
+        assert select.select([writer.stdout], [], [], 10)[0], 'Late writer did not reach its commit barrier'
+        assert writer.stdout.readline().strip() == 'pending commit', 'Late writer did not stage the fixture'
+        expect(5, midday)
+        before_keys = sql(detail_query, db).stdout.splitlines()[1:]
+        assert before_keys == ['103', '104', '109'], before_keys
+        screen.before_commit()
+        _, stderr = writer.communicate('COMMIT;\n', timeout=10)
+        assert writer.returncode == 0, stderr
+    finally:
+        if writer.poll() is None:
+            writer.kill()
+            writer.communicate()
+
+    screen.after_commit()
+    after_keys = sql(detail_query, db).stdout.splitlines()[1:]
+    assert after_keys == ['103', '104', '109', '111'], after_keys
+    refreshed = expect(5, ('4', *midday[1:]))
+    refreshed_count = refreshed.split('\t')[2]
+    print(f'PASS late-commit diagnostic at fixed cutoff: displayed count 3 with keys {", ".join(before_keys)}; '
+          f'fresh SQL detail keys {", ".join(after_keys)}; refreshed count {refreshed_count}', flush=True)
 
 
 def main():
@@ -37,25 +158,40 @@ def main():
                 if process.poll() is not None:raise AssertionError((directory/'server.log').read_text())
                 time.sleep(.1)
             else:raise AssertionError('MySQL startup timed out')
-            paths=['database/schema.sql','database/02_programmability/010_views.sql','database/02_programmability/011_midterm_reports.sql','database/02_programmability/020_functions.sql','database/02_programmability/024_entitlement_tables.sql','database/02_programmability/025_entitlements.sql','database/02_programmability/026_request_workflow.sql','database/02_programmability/030_procedures.sql','database/02_programmability/031_draft_cancellation.sql','database/02_programmability/040_triggers.sql','database/02_programmability/041_request_delete_guard.sql','database/04_seed/010_reference_data.sql','database/04_seed/015_permissions.sql','database/04_seed/016_request_workflow.sql']
+            print('MySQL server ' + sql('SELECT VERSION();').stdout.splitlines()[-1], flush=True)
+            from dashboard_checks import DashboardChecks, mysql_wrapper
+            db = 'micro_lending_dev'
+            setup_wrapper = mysql_wrapper(directory/'setup-mysql', commands[:6])
+            with patch.dict(os.environ, {'MYSQL_BIN': str(setup_wrapper)}):
+                for script in ('setup_local.sh', 'build_database.sh'):
+                    subprocess.run(['bash', 'build/'+script], cwd=ROOT, check=True)
+            print('PASS normal setup_local.sh and build_database.sh on empty disposable MySQL', flush=True)
+            paths = [p for p in (ROOT/'database/manifest.txt').read_text().splitlines()
+                     if p.startswith('database/') and '00_create_database' not in p and '/05_validation/' not in p]
+            sql("CREATE USER 'console_operator'@'localhost';")
+            grants = (ROOT/'database/entitlements_console_grants.sql').read_text()
+            sql(grants.replace('micro_lending_midterm_demo',db), db)
+            runtime_commands = commands[:5] + ['--user=console_operator']
+            with DashboardChecks(directory, sql, db, runtime_commands) as screen:
+                check_daily_ods_metrics(sql, db, commands, screen)
             for db in ['micro_lending_midterm_test','micro_lending_workflow_test']:
                 sql(f'CREATE DATABASE {db} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;')
                 for path in paths:sql((ROOT/path).read_text(),db)
                 if db=='micro_lending_midterm_test':
                     sql((ROOT/'database/04_seed/020_midterm_sample_data.sql').read_text(),db)
                     result=sql((ROOT/'tests/sql/midterm_demo.sql').read_text(),db)
-                    assert '45' in result.stdout
+                    assert result.stdout.splitlines()[-2:] == ['PassedMidtermChecks', '45']
                     sql((ROOT/'tests/sql/entitlements.sql').read_text(),db)
                     sql((ROOT/'tests/sql/request_workflow.sql').read_text(),db)
                     print(sql((ROOT/'database/05_validation/010_object_validation.sql').read_text(),db).stdout,flush=True)
                     print('PASS 45 midterm checks, entitlement SQL and table-driven workflow regressions',flush=True)
                 else:
                     result=sql((ROOT/'tests/sql/early_workflows.sql').read_text(),db)
-                    assert '87' in result.stdout
+                    assert '\npassed_checks\n87\n' in '\n' + result.stdout, 'Expected 87 early-workflow checks'
                     print('PASS 87 early-workflow checks',flush=True)
             # Upgrade from committed 1deed92, retaining existing business/audit records.
             upgrade='upgrade_test';sql('CREATE DATABASE '+upgrade+' CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;')
-            for path in [p for p in paths if not any(x in p for x in ('024_', '025_', '026_', '015_permissions', '016_request'))]:
+            for path in [p for p in paths if not any(x in p for x in ('024_', '025_', '026_', '015_permissions', '016_request', '012_daily_ods_metrics'))]:
                 old=subprocess.run(['git','show','1deed928192f0f203e4f780e1b1a87daa957951a:'+path],cwd=ROOT,text=True,capture_output=True,check=True).stdout
                 sql(old,upgrade)
             sql("INSERT INTO `User`(UserID,LoginName,DisplayName,PublicAlias,PrivateEmailCipher,PasswordHash) VALUES(1,'preserve','Preserve','preserve',X'01','test'); INSERT INTO UserRole(UserID,RoleCode) VALUES(1,'Borrower'); INSERT INTO BorrowerProfile(UserID,MonthlyIncomeCipher,ExternalObligationsCipher) VALUES(1,X'01',X'01'); CALL sp_create_loan_request(1,'Preserved Draft','300',3);",upgrade)
@@ -81,15 +217,11 @@ def main():
             password='fictional integration password'
             # Exercise the real private provisioning command; no passwords in argv.
             import runpy
-            setup_wrapper=directory/'setup-mysql'
-            setup_wrapper.write_text('#!'+sys.executable+'\nimport os,sys\nos.execv('+repr(client)+','+repr(commands[:6])+"+[x for x in sys.argv[1:] if not x.startswith('--login-path=')])\n")
-            setup_wrapper.chmod(0o700)
             for user in (5,second):
                 with patch.dict(os.environ,{'MYSQL_BIN':str(setup_wrapper),'ENTITLEMENTS_DATABASE':db}),patch('getpass.getpass',return_value=password),patch.object(sys,'argv',['provision_admin.py',str(user)]):
                     runpy.run_path(str(ROOT/'app/provision_admin.py'),run_name='__main__')
             assert sql("SELECT COUNT(*) FROM AuditEvent WHERE EventType='PasswordProvisioned';",db).stdout.splitlines()[-1]=='2'
             first_login=sql('SELECT LoginName FROM `User` WHERE UserID=5;',db).stdout.splitlines()[-1]
-            sql("CREATE USER 'console_operator'@'localhost';",db)
             sql((ROOT/'database/entitlements_console_grants.sql').read_text().replace('micro_lending_midterm_demo',db),db)
             runtime_commands=[client,'--no-defaults','--protocol=TCP','--host=127.0.0.1',f'--port={port}','--user=console_operator']
             for denied in ['UPDATE `User` SET AccountStatus=AccountStatus;','SELECT * FROM AuditEvent;','CALL sp_lock_policy();','UPDATE RequestWorkflowTransition SET IsEnabled=0;',
@@ -97,6 +229,10 @@ def main():
                 result=subprocess.run(runtime_commands+[db],input=denied,text=True,capture_output=True)
                 assert result.returncode, 'Runtime privilege bypass'
             print('PASS runtime cannot write base users, read raw audit or execute internal lock helper',flush=True)
+            result = subprocess.run(runtime_commands + [db], text=True, capture_output=True,
+                                    input="CALL sp_daily_ods_metrics(5, '2026-09-12', '2026-09-12 12:00:00');")
+            assert result.returncode and result.stdout == '' and 'ERROR 1370 (42000)' in result.stderr, result.stderr
+            print('PASS console runtime denied EXECUTE on the private dashboard routine (1370 / 42000)', flush=True)
             wrapper=directory/'mysql-wrapper'
             wrapper.write_text('#!'+sys.executable+'\nimport os,sys\nos.execv('+repr(client)+','+repr(runtime_commands)+"+[x for x in sys.argv[1:] if not x.startswith('--login-path=')])\n")
             # commands[:7] includes --batch; XML option overrides batch formatting.
