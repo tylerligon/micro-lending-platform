@@ -48,24 +48,65 @@ policy mutex and single-process sessions are documented scaling boundaries.
 
 ## Validation
 
-Run from the repository root:
+Run these commands from the repository root. Check that your Python can run
+the `hashlib.scrypt` call used for password hashing.
 
 ```bash
-python3 -m unittest discover -s tests/entitlements -v
-python3 docs/diagrams/tools/validate_erd.py
-MYSQLD_BIN=/usr/local/mysql/bin/mysqld MYSQL_CLIENT_BIN=/usr/local/mysql/bin/mysql \
-  python3 tests/entitlements/integration.py
+PYTHON_BIN=${PYTHON_BIN:-python3}
+"$PYTHON_BIN" -c 'import hashlib, sys; hashlib.scrypt(b"validation", salt=b"check", n=16384, r=8, p=1); print(sys.executable, "scrypt OK")'
 ```
 
-Current recorded results: nine unit tests; 5,023 design assertions including 57 audit
-regressions; 45 midterm and 87 early-workflow checks plus entitlement/workflow SQL,
-migration preservation, real authenticated HTTP, concurrent policy edits, runtime
-privileges and observability checks. The integration suite starts its own disposable
-MySQL server and does not connect to development. Installed **MySQL 26.7.0** passed
-the current increment. MySQL **8.4.6** evidence in older milestones belongs to the
-previous administration/midterm implementation, not a new test of this increment.
-The design-assertion count is artifact consistency evidence, not that many independent
-business scenarios. Full financial workflow tests remain outstanding.
+If the check fails, set `PYTHON_BIN` to the path of an OpenSSL-backed Python 3,
+then rerun the check. Use that interpreter for the suites below.
+
+```bash
+"$PYTHON_BIN" -m unittest discover -s tests/entitlements -v
+"$PYTHON_BIN" docs/diagrams/tools/validate_erd.py
+```
+
+- **Python unit tests.** `Ran 9 tests` followed by `OK` verifies console helpers,
+  including password hashing, sessions, input handling, retry logic and telemetry.
+  These tests run without MySQL.
+- **Design validator.** `PASS: 5023 design assertions` includes 57 targeted
+  audit-contract cases. It checks the original 15-entity lending model, fixture and
+  reference calculations, and diagram export consistency. Its count reflects
+  artifact checks. Executable database behavior is covered by the integration suite.
+
+For integration, locate both the MySQL server and client binaries. The runner
+resolves both from `PATH` by default.
+
+```bash
+command -v mysqld
+command -v mysql
+```
+
+If either binary is missing from `PATH`, find the installation's `bin` directory
+and set `MYSQLD_BIN` and `MYSQL_CLIENT_BIN` to the full executable paths. Install a
+MySQL distribution with both binaries if either is absent. Replace the example
+paths with your installation paths if you need the overrides, then check the
+versions and run integration.
+
+```bash
+# Set these two variables only if you need to override PATH lookup.
+# export MYSQLD_BIN=/path/to/mysql/bin/mysqld
+# export MYSQL_CLIENT_BIN=/path/to/mysql/bin/mysql
+"${MYSQLD_BIN:-mysqld}" --version
+"${MYSQL_CLIENT_BIN:-mysql}" --version
+"$PYTHON_BIN" tests/entitlements/integration.py
+```
+
+The runner starts a disposable MySQL server with a temporary data directory and
+a loopback port. It uses historical SQL from Git commits `1deed92` and `189ed0f`
+for the upgrade check, so run it from a checkout that includes those commits.
+`ALL EXPANDED INTEGRATION CHECKS PASSED` confirms the full run, including 45 midterm
+and 87 early-workflow checks, entitlement and workflow SQL, migration preservation,
+runtime privileges, authenticated HTTP, concurrent policy edits and observability.
+Full financial workflow validation remains outstanding.
+
+The expanded suite previously passed on **MySQL 26.7.0**. Milestones records the
+**MySQL 8.4.6** results for an earlier implementation. A run that
+stops with `Set MYSQLD_BIN and MYSQL_CLIENT_BIN to installed MySQL binaries` still
+needs both executables before the SQL and HTTP checks can begin.
 
 ## Fresh build and demonstration
 
