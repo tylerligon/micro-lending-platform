@@ -1,0 +1,46 @@
+{
+  "initial": {
+    "source_cutoff": "2026-04-01T12:00:00Z",
+    "activations": [
+      {"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}
+    ],
+    "repayments": [
+      {"loan_id": 401, "repayment_number": 1, "event_at": "2026-04-01T00:00:00Z", "principal_cents": 2345}
+    ],
+    "quarters": [
+      {"quarter": "2026-Q1", "activated_count": 1, "funded_principal_cents": 12549, "repaid_principal_cents": 0},
+      {"quarter": "2026-Q2", "activated_count": 0, "funded_principal_cents": 0, "repaid_principal_cents": 2345},
+      {"quarter": "2026-Q3", "activated_count": 0, "funded_principal_cents": 0, "repaid_principal_cents": 0}
+    ]
+  },
+  "incremental": {
+    "source_cutoff": "2026-04-01T13:00:00Z",
+    "activations": [
+      {"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}
+    ],
+    "repayments": [
+      {"loan_id": 401, "repayment_number": 1, "event_at": "2026-04-01T00:00:00Z", "principal_cents": 2345},
+      {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 1768}
+    ],
+    "quarters": [
+      {"quarter": "2026-Q1", "activated_count": 1, "funded_principal_cents": 12549, "repaid_principal_cents": 0},
+      {"quarter": "2026-Q2", "activated_count": 0, "funded_principal_cents": 0, "repaid_principal_cents": 4113},
+      {"quarter": "2026-Q3", "activated_count": 0, "funded_principal_cents": 0, "repaid_principal_cents": 0}
+    ]
+  },
+  "replay": {
+    "source_cutoff": "2026-04-01T13:00:00Z",
+    "activations": [
+      {"loan_id": 401, "event_at": "2026-03-31T23:59:59.999999Z", "principal_cents": 12549}
+    ],
+    "repayments": [
+      {"loan_id": 401, "repayment_number": 1, "event_at": "2026-04-01T00:00:00Z", "principal_cents": 2345},
+      {"loan_id": 401, "repayment_number": 2, "event_at": "2026-04-01T12:30:00Z", "principal_cents": 1768}
+    ],
+    "quarters": [
+      {"quarter": "2026-Q1", "activated_count": 1, "funded_principal_cents": 12549, "repaid_principal_cents": 0},
+      {"quarter": "2026-Q2", "activated_count": 0, "funded_principal_cents": 0, "repaid_principal_cents": 4113},
+      {"quarter": "2026-Q3", "activated_count": 0, "funded_principal_cents": 0, "repaid_principal_cents": 0}
+    ]
+  }
+}

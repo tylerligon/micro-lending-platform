@@ -1,0 +1,22 @@
+{
+  "selected_quarters": ["2026-Q1", "2026-Q2", "2026-Q3"],
+  "requests": [
+    {"request_id": 201, "principal_cents": 12549}
+  ],
+  "commitments": [
+    {"request_id": 201, "lender_id": 301, "amount_cents": 5001, "state": "Applied"},
+    {"request_id": 201, "lender_id": 302, "amount_cents": 7548, "state": "Applied"}
+  ],
+  "loans": [
+    {"loan_id": 401, "request_id": 201, "activated_at": "2026-03-31T23:59:59.999999Z", "committed_at": "2026-04-01T00:00:00.100000Z"}
+  ],
+  "repayments": [
+    {"loan_id": 401, "repayment_number": 1, "principal_cents": 2345, "posted_at": "2026-04-01T00:00:00Z", "committed_at": "2026-04-01T00:00:00.200000Z"},
+    {"loan_id": 401, "repayment_number": 2, "principal_cents": 1768, "posted_at": "2026-04-01T12:30:00Z", "committed_at": "2026-04-01T12:30:00.100000Z"}
+  ],
+  "runs": [
+    {"name": "initial", "after": null, "source_cutoff": "2026-04-01T12:00:00Z"},
+    {"name": "incremental", "after": "2026-04-01T12:00:00Z", "source_cutoff": "2026-04-01T13:00:00Z"},
+    {"name": "replay", "after": "2026-04-01T12:00:00Z", "source_cutoff": "2026-04-01T13:00:00Z"}
+  ]
+}
