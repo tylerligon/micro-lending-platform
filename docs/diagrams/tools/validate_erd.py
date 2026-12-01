@@ -200,9 +200,13 @@ for n in f['OversightNote']:
   prior=next(x for x in f['OversightNote'] if x['NoteID']==n['CorrectsNoteID']);check('same-target correction',tup(n,['RequestID','LoanID'])==tup(prior,['RequestID','LoanID']))
 
 frd=(REPO/'docs/Functional_Requirements_Document.md').read_text();tdd=(REPO/'docs/Technical_Design_Document.md').read_text();explain=(REPO/'docs/ERD.md').read_text()
-for prefix,n in [('FR',33),('BR',26),('SEC',14),('RQ',8),('AC',30)]:
- check(prefix+' requirement IDs retained',all(f'| {prefix}-{i:02d} |' in frd for i in range(1,n+1)))
-check('document baselines', '| Version | 1.2 |' in frd and 'FRD 1.2' in tdd and 'TDD 1.2' in explain)
+for prefix, section, count in [('FR', 5, 48), ('BR', 8, 26), ('SEC', 9, 14), ('RQ', 10, 8), ('AC', 12, 47)]:
+ section_text = re.search(rf'^### {section}\. .*?(?=^### \d+\. |\Z)', frd, re.M | re.S)
+ ids = re.findall(rf'^\| ({prefix}-\d+) \|', section_text[0], re.M) if section_text else []
+ expected = [f'{prefix}-{number:02d}' for number in range(1, count + 1)]
+ check(f'FRD section {section} IDs: expected {expected}, found {ids}', ids == expected)
+check('FRD 1.3 and retained TDD/ERD design baselines',
+      '| Version | 1.3 (final-project draft) |' in frd and 'FRD 1.2' in tdd and 'TDD 1.2' in explain)
 for e in entities.values():
  for c in e['columns']:
   check('TDD column '+e['name']+'.'+c['name'],f"| {c['name']} | `{c['type']}` | {c['nullable']} |" in tdd)
