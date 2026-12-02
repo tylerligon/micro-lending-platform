@@ -9,16 +9,72 @@ INSERT INTO RequestWorkflowAction VALUES
 INSERT INTO RequestWorkflowTransition(ActionCode,FromState,ToState) VALUES
  ('AssessPass','Submitted','PendingReview'),('AssessFail','Submitted','Rejected');
 DELIMITER //
+-- Internal helper. Call only after rolling back the assessment transaction.
+CREATE PROCEDURE sp_record_assessment_failure(IN p_RequestID BIGINT UNSIGNED,
+    IN p_ErrorNumber INT, IN p_Reason VARCHAR(40))
+SQL SECURITY DEFINER
+BEGIN
+    DECLARE v_Reason VARCHAR(40);
+    DECLARE v_Denied BOOLEAN;
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+    SET v_Reason = CASE p_ErrorNumber
+        WHEN 1213 THEN 'DB_DEADLOCK'
+        WHEN 1205 THEN 'DB_LOCK_TIMEOUT'
+        WHEN 1305 THEN 'INVALID_STATE'
+        WHEN 1644 THEN COALESCE(p_Reason, 'INVALID_INPUT')
+        ELSE 'DB_ERROR' END;
+    SET v_Denied = v_Reason IN ('UNKNOWN_TARGET', 'INVALID_STATE', 'INVALID_INPUT', 'CIPHER_INVALID');
+    START TRANSACTION;
+    INSERT INTO AuditEvent(EventType, Outcome, ServiceActor, TechnicalAccount,
+        SubjectType, SubjectKey, ContextID, ReasonCode)
+    VALUES (IF(v_Denied, 'AttemptRejected', 'TransactionFailed'),
+        IF(v_Denied, 'Denied', 'Failed'), 'Assessment', SESSION_USER(), 'Attempt',
+        CONCAT('AssessRequest/', COALESCE(CAST(p_RequestID AS CHAR), 'none')),
+        UUID_TO_BIN(UUID()), v_Reason);
+    COMMIT;
+END //
+
+-- A trusted worker calls this only when a prepared envelope fails authentication.
+CREATE PROCEDURE sp_abort_assessment_cipher()
+SQL SECURITY DEFINER
+BEGIN
+    DECLARE v_Request BIGINT UNSIGNED DEFAULT (@ml_assessment_request);
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SET @ml_assessment_request=NULL;
+        RESIGNAL;
+    END;
+    IF v_Request IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Matching prepared assessment required';
+    END IF;
+    RELEASE SAVEPOINT ml_assessment_ready;
+    ROLLBACK;
+    SET @ml_assessment_request=NULL;
+    CALL sp_record_assessment_failure(v_Request, 1644, 'CIPHER_INVALID');
+END //
+
 -- Reserve this connection until finish. No generic SELECT grants are needed.
 CREATE PROCEDURE sp_prepare_assessment(IN p_RequestID BIGINT UNSIGNED)
 SQL SECURITY DEFINER
 BEGIN
     DECLARE v_Request BIGINT UNSIGNED DEFAULT NULL;
     DECLARE v_Evaluation BIGINT UNSIGNED DEFAULT NULL;
+    DECLARE v_Reason VARCHAR(40) DEFAULT 'INTEGRITY_FAILURE';
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
+        DECLARE v_Number INT;
+        GET STACKED DIAGNOSTICS CONDITION 1 v_Number=MYSQL_ERRNO;
         ROLLBACK;
         SET @ml_assessment_request=NULL;
+        BEGIN
+            DECLARE CONTINUE HANDLER FOR SQLEXCEPTION SET @ml_audit_failed=1;
+            CALL sp_record_assessment_failure(p_RequestID, v_Number, v_Reason);
+        END;
         RESIGNAL;
     END;
     SET @ml_assessment_request=NULL;
@@ -29,6 +85,7 @@ BEGIN
     SELECT EvaluationID INTO v_Evaluation FROM RequestEvaluation
       WHERE RequestID=p_RequestID AND EvaluationKind='Submission' AND AttemptNumber=0 FOR UPDATE;
     IF v_Request IS NULL OR v_Evaluation IS NULL THEN
+        SET v_Reason = IF(v_Request IS NULL, 'UNKNOWN_TARGET', 'INVALID_STATE');
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Retained submission evaluation required';
     END IF;
     SET @ml_assessment_request=p_RequestID;
@@ -59,20 +116,17 @@ assessment: BEGIN
     DECLARE v_Reason VARCHAR(1000);
     DECLARE v_Audit BIGINT UNSIGNED;
     DECLARE v_PriorContext BLOB DEFAULT (@ml_context);
+    DECLARE v_FailureReason VARCHAR(40) DEFAULT 'INVALID_STATE';
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
+        DECLARE v_Number INT;
+        GET STACKED DIAGNOSTICS CONDITION 1 v_Number=MYSQL_ERRNO;
         ROLLBACK;
         SET @ml_assessment_request=NULL;
         SET @ml_context=v_PriorContext;
-        -- A failure event is a separate transaction, never partial success evidence.
         BEGIN
-            DECLARE CONTINUE HANDLER FOR SQLEXCEPTION SET @ml_audit_failed = 1;
-            START TRANSACTION;
-            INSERT INTO AuditEvent(EventType, Outcome, ServiceActor, TechnicalAccount,
-                SubjectType, SubjectKey, ContextID, ReasonCode)
-            VALUES ('TransactionFailed', 'Failed', 'Assessment', SESSION_USER(),
-                'Attempt', 'sp_assess_request', UUID_TO_BIN(UUID()), 'DB_ERROR');
-            COMMIT;
+            DECLARE CONTINUE HANDLER FOR SQLEXCEPTION SET @ml_audit_failed=1;
+            CALL sp_record_assessment_failure(p_RequestID, v_Number, v_FailureReason);
         END;
         RESIGNAL;
     END;
@@ -109,8 +163,10 @@ assessment: BEGIN
           AND r.SubmittedIncomeCipher = p_IncomeCipher
           AND r.SubmittedObligationsCipher = p_ObligationsCipher
           AND e.PlatformBurdenCipher = p_BurdenCipher) THEN
+        SET v_FailureReason = 'CIPHER_INVALID';
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Financial envelopes do not match submission snapshot';
     END IF;
+    SET v_FailureReason = 'INVALID_INPUT';
     SET v_Income = fn_money(p_Income), v_Obligations = fn_money(p_Obligations),
         v_Burden = fn_money(p_Burden);
     IF v_Income <= 0 THEN
@@ -122,6 +178,7 @@ assessment: BEGIN
     SET v_Reason = CONCAT(IF(v_Affordable, 'AFFORDABILITY_PASS', 'AFFORDABILITY_FAIL'),
         '; ', IF(v_Clear, 'NO_DELINQUENCY', 'DELINQUENCY_PRESENT'));
     SET v_State = IF(v_Affordable AND v_Clear, 'PendingReview', 'Rejected');
+    SET v_FailureReason = 'INVALID_STATE';
     IF NOT EXISTS (SELECT 1 FROM RequestWorkflowTransition t
         JOIN RequestWorkflowAction a USING(ActionCode)
         WHERE t.ActionCode=IF(v_State='PendingReview','AssessPass','AssessFail')
@@ -129,6 +186,7 @@ assessment: BEGIN
           AND a.SuccessEventType='AssessmentCompleted' AND a.PermissionCode='request.assess') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Assessment transition unavailable';
     END IF;
+    SET v_FailureReason = 'INTEGRITY_FAILURE';
     SET v_Completed = UTC_TIMESTAMP(6);
     SET @ml_context=v_Context;
     UPDATE RequestEvaluation SET AffordabilityPass = v_Affordable,
@@ -138,18 +196,17 @@ assessment: BEGIN
     INSERT INTO AuditEvent(EventType, Outcome, ServiceActor, TechnicalAccount,
         SubjectType, SubjectKey, ContextID, ReasonCode)
     VALUES ('AssessmentCompleted', 'Success', 'Assessment', SESSION_USER(),
-        'LoanRequest', CAST(p_RequestID AS CHAR), v_Context,
+        'RequestEvaluation', CAST(v_Evaluation AS CHAR), v_Context,
         CASE WHEN NOT v_Clear THEN 'DELINQUENCY_PRESENT'
              WHEN NOT v_Affordable THEN 'AFFORDABILITY_FAIL' ELSE NULL END);
     SET v_Audit = LAST_INSERT_ID();
     INSERT INTO AuditChange(AuditEventID, FieldName, OldValue, NewValue) VALUES
         (v_Audit, 'RequestState', 'Submitted', v_State),
-        (v_Audit, 'EvaluationID', NULL, CAST(v_Evaluation AS CHAR)),
+        (v_Audit, 'RequestID', NULL, CAST(p_RequestID AS CHAR)),
         (v_Audit, 'AffordabilityPass', NULL, CAST(v_Affordable AS CHAR)),
         (v_Audit, 'NoDelinquencyPass', CAST(v_Clear AS CHAR), CAST(v_Clear AS CHAR)),
         (v_Audit, 'Result', NULL, IF(v_State = 'PendingReview', 'Pass', 'Fail')),
-        (v_Audit, 'CompletedAt', NULL, CAST(v_Completed AS CHAR)),
-        (v_Audit, 'TerminalReason', NULL, IF(v_State = 'Rejected', v_Reason, NULL));
+        (v_Audit, 'CompletedAt', NULL, CAST(v_Completed AS CHAR));
     COMMIT;
     SET @ml_context=v_PriorContext;
     SET @ml_assessment_request=NULL;

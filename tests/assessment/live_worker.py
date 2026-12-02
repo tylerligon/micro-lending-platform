@@ -94,17 +94,44 @@ def fixture(conn, name, income='300.00', overdue=False, corrupt=False):
 
 def evidence(request):
     return admin(f"SELECT r.RequestState,COALESCE(e.Result,'NULL'),IF(e.CompletedAt IS NULL,0,1),"
-                 f"(SELECT COUNT(*) FROM AuditEvent WHERE EventType='AssessmentCompleted' AND SubjectKey='{request}'),"
+                 "(SELECT COUNT(*) FROM AuditEvent WHERE EventType='AssessmentCompleted' AND SubjectType='RequestEvaluation' AND SubjectKey=CAST(e.EvaluationID AS CHAR)),"
                  "(SELECT COUNT(*) FROM RequestEvaluationHistory h WHERE h.EvaluationID=e.EvaluationID) "
                  "FROM LoanRequest r JOIN RequestEvaluation e USING(RequestID) "
                  f"WHERE r.RequestID={request} AND e.EvaluationKind='Submission'")
+
+
+def failure_reasons(request):
+    return admin("SELECT CONCAT_WS('|',EventType,Outcome,ReasonCode,ServiceActor,TechnicalAccount) "
+                 "FROM AuditEvent WHERE SubjectType='Attempt' "
+                 f"AND SubjectKey='AssessRequest/{request}' ORDER BY AuditEventID").splitlines()
+
+
+def assert_success_audit(request, evaluation):
+    event = admin(f"""SELECT CONCAT_WS('|',a.Outcome,a.ServiceActor,a.TechnicalAccount)
+        FROM AuditEvent a JOIN RequestEvaluation e ON e.EvaluationID={evaluation}
+        WHERE a.EventType='AssessmentCompleted' AND a.SubjectType='RequestEvaluation'
+          AND a.SubjectKey=CAST(e.EvaluationID AS CHAR) AND a.ContextID=e.ContextID
+          AND a.ActorUserID IS NULL AND a.ActingRoleCode IS NULL
+          AND a.InitiatingUserID IS NULL AND a.OperationID IS NULL""")
+    assert event == f'Success|Assessment|{USER}@localhost'
+    fields = admin(f"""SELECT c.FieldName, COALESCE(c.OldValue,'NULL'), COALESCE(c.NewValue,'NULL')
+        FROM AuditChange c JOIN AuditEvent a USING(AuditEventID)
+        WHERE a.EventType='AssessmentCompleted' AND a.SubjectType='RequestEvaluation'
+          AND a.SubjectKey='{evaluation}' ORDER BY c.FieldName""").splitlines()
+    completed = admin(f'SELECT CompletedAt FROM RequestEvaluation WHERE EvaluationID={evaluation}')
+    assert fields == [
+        'AffordabilityPass\tNULL\t1', f'CompletedAt\tNULL\t{completed}',
+        'NoDelinquencyPass\t1\t1', f'RequestID\tNULL\t{request}',
+        'RequestState\tSubmitted\tPendingReview', 'Result\tNULL\tPass',
+    ]
 
 
 def main():
     admin(f"CREATE USER '{USER}'@'localhost' IDENTIFIED BY '{PASSWORD}'; " + ' '.join(
         f"GRANT EXECUTE ON PROCEDURE {DB}.{routine} TO '{USER}'@'localhost';" for routine in
         ('sp_create_user','sp_set_role','sp_save_profile','sp_create_loan_request',
-         'sp_prepare_submission','sp_submit_request','sp_prepare_assessment','sp_assess_request')))
+         'sp_prepare_submission','sp_submit_request','sp_prepare_assessment','sp_assess_request',
+         'sp_abort_assessment_cipher')))
     try:
         with connect() as conn:
             borrower, passed, evaluation = fixture(conn,'worker_pass')
@@ -120,15 +147,27 @@ def main():
             call(conn,'CALL sp_prepare_assessment(%s)',(passed,))
             conn.commit()
             reject(lambda: call(conn,'CALL sp_assess_request(%s,NULL,NULL,NULL,NULL,NULL,NULL)',(passed,)))
+            reject(lambda: call(conn,"CALL sp_record_assessment_failure(1,1644,'CIPHER_INVALID')"))
+            reject(lambda: assess_request(conn,999998,DECRYPT))
+            assert failure_reasons(999998)==[f'AttemptRejected|Denied|UNKNOWN_TARGET|Assessment|{USER}@localhost']
+            # A separate prepared transaction holds the policy lock until rollback.
+            with connect() as blocker:
+                call(blocker,'CALL sp_prepare_assessment(%s)',(passed,))
+                call(conn,'SET SESSION innodb_lock_wait_timeout=1')
+                reject(lambda: assess_request(conn,passed,DECRYPT))
+                blocker.rollback()
+            assert failure_reasons(passed)[-1]==f'TransactionFailed|Failed|DB_LOCK_TIMEOUT|Assessment|{USER}@localhost'
             before=evidence(passed)
             call(conn,'SET @interrupt=1')
             reject(lambda: assess_request(conn,passed,DECRYPT))
             call(conn,'SET @interrupt=0')
             assert evidence(passed)==before=='Submitted\tNULL\t0\t0\t1'
+            assert failure_reasons(passed)[-1]==f'TransactionFailed|Failed|INTEGRITY_FAILURE|Assessment|{USER}@localhost'
             print('interruption:',before.replace('\t',' | '))
             result=assess_request(conn,passed,DECRYPT)
             assert result['EvaluationID']==evaluation and result['Result']=='Pass'
             assert admin(f"SELECT COUNT(*) FROM RequestEvaluationHistory h JOIN RequestEvaluation e USING(EvaluationID) WHERE e.EvaluationID={evaluation} AND h.CompletedAt IS NOT NULL AND h.CorrelationID=e.ContextID")=='1'
+            assert_success_audit(passed,evaluation)
             after=evidence(passed)
             assert after=='PendingReview\tPass\t1\t1\t2'
             assert assess_request(conn,passed,DECRYPT)==result and evidence(passed)==after
@@ -141,6 +180,7 @@ def main():
             bad_before=evidence(corrupt)
             reject(lambda: assess_request(conn,corrupt,DECRYPT))
             assert evidence(corrupt)==bad_before
+            assert failure_reasons(corrupt)==[f'AttemptRejected|Denied|CIPHER_INVALID|Assessment|{USER}@localhost']
             _, concurrent, _=fixture(conn,'worker_concurrent')
         def run_one():
             with connect() as conn:

@@ -61,8 +61,8 @@ DECIMAL calculations, and commits the result, request transition and audit event
 atomically. An intervening commit/rollback loses the savepoint and cannot finish.
 The worker rolls back and clears preparation state on decryption/SQL failure.
 
-Prepare/finish are the only SQL EXECUTE grants needed by the assessment account;
-no generic SELECT or DML is needed. The optional `database/assessment_grants.sql`
+Grant the assessment account EXECUTE on prepare, finish and
+`sp_abort_assessment_cipher`. The account needs no generic SELECT or DML. The optional `database/assessment_grants.sql`
 is for the database identity owner after provisioning `assessment_worker`.
 The service actions `AssessPass`/`AssessFail` reuse workflow metadata and have no
 human RolePermission assignments. Disabled or unexpected transitions fail closed.
@@ -82,10 +82,30 @@ pass. Pass moves Submitted to PendingReview; Fail moves it to Rejected and recor
 TerminalReason. RowVersion increments once. Administrator review remains a
 separate Review evaluation and begins at PendingReview.
 
-Success uses AssessmentCompleted with ServiceActor=Assessment. Private amounts
-are omitted from audit/reasons; history rows share the retained correlation.
-Exceptions roll back business writes, history and success audit together, with
-a separate best-effort failure event. A retry returns the original result without
+Success uses AssessmentCompleted with ServiceActor=Assessment and a
+RequestEvaluation subject keyed by the original EvaluationID. AuditChange records
+the request link, transition, condition flags, result and completion time.
+Private amounts are omitted, and history rows share the retained correlation.
+
+Prepare and finish roll back before recording an attempt in a separate
+transaction. An envelope authentication failure calls the cipher abort procedure
+on the prepared connection. It rolls back, then records CIPHER_INVALID. Attempts
+use AssessRequest/<request ID>, a fresh context and the authenticated SQL account.
+A business rejection such as insufficient income is a completed assessment.
+
+| Outcome or reason | Worker caller action |
+| --- | --- |
+| Completed Pass or Fail | Use the recorded decision. Fail is a normal business outcome. |
+| UNKNOWN_TARGET, INVALID_STATE, INVALID_INPUT, CIPHER_INVALID | Stop retrying this input. Inspect the request state, envelope format or configured key as appropriate. |
+| DB_DEADLOCK, DB_LOCK_TIMEOUT | Retry the whole prepare/decrypt/finish on a clean connection with bounded backoff per TDD §6.1. |
+| INTEGRITY_FAILURE, DB_ERROR | Stop automatic retry and investigate. |
+| Lost connection or commit response | Treat the outcome as unknown. Reconnect and resolve it by replaying the same request ID. |
+
+Database handlers preserve the original SQL error, including native retryable
+error numbers. If the database cannot write a failure event, SQL sets
+`@ml_audit_failed` and the worker's cipher abort preserves the original decoder
+error with the audit error attached. A connection loss can prevent recording the
+attempt. A retry returns the original result without
 changing completion, versions, history or success count, including concurrent
 workers and replay after downstream review. Submission evidence is protected
 against changes/deletion once retained; completed assessment facts are immutable.

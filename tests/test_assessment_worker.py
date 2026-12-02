@@ -31,7 +31,10 @@ class AssessmentWorkerTests(unittest.TestCase):
         connection, cursor = self.setup_connection()
         with self.assertRaises(ValueError):
             assess_request(connection, 4, Mock(side_effect=ValueError('Invalid cipher')))
-        self.assertEqual(cursor.execute.call_count, 2)
+        self.assertEqual(cursor.execute.call_args_list[1].args,
+                         ('CALL sp_abort_assessment_cipher()',))
+        self.assertFalse(any('CALL sp_assess_request' in c.args[0]
+                             for c in cursor.execute.call_args_list))
         connection.rollback.assert_called_once()
         cursor.close.assert_called_once()
 

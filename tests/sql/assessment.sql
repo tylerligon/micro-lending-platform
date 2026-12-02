@@ -65,6 +65,12 @@ SET @interrupt=0;
 CALL test_assert((SELECT RequestState='Submitted' AND RowVersion=1 FROM LoanRequest WHERE RequestID=@request),'Interrupted request stays Submitted');
 CALL test_assert((SELECT CompletedAt IS NULL AND AffordabilityPass IS NULL AND Result IS NULL AND Reason IS NULL FROM RequestEvaluation WHERE EvaluationID=@evaluation),'Interrupted evaluation rolls back');
 CALL test_assert((SELECT COUNT(*)=0 FROM AuditEvent WHERE EventType='AssessmentCompleted'),'Interrupted success audit rolls back');
+CALL test_assert((SELECT COUNT(*)=3 AND COUNT(DISTINCT ContextID)=3
+    FROM AuditEvent WHERE SubjectType='Attempt' AND SubjectKey=CONCAT('AssessRequest/',@request)
+      AND ServiceActor='Assessment' AND OperationID IS NULL
+      AND ((EventType='AttemptRejected' AND Outcome='Denied' AND ReasonCode IN ('CIPHER_INVALID','INVALID_INPUT'))
+        OR (EventType='TransactionFailed' AND Outcome='Failed' AND ReasonCode='INTEGRITY_FAILURE'))),
+    'Distinct durable denial and integrity failure events');
 CALL test_assess(@request,X'11',X'12',X'13','300','100','0');
 CALL test_assert((SELECT RequestState='PendingReview' AND RowVersion=2 AND PolicyCode='D1' AND TerminalReason IS NULL FROM LoanRequest WHERE RequestID=@request),'200 available passes');
 CALL test_assert((SELECT AffordabilityPass=1 AND NoDelinquencyPass=1 AND Result='Pass' AND CompletedAt>=EvaluatedAt AND Reason='AFFORDABILITY_PASS; NO_DELINQUENCY' AND PlatformBurdenCipher=X'13' FROM RequestEvaluation WHERE EvaluationID=@evaluation),'Completed retained evaluation');
@@ -73,7 +79,7 @@ CALL test_reject('DELETE FROM RequestEvaluation WHERE EvaluationID=@evaluation')
 CALL test_reject('UPDATE RequestEvaluation SET NoDelinquencyPass=0 WHERE EvaluationID=@evaluation');
 SET @completed=(SELECT CompletedAt FROM RequestEvaluation WHERE EvaluationID=@evaluation);
 CALL test_assess(@request,NULL,NULL,NULL,NULL,NULL,NULL);
-CALL test_assert((SELECT COUNT(*)=1 FROM AuditEvent WHERE EventType='AssessmentCompleted' AND SubjectKey=CAST(@request AS CHAR)),'Retry has one success event');
+CALL test_assert((SELECT COUNT(*)=1 FROM AuditEvent WHERE EventType='AssessmentCompleted' AND SubjectType='RequestEvaluation' AND SubjectKey=CAST(@evaluation AS CHAR)),'Retry has one success event');
 CALL test_assert((SELECT COUNT(*)=1 AND MAX(CompletedAt)=@completed FROM RequestEvaluation WHERE RequestID=@request),'Retry has one unchanged evaluation');
 -- Review can progress independently; replay must never move it backwards.
 UPDATE LoanRequest SET RequestState='OpenFunding',RowVersion=RowVersion+1 WHERE RequestID=@request;
