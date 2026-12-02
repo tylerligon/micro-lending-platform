@@ -6,6 +6,8 @@ A classroom lending database with fictional money, controlled SQL operations, an
 administrator console, configurable entitlements, table-driven request workflows,
 and local observability.
 
+Automatic assessment (FR-08 / AC-04): see [worker setup, tests and integration contract](docs/Assessment.md) and [December 2 evidence](docs/evidence/automatic-assessment.md).
+
 ## Current review documents
 
 | Document | Purpose |

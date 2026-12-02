@@ -1,0 +1,108 @@
+# Automatic assessment (FR-08 / AC-04)
+
+Implemented on `main` over `f2b85ac`, adapting the earlier local assessment
+commit `89b8e52`. The December 1 handoff downloaded as `2.md` is older than the
+December 2 handoff; their assessment rules agree. The newer shared checkout now
+contains the referenced dashboard, quarterly reporting, repayment and history work.
+See [audit and test evidence](evidence/automatic-assessment.md).
+
+## Run the checks
+
+From the repository root, with a local MySQL server and the saved `cs437` login:
+
+```sh
+python3 -m venv /tmp/cs437-assessment-venv
+/tmp/cs437-assessment-venv/bin/pip install -r tests/assessment/requirements.txt
+PYTHON_BIN=/tmp/cs437-assessment-venv/bin/python bash build/test_assessment.sh
+```
+
+The runner creates `micro_lending_assessment_test` from the complete canonical
+manifest, including dashboard/reporting/history triggers and census validation.
+It refuses to reuse an existing database, retains failures for inspection, and
+drops the database after success. It tests SQL boundaries and actual submitted
+requests through the Python worker with authenticated financial envelopes.
+The live test creates a random temporary SQL account and removes it afterward.
+`MYSQL_BIN`, `MYSQL_LOGIN_PATH`, `MYSQL_SOCKET` and `PYTHON_BIN` support local
+configuration (default socket `/tmp/mysql.sock`; login and socket must target the
+same server). Runtime credentials and AES keys never enter test output.
+
+Additional commands:
+
+```sh
+bash build/test_early_workflows.sh
+bash tests/assessment/upgrade.sh
+```
+
+The upgrade test builds a separate populated `f2b85ac` database, adds assessment,
+checks preservation of requests/evaluations/audit/history counts, and verifies
+that a repeated upgrade is refused. It requires that base commit locally.
+
+## Worker contract
+
+Call `app.assessment.assess_request(connection, request_id, decrypt_snapshot)`
+after submission commits. This is an internal job entry point; there is no
+browser assessment endpoint. Use a dedicated autocommit PyMySQL connection with
+SQL parameter tracing disabled. For remote connections require verified TLS.
+The caller must not already have a business transaction open.
+
+Construct `decrypt_snapshot` with
+`app.financial_envelopes.snapshot_decryptor({key_id: key_bytes})`, using the
+service's externally provisioned AES-256 keys. The reader implements the TDD
+ML1 envelope and authenticated table/record/field binding. RequestEvaluation
+burden binds to `RequestID/Submission/ContextIDhex`, with lowercase hexadecimal,
+not the auto-generated EvaluationID. Malformed, unauthenticated, wrong-field,
+wrong-request or unknown-key inputs fail closed, leaving Submitted unchanged.
+
+`sp_prepare_assessment` locks the policy, request and original Submission/0
+evaluation, then returns their frozen envelopes and context. The worker decrypts
+on that same reserved connection. `sp_assess_request` requires that connection's
+matching prepared request and live savepoint. It revalidates envelopes, performs
+DECIMAL calculations, and commits the result, request transition and audit event
+atomically. An intervening commit/rollback loses the savepoint and cannot finish.
+The worker rolls back and clears preparation state on decryption/SQL failure.
+
+Prepare/finish are the only SQL EXECUTE grants needed by the assessment account;
+no generic SELECT or DML is needed. The optional `database/assessment_grants.sql`
+is for the database identity owner after provisioning `assessment_worker`.
+The service actions `AssessPass`/`AssessFail` reuse workflow metadata and have no
+human RolePermission assignments. Disabled or unexpected transitions fail closed.
+
+## Decisions and retry behavior
+
+Assessment uses retained income, external obligations, platform burden and
+NoDelinquencyPass. It never reads the current profile or recalculates current
+obligations. The formula is largest proposed installment + other platform burden
++ external obligations <= income. The final installment carries rounding cents.
+Both condition codes are retained in the existing Reason field; no new policy,
+financial history component table or plaintext financial column is introduced.
+
+The existing evaluation ID, snapshot time, context and encrypted burden survive.
+CompletedAt records completion; generated Result is Pass only when both flags
+pass. Pass moves Submitted to PendingReview; Fail moves it to Rejected and records
+TerminalReason. RowVersion increments once. Administrator review remains a
+separate Review evaluation and begins at PendingReview.
+
+Success uses AssessmentCompleted with ServiceActor=Assessment. Private amounts
+are omitted from audit/reasons; history rows share the retained correlation.
+Exceptions roll back business writes, history and success audit together, with
+a separate best-effort failure event. A retry returns the original result without
+changing completion, versions, history or success count, including concurrent
+workers and replay after downstream review. Submission evidence is protected
+against changes/deletion once retained; completed assessment facts are immutable.
+
+## Installation and remaining integration
+
+Clean builds use the updated manifest. For an integrated `f2b85ac` database,
+stop callers and run `bash build/upgrade_assessment.sh` once. It preserves data,
+checks prerequisites and refuses an already-installed assessment. DDL is not
+atomic: inspect a partial failure before retrying. No development database was
+upgraded automatically during this task.
+
+The old checkout lacked an application financial reader. This change adds and
+tests the reader, but does not invent production keys, migrate placeholder
+ciphertext or configure a background scheduler. The submission service must
+create valid envelopes in the existing TDD format, and the deployment owner must
+provide keys, the dedicated SQL account, and invoke the worker after commit or
+through a retrying job runner. Placeholder ciphertext is intentionally rejected.
+The live tests demonstrate this controlled path with ephemeral fictional keys;
+they do not claim the full borrower UI or administrator review is deployed.

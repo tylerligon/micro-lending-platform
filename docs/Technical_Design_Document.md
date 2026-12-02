@@ -810,6 +810,12 @@ decryption without possessing the key. Least privilege does not make that claim.
 | Finish | Encrypt the computed summary with request/kind/ContextID; for submission re-encrypt input values with request-bound context; call action routine without releasing locks | Validate prepared identity/time/versions and matching calculation context; write frozen inputs/evaluation/action/audit atomically; never accept a client eligibility flag |
 | End | Commit or rollback and discard plaintext; clear preparation context before pool reuse | Clear connection-local preparation variables after finish; a finish without the matching active prepare/calculate context fails |
 
+**December 2 implementation:** assessment now uses `sp_prepare_assessment` and
+`sp_assess_request` on one reserved connection, with the ML1 reader and internal
+worker described in [Assessment](Assessment.md). These are dedicated assessment
+handlers; the generic eligibility coordinator for later review/funding remains
+planned. The two conditions, request transition, history and audit commit together.
+
 Submission retains its burden and NoDelinquencyPass but leaves AffordabilityPass and
 CompletedAt NULL; its later assessment completes those from retained values exactly once.
 The calculate routine returns condition outcomes to the trusted coordinator before a
