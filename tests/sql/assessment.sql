@@ -120,6 +120,26 @@ CALL test_assert((SELECT RequestState='PendingReview' FROM LoanRequest WHERE Req
 CALL fixture('platform_short','499.99','600');
 CALL test_assess(@request,X'11',X'12',X'13','499.99','100','200');
 CALL test_assert((SELECT RequestState='Rejected' FROM LoanRequest WHERE RequestID=@request),'Other platform burden included below equality');
+-- A metadata-only change can stop assessment, but cannot redirect a failed result.
+CALL fixture('metadata_guard','299.99','600');
+SET @evaluation=(SELECT EvaluationID FROM RequestEvaluation WHERE RequestID=@request);
+CALL sp_set_request_transition(1,'AssessFail','Submitted',0,0);
+CALL test_reject('CALL test_assess(@request,X''11'',X''12'',X''13'',''299.99'',''100'',''0'')');
+CALL sp_set_request_transition(1,'AssessFail','Submitted',1,1);
+-- Only a privileged migration can introduce this inconsistent definition.
+UPDATE RequestWorkflowTransition SET ToState='PendingReview'
+    WHERE ActionCode='AssessFail' AND FromState='Submitted';
+CALL test_reject('CALL test_assess(@request,X''11'',X''12'',X''13'',''299.99'',''100'',''0'')');
+CALL test_assert((SELECT COUNT(*)=2 FROM AuditEvent WHERE SubjectType='Attempt'
+    AND SubjectKey=CONCAT('AssessRequest/',@request) AND Outcome='Denied' AND ReasonCode='INVALID_STATE'),
+    'Disabled and illegal transitions are both audited as denied');
+CALL test_assert((SELECT r.RequestState='Submitted' AND e.CompletedAt IS NULL
+    FROM LoanRequest r JOIN RequestEvaluation e USING(RequestID) WHERE e.EvaluationID=@evaluation),
+    'Denied metadata transitions leave the original request and evaluation untouched');
+UPDATE RequestWorkflowTransition SET ToState='Rejected' WHERE ActionCode='AssessFail' AND FromState='Submitted';
+CALL test_assess(@request,X'11',X'12',X'13','299.99','100','0');
+CALL test_assert((SELECT RequestState='Rejected' FROM LoanRequest WHERE RequestID=@request),
+    'Restoring valid workflow metadata permits the retry');
 CALL test_reject('CALL test_assess(999999,NULL,NULL,NULL,NULL,NULL,NULL)');
 SELECT @passed AS passed_checks;
 SELECT r.RequestID,r.RequestState,e.EvaluationID,e.Result,e.Reason FROM LoanRequest r

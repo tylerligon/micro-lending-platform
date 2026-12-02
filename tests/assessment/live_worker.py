@@ -141,6 +141,15 @@ def main():
             # Edited profile must not affect frozen submission decryption or outcome.
             call(conn,'CALL sp_save_profile(%s,0,%s,%s,%s,%s)',(borrower,'1.00','100.00',b'changed',b'changed'))
             # A low privilege account has no direct table reads/writes.
+            admin(f"REVOKE EXECUTE ON PROCEDURE {DB}.sp_prepare_assessment FROM '{USER}'@'localhost'")
+            try:
+                call(conn,'CALL sp_prepare_assessment(%s)',(passed,))
+            except pymysql.MySQLError as error:
+                assert error.args[0]==1370
+            else:
+                raise AssertionError('Assessment prepare ran without the required grant')
+            finally:
+                admin(f"GRANT EXECUTE ON PROCEDURE {DB}.sp_prepare_assessment TO '{USER}'@'localhost'")
             reject(lambda: call(conn,'SELECT * FROM BorrowerProfile'))
             reject(lambda: call(conn,"UPDATE LoanRequest SET RequestState='PendingReview'"))
             reject(lambda: call(conn,'CALL sp_assess_request(%s,NULL,NULL,NULL,NULL,NULL,NULL)',(passed,)))

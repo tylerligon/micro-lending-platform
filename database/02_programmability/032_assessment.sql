@@ -101,6 +101,9 @@ CREATE PROCEDURE sp_assess_request(IN p_RequestID BIGINT UNSIGNED,
 SQL SECURITY DEFINER
 assessment: BEGIN
     DECLARE v_State VARCHAR(20) DEFAULT NULL;
+    DECLARE v_NextState VARCHAR(20) DEFAULT NULL;
+    DECLARE v_Event VARCHAR(40);
+    DECLARE v_Passed BOOLEAN;
     DECLARE v_Policy VARCHAR(8);
     DECLARE v_Principal DECIMAL(18,2);
     DECLARE v_Term SMALLINT;
@@ -177,35 +180,39 @@ assessment: BEGIN
     SET v_Affordable = v_Largest + v_Burden + v_Obligations <= v_Income;
     SET v_Reason = CONCAT(IF(v_Affordable, 'AFFORDABILITY_PASS', 'AFFORDABILITY_FAIL'),
         '; ', IF(v_Clear, 'NO_DELINQUENCY', 'DELINQUENCY_PRESENT'));
-    SET v_State = IF(v_Affordable AND v_Clear, 'PendingReview', 'Rejected');
+    SET v_Passed = v_Affordable AND v_Clear;
     SET v_FailureReason = 'INVALID_STATE';
-    IF NOT EXISTS (SELECT 1 FROM RequestWorkflowTransition t
-        JOIN RequestWorkflowAction a USING(ActionCode)
-        WHERE t.ActionCode=IF(v_State='PendingReview','AssessPass','AssessFail')
-          AND t.FromState='Submitted' AND t.ToState=v_State AND t.IsEnabled=1
-          AND a.SuccessEventType='AssessmentCompleted' AND a.PermissionCode='request.assess') THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Assessment transition unavailable';
+    SELECT t.ToState, a.SuccessEventType INTO v_NextState, v_Event
+        FROM RequestWorkflowTransition t JOIN RequestWorkflowAction a USING(ActionCode)
+        WHERE t.ActionCode=IF(v_Passed,'AssessPass','AssessFail')
+          AND t.FromState=v_State AND t.IsEnabled=1
+          AND a.PermissionCode='request.assess';
+    -- The rule controls the transition. A bad row must not violate FR-08 or the audit contract.
+    IF v_NextState IS NULL OR v_Event <> 'AssessmentCompleted'
+       OR (v_Passed AND v_NextState <> 'PendingReview')
+       OR (NOT v_Passed AND v_NextState <> 'Rejected') THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Assessment transition unavailable';
     END IF;
     SET v_FailureReason = 'INTEGRITY_FAILURE';
     SET v_Completed = UTC_TIMESTAMP(6);
     SET @ml_context=v_Context;
     UPDATE RequestEvaluation SET AffordabilityPass = v_Affordable,
         CompletedAt = v_Completed, Reason = v_Reason WHERE EvaluationID = v_Evaluation;
-    UPDATE LoanRequest SET RequestState = v_State, RowVersion = RowVersion + 1,
-        TerminalReason = IF(v_State = 'Rejected', v_Reason, NULL) WHERE RequestID = p_RequestID;
+    UPDATE LoanRequest SET RequestState = v_NextState, RowVersion = RowVersion + 1,
+        TerminalReason = IF(NOT v_Passed, v_Reason, NULL) WHERE RequestID = p_RequestID;
     INSERT INTO AuditEvent(EventType, Outcome, ServiceActor, TechnicalAccount,
         SubjectType, SubjectKey, ContextID, ReasonCode)
-    VALUES ('AssessmentCompleted', 'Success', 'Assessment', SESSION_USER(),
+    VALUES (v_Event, 'Success', 'Assessment', SESSION_USER(),
         'RequestEvaluation', CAST(v_Evaluation AS CHAR), v_Context,
         CASE WHEN NOT v_Clear THEN 'DELINQUENCY_PRESENT'
              WHEN NOT v_Affordable THEN 'AFFORDABILITY_FAIL' ELSE NULL END);
     SET v_Audit = LAST_INSERT_ID();
     INSERT INTO AuditChange(AuditEventID, FieldName, OldValue, NewValue) VALUES
-        (v_Audit, 'RequestState', 'Submitted', v_State),
+        (v_Audit, 'RequestState', v_State, v_NextState),
         (v_Audit, 'RequestID', NULL, CAST(p_RequestID AS CHAR)),
         (v_Audit, 'AffordabilityPass', NULL, CAST(v_Affordable AS CHAR)),
         (v_Audit, 'NoDelinquencyPass', CAST(v_Clear AS CHAR), CAST(v_Clear AS CHAR)),
-        (v_Audit, 'Result', NULL, IF(v_State = 'PendingReview', 'Pass', 'Fail')),
+        (v_Audit, 'Result', NULL, IF(v_Passed, 'Pass', 'Fail')),
         (v_Audit, 'CompletedAt', NULL, CAST(v_Completed AS CHAR));
     COMMIT;
     SET @ml_context=v_PriorContext;
