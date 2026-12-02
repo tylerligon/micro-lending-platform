@@ -12,8 +12,10 @@ Previously the request procedures each chose their permission, checked a literal
 | EditDraft | Draft | Draft | request.edit | RequestSaved |
 | SubmitRequest | Draft | Submitted | request.submit | RequestSubmitted |
 | CancelDraft | Draft | Cancelled | request.cancel | RequestCancelled |
+| AssessPass | Submitted | PendingReview | request.assess | AssessmentCompleted |
+| AssessFail | Submitted | Rejected | request.assess | AssessmentCompleted |
 
-`NotCreated` is a rule source for creation, not a valid stored LoanRequest status. Disabled or absent transitions are rejected. States needed by historical fixtures are listed, but there are no executable assessment, approval, funding, expiration or repayment action rows: their handlers do not exist yet.
+`NotCreated` is a rule source for creation, not a valid stored LoanRequest status. Disabled or absent transitions are rejected. The two assessment rows are service actions. The assessment procedure calculates the outcome, selects the corresponding action, and loads its enabled destination and success event. See [assessment enforcement and tests](Assessment.md).
 
 This implements table-driven policy for the existing request commands. It does not claim that inserting a row implements a new financial operation, that every business rule can be expressed as a foreign key, or that a durable background workflow engine is finished.
 
@@ -43,7 +45,7 @@ The financial guards stay in executable handlers: principal limits, allowed inst
 
 ## Administration and audit
 
-The existing administrator console now shows the four workflow rows and an Enable/Disable button for each. `GET /workflow` and `POST /workflow` require a live `permission.manage` grant. POST additionally requires the existing session CSRF token. Actors come from the authenticated session, not the payload.
+The administrator console reads the stored workflow rows and renders an Enable/Disable button for each. `GET /workflow` and `POST /workflow` require a live `permission.manage` grant. POST additionally requires the existing session CSRF token. Actors come from the authenticated session, not the payload.
 
 `sp_set_request_transition(actor, action, sourceState, enabled, expectedVersion)` updates only IsEnabled and RowVersion. It cannot create actions, change required permissions, redirect destinations or choose arbitrary audit events. Those definition changes require a reviewed migration together with handler/tests. This keeps a configuration administrator from enabling unfinished lending effects.
 
@@ -100,6 +102,6 @@ Observed validation: nine Python unit tests passed; the design validator passed 
 
 Local validation uses the installed MySQL 26.7.0. The previous commit's recorded 8.4.6 evidence is not evidence that this new increment was tested on 8.4.6.
 
-Table-driven policy makes the state/action model inspectable and extensible without duplicating checks across handlers. It does **not** remove the global policy mutex, implement durable job leasing/retry/recovery, or demonstrate high-throughput scaling. The [post-interview audit](Post_Interview_Audit.md) retains the proposed worker design for future assessment/expiration/delinquency work. New financial stages still require their transaction/audit/idempotency implementations and acceptance tests.
+Table-driven policy makes the state/action model inspectable and extensible without duplicating checks across handlers. It does **not** remove the global policy mutex, implement durable job leasing/retry/recovery, or demonstrate high-throughput scaling. The [post-interview audit](Post_Interview_Audit.md) retains the original worker design for assessment, expiration and delinquency. New financial stages still require their transaction/audit/idempotency implementations and acceptance tests.
 
 Requirement trace: existing FR-06/07/10 request operations and FR-28 audit; existing ownership/scope/version rules; professor's table-driven workflow clarification. This supersedes the earlier “no workflow policy tables” assumption only for this documented implementation.

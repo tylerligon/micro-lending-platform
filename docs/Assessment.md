@@ -65,7 +65,11 @@ Grant the assessment account EXECUTE on prepare, finish and
 `sp_abort_assessment_cipher`. The account needs no generic SELECT or DML. The optional `database/assessment_grants.sql`
 is for the database identity owner after provisioning `assessment_worker`.
 The service actions `AssessPass`/`AssessFail` reuse workflow metadata and have no
-human RolePermission assignments. Disabled or unexpected transitions fail closed.
+human RolePermission assignments. The routine calculates the outcome under the fixed
+D1 policy, then loads the enabled destination and audit event for that action and
+the locked request state. It denies absent or disabled rules and rejects inconsistent
+definitions, including any route from a failed assessment to review. The workflow
+setter can disable and re-enable assessment without changing the worker or policy.
 
 ## Decisions and retry behavior
 
