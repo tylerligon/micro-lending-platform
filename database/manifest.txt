@@ -29,4 +29,5 @@ database/02_programmability/050_temporal_capture.sql
 database/02_programmability/051_temporal_attributes.sql
 database/02_programmability/052_temporal_reads.sql
 database/migrations/050_temporal_baseline.sql
+database/02_programmability/036_credit_workflow.sql
 database/05_validation/010_object_validation.sql

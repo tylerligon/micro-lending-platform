@@ -134,7 +134,7 @@ posting: BEGIN
                 INSERT INTO AuditEvent (OccurredAt,EventType,Outcome,ActorUserID,ActingRoleCode,TechnicalAccount,
                                         SubjectType,SubjectKey,ContextID,AttemptedOperationReference,ReasonCode)
                 SELECT SYSDATE(6), IF(f.Failed,'TransactionFailed','AttemptRejected'),IF(f.Failed,'Failed','Denied'),
-                       (SELECT UserID FROM `User` WHERE UserID=p_Actor),v_Role,SESSION_USER(),'Attempt',
+                       (SELECT UserID FROM `User` WHERE UserID=COALESCE(@ml_signed_in_user,p_Actor)),v_Role,SESSION_USER(),'Attempt',
                        CONCAT('PostRepayment/',COALESCE(CAST(p_Loan AS CHAR),'none')),v_Context,v_Reference,v_Reason
                 FROM (SELECT v_Reason IN ('INTEGRITY_FAILURE','DB_DEADLOCK','DB_LOCK_TIMEOUT','DB_ERROR') AS Failed) f;
                 COMMIT;
@@ -165,7 +165,7 @@ posting: BEGIN
     CALL sp_lock_policy();
     SELECT UserID INTO v_Owner FROM `User` WHERE UserID=p_Actor FOR UPDATE;
     SET v_Reason='ROLE_REQUIRED';
-    IF p_Role IS NULL OR v_Owner IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Permission denied'; END IF;
+    IF v_Owner IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Permission denied'; END IF;
     SELECT RequestID INTO v_Request FROM Loan WHERE LoanID=p_Loan;
     SET v_Owner=NULL;
     SELECT BorrowerID,Principal,InstallmentCount INTO v_Owner,v_Principal,v_Term

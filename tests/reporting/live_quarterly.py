@@ -36,7 +36,7 @@ def connect(sock, user='root', db=None):
 
 
 @contextmanager
-def server(directory):
+def server(directory, *, fixed_clock=False):
     binary = os.environ.get('MYSQLD_BIN') or shutil.which('mysqld')
     client = os.environ.get('MYSQL_CLIENT_BIN') or shutil.which('mysql')
     if not binary or not client:
@@ -49,6 +49,8 @@ def server(directory):
     initialized = subprocess.run([*options, '--initialize-insecure'])
     if initialized.returncode:
         raise RuntimeError(log.read_text() if log.exists() else 'MySQL initialization failed')
+    if fixed_clock:
+        options.append('--sysdate-is-now')
     proc = subprocess.Popen([*options, '--skip-networking', '--mysqlx=0', f'--socket={sock}'])
     try:
         for _ in range(200):

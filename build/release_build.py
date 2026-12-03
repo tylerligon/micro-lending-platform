@@ -227,7 +227,7 @@ class Release:
             for reader in ("ta_admin", "ta_auditor"):
                 self.credentials[reader] = secrets.token_urlsafe(30)
         extras = (ENVIRONMENT, REGISTRY, REPORT_SQL, FIXTURE, CONSOLE_GRANTS, QUARTERLY_GRANTS,
-                  LOADER, REQUIREMENTS, "build/evaluate_release.sh", "build/release_build.py")
+                  LOADER, "app/ods_snapshot.py", REQUIREMENTS, "build/evaluate_release.sh", "build/release_build.py")
         for name in (*manifest, *extras, *self.additional_grants):
             self.source(name)
         self.ods_create = Path(CREATE_ODS).read_text().replace(

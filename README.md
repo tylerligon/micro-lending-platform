@@ -8,6 +8,8 @@ and local observability.
 
 Automatic assessment (FR-08 / AC-04): see [worker setup, tests and integration contract](docs/Assessment.md) and [December 2 evidence](docs/evidence/automatic-assessment.md).
 
+[Service setup, audit migration and live demo](docs/Service_Deployment.md)
+
 ## Current review documents
 
 | Document | Purpose |
@@ -28,7 +30,7 @@ are source/export pairs, not competing specifications.
 ## Implemented scope
 
 The installed ODS has **33 base tables, 287 columns, 34 foreign keys, 67 CHECKs,
-48 procedures, four functions, eight views and 53 triggers**. It includes eight
+59 procedures, four functions, eight views and 55 triggers**. It includes eight
 typed history mirrors. The original design validator covers 15 lending entities.
 The separate warehouse uses DuckDB. A second MySQL schema serves the quarterly report.
 [Integrated verification](docs/evidence/integrated-wave.md)
@@ -41,15 +43,16 @@ Request procedures resolve required permissions and allowed transitions from tab
 Business changes and required success audits commit atomically; failures are observed
 separately after rollback, with local fallback when database evidence cannot be written.
 
-An execute-only gateway can post a repayment on an owned active loan, return its
+The signed-in lending API can post a repayment on an owned active loan, return its
 receipt and allocate principal. The final allocation settles the loan. Administrators
 and Auditors can open all four daily dashboard drill-downs. Dedicated SQL readers
 can inspect permitted historical fields and reconstruct the covered state at a UTC instant.
 [Repayment evidence](docs/evidence/repayment-posting.md) · [Dashboard evidence](docs/evidence/dashboard-financial-drilldowns.md) · [History evidence](docs/evidence/temporal-history.md)
 
-Remaining work includes Tyler’s automatic assessment, review, funding and activation,
-expiry, the borrower repayment screen, scheduled and on-demand delinquency, the
-Audit Trail screen, database-verifiable human delegation and production encryption coordination.
+Review, funding, activation, cancellation and expiry now use controlled operations.
+The [credit workflow guide](docs/Credit_Workflow.md) covers setup and the live test.
+Remaining work includes lending screens and the marketplace listing, scheduled and
+on-demand delinquency, the Audit Trail screen and release verification.
 [Completion plan](docs/Final_Completion_Plan.md)
 
 ## Validation
@@ -143,6 +146,10 @@ by functions, permission/workflow definitions, routines, triggers and reference 
 The fictional financial fixture is optional and restricted to dedicated demo/test DBs.
 
 ### Quarterly reporting
+
+The [service runbook](docs/Service_Deployment.md) covers the final three-process
+configuration and HTTP refresh. The commands below support the offline evaluator
+and existing SQL demos.
 
 From the repository root, install the loader in a Python 3.12 virtual environment.
 Keep the warehouse file in a private directory and reuse its absolute path on every run.

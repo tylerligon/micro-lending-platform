@@ -21,7 +21,7 @@ CREATE PROCEDURE sp_record_failure(IN p_Actor BIGINT UNSIGNED, IN p_Action VARCH
 BEGIN
  DECLARE v_User BIGINT UNSIGNED; DECLARE v_Role VARCHAR(16);
  DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
- SELECT UserID INTO v_User FROM `User` WHERE UserID=p_Actor;
+ SELECT UserID INTO v_User FROM `User` WHERE UserID=COALESCE(@ml_signed_in_user,p_Actor);
  SELECT RoleCode INTO v_Role FROM UserRole WHERE UserID=v_User AND ActiveMarker=1 ORDER BY RoleCode LIMIT 1;
  START TRANSACTION;
  INSERT INTO AuditEvent(EventType,Outcome,ActorUserID,ActingRoleCode,TechnicalAccount,SubjectType,SubjectKey,ContextID,ReasonCode)
@@ -35,6 +35,10 @@ CREATE PROCEDURE sp_require_permission(IN p_User BIGINT UNSIGNED,IN p_Role VARCH
 BEGIN
  DECLARE v_Lock VARCHAR(16); DECLARE v_Status VARCHAR(16);
  SET p_Selected=NULL;
+ -- The private HTTP service supplies this value from its authenticated session.
+ IF @ml_signed_in_user IS NOT NULL AND NOT (p_User <=> @ml_signed_in_user) THEN
+  SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Permission denied: signed-in actor mismatch';
+ END IF;
  SELECT RoleCode INTO v_Lock FROM `Role` WHERE RoleCode='Administrator' FOR UPDATE;
  SELECT AccountStatus INTO v_Status FROM `User` WHERE UserID=p_User FOR UPDATE;
  SELECT ur.RoleCode INTO p_Selected

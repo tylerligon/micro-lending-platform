@@ -1,0 +1,3 @@
+-- Also apply entitlements_console_grants.sql for the private lending runtime account.
+-- Run after installing the full lending schema. Adjust database and account if needed.
+GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_post_repayment TO 'console_operator'@'localhost';

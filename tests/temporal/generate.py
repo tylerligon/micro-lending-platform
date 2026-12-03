@@ -117,8 +117,8 @@ BEGIN
         UPDATE {mirror} SET ValidTo=v_From WHERE HistoryID=v_Prior;
     END IF;
     INSERT INTO {mirror}
-        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, CorrelationID, {edge_name}{names})
-    VALUES (v_Prior, v_From, p_Op, USER(), p_Context, {edge_value}{values});
+        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, VerifiedUserID, CorrelationID, {edge_name}{names})
+    VALUES (v_Prior, v_From, p_Op, USER(), @ml_signed_in_user, p_Context, {edge_value}{values});
 END //
 """
     def call(op, row):
@@ -218,6 +218,19 @@ CREATE TABLE TemporalReaderBinding (
     FOREIGN KEY (UserID) REFERENCES `User`(UserID)
 ) ENGINE=InnoDB;
 """
+    # Replace routine bodies in place on populated databases. Keep existing history and triggers.
+    replacements = ["-- Stop ODS writers before applying this migration. Reapply runtime grants afterward.",
+                    "DELIMITER //"]
+
+    def replace_procedure(sql, name):
+        start = sql.index(f"CREATE PROCEDURE {name}(")
+        end = sql.index("\nEND //", start) + len("\nEND //")
+        replacements.extend((f"DROP PROCEDURE IF EXISTS {name} //", sql[start:end]))
+
+    entitlements = (DB / "02_programmability/025_entitlements.sql").read_text()
+    for name in ("sp_require_permission", "sp_record_failure"):
+        replace_procedure(entitlements, name)
+    replace_procedure((DB / "02_programmability/035_repayments.sql").read_text(), "sp_post_repayment")
     baseline = ""
     projections = []
     sql = (DB / "schema.sql").read_text()
@@ -225,6 +238,7 @@ CREATE TABLE TemporalReaderBinding (
         defs = schema(table, sql)
         ddl, seed = capture(table, defs)
         capture_sql += ddl
+        replace_procedure(ddl, f"sp_capture_{table}")
         baseline += seed
         projections.append(attributes(table, defs))
     table_names = ", ".join("'" + t + "'" for t in KEYS)
@@ -261,6 +275,7 @@ DELIMITER ;
 CREATE SQL SECURITY DEFINER VIEW v_temporal_fields AS
 """ + "\nUNION ALL\n".join(projections) + ";\n",
         DB / "migrations/050_temporal_baseline.sql": HEADER + "CALL sp_temporal_baseline();\n",
+        DB / "migrations/060_service_audit.sql": HEADER + "\n".join([*replacements, "DELIMITER ;", ""]),
     }
 
 

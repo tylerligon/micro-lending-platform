@@ -1,0 +1,43 @@
+"""Lending HTTP process. Owns authentication, lending writes, and ODS read APIs."""
+import argparse
+import hmac
+import logging
+import os
+
+from admin_console import make_server
+
+
+def reporting_snapshot(authorization):
+    token = os.environ.get('REPORTING_EXTRACT_TOKEN')
+    if not token:
+        return 503, {'error': {'code': 'EXTRACT_UNAVAILABLE'}}
+    if not hmac.compare_digest(authorization.encode(), f'Bearer {token}'.encode()):
+        return 401, {'error': {'code': 'NOT_AUTHENTICATED'}}
+
+    # The credential and consistent MySQL transaction stay on the ODS side.
+    from ods_snapshot import read_source_snapshot
+    database = os.environ.get('ENTITLEMENTS_DATABASE', 'micro_lending_midterm_demo')
+    try:
+        return 200, read_source_snapshot(database)
+    except Exception as error:
+        logging.error('ODS extract unavailable (%s)', type(error).__name__)
+        return 503, {'error': {'code': 'EXTRACT_UNAVAILABLE'}}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--port', default=8765, type=int)
+    parser.add_argument('--dashboard-url', default='http://127.0.0.1:8766/dashboard')
+    args = parser.parse_args()
+    credit_handler = None
+    keyring_path = os.environ.get('LENDING_CREDIT_KEYRING')
+    if keyring_path:
+        from credit_workflow import make_credit_handler
+        credit_handler = make_credit_handler(keyring_path)
+    with make_server(args.port, dashboard_url=args.dashboard_url,
+                     extract_snapshot=reporting_snapshot, credit_handler=credit_handler) as server:
+        server.serve_forever()
+
+
+if __name__ == '__main__':
+    main()

@@ -2,13 +2,16 @@
 import argparse
 from dataclasses import dataclass
 from datetime import datetime
+from http.client import HTTPConnection, HTTPException
+import json
 import os
 from pathlib import Path
 import re
+import sys
 from typing import Optional
+from urllib.parse import urlsplit
 from uuid import uuid4
 
-import duckdb
 import pymysql
 
 
@@ -60,7 +63,6 @@ class Batch:
 @dataclass(frozen=True)
 class Fact:
     target: str
-    source: str
     keys: str
 
     @property
@@ -68,8 +70,8 @@ class Fact:
         return self.keys + ", event_at, principal_cents"
 
 
-ACTIVATION = Fact("activations", "QuarterlyActivation", "loan_id")
-REPAYMENT = Fact("repayments", "QuarterlyRepayment", "loan_id, repayment_number")
+ACTIVATION = Fact("activations", "loan_id")
+REPAYMENT = Fact("repayments", "loan_id, repayment_number")
 
 
 def connect(database, service):
@@ -90,35 +92,30 @@ def latest_batch(wh):
     return Batch(*row) if row else None
 
 
-def journal_delta(src, wh):
-    src.execute("SELECT change_id, loan_id, repayment_number FROM QuarterlyChange ORDER BY change_id")
-    visible = {change_id: (loan, number) for change_id, loan, number in src.fetchall()}
+def journal_delta(journal, wh):
+    visible = {change_id: (loan, number) for change_id, loan, number in journal}
     seen = {row[0] for row in wh.execute("SELECT change_id FROM seen_changes").fetchall()}
     if not seen.issubset(visible):
         raise ValueError("Previously recorded journal IDs are missing from this ODS")
     return {change_id: key for change_id, key in visible.items() if change_id not in seen}
 
 
-def copy_facts(src, wh, fact, keys):
+def copy_facts(source, wh, fact, keys):
     columns = fact.columns
     insert = f"INSERT INTO {fact.target} ({columns}) VALUES ({', '.join('?' for _ in columns.split(','))})"
     if keys is None:
-        src.execute(f"SELECT {columns} FROM {fact.source}")
-        rows = src.fetchall()
-        if rows:
-            wh.executemany(insert, rows)
+        if source:
+            wh.executemany(insert, source)
         return
 
     # An invalidated key can have a replacement row or have disappeared.
     key_fields = fact.keys.split(", ")
-    source_where = " AND ".join(f"{key}=%s" for key in key_fields)
     target_where = " AND ".join(f"{key}=?" for key in key_fields)
+    by_key = {row[:len(key_fields)]: row for row in source}
     for key in sorted(keys):
-        src.execute(f"SELECT {columns} FROM {fact.source} WHERE {source_where}", key)
-        rows = src.fetchall()
         wh.execute(f"DELETE FROM {fact.target} WHERE {target_where}", key)
-        if rows:
-            wh.executemany(insert, rows)
+        if key in by_key:
+            wh.execute(insert, by_key[key])
 
 
 def require_equal(label, actual, expected):
@@ -130,9 +127,7 @@ def require_equal(label, actual, expected):
     raise ValueError(f"{label} row count differs: expected {len(expected)}, found {len(actual)}")
 
 
-def reconcile_facts(src, wh, fact):
-    src.execute(f"SELECT {fact.columns} FROM {fact.source} ORDER BY {fact.keys}")
-    source = list(src.fetchall())
+def reconcile_facts(source, wh, fact):
     loaded = wh.execute(f"SELECT {fact.columns} FROM {fact.target} ORDER BY {fact.keys}").fetchall()
     require_equal(fact.target, loaded, source)
     return len(loaded)
@@ -144,20 +139,28 @@ def selected_rows(quarters, rows):
     return [(q, *by_quarter.get(q, (0, 0, 0))) for q in quarters]
 
 
-def verified_quarters(src, wh, quarters):
+def fetch_source_snapshot(ods_url, token):
+    origin = urlsplit(ods_url)
+    if (origin.scheme != 'http' or origin.hostname not in ('127.0.0.1', 'localhost')
+            or origin.path not in ('', '/') or origin.username or origin.query or origin.fragment):
+        raise ValueError('ODS API must be a local HTTP origin')
+    connection = HTTPConnection(origin.hostname, origin.port, timeout=30)
+    try:
+        connection.request('GET', '/internal/v1/reporting-snapshot',
+                           headers={'Authorization': f'Bearer {token}'})
+        response = connection.getresponse()
+        if response.status != 200:
+            raise ValueError(f'Lending extract API returned HTTP {response.status}')
+        return json.loads(response.read())
+    except (OSError, HTTPException) as error:
+        raise ValueError('Lending extract API is unavailable') from error
+    finally:
+        connection.close()
+
+
+def verified_quarters(source, wh, quarters):
     # Separate engines compute the same three measures. Avoid joining the two fact grains.
-    src.execute("""
-        SELECT CONCAT(y, '-Q', q), SUM(n), SUM(funded), SUM(repaid)
-        FROM (
-            SELECT YEAR(event_at) y, QUARTER(event_at) q, COUNT(*) n,
-                   SUM(principal_cents) funded, 0 repaid
-            FROM QuarterlyActivation GROUP BY y, q
-            UNION ALL
-            SELECT YEAR(event_at), QUARTER(event_at), 0, 0, SUM(principal_cents)
-            FROM QuarterlyRepayment GROUP BY YEAR(event_at), QUARTER(event_at)
-        ) groups_by_fact GROUP BY y, q
-    """)
-    source = selected_rows(quarters, src.fetchall())
+    source = selected_rows(quarters, source)
     loaded = wh.execute("""
         WITH events AS (
             SELECT event_at, 1 AS activated, principal_cents AS funded, 0 AS repaid FROM activations
@@ -179,46 +182,50 @@ def batch_rows(wh, seq):
     """, [seq]).fetchall()
 
 
-def extract(wh, previous, quarters, candidate_id, source_database):
-    with connect(source_database, "ODS") as connection, connection.cursor() as src:
-        src.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
-        src.execute("START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY")
-        src.execute("SELECT UTC_TIMESTAMP(6), @@server_uuid, DATABASE()")
-        cutoff, server_uuid, schema = src.fetchone()
-        if previous and (previous.source_uuid, previous.source_schema) != (server_uuid, schema):
-            raise ValueError("ODS server UUID or database differs from the initialized warehouse")
+def extract(wh, previous, quarters, candidate_id, source_database, get_snapshot):
+    source = get_snapshot()
+    cutoff = datetime.fromisoformat(source["cutoff"])
+    server_uuid, schema = source["server_uuid"], source["schema"]
+    if schema != source_database or (previous and previous.source_uuid != server_uuid):
+        raise ValueError("ODS server UUID or database differs from the configured warehouse source")
 
-        changes = journal_delta(src, wh)
-        invalidations = set(changes.values())
-        copy_facts(src, wh, ACTIVATION, {(loan,) for loan, n in invalidations if n == 0} if previous else None)
-        copy_facts(src, wh, REPAYMENT, {(loan, n) for loan, n in invalidations if n} if previous else None)
-        activation_count = reconcile_facts(src, wh, ACTIVATION)
-        repayment_count = reconcile_facts(src, wh, REPAYMENT)
-        rows = verified_quarters(src, wh, quarters)
-        previous_rows = batch_rows(wh, previous.seq) if previous else []
-        selection = ",".join(quarters)
-        if previous and not changes and previous.quarters == selection:
-            require_equal("Replay / verified batch", rows, previous_rows)
-            log_attempt(wh, previous.id, "warehouse", "replay",
-                        "0 new change IDs; all selected quarters changed by 0 activations and 0 funded/repaid cents")
-            return previous
+    changes = journal_delta(source["journal"], wh)
+    invalidations = set(changes.values())
+    counts = []
+    for fact in (ACTIVATION, REPAYMENT):
+        facts = [(*row[:-2], datetime.fromisoformat(row[-2]), row[-1])
+                 for row in source[fact.target]]
+        keys = None
+        if previous:
+            keys = ({(loan,) for loan, n in invalidations if n == 0} if fact == ACTIVATION
+                    else {(loan, n) for loan, n in invalidations if n})
+        copy_facts(facts, wh, fact, keys)
+        counts.append(reconcile_facts(facts, wh, fact))
+    activation_count, repayment_count = counts
+    rows = verified_quarters(source["quarters"], wh, quarters)
+    previous_rows = batch_rows(wh, previous.seq) if previous else []
+    selection = ",".join(quarters)
+    if previous and not changes and previous.quarters == selection:
+        require_equal("Replay / verified batch", rows, previous_rows)
+        log_attempt(wh, previous.id, "warehouse", "replay",
+                    "0 new change IDs; all selected quarters changed by 0 activations and 0 funded/repaid cents")
+        return previous
 
-        batch = Batch(previous.seq + 1 if previous else 1, candidate_id,
-                      previous.id if previous else None, server_uuid, schema, cutoff, selection, False)
-        wh.execute("INSERT INTO batches VALUES (?, ?, ?, ?, ?, ?, ?, false, ?, ?, ?)",
-                   [batch.seq, batch.id, batch.parent_id, server_uuid, schema, cutoff, selection,
-                    len(changes), activation_count, repayment_count])
-        if changes:
-            wh.executemany("INSERT INTO seen_changes VALUES (?, ?)", [(i, batch.seq) for i in changes])
-        old = {q: measures for q, *measures in previous_rows}
-        for q, *measures in rows:
-            delta = [value - int(before) for value, before in zip(measures, old.get(q, (0, 0, 0)))]
-            wh.execute("INSERT INTO batch_quarters VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                       [batch.seq, q, *measures, *delta])
-        require_equal("Stored batch / verified quarters", batch_rows(wh, batch.seq), rows)
-        log_attempt(wh, batch.id, "warehouse", "verified", f"{len(changes)} new change IDs")
-        return batch
-
+    batch = Batch(previous.seq + 1 if previous else 1, candidate_id,
+                  previous.id if previous else None, server_uuid, schema, cutoff, selection, False)
+    wh.execute("INSERT INTO batches VALUES (?, ?, ?, ?, ?, ?, ?, false, ?, ?, ?)",
+               [batch.seq, batch.id, batch.parent_id, server_uuid, schema, cutoff, selection,
+                len(changes), activation_count, repayment_count])
+    if changes:
+        wh.executemany("INSERT INTO seen_changes VALUES (?, ?)", [(i, batch.seq) for i in changes])
+    old = {q: measures for q, *measures in previous_rows}
+    for q, *measures in rows:
+        delta = [value - int(before) for value, before in zip(measures, old.get(q, (0, 0, 0)))]
+        wh.execute("INSERT INTO batch_quarters VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                   [batch.seq, q, *measures, *delta])
+    require_equal("Stored batch / verified quarters", batch_rows(wh, batch.seq), rows)
+    log_attempt(wh, batch.id, "warehouse", "verified", f"{len(changes)} new change IDs")
+    return batch
 
 def publish(wh, batch):
     expected = batch_rows(wh, batch.seq)
@@ -250,8 +257,16 @@ def publish(wh, batch):
         connection.commit()
 
 
-def load(path, quarters):
+def load(path, quarters, *, get_snapshot=None):
+    import duckdb
+
     source_database = os.environ.get("ENTITLEMENTS_DATABASE", "micro_lending_midterm_demo")
+    if get_snapshot is None:
+        # The isolated evaluator uses the same ODS adapter without HTTP.
+        # Its isolated Python process does not include the tagged root on sys.path.
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from app.ods_snapshot import read_source_snapshot
+        get_snapshot = lambda: read_source_snapshot(source_database)
     # Holding a writable DuckDB connection also holds its interprocess writer lock.
     with duckdb.connect(str(path)) as wh:
         wh.execute(SCHEMA)
@@ -262,7 +277,7 @@ def load(path, quarters):
             candidate = str(uuid4())
             wh.execute("BEGIN")
             try:
-                batch = extract(wh, batch, quarters, candidate, source_database)
+                batch = extract(wh, batch, quarters, candidate, source_database, get_snapshot)
                 wh.execute("COMMIT")
             except Exception as error:
                 wh.execute("ROLLBACK")
@@ -290,9 +305,12 @@ def load(path, quarters):
 
 
 def main():
+    import duckdb
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--warehouse", required=True, type=Path, help="Persistent local DuckDB file")
     parser.add_argument("--quarters", required=True, nargs="+", metavar="YYYY-QN")
+    parser.add_argument("--ods-url", help="Lending API origin. Omit for offline SQL evaluation.")
     args = parser.parse_args()
     if str(args.warehouse) == ":memory:":
         parser.error("--warehouse must name a persistent file")
@@ -301,7 +319,11 @@ def main():
     if len(set(args.quarters)) != len(args.quarters):
         parser.error("Each quarter must appear once")
     try:
-        load(args.warehouse, sorted(args.quarters))
+        get_snapshot = None
+        if args.ods_url:
+            token = os.environ["REPORTING_EXTRACT_TOKEN"]
+            get_snapshot = lambda: fetch_source_snapshot(args.ods_url, token)
+        load(args.warehouse, sorted(args.quarters), get_snapshot=get_snapshot)
     except (OSError, KeyError, ValueError, duckdb.Error, pymysql.MySQLError) as error:
         parser.exit(1, f"Quarterly load failed: {error}\n")
 

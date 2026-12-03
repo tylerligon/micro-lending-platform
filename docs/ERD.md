@@ -14,6 +14,11 @@ questions. The full [TDD dictionary](Technical_Design_Document.md#4-complete-app
 supplies column meanings and constraints. [FRD](Functional_Requirements_Document.md)
 defines the behavior; the [reusable prompt](ERD_Work_Prompt.md) records the revision brief.
 
+The deployment split and actor capture reuse the existing schema. The eight temporal
+mirrors retain their typed business columns, validity periods and keys. Their existing
+`VerifiedUserID` column now carries the signed-in session actor for service writes.
+See [temporal history](evidence/temporal-history.md) and [service deployment](Service_Deployment.md).
+
 ## Diagram navigation
 
 Open [Micro_Lending_ERD.drawio](diagrams/Micro_Lending_ERD.drawio) in diagrams.net;

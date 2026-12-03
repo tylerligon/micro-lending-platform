@@ -52,13 +52,17 @@ is a secondary organizational example, not authority for omitted requirements.
 
 ## 2. Architecture and technology
 
-Use one repository and MySQL 8.4 LTS with InnoDB. A small Python 3.12/FastAPI service
-has Command and Query entrypoints with shared identity, encryption, and database
-modules. A worker invokes assessment, expiration, and daily delinquency evaluation.
-A basic same-origin HTML/JavaScript UI demonstrates FR-33. These are planned choices;
-§2.4 pins candidate direct versions and distinguishes them from tested implementation versions.
+The repository contains three separate Python processes. Lending owns the operational
+MySQL schema and the application session. Dashboard serves the browser interface and
+calls Lending's scoped HTTP endpoints. Reporting calls Lending's private snapshot
+endpoint and owns the separate DuckDB warehouse and reporting MySQL schema. Lending
+and Reporting can use the same MySQL server with separate runtime grants. Dashboard
+has no database account. The [service runbook](Service_Deployment.md) describes the
+entry points, credentials, migration and stop/start demo.
 
-Browser → authenticated Command/Query API → MySQL; worker → restricted routines → MySQL.
+Browser → Dashboard → Lending HTTP API → ODS. Reporting → Lending extract API →
+DuckDB → reporting MySQL schema. The assessment job remains a Lending worker.
+
 Lending commands commit within the ODS. Quarterly extraction and publication have
 separate durable stores and recovery boundaries (§8.3). No lending transaction
 stays open while waiting for a reviewer, lender, or user input. For implemented commands, procedures own their whole-action transactions and helpers
@@ -74,31 +78,26 @@ TLS for DB traffic and HTTPS for the UI. No credentials or private plaintext in 
 
 ### 2.1 Architecture decision and editable views
 
-The course [semester plan](course/Semester_Plan.pdf), p.1 and Week 7, explicitly calls
-for a microservice architecture and extraction/update services. The supplied
-[TDD template](course/TDD_Template.pdf), §4, also permits a simple database-centered
-architecture. **One deployable service with Command/Query modules is a proposal, not
-confirmed satisfaction of the microservices wording.** Instructor/TA confirmation is an
-open P0 decision. Ask: “May our two-person project use one deployable FastAPI service
-with separate extraction/query and update/command boundaries over one MySQL database?”
-If separate deployables are required, revise deployment/session/credential boundaries
-before implementation; the ERD and business transactions need not change. No approval
-or extra subsystem is invented by this deliverable.
+The December 3 instructor clarification requires separate start, stop and redeploy
+lifecycles, API calls across process boundaries, and clear data ownership. A single
+repository and shared MySQL instance meet the deployment constraints when each
+process uses the interfaces in the service runbook.
 
 [Application_Design.drawio](diagrams/Application_Design.drawio) has two editable views:
 [architecture and transaction data flow](diagrams/04-application-flow.svg) and
 [basic UI wireframes](diagrams/05-wireframes.svg). These are **application-design views,
 not additional ERDs or implemented screens**. TDD §§2.1–2.3 are their explanation.
-The first distinguishes browser, trusted service, worker and DB, and shows the
+The first shows the earlier single-process design baseline for the
 prepare→decrypt→calculate→write→commit sequence. The second sketches the borrower,
-lender and oversight workspaces. Assumptions: same-origin HTTPS, one service process
-pending instructor review, no direct browser DB access, fictional money and no external
+lender and oversight workspaces. The baseline assumed same-origin HTTPS and one service process
+while the instructor decision was open. The project keeps database access on the
+server, uses fictional money, and performs no external
 credit/payment calls. Workers share the same transaction/encryption implementation and
 use their own restricted DB credentials.
 
 ### 2.2 API and session contract
 
-All public paths below have prefix `/api/v1`. JSON uses decimal **strings** for money,
+In the proposed full lending UI, the paths below have prefix `/api/v1`. JSON uses decimal **strings** for money,
 positive decimal strings for BIGINT IDs, ISO UTC timestamps ending in Z, calendar dates
 for dues, and integer installment counts. Unknown input fields fail validation. Text
 limits match §4 (purpose 1000, login 80, display 120, note 4000 API limit); trim required
@@ -117,8 +116,8 @@ it never changes ownership or removes the self-funding prohibition.
 | PUT `/me/profile` | Borrower; monthlyIncome, externalObligations, expectedVersion (0 on first create) | 200 userID, rowVersion, updatedAt; sp_save_profile; FR-05, AC-02 |
 | POST `/requests`; PATCH `/requests/{id}` | Active Borrower; purpose, principal, installmentCount; PATCH also expectedVersion and owned Draft | 201/200 requestID, state, rowVersion; sp_save_draft; FR-06, AC-03 |
 | POST `/requests/{id}/submit` | Owning active Borrower; expectedVersion | 200 requestID, Submitted, submissionEvaluationID; sp_submit_request; FR-07, AC-04/29 |
-| POST `/requests/{id}/review` | Administrator; decision Approve/Reject, nonblank reason (<=1000), expectedVersion | 200 requestID, evaluationID, state, deadline if approved; sp_review_request; FR-09, AC-05/30 |
-| POST `/requests/{id}/contributions` | Active Lender; amount; `Idempotency-Key` header required | 201 stored receipt body: operationID, commitmentID, requestID, own amount/state, pendingTotal, remainingAmount, loanID if activated; sp_commit_funding; FR-11–14/30, AC-07–10/15/16 |
+| POST `/requests/{id}/review` | Administrator; decision Approve/Reject, nonblank reason (<=1000), expectedVersion | 200 requestID, evaluationID, state, deadline if approved; sp_prepare_credit → sp_calculate_credit → sp_finish_credit; FR-09, AC-05/30 |
+| POST `/requests/{id}/contributions` | Active Lender; amount; `Idempotency-Key` header required | 201 stored receipt body: operationID, commitmentID, requestID, own amount/state, pendingTotal, remainingAmount, loanID if activated; sp_prepare_credit → sp_calculate_credit → sp_finish_credit; FR-11–14/30, AC-07–10/15/16 |
 | POST `/requests/{id}/cancel` | Owner or Administrator; reason <=1000, expectedVersion; permitted pre-funding state | 200 requestID, Cancelled, releasedCount; sp_cancel_request; FR-15, AC-09 |
 | POST `/loans/{id}/repayments` | Owning Borrower (Active or Restricted); amount; `Idempotency-Key` required | 201 stored receipt: operationID, loanID, repaymentNumber, amount, allocations[{installmentNumber, amount}], outstandingAfter, loanState; sp_post_repayment; FR-17–21/30, AC-11–16/27 |
 | GET `/operations/{reference}` | Authenticated caller owns reference; current account permits own history | 200 original receipt/action; 404 if absent; lookup is read-only; FR-30, AC-15 |
@@ -689,7 +688,8 @@ always uses 0 and is unique. Attempt numbers are insertion order within kind, no
 promise about wall-clock order across failures. EvaluationID is a separate auto ID;
 gaps after rollback are allowed.
 
-Before a failed eligibility action is rolled back, capture only the already-computed
+The implemented credit workflow commits a failed check and its denial before any business
+mutation. A design that rolls back first must capture only the already-computed
 summary (encrypted burden with its immutable request/kind/context identity, flags, original EvaluatedAt,
 kind, request, ContextID, and verified reviewer). After rollback, `sp_record_failure`
 starts a **new application-owned transaction**, locks the same User/request parents,
@@ -751,7 +751,7 @@ still one; injected error after final allocation: zero new effects of any kind.
 
 Planned command routines: sp_create_user, sp_set_role, sp_set_account_status,
 sp_save_profile, sp_save_draft, sp_submit_request, sp_assess_request,
-sp_review_request, sp_commit_funding, sp_cancel_request, sp_expire_request,
+sp_prepare_credit, sp_calculate_credit, sp_finish_credit, sp_cancel_request, sp_expire_request,
 sp_post_repayment, sp_evaluate_delinquency, sp_append_note, sp_append_audit,
 sp_record_failure. Helpers validate current entitlements, capture a summarized evaluation,
 generate monthly due dates, and calculate exact cents. These names are an implementation
@@ -812,9 +812,13 @@ decryption without possessing the key. Least privilege does not make that claim.
 
 **December 2 implementation:** assessment now uses `sp_prepare_assessment` and
 `sp_assess_request` on one reserved connection, with the ML1 reader and internal
-worker described in [Assessment](Assessment.md). These are dedicated assessment
-handlers; the generic eligibility coordinator for later review/funding remains
-planned. The two conditions, request transition, history and audit commit together.
+worker described in [Assessment](Assessment.md). These dedicated assessment handlers commit the two conditions, request transition, history and audit together.
+
+The [implemented credit workflow](Credit_Workflow.md) uses the same contractual boundary for
+review and funding through `sp_prepare_credit`, `sp_calculate_credit`, and `sp_finish_credit`.
+A failed eligibility check commits its evaluation and denial before any business mutation.
+The application authenticates inputs on one connection, and the approval or funding write
+commits with its audit and temporal versions. See [live evidence](evidence/credit-workflow.md).
 
 Submission retains its burden and NoDelinquencyPass but leaves AffordabilityPass and
 CompletedAt NULL; its later assessment completes those from retained values exactly once.
@@ -1072,7 +1076,7 @@ An InnoDB row in `DashboardSubmissionDay` tracks each affected day's revision. T
 
 This design stores one counter per affected day and one small comparison per login. It avoids retaining a transaction between clicks or copying a day's requests for each reader. Changes after the cutoff on the selected day can cause an extra refresh. Concurrent submission writers for that day serialize on its counter. The ordered index supports the day range and page order. Scale measurements belong to AC-47.
 
-**Authorization and delegation.** Both exposed routines require an active account and an active Administrator or Auditor membership with both `request.read/ALL` and `loan.read/ALL` on the same role. Each summary and page rechecks this scope, including a request using an existing handle. The shared console gateway receives two additional EXECUTE grants. The private INVOKER routine and its helpers have no runtime grant. MySQL currently trusts the gateway to pass the actor from its authenticated session. A holder of the gateway credential could claim another actor in a direct routine call. AC-44 still requires database-verifiable, action-bound delegation. [Implementation evidence](evidence/dashboard-screen.md)
+**Authorization and delegation.** Both exposed routines require an active account and an active Administrator or Auditor membership with both `request.read/ALL` and `loan.read/ALL` on the same role. Each summary and page rechecks this scope, including a request using an existing handle. The shared console gateway receives two additional EXECUTE grants. The private INVOKER routine and its helpers have no runtime grant. MySQL authenticates Lending’s private service credential and uses the actor from Lending’s authenticated session. Dashboard forwards the session to Lending and holds no database credentials. [Implementation evidence](evidence/dashboard-screen.md)
 
 The integrated dashboard applies the same refresh contract to loans activated, funded
 principal and repayments posted. The first two drill-downs share an activation revision
@@ -1086,8 +1090,12 @@ propagates the action correlation to child triggers and restores the previous se
 context. At settlement the payment, allocations, loan version and two success events
 share that ID. Eight mirrors track typed payloads and half-open validity intervals from
 an explicit cutover. Dedicated reader logins are bound to a user and rechecked on each
-protected read. Write versions record the technical login and reserve verified-human
-attribution for FR-47. [Repayment](evidence/repayment-posting.md) · [Temporal SQL](evidence/temporal-history.md)
+protected read. Each Lending connection carries its authenticated actor and one action
+correlation. The temporal capture routines record the actor in `VerifiedUserID` with
+the technical login and database time. The SQL permission gate checks that the actor
+parameter matches this context when set. A connection without a human context records
+its technical identity only in the temporal version. The private service credential
+is trusted to carry the application identity, consistent with FR-47. [Repayment](evidence/repayment-posting.md) · [Temporal SQL](evidence/temporal-history.md)
 
 ### 8.3 Quarterly extraction and publication
 
@@ -1165,8 +1173,9 @@ restore, reseed, TRUNCATE or trigger removal requires a coordinated rebaseline
 before resuming the loader. The reporting database's publisher can replace summary
 rows and update the publication pointer. Each entitled BI login receives SELECT on
 the published view only. The installer and warehouse operator hold separate access.
-These local SQL accounts implement the BI demonstration. The application's future
-database-bound human delegation remains tracked under AC-44.
+These local SQL accounts implement the BI demonstration. The Reporting process
+uses separate publisher and BI credentials. Its ODS extract credential resides
+in Lending.
 
 [Manual setup and refresh](../README.md#quarterly-reporting) · [Live acceptance run](evidence/quarterly-pipeline.md)
 

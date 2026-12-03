@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import hashlib
+import html
 import json
 import os
 from pathlib import Path
@@ -26,6 +27,7 @@ DASHBOARD_FINANCIAL_PAGES = {
     '/dashboard/funded-principal': ('funded-principal', 'ActivationRevision', 'LoansActivated'),
     '/dashboard/repayments': ('repayments', 'RepaymentRevision', 'RepaymentCount'),
 }
+CREDIT_PATH = re.compile(r'/requests/([0-9]{1,20})/(review|contributions|cancel)')
 DASHBOARD_POST_PATHS = {'/dashboard/summary', '/dashboard/requests', *DASHBOARD_FINANCIAL_PAGES}
 
 
@@ -36,8 +38,9 @@ def literal(value):
 
 
 class ActionError(Exception):
-    def __init__(self, code, status=403, number=1644, uncertain=False):
+    def __init__(self, code, status=403, number=1644, uncertain=False, details=None):
         self.code, self.status, self.number, self.uncertain = code, status, number, uncertain
+        self.details = details or {}
         super().__init__(code)
 
 
@@ -47,7 +50,31 @@ def classify(number, message):
     if number in (2002,2003,2006,2013): return ActionError('DB_ERROR',503,number,number in (2006,2013))
     if 'audit' in message.lower() and 'failure' in message.lower(): return ActionError('INTEGRITY_FAILURE',503,number)
     if number == 1644 and 'Dashboard refresh required' in message: return ActionError('REFRESH_REQUIRED',409)
+    if number == 1644 and 'Operation reference conflict' in message:
+        return ActionError('OPERATION_REFERENCE_CONFLICT',409,number)
+    if number == 1644 and 'Loan already settled' in message:
+        return ActionError('LOAN_ALREADY_SETTLED',409,number)
+    if number == 1644 and any(detail in message for detail in (
+        'Incomplete operation receipt', 'Repayment reconciliation failed', 'Insufficient schedule'
+    )):
+        return ActionError('INTEGRITY_FAILURE',503,number)
+    if number == 1644:
+        credit_errors = {
+            'Request is unavailable': ('UNKNOWN_TARGET', 404),
+            'Workflow transition unavailable': ('INVALID_STATE', 409),
+            'Passing assessment required': ('INVALID_STATE', 409),
+            'Funding deadline reached': ('DEADLINE_REACHED', 409),
+            'Funding capacity exceeded': ('CAPACITY_EXCEEDED', 409),
+            'Borrower account is not active': ('ACCOUNT_RESTRICTED', 409),
+            'Self funding is forbidden': ('SELF_FUNDING', 403),
+            'Credit workflow integrity failure': ('INTEGRITY_FAILURE', 503),
+            'Open funding has no final approval': ('INTEGRITY_FAILURE', 503),
+        }
+        for detail, (code, status) in credit_errors.items():
+            if detail in message:
+                return ActionError(code, status, number)
     if 'version' in message: return ActionError('STALE_VERSION',409,number)
+    if number == 1644 and 'Loan unavailable' in message: return ActionError('LOAN_UNAVAILABLE',404,number)
     if 'Owner' in message or 'Owned' in message: return ActionError('OWNER_REQUIRED',403,number)
     if 'Participation' in message: return ActionError('PARTICIPATION_REQUIRED',403,number)
     if 'Permission' in message: return ActionError('ROLE_REQUIRED',403,number)
@@ -89,7 +116,17 @@ class Database:
             command = [os.environ.get('MYSQL_BIN','/usr/local/mysql/bin/mysql'),
                        '--login-path='+os.environ.get('MYSQL_LOGIN_PATH','cs437'),
                        '--connect-timeout=3','--xml',self.name]
-            prepared = "SET @ml_context=UNHEX('"+self.context+"'); SET SESSION innodb_lock_wait_timeout=3; " + sql
+            socket = os.environ.get('MYSQL_UNIX_SOCKET')
+            if socket:
+                command[2:2] = ['--protocol=SOCKET', '--socket=' + socket]
+            mysql_user = os.environ.get('LENDING_MYSQL_USER')
+            if mysql_user:
+                command[2:2] = ['--user=' + mysql_user]
+            # Each CLI call uses a fresh connection. No identity can survive into another request.
+            prepared = (
+                f"SET @ml_context=UNHEX('{self.context}'), @ml_signed_in_user={literal(self.actor)}; "
+                "SET SESSION innodb_lock_wait_timeout=3; " + sql
+            )
             try:
                 result = subprocess.run(command,input=prepared,text=True,capture_output=True,timeout=10)
             except (subprocess.TimeoutExpired, OSError) as exc:
@@ -190,7 +227,7 @@ class ConcurrentServer(HTTPServer):
         self.executor.shutdown(wait=True)
 
 
-def make_server(port=8765, telemetry=None, sessions=None):
+def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None, extract_snapshot=None, credit_handler=None):
     telemetry = telemetry or Telemetry(os.environ.get('ENTITLEMENTS_LOG_DIR','/tmp/micro-lending-telemetry'))
     sessions = sessions or Sessions()
     telemetry.gauge('db_connection_slots_capacity',4)
@@ -223,7 +260,7 @@ def make_server(port=8765, telemetry=None, sessions=None):
             if not isinstance(data,dict): raise ValueError('Object required')
             return data
 
-        def session(self):
+        def session(self, allow_restricted=False):
             cookie = SimpleCookie()
             try: cookie.load(self.headers.get('Cookie',''))
             except Exception: raise ActionError('NOT_AUTHENTICATED',401)
@@ -232,9 +269,12 @@ def make_server(port=8765, telemetry=None, sessions=None):
             if not row: raise ActionError('NOT_AUTHENTICATED',401)
             self.db.actor = row['user']
             current = self.db.query('CALL sp_session_user('+literal(row['user'])+');')
-            if not current or current[0]['AccountStatus'] != 'Active':
+            status = current[0]['AccountStatus'] if current else None
+            if status not in ('Active', 'Restricted'):
                 sessions.revoke(token)
                 raise ActionError('ACCOUNT_INACTIVE',403)
+            if status == 'Restricted' and not allow_restricted:
+                raise ActionError('ROLE_REQUIRED',403)
             return token,row
 
         def login(self):
@@ -255,7 +295,7 @@ def make_server(port=8765, telemetry=None, sessions=None):
                 raise ActionError('NOT_AUTHENTICATED',401)
             rows = self.db.query('CALL sp_auth_lookup('+literal(login)+');')
             valid = verify_password(password,rows[0]['PasswordHash'] if rows else dummy_hash)
-            if not rows or not valid or rows[0]['AccountStatus'] != 'Active':
+            if not rows or not valid or rows[0]['AccountStatus'] not in ('Active', 'Restricted'):
                 raise ActionError('NOT_AUTHENTICATED',401)
             user = int(rows[0]['UserID'])
             # Rotate any previous session in this browser after successful authentication.
@@ -310,14 +350,92 @@ def make_server(port=8765, telemetry=None, sessions=None):
                 result['total_rows'] = detail[count]
             self.reply(200, result)
 
+        def post_repayment(self):
+            data = self.body()
+            if set(data) != {'loan_id', 'amount', 'reference'}:
+                raise ValueError('Expected loan_id, amount and reference')
+            loan_id, amount, reference = (data[key] for key in ('loan_id', 'amount', 'reference'))
+            if isinstance(loan_id, str) and re.fullmatch(r'[0-9]{1,20}', loan_id):
+                loan_id = int(loan_id)
+            if (type(loan_id) is not int or not 0 < loan_id < 2**64
+                    or not isinstance(amount, str) or not isinstance(reference, str)):
+                raise ValueError('Invalid repayment data')
+            args = ','.join(map(literal, (self.db.actor, None, loan_id, amount, reference)))
+            row, = self.db.query(f'CALL sp_post_repayment({args});')
+            status, receipt = row['ReceiptSnapshot'].split('\n', 1)
+            self.reply(int(status), json.loads(receipt))
+
+        def post_credit(self, request_id, route):
+            if not 0 < request_id < 2**64:
+                raise ValueError('Invalid request ID')
+            data = self.body()
+            if route == 'cancel':
+                if (set(data) != {'reason','expectedVersion'} or not isinstance(data['reason'],str)
+                        or type(data['expectedVersion']) is not int or not 0 <= data['expectedVersion'] < 2**64):
+                    raise ValueError('Invalid cancellation input')
+                args = ','.join(map(literal, (request_id,data['expectedVersion'],data['reason'])))
+                row, = self.db.query(f'CALL sp_cancel_request({args});')
+                self.reply(200, {'requestID':row['RequestID'],'state':row['RequestState'],
+                                 'rowVersion':int(row['RowVersion']),'releasedCount':int(row['ReleasedCount'])})
+                return
+            if route == 'review':
+                if (set(data) != {'decision','reason','expectedVersion'}
+                        or data['decision'] not in ('Approve','Reject')
+                        or not isinstance(data['reason'], str)
+                        or type(data['expectedVersion']) is not int
+                        or not 0 <= data['expectedVersion'] < 2**64):
+                    raise ValueError('Invalid review input')
+                action = data['decision'] + 'Request'
+                params = {'version': data['expectedVersion'], 'reason': data['reason']}
+            else:
+                reference = self.headers.get('Idempotency-Key')
+                if set(data) != {'amount'} or not isinstance(data['amount'], str) or not reference:
+                    raise ValueError('Invalid contribution input')
+                action = 'CommitFunding'
+                params = {'amount': data['amount'], 'reference': reference}
+            if credit_handler is None:
+                raise ActionError('CIPHER_INVALID',503)
+
+            from credit_workflow import CreditCipherError
+            from pymysql import MySQLError
+            try:
+                status, result = credit_handler(self.db.actor, self.db.context, action, request_id, **params)
+            except CreditCipherError:
+                raise ActionError('CIPHER_INVALID',503) from None
+            except MySQLError as error:
+                raise classify(*error.args[:2]) from None
+            if status == 409:
+                code = 'CREDIT_INELIGIBLE'
+                if route == 'review':
+                    code = 'AFFORDABILITY_FAIL' if result['noDelinquencyPass'] else 'DELINQUENCY_PRESENT'
+                # The database already retained this failed evaluation. Dispatch correlates
+                # it with the denial without recording a second attempt.
+                raise ActionError(code,409,details=result)
+            self.reply(status, result)
+
         def handle_action(self):
+            if self.path == '/healthz' and self.command == 'GET':
+                self.reply(200, {'service': 'lending'})
+                return
+            if extract_snapshot and self.path == '/internal/v1/reporting-snapshot' and self.command == 'GET':
+                status, result = extract_snapshot(self.headers.get('Authorization', ''))
+                self.reply(status, result)
+                return
             if self.path == '/login' and self.command=='POST': self.login(); return
             if self.path=='/' and self.command=='GET':
-                self.reply(200,Path(__file__).with_name('admin.html').read_text(),'text/html; charset=utf-8'); return
+                page = Path(__file__).with_name('admin.html').read_text()
+                if dashboard_url is not None:
+                    page = page.replace('href="/dashboard"', f'href="{html.escape(dashboard_url)}"')
+                self.reply(200,page,'text/html; charset=utf-8'); return
             if self.path == '/dashboard' and self.command == 'GET':
-                self.reply(200, Path(__file__).with_name('dashboard.html').read_text(), 'text/html; charset=utf-8')
+                if dashboard_url is None:
+                    self.reply(200, Path(__file__).with_name('dashboard.html').read_text(), 'text/html; charset=utf-8')
+                else:
+                    self.reply(404, {'error': {'code': 'NOT_FOUND'}})
                 return
-            token,row = self.session()
+            credit = CREDIT_PATH.fullmatch(self.path)
+            token,row = self.session(allow_restricted=self.path in ('/session','/logout','/repayments')
+                                     or bool(credit and credit[2]=='cancel'))
             if self.command=='GET':
                 if self.path=='/session': self.reply(200,{'csrf':row['csrf'],'user_id':row['user']})
                 elif self.path=='/matrix': self.reply(200,self.db.matrix())
@@ -345,6 +463,13 @@ def make_server(port=8765, telemetry=None, sessions=None):
             if self.path=='/logout':
                 sessions.revoke(token)
                 self.reply(200,{},cookie='session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'); return
+            credit = CREDIT_PATH.fullmatch(self.path)
+            if credit:
+                self.post_credit(int(credit[1]), credit[2])
+                return
+            if self.path == '/repayments':
+                self.post_repayment()
+                return
             if self.path not in ('/role','/permission','/membership','/workflow'): raise ActionError('INVALID_INPUT',404)
             self.reply(200,self.db.action(self.path,self.body()))
 
@@ -356,11 +481,14 @@ def make_server(port=8765, telemetry=None, sessions=None):
             self.db = Database(context=context,telemetry=telemetry,parent_span=span)
             telemetry.gauge('http_requests_in_progress',delta=1)
             telemetry.count('http_requests_total')
-            operation = self.path if self.path in DASHBOARD_POST_PATHS or self.path in ('/','/dashboard','/login','/logout','/session','/matrix','/monitoring','/metrics','/trace','/role','/permission','/membership','/workflow') else '/unknown'
+            operation = self.path if self.path in DASHBOARD_POST_PATHS or self.path in ('/','/dashboard','/login','/logout','/session','/matrix','/monitoring','/metrics','/trace','/role','/permission','/membership','/workflow','/repayments','/healthz','/internal/v1/reporting-snapshot') else '/unknown'
+            credit = CREDIT_PATH.fullmatch(self.path)
+            if credit:
+                operation = '/requests/' + credit[2]
             try:
                 self.handle_action()
                 telemetry.count('requests_success')
-                if self.command=='POST' and self.path in ('/role','/permission','/membership','/workflow'): telemetry.audit_recovered()
+                if self.command=='POST' and (credit or self.path in ('/role','/permission','/membership','/workflow','/repayments')): telemetry.audit_recovered()
                 outcome = 'success'
             except Exception as exc:
                 error = exc if isinstance(exc,ActionError) else ActionError('INVALID_INPUT',400) if isinstance(exc,(ValueError,KeyError,TypeError)) else ActionError('DB_ERROR',503)
@@ -373,7 +501,7 @@ def make_server(port=8765, telemetry=None, sessions=None):
                     telemetry.count('audit_failures')
                     telemetry.fallback({'time':time.time(),'context_id':context,'action':operation,
                                         'actor_id':self.db.actor,'reason':error.code,'outcome':'Failed' if error.status>=500 else 'Denied'})
-                self.reply(error.status,{'error':{'code':error.code,'context_id':context,'attempt_context_id':self.db.context,
+                self.reply(error.status,{**error.details,'error':{'code':error.code,'context_id':context,'attempt_context_id':self.db.context,
                            'retryable':error.number in (1213,1205),'outcome_uncertain':error.uncertain}})
             finally:
                 elapsed=time.monotonic()-start

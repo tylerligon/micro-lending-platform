@@ -94,8 +94,8 @@ BEGIN
         UPDATE BorrowerProfileHistory SET ValidTo=v_From WHERE HistoryID=v_Prior;
     END IF;
     INSERT INTO BorrowerProfileHistory
-        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, CorrelationID, UserID, MonthlyIncomeCipher, ExternalObligationsCipher, UpdatedAt, RowVersion)
-    VALUES (v_Prior, v_From, p_Op, USER(), p_Context, p_UserID, p_MonthlyIncomeCipher, p_ExternalObligationsCipher, p_UpdatedAt, p_RowVersion);
+        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, VerifiedUserID, CorrelationID, UserID, MonthlyIncomeCipher, ExternalObligationsCipher, UpdatedAt, RowVersion)
+    VALUES (v_Prior, v_From, p_Op, USER(), @ml_signed_in_user, p_Context, p_UserID, p_MonthlyIncomeCipher, p_ExternalObligationsCipher, p_UpdatedAt, p_RowVersion);
 END //
 
 CREATE TRIGGER trg_temporal_BorrowerProfile_insert AFTER INSERT ON BorrowerProfile
@@ -199,8 +199,8 @@ BEGIN
         UPDATE LoanRequestHistory SET ValidTo=v_From WHERE HistoryID=v_Prior;
     END IF;
     INSERT INTO LoanRequestHistory
-        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, CorrelationID, RequestID, BorrowerID, Purpose, Principal, InstallmentCount, PolicyCode, RequestState, CreatedAt, SubmittedAt, FundingDeadlineAt, TerminalReason, RowVersion, SubmittedIncomeCipher, SubmittedObligationsCipher)
-    VALUES (v_Prior, v_From, p_Op, USER(), p_Context, p_RequestID, p_BorrowerID, p_Purpose, p_Principal, p_InstallmentCount, p_PolicyCode, p_RequestState, p_CreatedAt, p_SubmittedAt, p_FundingDeadlineAt, p_TerminalReason, p_RowVersion, p_SubmittedIncomeCipher, p_SubmittedObligationsCipher);
+        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, VerifiedUserID, CorrelationID, RequestID, BorrowerID, Purpose, Principal, InstallmentCount, PolicyCode, RequestState, CreatedAt, SubmittedAt, FundingDeadlineAt, TerminalReason, RowVersion, SubmittedIncomeCipher, SubmittedObligationsCipher)
+    VALUES (v_Prior, v_From, p_Op, USER(), @ml_signed_in_user, p_Context, p_RequestID, p_BorrowerID, p_Purpose, p_Principal, p_InstallmentCount, p_PolicyCode, p_RequestState, p_CreatedAt, p_SubmittedAt, p_FundingDeadlineAt, p_TerminalReason, p_RowVersion, p_SubmittedIncomeCipher, p_SubmittedObligationsCipher);
 END //
 
 CREATE TRIGGER trg_temporal_LoanRequest_insert AFTER INSERT ON LoanRequest
@@ -312,8 +312,8 @@ BEGIN
         UPDATE RequestEvaluationHistory SET ValidTo=v_From WHERE HistoryID=v_Prior;
     END IF;
     INSERT INTO RequestEvaluationHistory
-        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, CorrelationID, EvaluationID, RequestID, EvaluationKind, AttemptNumber, EvaluatedAt, PlatformBurdenCipher, NoDelinquencyPass, AffordabilityPass, CompletedAt, AdministratorID, Decision, Reason, DecidedAt, ContextID)
-    VALUES (v_Prior, v_From, p_Op, USER(), p_Context, p_EvaluationID, p_RequestID, p_EvaluationKind, p_AttemptNumber, p_EvaluatedAt, p_PlatformBurdenCipher, p_NoDelinquencyPass, p_AffordabilityPass, p_CompletedAt, p_AdministratorID, p_Decision, p_Reason, p_DecidedAt, p_ContextID);
+        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, VerifiedUserID, CorrelationID, EvaluationID, RequestID, EvaluationKind, AttemptNumber, EvaluatedAt, PlatformBurdenCipher, NoDelinquencyPass, AffordabilityPass, CompletedAt, AdministratorID, Decision, Reason, DecidedAt, ContextID)
+    VALUES (v_Prior, v_From, p_Op, USER(), @ml_signed_in_user, p_Context, p_EvaluationID, p_RequestID, p_EvaluationKind, p_AttemptNumber, p_EvaluatedAt, p_PlatformBurdenCipher, p_NoDelinquencyPass, p_AffordabilityPass, p_CompletedAt, p_AdministratorID, p_Decision, p_Reason, p_DecidedAt, p_ContextID);
 END //
 
 CREATE TRIGGER trg_temporal_RequestEvaluation_insert AFTER INSERT ON RequestEvaluation
@@ -407,8 +407,8 @@ BEGIN
         UPDATE FundingCommitmentHistory SET ValidTo=v_From WHERE HistoryID=v_Prior;
     END IF;
     INSERT INTO FundingCommitmentHistory
-        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, CorrelationID, CommitmentID, RequestID, OperationID, EvaluationID, Amount, CommitmentState, CreatedAt, AppliedAt, ReleasedAt)
-    VALUES (v_Prior, v_From, p_Op, USER(), p_Context, p_CommitmentID, p_RequestID, p_OperationID, p_EvaluationID, p_Amount, p_CommitmentState, p_CreatedAt, p_AppliedAt, p_ReleasedAt);
+        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, VerifiedUserID, CorrelationID, CommitmentID, RequestID, OperationID, EvaluationID, Amount, CommitmentState, CreatedAt, AppliedAt, ReleasedAt)
+    VALUES (v_Prior, v_From, p_Op, USER(), @ml_signed_in_user, p_Context, p_CommitmentID, p_RequestID, p_OperationID, p_EvaluationID, p_Amount, p_CommitmentState, p_CreatedAt, p_AppliedAt, p_ReleasedAt);
 END //
 
 CREATE TRIGGER trg_temporal_FundingCommitment_insert AFTER INSERT ON FundingCommitment
@@ -498,8 +498,8 @@ BEGIN
         UPDATE LoanHistory SET ValidTo=v_From WHERE HistoryID=v_Prior;
     END IF;
     INSERT INTO LoanHistory
-        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, CorrelationID, LoanID, RequestID, ActivatedAt, LoanState, CompletedAt, ObservedCondition, LastEvaluatedAt)
-    VALUES (v_Prior, v_From, p_Op, USER(), p_Context, p_LoanID, p_RequestID, p_ActivatedAt, p_LoanState, p_CompletedAt, p_ObservedCondition, p_LastEvaluatedAt);
+        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, VerifiedUserID, CorrelationID, LoanID, RequestID, ActivatedAt, LoanState, CompletedAt, ObservedCondition, LastEvaluatedAt)
+    VALUES (v_Prior, v_From, p_Op, USER(), @ml_signed_in_user, p_Context, p_LoanID, p_RequestID, p_ActivatedAt, p_LoanState, p_CompletedAt, p_ObservedCondition, p_LastEvaluatedAt);
 END //
 
 CREATE TRIGGER trg_temporal_Loan_insert AFTER INSERT ON Loan
@@ -585,8 +585,8 @@ BEGIN
         UPDATE InstallmentHistory SET ValidTo=v_From WHERE HistoryID=v_Prior;
     END IF;
     INSERT INTO InstallmentHistory
-        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, CorrelationID, CapturedRequestID, LoanID, InstallmentNumber, DueDate, ScheduledPrincipal)
-    VALUES (v_Prior, v_From, p_Op, USER(), p_Context, v_RequestID, p_LoanID, p_InstallmentNumber, p_DueDate, p_ScheduledPrincipal);
+        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, VerifiedUserID, CorrelationID, CapturedRequestID, LoanID, InstallmentNumber, DueDate, ScheduledPrincipal)
+    VALUES (v_Prior, v_From, p_Op, USER(), @ml_signed_in_user, p_Context, v_RequestID, p_LoanID, p_InstallmentNumber, p_DueDate, p_ScheduledPrincipal);
 END //
 
 CREATE TRIGGER trg_temporal_Installment_insert AFTER INSERT ON Installment
@@ -674,8 +674,8 @@ BEGIN
         UPDATE RepaymentHistory SET ValidTo=v_From WHERE HistoryID=v_Prior;
     END IF;
     INSERT INTO RepaymentHistory
-        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, CorrelationID, CapturedRequestID, LoanID, RepaymentNumber, OperationID, Amount, PostedAt)
-    VALUES (v_Prior, v_From, p_Op, USER(), p_Context, v_RequestID, p_LoanID, p_RepaymentNumber, p_OperationID, p_Amount, p_PostedAt);
+        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, VerifiedUserID, CorrelationID, CapturedRequestID, LoanID, RepaymentNumber, OperationID, Amount, PostedAt)
+    VALUES (v_Prior, v_From, p_Op, USER(), @ml_signed_in_user, p_Context, v_RequestID, p_LoanID, p_RepaymentNumber, p_OperationID, p_Amount, p_PostedAt);
 END //
 
 CREATE TRIGGER trg_temporal_Repayment_insert AFTER INSERT ON Repayment
@@ -761,8 +761,8 @@ BEGIN
         UPDATE RepaymentAllocationHistory SET ValidTo=v_From WHERE HistoryID=v_Prior;
     END IF;
     INSERT INTO RepaymentAllocationHistory
-        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, CorrelationID, CapturedRequestID, LoanID, RepaymentNumber, InstallmentNumber, AllocatedPrincipal)
-    VALUES (v_Prior, v_From, p_Op, USER(), p_Context, v_RequestID, p_LoanID, p_RepaymentNumber, p_InstallmentNumber, p_AllocatedPrincipal);
+        (PriorHistoryID, ValidFrom, HistoryOp, TechnicalAccount, VerifiedUserID, CorrelationID, CapturedRequestID, LoanID, RepaymentNumber, InstallmentNumber, AllocatedPrincipal)
+    VALUES (v_Prior, v_From, p_Op, USER(), @ml_signed_in_user, p_Context, v_RequestID, p_LoanID, p_RepaymentNumber, p_InstallmentNumber, p_AllocatedPrincipal);
 END //
 
 CREATE TRIGGER trg_temporal_RepaymentAllocation_insert AFTER INSERT ON RepaymentAllocation

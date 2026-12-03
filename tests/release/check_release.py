@@ -25,7 +25,7 @@ ACCOUNTS = ("console_operator", "quarterly_extract", "quarterly_publish",
 OVERLAY = (EVAL, "build/release_build.py", "build/release_registry.sql",
            QUARTERLY_SOURCE,
            "database/quarterly_reporting.sql", GRANTS, "reporting/load_quarterly.py",
-           "reporting/requirements.txt")
+           "app/ods_snapshot.py", "reporting/requirements.txt")
 FIXTURE_TABLES = {
     "User": "UserID", "UserRole": "UserRoleID", "BorrowerProfile": "UserID",
     "LoanRequest": "RequestID", "RequestEvaluation": "EvaluationID", "FundingCommitment": "CommitmentID",

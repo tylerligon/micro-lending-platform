@@ -266,7 +266,11 @@ def main():
                     ca,cb=session_a['csrf'],session_b['csrf']
                     assert session_a['user_id']!=session_b['user_id']
                     assert http(a,'/matrix')[0]==200 and http(b,'/matrix')[0]==200
-                    status,rules=http(a,'/workflow');assert status==200 and len(rules)==4
+                    status,rules=http(a,'/workflow')
+                    assert status==200 and {row['ActionCode'] for row in rules} == {
+                        'CreateDraft', 'EditDraft', 'SubmitRequest', 'CancelDraft', 'AssessPass', 'AssessFail',
+                        'ApproveRequest', 'RejectRequest', 'CommitFunding', 'ActivateFunding',
+                        'CancelRequest', 'ExpireFunding'}
                     rule=next(x for x in rules if x['ActionCode']=='EditDraft')
                     v=int(rule['RowVersion'])
                     body=dict(action='EditDraft',state='Draft',enabled=False,version=v)

@@ -35,3 +35,19 @@ def snapshot_decryptor(keys):
         except (ValueError, KeyError, TypeError, InvalidTag):
             raise ValueError('Invalid authenticated financial envelope') from None
     return decrypt
+
+
+def encrypt_envelope(key_id, key, table, binding, field, value):
+    """Seal one canonical amount using the same ML1 format as submission."""
+    from secrets import token_bytes
+
+    if not re.fullmatch(r'(0|[1-9][0-9]{0,15})\.[0-9]{2}', value):
+        raise ValueError('Invalid envelope amount')
+    key_name = key_id.encode('ascii')
+    nonce = token_bytes(12)
+    aad = json.dumps([table, str(binding), field], separators=(',', ':')).encode()
+    envelope = (b'ML1' + bytes([len(key_name)]) + key_name + nonce
+                + AESGCM(key).encrypt(nonce, value.encode('ascii'), aad))
+    if not 33 <= len(envelope) <= 128:
+        raise ValueError('Invalid envelope size')
+    return envelope
