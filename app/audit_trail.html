@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Trail</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#172b3c;background:#f1f5f7}
+*{box-sizing:border-box}
+body{max-width:1440px;margin:auto;padding:clamp(16px,3vw,36px)}
+header,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #c6d4df}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:12px 0}
+h2{font-size:1.25rem;margin:0 0 14px}
+section{background:white;border:1px solid #d6dfe6;border-radius:10px;padding:20px;margin:16px 0}
+form{display:grid;gap:12px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+legend{font-weight:700;padding:0 0 8px}
+label,.field{display:grid;gap:5px;font-weight:600}
+input,select,button{min-width:0;font:inherit;border-radius:6px;padding:8px 10px;border:1px solid #8294a4;background:white;color:inherit}
+button{border-color:#115259;background:#115259;color:white;cursor:pointer;justify-self:start}
+button.secondary{background:white;color:#115259}
+button:disabled{opacity:.55;cursor:default}
+a{color:#115259}
+.scroll{overflow-x:auto}
+table{text-align:left;border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:9px 8px;vertical-align:top;border-bottom:1px solid #d6dfe6}
+th{background:#eef3f6;white-space:nowrap}
+td{overflow-wrap:anywhere}
+td[data-value]{min-width:10rem;max-width:23rem;white-space:pre-wrap}
+td[data-time]{min-width:12rem;font-variant-numeric:tabular-nums}
+td[data-id]{font-variant-numeric:tabular-nums;min-width:7rem}
+#status{min-height:1.5em}
+#status[data-error]{color:#8f2c25}
+#coverage{color:#425a6a}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Audit Trail</h1><div class="actions">
+<a href="/">Administration</a><button id="logout" class="secondary" hidden>Sign out</button>
+</div></header>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="signin" hidden>
+<h2>Sign in</h2>
+<form id="login">
+<label>Login <input name="login" autocomplete="username" required></label>
+<label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+<button>Sign in</button>
+</form>
+</section>
+<main id="workspace" hidden>
+<section aria-labelledby="filters-title">
+<h2 id="filters-title">Search history</h2>
+<p id="coverage"></p>
+<form id="filters">
+<fieldset><legend>Record</legend>
+<label>Request ID <input name="requestId" inputmode="numeric"></label>
+<div class="field"><label for="source">Source table</label><select id="source" name="table"></select></div>
+<label>Record key <input name="recordKey" placeholder="Example: 402/1" maxlength="62"></label>
+</fieldset>
+<fieldset><legend>Time and actor</legend>
+<div class="field"><label for="mode">View</label><select id="mode">
+<option value="changes">Changes over time</option><option value="asof">As-of detail</option></select></div>
+<label id="from-label">From (UTC, inclusive) <input name="from" placeholder="2026-12-03T10:00:00Z" maxlength="27"></label>
+<label id="until-label">Until (UTC, exclusive) <input name="until" placeholder="2026-12-04T00:00:00Z" maxlength="27"></label>
+<label id="at-label" hidden>As-of time (UTC) <input name="at" placeholder="2026-12-03T10:00:00Z" maxlength="27" disabled></label>
+<label>Verified user ID <input name="actorId" inputmode="numeric"></label>
+<label>Technical account <input name="technicalAccount" placeholder="service@localhost" maxlength="288"></label>
+</fieldset>
+<button>Search history</button>
+</form>
+</section>
+<section id="results" aria-labelledby="results-title" hidden>
+<h2 id="results-title">History</h2>
+<p id="empty" hidden>No history matches this search.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Effective from (UTC)</th><th scope="col">Effective until (UTC)</th>
+<th scope="col">Request</th><th scope="col">Source</th><th scope="col">Record key</th><th scope="col">Operation</th>
+<th scope="col">Field</th><th scope="col" id="before-heading">Old value</th><th scope="col" id="after-heading">New value</th>
+<th scope="col">Verified user</th><th scope="col">Technical account</th><th scope="col">Correlation ID</th>
+</tr></thead><tbody id="rows"></tbody></table></div>
+<div class="actions"><button id="previous" class="secondary" disabled>Previous page</button>
+<p id="range" aria-live="polite"></p><button id="next" class="secondary" disabled>Next page</button></div>
+</section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const messages = {
+  NOT_AUTHENTICATED:'Sign in to continue.',
+  ACCOUNT_INACTIVE:'Your account is inactive.',
+  ROLE_REQUIRED:'Your account does not have Audit Trail access.',
+  AUDIT_WINDOW_INVALID:'Choose a time within the history coverage and a valid UTC date window.',
+  AUDIT_UNAVAILABLE:'Temporal history is currently unavailable.',
+  INVALID_INPUT:'Check the request ID, record key, or UTC search filters.'
+};
+let csrf, busy = false, search, cursors = [], nextAfter;
+function message(text, error = false) {
+  el('status').textContent = text;
+  el('status').toggleAttribute('data-error', error);
+}
+async function api(path, data) {
+  const response = await fetch(path, data === undefined ? {} : {
+    method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf || ''},body:JSON.stringify(data)
+  });
+  const body = await response.json();
+  if (!response.ok) throw body;
+  return body;
+}
+function clearRows() {
+  el('rows').replaceChildren();
+  el('results').hidden = true;
+  search = nextAfter = null;
+  cursors = [];
+}
+function clearWorkspace() {
+  clearRows();
+  el('workspace').hidden = true;
+  el('coverage').textContent = '';
+  el('filters').reset();
+  el('mode').value = 'changes';
+  updateMode();
+}
+function signedOut() {
+  clearWorkspace();
+  csrf = null;
+  el('signin').hidden = false;
+  el('logout').hidden = true;
+}
+function handleError(problem) {
+  const code = problem.error?.code;
+  if (code === 'NOT_AUTHENTICATED' || code === 'ACCOUNT_INACTIVE') signedOut();
+  if (code === 'ROLE_REQUIRED') clearWorkspace();
+  message(messages[code] || 'The history request could not be completed.', true);
+}
+async function act(control, task) {
+  if (busy) return;
+  busy = true;
+  control.disabled = true;
+  try { await task(); }
+  catch (problem) { handleError(problem); }
+  finally {
+    control.disabled = false;
+    el('previous').disabled = cursors.length < 2;
+    el('next').disabled = !nextAfter;
+    busy = false;
+  }
+}
+function updateMode() {
+  const asOf = el('mode').value === 'asof';
+  for (const name of ['from','until','at']) {
+    const enabled = (name === 'at') === asOf;
+    const input = el('filters').elements[name];
+    input.disabled = !enabled;
+    input.required = name === 'at' && enabled;
+    el(name + '-label').hidden = !enabled;
+  }
+}
+function updateCoverage(result) {
+  el('coverage').textContent = result.RoleClass + ' access · History from ' + result.CoverageStart;
+}
+async function start() {
+  const result = await api('/audit-trail/search');
+  el('source').replaceChildren(new Option('All source tables',''));
+  for (const name of result.tables) el('source').add(new Option(name,name));
+  updateCoverage(result);
+  el('signin').hidden = true;
+  el('workspace').hidden = false;
+  el('logout').hidden = false;
+}
+function cell(row,value,type) {
+  const node = document.createElement('td');
+  node.textContent = value ?? '—';
+  if (type) node.dataset[type] = '';
+  row.append(node);
+}
+async function page(query,pages) {
+  const params = new URLSearchParams(query);
+  if (pages.at(-1)) params.set('after',pages.at(-1));
+  const result = await api('/audit-trail/search?' + params);
+  search = query;
+  cursors = pages;
+  nextAfter = result.nextAfter;
+  updateCoverage(result);
+  el('results-title').textContent = query.at ? 'As-of detail' : 'Attribute changes';
+  el('before-heading').hidden = Boolean(query.at);
+  el('after-heading').textContent = query.at ? 'Value at time' : 'New value';
+  el('rows').replaceChildren();
+  for (const entry of result.items) {
+    const row = document.createElement('tr');
+    cell(row,entry.ValidFrom,'time');
+    cell(row,entry.ValidTo || 'Open','time');
+    cell(row,entry.RequestID);
+    cell(row,entry.SourceTable);
+    cell(row,entry.RecordKey);
+    cell(row,entry.HistoryOp);
+    cell(row,entry.FieldName);
+    if (!query.at) cell(row,entry.Redacted ? 'Redacted' : entry.OldValue ?? 'NULL','value');
+    cell(row,entry.Redacted ? 'Redacted' : entry.NewValue ?? 'NULL','value');
+    cell(row,entry.VerifiedUserID ?? 'Unattributed','id');
+    cell(row,entry.TechnicalAccount);
+    cell(row,entry.CorrelationID,'id');
+    el('rows').append(row);
+  }
+  el('empty').hidden = result.items.length !== 0;
+  el('range').textContent = 'Page ' + pages.length + ' · ' + result.items.length + ' rows';
+  el('results').hidden = false;
+  message('');
+}
+el('mode').onchange = updateMode;
+el('filters').onsubmit = event => {
+  event.preventDefault();
+  act(event.submitter,async () => {
+    const query = Object.fromEntries([...new FormData(el('filters'))].map(([name,value]) => [name,value.trim()]));
+    if (!query.requestId && !(query.table && query.recordKey)) {
+      message('Enter a request ID, or choose a source table and enter its record key.', true);
+      return;
+    }
+    await page(query,[null]);
+  });
+};
+el('previous').onclick = () => act(el('previous'),() => page(search,cursors.slice(0,-1)));
+el('next').onclick = () => act(el('next'),() => page(search,[...cursors,nextAfter]));
+el('logout').onclick = () => act(el('logout'),async () => { await api('/logout',{}); signedOut(); message('Signed out.'); });
+el('login').onsubmit = event => {
+  event.preventDefault();
+  act(event.submitter,async () => {
+    csrf = (await api('/login',Object.fromEntries(new FormData(el('login'))))).csrf;
+    el('login').reset();
+    el('signin').hidden = true;
+    el('logout').hidden = false;
+    await start();
+    message('Signed in.');
+  });
+};
+api('/session').then(async session => {
+  csrf = session.csrf;
+  el('logout').hidden = false;
+  await start();
+}).catch(problem => {
+  if (problem.error?.code === 'NOT_AUTHENTICATED') signedOut();
+  else handleError(problem);
+});
+</script>
+</body>
+</html>

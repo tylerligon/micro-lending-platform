@@ -81,6 +81,9 @@ grants, simulated contributions and safe retries.
 The [borrower repayment guide](Borrower_Repayment.md) covers owned-loan reads,
 the repayment screen and the browser-to-dashboard-and-reporting walkthrough.
 
+The [Audit Trail guide](Audit_Trail.md) covers the shared-session history
+reader, search, paging and role-based redaction.
+
 ## Identity, permissions and evidence
 
 Lending resolves the actor from its server-side session. A repayment request sends

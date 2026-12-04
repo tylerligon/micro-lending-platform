@@ -201,6 +201,11 @@ owned-loan balances and installment schedules from one scoped ODS snapshot.
 It posts through the current Lending repayment API and distinguishes the
 original committed receipt from the refreshed current balance.
 
+The [Audit Trail](Audit_Trail.md) uses the existing temporal field projection
+for the request timeline and as-of detail. The web procedure resolves the
+active Administrator or Auditor from the Lending session, rechecks read
+scope and masks protected fields in SQL before returning a signed page.
+
 The wireframes are design sketches, not evidence of a running UI. A shared sign-in form
 and role navigation lead to three workspaces:
 

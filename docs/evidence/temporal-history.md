@@ -55,6 +55,10 @@ The combined run used the following Track A fragment SHA-256.
 - Both read procedures accept a request ID or a table plus full record key. Changes additionally accept a half-open UTC window, exact technical actor and verified person filter. As-of requires a covered UTC instant. Role, user and ALL-scope grants are rechecked in the reader transaction. The result includes private field names when they changed, with NULL on both sides. Both readers suppress financial envelopes and unstructured evaluation reasons. Only Administrator receives terminal explanation text. The audit output has no contact, credential or token fields.
 - A dedicated SQL login binding removes the need for a caller-supplied actor argument on these direct reads. It assumes independently provisioned named accounts on the bound host, with ordinary MySQL authentication. A shared web gateway needs FR-47 delegation. Write capture leaves `VerifiedUserID` NULL. A correlation can come from the command gateway, the reserved submission context, or a database-generated UUID. A legacy multi-step caller that supplies no shared context can receive independent identifiers. Matching on time alone would invent attribution.
 
+The later [Audit Trail browser run](audit-trail.md) covers the signed-in web
+reader, paging, field redaction and revocation. The notes below describe this
+December 1 run.
+
 ## Acceptance still open
 
 AC-40 has SQL evidence for all eight mirrors. Seeded inserts cover the financing objects whose production write paths are still under development. Live profile, request/submission and repayment checks supplement them. Review, funding and activation need their eventual command-path tests. Version rows prove technical account and correlation. Verified human attribution awaits FR-47.

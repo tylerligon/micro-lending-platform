@@ -5,6 +5,7 @@ import logging
 import os
 
 from admin_console import make_server
+from audit_trail import make_audit_reader
 from borrower_loans import make_borrower_loan_reader
 
 
@@ -47,7 +48,8 @@ def main():
     with make_server(args.port, dashboard_url=args.dashboard_url,
                      extract_snapshot=reporting_snapshot, credit_handler=credit_handler,
                      borrower_handler=borrower_handler, review_reader=review_reader,
-                     marketplace_reader=marketplace_reader, loan_reader=make_borrower_loan_reader()) as server:
+                     marketplace_reader=marketplace_reader, loan_reader=make_borrower_loan_reader(),
+                     audit_reader=make_audit_reader()) as server:
         server.serve_forever()
 
 

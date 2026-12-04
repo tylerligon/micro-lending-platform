@@ -29,6 +29,8 @@ DASHBOARD_FINANCIAL_PAGES = {
 }
 BORROWER_REQUEST = re.compile(r'/borrower/requests/([0-9]{1,20})/(edit|submit)')
 BORROWER_PATHS = {'/borrower/workspace', '/borrower/profile', '/borrower/requests'}
+AUDIT_PAGE = '/audit-trail'
+AUDIT_SEARCH = '/audit-trail/search'
 BORROWER_LOAN_LIST = '/borrower/loans'
 BORROWER_LOAN_DETAIL = re.compile(r'/borrower/loans/([0-9]{1,20})')
 MARKETPLACE_PATHS = {'/fundable-requests', '/lender/contributions'}
@@ -61,6 +63,12 @@ def classify(number, message):
         return ActionError('OPERATION_REFERENCE_CONFLICT',409,number)
     if number == 1644 and 'Payment exceeds outstanding principal' in message:
         return ActionError('PAYMENT_EXCEEDS_BALANCE',400,number)
+    if number == 1644 and 'Invalid window or outside temporal coverage' in message:
+        return ActionError('AUDIT_WINDOW_INVALID',400,number)
+    if number == 1644 and 'Temporal read permission denied' in message:
+        return ActionError('ROLE_REQUIRED',403,number)
+    if number == 1644 and 'Temporal coverage unavailable' in message:
+        return ActionError('AUDIT_UNAVAILABLE',503,number)
     if number == 1644 and 'Loan already settled' in message:
         return ActionError('LOAN_ALREADY_SETTLED',409,number)
     if number == 1644 and any(detail in message for detail in (
@@ -242,7 +250,7 @@ class ConcurrentServer(HTTPServer):
 
 
 def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None, extract_snapshot=None, credit_handler=None,
-                borrower_handler=None, review_reader=None, marketplace_reader=None, loan_reader=None):
+                borrower_handler=None, review_reader=None, marketplace_reader=None, loan_reader=None, audit_reader=None):
     telemetry = telemetry or Telemetry(os.environ.get('ENTITLEMENTS_LOG_DIR','/tmp/micro-lending-telemetry'))
     sessions = sessions or Sessions()
     telemetry.gauge('db_connection_slots_capacity',4)
@@ -470,6 +478,8 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             if self.path == '/login' and self.command=='POST': self.login(); return
             if self.path=='/' and self.command=='GET':
                 page = Path(__file__).with_name('admin.html').read_text()
+                if audit_reader:
+                    page = page.replace('<h1>', '<nav><a href="/audit-trail">Audit Trail</a></nav><h1>', 1)
                 if loan_reader:
                     page = page.replace('<h1>', '<nav><a href="/borrower/repayment">Borrower repayment</a></nav><h1>', 1)
                 if marketplace_reader:
@@ -486,6 +496,10 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                     self.reply(200, Path(__file__).with_name('dashboard.html').read_text(), 'text/html; charset=utf-8')
                 else:
                     self.reply(404, {'error': {'code': 'NOT_FOUND'}})
+                return
+            if self.path == AUDIT_PAGE and self.command == 'GET' and audit_reader:
+                self.reply(200, Path(__file__).with_name('audit_trail.html').read_text(encoding='utf-8'),
+                           'text/html; charset=utf-8')
                 return
             if self.path == '/borrower/repayment' and self.command == 'GET' and loan_reader:
                 self.reply(200, Path(__file__).with_name('borrower_repayment.html').read_text(encoding='utf-8'),
@@ -514,7 +528,10 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                                      or bool(borrower_api and self.path in ('/borrower/workspace','/borrower/profile')))
             if self.command=='GET':
                 review_detail = REVIEW_DETAIL.fullmatch(self.path)
-                if loan_api:
+                if self.path == AUDIT_SEARCH and audit_reader:
+                    filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
+                    self.reply(200, audit_reader(self.db, filters))
+                elif loan_api:
                     filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
                     self.reply(200, loan_reader(self.db, int(loan_detail[1]) if loan_detail else None, filters))
                 elif marketplace_reader and self.path in MARKETPLACE_PATHS:
@@ -580,6 +597,8 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             credit = CREDIT_PATH.fullmatch(self.path)
             if credit:
                 operation = '/requests/' + credit[2]
+            if audit_reader and self.path in (AUDIT_PAGE, AUDIT_SEARCH):
+                operation = self.path
             if loan_reader and self.path in ('/borrower/repayment', BORROWER_LOAN_LIST):
                 operation = self.path
             elif loan_reader and BORROWER_LOAN_DETAIL.fullmatch(self.path):

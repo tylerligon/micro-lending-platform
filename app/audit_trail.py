@@ -1,0 +1,84 @@
+"""Validate, scope and page the Lending Audit Trail read."""
+from datetime import datetime
+import re
+import secrets
+
+from admin_console import literal
+from page_cursor import open_cursor, seal_cursor, utc
+
+
+KEY_WIDTHS = {
+    'BorrowerProfile': (64,), 'LoanRequest': (64,), 'RequestEvaluation': (64,),
+    'FundingCommitment': (64,), 'Loan': (64,), 'Installment': (64, 16),
+    'Repayment': (64, 32), 'RepaymentAllocation': (64, 32, 16),
+}
+SEARCH_FIELDS = ('requestId', 'table', 'recordKey', 'from', 'until', 'at', 'actorId', 'technicalAccount')
+
+
+def identifier(raw, bits=64):
+    if not re.fullmatch(r'[1-9][0-9]{0,19}', raw) or int(raw) >= 2**bits:
+        raise ValueError('Invalid audit identifier')
+    return int(raw)
+
+
+def utc_timestamp(raw):
+    if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?Z', raw):
+        raise ValueError('Expected a UTC timestamp')
+    value = datetime.fromisoformat(raw[:-1])
+    if value.year < 1000:
+        raise ValueError('Timestamp precedes database range')
+    return value
+
+
+def make_audit_reader():
+    cursor_key = secrets.token_bytes(32)
+
+    def read(database, filters):
+        if filters.keys() - {*SEARCH_FIELDS, 'after'} or any(len(values) != 1 for values in filters.values()):
+            raise ValueError('Unsupported audit filter')
+        values = {name: items[0] for name, items in filters.items() if items[0]}
+        request, table, key, start, end, at, actor, technical = (values.get(name) for name in SEARCH_FIELDS)
+        if values and not (request or (table and key)):
+            raise ValueError('Provide a request ID or table and key')
+        if table and table not in KEY_WIDTHS:
+            raise ValueError('Unsupported source table')
+        if key:
+            parts = key.split('/')
+            if table is None or len(parts) != len(KEY_WIDTHS[table]):
+                raise ValueError('Record key does not match the selected table')
+            for part, bits in zip(parts, KEY_WIDTHS[table]):
+                identifier(part, bits)
+        if technical and (len(technical) > 288 or any(ord(char) < 32 for char in technical)):
+            raise ValueError('Invalid technical account')
+        if at and (start or end):
+            raise ValueError('Choose either as-of time or a date window')
+        params = (identifier(request) if request else None, table, key,
+                  *(utc_timestamp(value) if value else None for value in (start, end, at)),
+                  identifier(actor) if actor else None, technical)
+        boundary = (None,) * 4
+        scope = (database.actor, *params)
+        if 'after' in values:
+            timestamp, source, history, field = open_cursor(
+                cursor_key, values['after'], *scope, max_encoded=220).split('/')
+            boundary = (utc_timestamp(timestamp), source, identifier(history), field)
+        args = ','.join(map(literal, (*params, *boundary)))
+        (metadata,), *pages = database.query(f'CALL sp_audit_trail_page({args});', result_sets=True)
+        rows = pages[0] if pages else []
+        after = None
+        if len(rows) > 20:
+            last = rows[19]
+            marker = '/'.join((utc(datetime.fromisoformat(last['ValidFrom'])),
+                               last['SourceTable'], last['HistoryID'], last['FieldName']))
+            after = seal_cursor(cursor_key, marker, *scope)
+        for row in rows[:20]:
+            for name in ('ValidFrom', 'ValidTo'):
+                if row[name] is not None:
+                    row[name] = utc(datetime.fromisoformat(row[name]))
+            for name in ('OldValue', 'NewValue'):
+                if row[name] is not None:
+                    row[name] = bytes.fromhex(row[name][1:]).decode('utf-8')
+            row['Redacted'] = row['Redacted'] == '1'
+        return {**metadata, 'CoverageStart':utc(datetime.fromisoformat(metadata['CoverageStart'])),
+                'tables':list(KEY_WIDTHS), 'items':rows[:20], 'nextAfter':after}
+
+    return read

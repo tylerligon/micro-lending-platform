@@ -1,0 +1,74 @@
+# Audit Trail
+
+Open `/audit-trail` on Lending or follow **Audit Trail** from the administration
+console. An active Administrator or Auditor needs project-wide request and loan
+read permissions. The service checks the signed-in person's current
+entitlements on every page.
+
+## Search and read history
+
+1. Enter a **Request ID** to query a request and its related history. To search a
+   single record, choose its source table and enter the record key. Keys use
+   slash-separated ID components in primary-key order. For example, a
+   Repayment key has the loan ID followed by the repayment number.
+2. Use **Changes over time** to see the old and new values. Filter by an exact
+   verified user ID, technical account, or a UTC date window if needed.
+   UTC timestamps can include microseconds. The start is inclusive and the
+   end is exclusive. The old value can come from a version before the
+   requested window.
+3. Use **As-of detail** to see which version was effective at a particular UTC
+   instant. The time must be within the displayed coverage. At the boundary,
+   a version becomes visible at its start and stops being visible at its end.
+
+The grid shows effective times, the source table and record key, the field,
+the change operation, both attribution columns and the correlation ID.
+**Open** means the version has no recorded end. **Unattributed** means there
+is no verified human on that version. Automated work and historical baselines
+can still identify the technical account. **NULL** is a recorded missing
+value. **Redacted** marks a field whose values the projection withholds.
+
+Both roles see permitted values only. The SQL projection withholds financial
+envelopes and free-text evaluation reasons for both roles. It also withholds
+terminal explanations from Auditors in the timeline and as-of detail.
+The screen displays the protected temporal versions. Failed and denied
+operations keep their separate correlated attempt events through the existing
+audit path.
+
+## Paging and deployment
+
+Lending reads the existing denormalized temporal field view. MySQL returns up
+to 20 visible rows plus a lookahead, ordered by effective time, source table,
+history ID, and field. The signed continuation applies to the same filters and
+signed-in person. Every page uses a fresh, consistent read snapshot. Restart the
+search to include a late commit whose effective time was earlier than the
+current page boundary.
+
+The [ODS manifest](../database/manifest.txt) includes the
+[Audit Trail reader](../database/02_programmability/053_audit_trail.sql).
+For an ODS at the borrower repayment revision, apply the SQL fragment as the
+build administrator and run
+[object validation](../database/05_validation/010_object_validation.sql).
+Apply the updated [Lending grants](../database/lending_service_grants.sql)
+to its private runtime account. The web reader obtains the human identity
+from Lending's authenticated server session. The existing named SQL readers
+continue to use their database-login bindings. All three read paths use the
+same typed history and field projections.
+
+| HTTP route | Behavior |
+| --- | --- |
+| GET `/audit-trail` | Displays the sign-in and search screen. |
+| GET `/audit-trail/search` | Returns metadata and a bounded page. Filters are `requestId`, `table`, `recordKey`, `from`, `until`, `at`, `actorId`, `technicalAccount` and the optional `after` cursor. An empty query returns role and coverage metadata. |
+
+## Browser verification
+
+Use the same MySQL, Python, Node, Playwright, and browser setup as
+[borrower repayment](Borrower_Repayment.md#browser-verification).
+
+```sh
+python tests/audit_trail/live.py
+```
+
+The harness uses disposable MySQL and Lending. Signed-in callers create,
+approve, fund and repay a fictional request. Chromium exercises temporal
+searches, paging, role redaction, and a permission revocation between pages.
+See the [executed results](evidence/audit-trail.md).
