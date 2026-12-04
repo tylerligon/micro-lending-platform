@@ -5,7 +5,9 @@ the borrower workspace. Sign in as a Borrower and select an owned loan.
 The detail shows the current balance, each scheduled installment and its paid
 and remaining principal, the next unpaid due date, overdue principal, and
 recent repayments. The read uses a consistent ODS snapshot and displays
-the database's UTC evaluation time. A Restricted Borrower can retain the
+the database's UTC evaluation time and the last stored payment observation.
+The [daily worker and Administrator check](Delinquency.md) also refresh
+that observation. A Restricted Borrower can retain the
 same access under the existing read and repayment permissions.
 
 ## Post a simulated repayment

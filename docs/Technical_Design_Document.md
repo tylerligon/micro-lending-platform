@@ -654,6 +654,12 @@ Serialize the caller row as well as enforce the unique constraint. A lost respon
 commit has unknown delivery, not a definite rollback; a retry resolves it. Retries add
 neither a second financial event nor a second business-success audit.
 
+The [delinquency worker and Administrator check](Delinquency.md) use the
+existing loan balances and UTC due-date rule. An evaluation serializes with
+repayment and records a condition transition and temporal version in the
+same transaction. Scheduled evaluation uses the retained observation time
+to skip loans already checked on that UTC day.
+
 ### 6.1 Isolation, read consistency, and retry ownership
 
 Commands use **InnoDB READ COMMITTED**, an explicit transaction and one reserved

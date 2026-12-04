@@ -1,7 +1,7 @@
 """Concurrent, session-authenticated local administration application.
 Run python3 app/admin_console.py after the isolated build; see docs/Entitlements.md.
 """
-from datetime import date
+from datetime import date, datetime
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from http.cookies import SimpleCookie
@@ -18,6 +18,7 @@ import threading
 import time
 from urllib.parse import urlsplit, parse_qs
 from xml.etree import ElementTree as ET
+from page_cursor import utc
 from security import Sessions, hash_password, verify_password
 from telemetry import Telemetry
 
@@ -29,6 +30,9 @@ DASHBOARD_FINANCIAL_PAGES = {
 }
 BORROWER_REQUEST = re.compile(r'/borrower/requests/([0-9]{1,20})/(edit|submit)')
 BORROWER_PATHS = {'/borrower/workspace', '/borrower/profile', '/borrower/requests'}
+DELINQUENCY_PAGE = '/admin/delinquency'
+DELINQUENCY_ACCESS = '/admin/delinquency/access'
+DELINQUENCY_ACTION = re.compile(r'/admin/loans/([0-9]{1,20})/evaluate')
 AUDIT_PAGE = '/audit-trail'
 AUDIT_SEARCH = '/audit-trail/search'
 BORROWER_LOAN_LIST = '/borrower/loans'
@@ -72,7 +76,8 @@ def classify(number, message):
     if number == 1644 and 'Loan already settled' in message:
         return ActionError('LOAN_ALREADY_SETTLED',409,number)
     if number == 1644 and any(detail in message for detail in (
-        'Incomplete operation receipt', 'Repayment reconciliation failed', 'Insufficient schedule'
+        'Incomplete operation receipt', 'Repayment reconciliation failed', 'Insufficient schedule',
+        'Delinquency observation integrity failure'
     )):
         return ActionError('INTEGRITY_FAILURE',503,number)
     if number == 1644:
@@ -250,7 +255,8 @@ class ConcurrentServer(HTTPServer):
 
 
 def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None, extract_snapshot=None, credit_handler=None,
-                borrower_handler=None, review_reader=None, marketplace_reader=None, loan_reader=None, audit_reader=None):
+                borrower_handler=None, review_reader=None, marketplace_reader=None, loan_reader=None, audit_reader=None,
+                delinquency=False):
     telemetry = telemetry or Telemetry(os.environ.get('ENTITLEMENTS_LOG_DIR','/tmp/micro-lending-telemetry'))
     sessions = sessions or Sessions()
     telemetry.gauge('db_connection_slots_capacity',4)
@@ -373,6 +379,20 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 result['total_rows'] = detail[count]
             self.reply(200, result)
 
+        def evaluate_delinquency(self, loan_id):
+            origin = self.headers.get('Origin')
+            if origin and origin != os.environ.get('ENTITLEMENTS_PUBLIC_ORIGIN', 'http://' + self.headers.get('Host', '')):
+                raise ActionError('INVALID_INPUT', 403)
+            if not 0 < loan_id < 2**64 or self.body() != {}:
+                raise ValueError('Expected loan ID and empty evaluation body')
+            result, = self.db.query(f'CALL sp_evaluate_delinquency({literal(loan_id)});')
+            for field in ('asOf','lastEvaluatedAt'):
+                result[field] = utc(datetime.fromisoformat(result[field]))
+            for field in ('evaluated','conditionChanged'):
+                result[field] = result[field] == '1'
+            result['daysPastDue'] = int(result['daysPastDue'])
+            self.reply(200, result)
+
         def post_repayment(self):
             origin = self.headers.get('Origin')
             if origin and origin != os.environ.get('ENTITLEMENTS_PUBLIC_ORIGIN', 'http://' + self.headers.get('Host', '')):
@@ -478,6 +498,8 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             if self.path == '/login' and self.command=='POST': self.login(); return
             if self.path=='/' and self.command=='GET':
                 page = Path(__file__).with_name('admin.html').read_text()
+                if delinquency:
+                    page = page.replace('<h1>', '<nav><a href="/admin/delinquency">Loan delinquency</a></nav><h1>', 1)
                 if audit_reader:
                     page = page.replace('<h1>', '<nav><a href="/audit-trail">Audit Trail</a></nav><h1>', 1)
                 if loan_reader:
@@ -496,6 +518,10 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                     self.reply(200, Path(__file__).with_name('dashboard.html').read_text(), 'text/html; charset=utf-8')
                 else:
                     self.reply(404, {'error': {'code': 'NOT_FOUND'}})
+                return
+            if self.path == DELINQUENCY_PAGE and self.command == 'GET' and delinquency:
+                self.reply(200, Path(__file__).with_name('delinquency.html').read_text(encoding='utf-8'),
+                           'text/html; charset=utf-8')
                 return
             if self.path == AUDIT_PAGE and self.command == 'GET' and audit_reader:
                 self.reply(200, Path(__file__).with_name('audit_trail.html').read_text(encoding='utf-8'),
@@ -528,7 +554,11 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                                      or bool(borrower_api and self.path in ('/borrower/workspace','/borrower/profile')))
             if self.command=='GET':
                 review_detail = REVIEW_DETAIL.fullmatch(self.path)
-                if self.path == AUDIT_SEARCH and audit_reader:
+                if self.path == DELINQUENCY_ACCESS and delinquency:
+                    self.db.query(f"START TRANSACTION; CALL sp_require_permission({literal(self.db.actor)},"
+                                  "NULL,'loan.evaluate',NULL,@scope); COMMIT;")
+                    self.reply(200, {'canEvaluate': True})
+                elif self.path == AUDIT_SEARCH and audit_reader:
                     filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
                     self.reply(200, audit_reader(self.db, filters))
                 elif loan_api:
@@ -579,6 +609,10 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             if credit:
                 self.post_credit(int(credit[1]), credit[2])
                 return
+            evaluation = DELINQUENCY_ACTION.fullmatch(self.path) if delinquency else None
+            if evaluation:
+                self.evaluate_delinquency(int(evaluation[1]))
+                return
             if self.path == '/repayments':
                 self.post_repayment()
                 return
@@ -597,6 +631,10 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             credit = CREDIT_PATH.fullmatch(self.path)
             if credit:
                 operation = '/requests/' + credit[2]
+            if delinquency and self.path in (DELINQUENCY_PAGE,DELINQUENCY_ACCESS):
+                operation = self.path
+            elif delinquency and DELINQUENCY_ACTION.fullmatch(self.path):
+                operation = '/admin/loans/evaluate'
             if audit_reader and self.path in (AUDIT_PAGE, AUDIT_SEARCH):
                 operation = self.path
             if loan_reader and self.path in ('/borrower/repayment', BORROWER_LOAN_LIST):

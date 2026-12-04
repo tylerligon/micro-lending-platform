@@ -206,7 +206,8 @@ async function loadDetail(id, beforePayment = null) {
     'Status':loan.LoanState, 'Scheduled principal':money(loan.Principal), 'Total repaid':money(loan.TotalRepaid),
     'Outstanding principal':money(loan.OutstandingPrincipal), 'Next unpaid due date':loan.NextUnpaidDueDate,
     'Overdue principal':money(loan.OverduePrincipal), 'Oldest overdue due date':loan.OldestOverdueDueDate,
-    'Days past due':loan.DaysPastDue, 'Completed (UTC)':time(loan.CompletedAt)
+    'Days past due':loan.DaysPastDue, 'Observed payment condition':loan.ObservedCondition,
+    'Last evaluated (UTC)':time(loan.LastEvaluatedAt), 'Completed (UTC)':time(loan.CompletedAt)
   }).map(([key,value]) => definition(key,value)));
   el('schedule').replaceChildren(...current.schedule.map(item => tableRow([
     item.InstallmentNumber,item.DueDate,money(item.ScheduledPrincipal),money(item.PaidPrincipal),money(item.RemainingPrincipal)

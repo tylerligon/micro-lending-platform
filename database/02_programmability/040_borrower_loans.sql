@@ -1,3 +1,5 @@
+DROP PROCEDURE IF EXISTS sp_borrower_loans;
+
 DELIMITER //
 CREATE PROCEDURE sp_borrower_loans(IN p_Loan BIGINT UNSIGNED, IN p_BeforeTime DATETIME(6),
     IN p_BeforeID BIGINT UNSIGNED, IN p_BeforePayment INT UNSIGNED)
@@ -37,7 +39,7 @@ BEGIN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Loan unavailable';
         END IF;
         SELECT CAST(l.LoanID AS CHAR) AS LoanID,CAST(q.RequestID AS CHAR) AS RequestID,
-            q.Purpose,q.Principal,l.LoanState,l.ActivatedAt,l.CompletedAt,
+            q.Purpose,q.Principal,l.LoanState,l.ActivatedAt,l.CompletedAt,l.ObservedCondition,l.LastEvaluatedAt,
             COALESCE(SUM(i.ScheduledPrincipal-i.RemainingPrincipal),0) AS TotalRepaid,
             COALESCE(SUM(i.RemainingPrincipal),0) AS OutstandingPrincipal,
             MIN(CASE WHEN i.RemainingPrincipal>0 THEN i.DueDate END) AS NextUnpaidDueDate,
@@ -53,7 +55,8 @@ BEGIN
             WHERE s.LoanID=p_Loan
         ) i USING(LoanID)
         WHERE l.LoanID=p_Loan
-        GROUP BY l.LoanID,q.RequestID,q.Purpose,q.Principal,l.LoanState,l.ActivatedAt,l.CompletedAt;
+        GROUP BY l.LoanID,q.RequestID,q.Purpose,q.Principal,l.LoanState,l.ActivatedAt,l.CompletedAt,
+                 l.ObservedCondition,l.LastEvaluatedAt;
 
         SELECT s.InstallmentNumber,s.DueDate,s.ScheduledPrincipal,
             s.ScheduledPrincipal-b.RemainingPrincipal AS PaidPrincipal,b.RemainingPrincipal

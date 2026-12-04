@@ -8,7 +8,7 @@ from page_cursor import make_cursor, read_cursor, utc
 
 
 def normalize_times(row):
-    for name in ('AsOfUtc', 'ActivatedAt', 'CompletedAt', 'PostedAt'):
+    for name in ('AsOfUtc', 'ActivatedAt', 'CompletedAt', 'PostedAt', 'LastEvaluatedAt'):
         if row.get(name):
             row[name] = utc(datetime.fromisoformat(row[name]))
     return row

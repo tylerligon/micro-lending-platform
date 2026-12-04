@@ -84,6 +84,9 @@ the repayment screen and the browser-to-dashboard-and-reporting walkthrough.
 The [Audit Trail guide](Audit_Trail.md) covers the shared-session history
 reader, search, paging and role-based redaction.
 
+Run the [delinquency worker](Delinquency.md) as a separate supervised process
+with its own technical account. The same guide covers Administrator checks in Lending.
+
 ## Identity, permissions and evidence
 
 Lending resolves the actor from its server-side session. A repayment request sends

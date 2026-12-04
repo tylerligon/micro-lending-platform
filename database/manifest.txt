@@ -35,4 +35,5 @@ database/02_programmability/038_review_queue.sql
 database/02_programmability/039_lender_marketplace.sql
 database/02_programmability/040_borrower_loans.sql
 database/02_programmability/053_audit_trail.sql
+database/02_programmability/054_delinquency.sql
 database/05_validation/010_object_validation.sql

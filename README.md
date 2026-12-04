@@ -30,7 +30,7 @@ are source/export pairs, not competing specifications.
 ## Implemented scope
 
 The installed ODS has **35 base tables, 302 columns, 34 foreign keys, 68 CHECKs,
-71 procedures, four functions, eight views and 57 triggers**. It includes eight
+75 procedures, four functions, eight views and 57 triggers**. It includes eight
 typed history mirrors. The original design validator covers 15 lending entities.
 The separate warehouse uses DuckDB. A second MySQL schema serves the quarterly report.
 [Integrated verification](docs/evidence/integrated-wave.md)
@@ -56,8 +56,8 @@ with automatic assessment. The [review queue](docs/Review_Queue.md) covers admin
 review and decisions. The [lender marketplace](docs/Lender_Marketplace.md) supports
 funding and scoped commitment history. [Borrower repayment](docs/Borrower_Repayment.md)
 shows allocations, receipts and the current balance. The [Audit Trail](docs/Audit_Trail.md)
-shows searchable changes and as-of detail. Remaining work includes scheduled
-and on-demand delinquency and release verification.
+shows searchable changes and as-of detail. The [delinquency checks](docs/Delinquency.md)
+run daily and on demand; repayment continues to update the condition. Release verification remains open.
 [Completion plan](docs/Final_Completion_Plan.md)
 
 ## Validation
