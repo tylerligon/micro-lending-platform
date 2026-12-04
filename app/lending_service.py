@@ -49,7 +49,7 @@ def main():
                      extract_snapshot=reporting_snapshot, credit_handler=credit_handler,
                      borrower_handler=borrower_handler, review_reader=review_reader,
                      marketplace_reader=marketplace_reader, loan_reader=make_borrower_loan_reader(),
-                     audit_reader=make_audit_reader(), delinquency=True) as server:
+                     audit_reader=make_audit_reader(), delinquency=True, oversight=True) as server:
         server.serve_forever()
 
 

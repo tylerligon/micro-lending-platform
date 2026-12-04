@@ -87,6 +87,9 @@ reader, search, paging and role-based redaction.
 Run the [delinquency worker](Delinquency.md) as a separate supervised process
 with its own technical account. The same guide covers Administrator checks in Lending.
 
+The [oversight notes guide](Oversight_Notes.md) covers the existing ODS upgrade,
+Lending runtime grants, and Administrator and Auditor access.
+
 ## Identity, permissions and evidence
 
 Lending resolves the actor from its server-side session. A repayment request sends

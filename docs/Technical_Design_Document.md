@@ -124,7 +124,8 @@ it never changes ownership or removes the self-funding prohibition.
 | POST `/admin/users` | Administrator; loginName, displayName, privateEmail, initialPassword, roles array of valid allowed combination | 201 userID; sp_create_user; FR-01/02, AC-01 |
 | POST `/admin/users/{id}/roles` | Administrator; roleCode, action Grant/Revoke, reason <=1000 | 200 userRoleID/current roles; sp_set_role; FR-02, AC-01 |
 | PATCH `/admin/users/{id}/status` | Administrator; status, reason <=1000, expectedVersion | 200 userID, status, rowVersion; sp_set_account_status; FR-03, AC-18/24 |
-| POST `/notes` | Administrator; exactly one requestID/loanID, noteText, optional correctsNoteID | 201 noteID, createdAt; sp_append_note; FR-23, AC-18 |
+| GET `/admin/oversight-notes/list` | Administrator or Auditor with note.read/ALL. Exactly one requestID or loanID, optional before cursor. Omit filters to check access. | 200 canAppend, items and nextBefore. sp_oversight_notes. FR-23, AC-18 |
+| POST `/notes` | Administrator with note.append/ALL. Exactly one requestID or loanID, nonblank noteText up to 4,000 characters, optional correctsNoteID. Session and CSRF token required. | 201 noteID and createdAt. sp_append_note. FR-23, AC-18 |
 | POST `/admin/loans/{id}/evaluate` | Administrator; empty body; time assigned by server | 200 loanID, asOf, condition and overdue fields; sp_evaluate_delinquency; FR-22, AC-17 |
 
 Worker assessment/expiry/delinquency entrypoints are internal authenticated calls, not
@@ -535,7 +536,11 @@ Append-only administrative follow-up or correction. **History.** Basis: FR-23; B
 
 **PK:** NoteID. **Other UNIQUE:** None. **Checks:** Exactly one RequestID/LoanID non-NULL; NoteText nonblank. The procedure rejects self/cross-target correction; a CHECK does not refer to auto-increment NoteID.
 
-Exactly one RequestID/LoanID is non-NULL (XOR). Author must be an Administrator. CorrectsNoteID, if set, must identify an earlier note on the same target; the FK alone cannot establish same-target correctness. All notes are append-only; they cannot alter balances or decisions.
+Exactly one RequestID/LoanID is non-NULL (XOR). Author must be an Administrator. CorrectsNoteID, if set, must identify an earlier note on the same target; the FK alone cannot establish same-target correctness. MySQL triggers prevent note updates and deletes. The append routine uses the signed-in Administrator
+from Lending, checks the current permission under the policy lock, and assigns one database UTC time
+to the note and its `NoteAppended` event. Both commit together with the applicable target and correction
+IDs. Only the scoped history reader returns note text. The note operation leaves balances and decisions
+intact. [Oversight notes](Oversight_Notes.md)
 
 ### 4.14 AuditEvent
 
@@ -620,7 +625,8 @@ Blocked approval/funding leaves the previous request state and prior commitments
 | Cancel/expire | Change request; release all Pending commitments with timestamps; audit. | Same borrower/request locks as funding, so only one terminal result wins. At deadline or later new funding is denied even before an expiry worker runs. |
 | Repay | Resolve retry; verify borrower ownership/status; cap amount; insert receipt/Repayment; allocate oldest-first; update completion and observed condition; audit; fill original response. | Lock borrower User, request, then Loan and unpaid installments in number order. Whole action rolls back on any failure. |
 | Delinquency | Derive current overdue amounts; update latest observation; audit a change only. | Coordinate through borrower/loan locks. Daily worker and manual evaluation share the same rule; accounts are restricted separately by Administrator. |
-| Account/role/note | Verify Administrator; enforce ongoing-participation restrictions; retain reason/history or append note; audit. | Lock affected User plus acting User in order. No deletion, financial overrides, or impersonation. |
+| Account/role | Verify Administrator, enforce ongoing-participation restrictions, retain reason and history, and audit. | Lock affected User and acting User in order. |
+| Append note | Verify Administrator and target. Append a dated note with optional same-target correction. Commit with NoteAppended. | The policy lock serializes permission changes with appends. MySQL protects target references and rejects changes to retained notes. |
 
 All actions affecting borrower exposure (including repayment, cancellation, assessment
 rejection, and activation) acquire the borrower User lock. A consistent global order is

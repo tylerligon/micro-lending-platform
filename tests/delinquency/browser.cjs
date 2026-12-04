@@ -58,6 +58,8 @@ async function main() {
     await value('Days past due','1');
     await value('Payment condition','Delinquent');
     await status('Payment condition changed.');
+    await page.getByRole('link',{name:'Oversight notes for this loan'}).click();
+    await page.getByRole('heading',{name:'Notes for Loan #701',exact:true}).waitFor();
   } finally {
     await browser.close();
   }

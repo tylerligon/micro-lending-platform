@@ -30,6 +30,9 @@ DASHBOARD_FINANCIAL_PAGES = {
 }
 BORROWER_REQUEST = re.compile(r'/borrower/requests/([0-9]{1,20})/(edit|submit)')
 BORROWER_PATHS = {'/borrower/workspace', '/borrower/profile', '/borrower/requests'}
+NOTES_PAGE = '/admin/oversight-notes'
+NOTES_READ = '/admin/oversight-notes/list'
+NOTES_APPEND = '/notes'
 DELINQUENCY_PAGE = '/admin/delinquency'
 DELINQUENCY_ACCESS = '/admin/delinquency/access'
 DELINQUENCY_ACTION = re.compile(r'/admin/loans/([0-9]{1,20})/evaluate')
@@ -73,6 +76,10 @@ def classify(number, message):
         return ActionError('ROLE_REQUIRED',403,number)
     if number == 1644 and 'Temporal coverage unavailable' in message:
         return ActionError('AUDIT_UNAVAILABLE',503,number)
+    if number == 1644 and 'Oversight target unavailable' in message:
+        return ActionError('UNKNOWN_TARGET',404,number)
+    if number == 1644 and 'Correction must reference an earlier note' in message:
+        return ActionError('NOTE_CORRECTION_INVALID',400,number)
     if number == 1644 and 'Loan already settled' in message:
         return ActionError('LOAN_ALREADY_SETTLED',409,number)
     if number == 1644 and any(detail in message for detail in (
@@ -256,7 +263,7 @@ class ConcurrentServer(HTTPServer):
 
 def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None, extract_snapshot=None, credit_handler=None,
                 borrower_handler=None, review_reader=None, marketplace_reader=None, loan_reader=None, audit_reader=None,
-                delinquency=False):
+                delinquency=False, oversight=False):
     telemetry = telemetry or Telemetry(os.environ.get('ENTITLEMENTS_LOG_DIR','/tmp/micro-lending-telemetry'))
     sessions = sessions or Sessions()
     telemetry.gauge('db_connection_slots_capacity',4)
@@ -282,9 +289,9 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             if cookie: self.send_header('Set-Cookie',cookie)
             self.end_headers(); self.wfile.write(raw)
 
-        def body(self):
+        def body(self, limit=8192):
             size = int(self.headers.get('Content-Length','0'))
-            if not 0<size<=8192: raise ValueError('Invalid size')
+            if not 0<size<=limit: raise ValueError('Invalid size')
             data = json.loads(self.rfile.read(size))
             if not isinstance(data,dict): raise ValueError('Object required')
             return data
@@ -378,6 +385,14 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             if metric:
                 result['total_rows'] = detail[count]
             self.reply(200, result)
+
+        def append_note(self):
+            from oversight_notes import append
+
+            origin = self.headers.get('Origin')
+            if origin and origin != os.environ.get('ENTITLEMENTS_PUBLIC_ORIGIN', 'http://' + self.headers.get('Host', '')):
+                raise ActionError('INVALID_INPUT', 403)
+            self.reply(201, append(self.db, self.body(limit=50000)))
 
         def evaluate_delinquency(self, loan_id):
             origin = self.headers.get('Origin')
@@ -498,6 +513,8 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             if self.path == '/login' and self.command=='POST': self.login(); return
             if self.path=='/' and self.command=='GET':
                 page = Path(__file__).with_name('admin.html').read_text()
+                if oversight:
+                    page = page.replace('<h1>', '<nav><a href="/admin/oversight-notes">Oversight notes</a></nav><h1>', 1)
                 if delinquency:
                     page = page.replace('<h1>', '<nav><a href="/admin/delinquency">Loan delinquency</a></nav><h1>', 1)
                 if audit_reader:
@@ -518,6 +535,10 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                     self.reply(200, Path(__file__).with_name('dashboard.html').read_text(), 'text/html; charset=utf-8')
                 else:
                     self.reply(404, {'error': {'code': 'NOT_FOUND'}})
+                return
+            if self.path == NOTES_PAGE and self.command == 'GET' and oversight:
+                self.reply(200, Path(__file__).with_name('oversight_notes.html').read_text(encoding='utf-8'),
+                           'text/html; charset=utf-8')
                 return
             if self.path == DELINQUENCY_PAGE and self.command == 'GET' and delinquency:
                 self.reply(200, Path(__file__).with_name('delinquency.html').read_text(encoding='utf-8'),
@@ -554,7 +575,11 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                                      or bool(borrower_api and self.path in ('/borrower/workspace','/borrower/profile')))
             if self.command=='GET':
                 review_detail = REVIEW_DETAIL.fullmatch(self.path)
-                if self.path == DELINQUENCY_ACCESS and delinquency:
+                if self.path == NOTES_READ and oversight:
+                    from oversight_notes import read
+                    filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
+                    self.reply(200, read(self.db, filters))
+                elif self.path == DELINQUENCY_ACCESS and delinquency:
                     self.db.query(f"START TRANSACTION; CALL sp_require_permission({literal(self.db.actor)},"
                                   "NULL,'loan.evaluate',NULL,@scope); COMMIT;")
                     self.reply(200, {'canEvaluate': True})
@@ -609,6 +634,9 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             if credit:
                 self.post_credit(int(credit[1]), credit[2])
                 return
+            if self.path == NOTES_APPEND and oversight:
+                self.append_note()
+                return
             evaluation = DELINQUENCY_ACTION.fullmatch(self.path) if delinquency else None
             if evaluation:
                 self.evaluate_delinquency(int(evaluation[1]))
@@ -631,6 +659,8 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             credit = CREDIT_PATH.fullmatch(self.path)
             if credit:
                 operation = '/requests/' + credit[2]
+            if oversight and self.path in (NOTES_PAGE, NOTES_READ, NOTES_APPEND):
+                operation = self.path
             if delinquency and self.path in (DELINQUENCY_PAGE,DELINQUENCY_ACCESS):
                 operation = self.path
             elif delinquency and DELINQUENCY_ACTION.fullmatch(self.path):
@@ -655,7 +685,7 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             try:
                 self.handle_action()
                 telemetry.count('requests_success')
-                if self.command=='POST' and (credit or borrower_request or self.path in BORROWER_PATHS or self.path in ('/role','/permission','/membership','/workflow','/repayments')): telemetry.audit_recovered()
+                if self.command=='POST' and (credit or borrower_request or self.path in BORROWER_PATHS or self.path in ('/role','/permission','/membership','/workflow','/repayments',NOTES_APPEND)): telemetry.audit_recovered()
                 outcome = 'success'
             except Exception as exc:
                 error = exc if isinstance(exc,ActionError) else ActionError('INVALID_INPUT',400) if isinstance(exc,(ValueError,KeyError,TypeError)) else ActionError('DB_ERROR',503)

@@ -53,6 +53,7 @@ dd{margin:4px 0 0;overflow-wrap:anywhere}
 <section id="detail" hidden aria-labelledby="detail-title">
 <div class="actions"><h2 id="detail-title" tabindex="-1">Review request</h2><button id="close" class="secondary">Close details</button></div>
 <dl id="facts"></dl>
+<p><a id="oversight-notes" href="/admin/oversight-notes">Oversight notes for this request</a></p>
 <p id="detail-note" hidden></p>
 <form id="decision" hidden>
 <label>Decision reason <textarea name="reason" required maxlength="1000"></textarea></label>
@@ -166,6 +167,7 @@ async function openReview(id, control) {
   closeDetail();
   lastReviewButton = control;
   el('detail-title').textContent = 'Review request #' + id;
+  el('oversight-notes').href = '/admin/oversight-notes?requestID=' + encodeURIComponent(id);
   const facts = {
     'Borrower': '#' + request.BorrowerID, 'Purpose': request.Purpose, 'Principal': dollars(request.Principal),
     'Installments': request.InstallmentCount, 'Policy': request.PolicyCode, 'Submitted (UTC)': time(request.SubmittedAt),

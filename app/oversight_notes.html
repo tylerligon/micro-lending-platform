@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oversight notes</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#172b3c;background:#f1f5f7}
+*{box-sizing:border-box}
+body{max-width:1080px;margin:auto;padding:clamp(16px,3vw,36px)}
+header,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #c6d4df}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:12px 0}
+h2{font-size:1.25rem;margin:0 0 14px}
+section{background:white;border:1px solid #d6dfe6;border-radius:10px;padding:20px;margin:16px 0}
+form{display:grid;gap:12px}
+#lookup{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+label,.field{display:grid;gap:5px;font-weight:600}
+input,select,textarea,button{font:inherit;border-radius:6px;padding:8px 10px;border:1px solid #8294a4;background:white;color:inherit}
+textarea{min-height:7rem;resize:vertical}
+button{border-color:#115259;background:#115259;color:white;cursor:pointer;justify-self:start}
+button.secondary{background:white;color:#115259}
+button:disabled{opacity:.55}
+a{color:#115259}
+article{padding:16px 0;border-top:1px solid #d6dfe6}
+article h3{font-size:1rem;margin:0}
+article p{margin:8px 0}
+.note-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.note-meta{color:#425a6a;font-size:.9rem}
+#status{min-height:1.5em}
+#status[data-error]{color:#8f2c25}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Oversight notes</h1><div class="actions">
+<a href="/">Administration</a><button id="logout" class="secondary" hidden>Sign out</button>
+</div></header>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="signin" hidden>
+<h2>Sign in</h2>
+<form id="login">
+<label>Login <input name="login" autocomplete="username" required></label>
+<label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+<button>Sign in</button>
+</form>
+</section>
+<main id="workspace" hidden>
+<section aria-labelledby="lookup-title">
+<h2 id="lookup-title">Select a request or loan</h2>
+<form id="lookup">
+<div class="field"><label for="target">Record type</label><select id="target" name="type">
+<option value="requestID">Request</option><option value="loanID">Loan</option>
+</select></div>
+<label>Record ID <input name="record" inputmode="numeric" pattern="[1-9][0-9]{0,19}" required></label>
+<button>Load notes</button>
+</form>
+</section>
+<section id="compose" hidden aria-labelledby="compose-title">
+<h2 id="compose-title">Add a note</h2>
+<form id="append">
+<label>Note and reason <textarea name="noteText" required></textarea></label>
+<label>Corrects note ID (optional) <input name="correctsNoteID" inputmode="numeric" pattern="[1-9][0-9]{0,19}"></label>
+<button id="save-note">Append note</button>
+</form>
+</section>
+<section id="history" hidden aria-labelledby="history-title">
+<h2 id="history-title">Note history</h2>
+<p id="empty" hidden>No notes on this record.</p>
+<div id="notes"></div>
+<div class="actions">
+<button id="first" class="secondary" hidden>Newest notes</button>
+<button id="older" class="secondary" hidden>Older notes</button>
+</div>
+</section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const messages = {
+  NOT_AUTHENTICATED:'Sign in to continue.',
+  ACCOUNT_INACTIVE:'Your account is inactive.',
+  ROLE_REQUIRED:'Your account does not have permission for this action.',
+  UNKNOWN_TARGET:'This request or loan is unavailable.',
+  NOTE_CORRECTION_INVALID:'Choose an earlier note on this same record.',
+  INVALID_INPUT:'Check the record ID and note fields.',
+  DB_DEADLOCK:'The record is busy. Try again.',
+  DB_LOCK_TIMEOUT:'The record is busy. Try again.'
+};
+let csrf, busy = false, target, nextBefore, unconfirmed = false;
+function message(text,error = false) {
+  el('status').textContent = text;
+  el('status').toggleAttribute('data-error',error);
+}
+async function api(path,data) {
+  const response = await fetch(path,data === undefined ? {} : {
+    method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf || ''},body:JSON.stringify(data)
+  });
+  const body = await response.json();
+  if (!response.ok) throw body;
+  return body;
+}
+function clearRecord() {
+  target = nextBefore = null;
+  el('history').hidden = el('compose').hidden = true;
+  el('notes').replaceChildren();
+  el('append').reset();
+  unconfirmed = false;
+}
+function signedOut() {
+  clearRecord();
+  csrf = null;
+  el('lookup').reset();
+  el('signin').hidden = false;
+  el('workspace').hidden = el('logout').hidden = true;
+}
+function handleError(problem) {
+  const code = problem.error?.code;
+  if (code === 'NOT_AUTHENTICATED' || code === 'ACCOUNT_INACTIVE') signedOut();
+  if (code === 'ROLE_REQUIRED') {
+    clearRecord();
+    el('workspace').hidden = true;
+  }
+  message(messages[code] || 'The notes could not be loaded.',true);
+}
+async function act(control,task) {
+  if (busy) return;
+  control.disabled = busy = true;
+  try { await task(); }
+  catch (problem) { handleError(problem); }
+  finally {
+    control.disabled = false;
+    el('save-note').disabled = unconfirmed;
+    busy = false;
+  }
+}
+function textElement(tag,text,style = '') {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = style;
+  return node;
+}
+function nameFor(record) {
+  return record.requestID ? 'Request #' + record.requestID : 'Loan #' + record.loanID;
+}
+async function load(record,before = null) {
+  const query = new URLSearchParams(record);
+  if (before) query.set('before',before);
+  const result = await api('/admin/oversight-notes/list?' + query);
+  target = record;
+  nextBefore = result.nextBefore;
+  if (!before) unconfirmed = false;
+  el('history-title').textContent = 'Notes for ' + nameFor(record);
+  el('compose-title').textContent = 'Add a note to ' + nameFor(record);
+  el('notes').replaceChildren();
+  for (const note of result.items) {
+    const item = document.createElement('article');
+    item.append(textElement('h3','Note #' + note.noteID),
+      textElement('p',note.createdAt + ' · Administrator #' + note.administratorID,'note-meta'));
+    if (note.correctsNoteID) item.append(textElement('p','Corrects note #' + note.correctsNoteID,'note-meta'));
+    item.append(textElement('p',note.noteText,'note-text'));
+    if (result.canAppend) {
+      const button = textElement('button','Correct note #' + note.noteID,'secondary');
+      button.type = 'button';
+      button.onclick = () => {
+        if (busy || unconfirmed) return;
+        el('append').elements.correctsNoteID.value = note.noteID;
+        el('append').elements.noteText.focus();
+      };
+      item.append(button);
+    }
+    el('notes').append(item);
+  }
+  el('history').hidden = false;
+  el('compose').hidden = !result.canAppend;
+  el('empty').hidden = result.items.length > 0;
+  el('first').hidden = !before;
+  el('older').hidden = !nextBefore;
+}
+async function start() {
+  el('signin').hidden = true;
+  el('logout').hidden = false;
+  await api('/admin/oversight-notes/list');
+  el('workspace').hidden = false;
+  const params = new URLSearchParams(location.search);
+  const kind = params.has('requestID') ? 'requestID' : 'loanID';
+  const id = params.get(kind);
+  if (id && !/^0/.test(id) && /^[0-9]{1,20}$/.test(id)) {
+    el('lookup').elements.type.value = kind;
+    el('lookup').elements.record.value = id;
+    await load({[kind]:id});
+  }
+}
+el('lookup').onsubmit = event => {
+  event.preventDefault();
+  act(event.submitter,async () => {
+    const {type,record} = Object.fromEntries(new FormData(el('lookup')));
+    const nextTarget = {[type]:record};
+    if (!target || nameFor(target) !== nameFor(nextTarget)) clearRecord();
+    await load(nextTarget);
+    message('');
+  });
+};
+el('append').onsubmit = event => {
+  event.preventDefault();
+  act(event.submitter,async () => {
+    if (unconfirmed) return;
+    const text = el('append').elements.noteText.value.trim();
+    const correction = el('append').elements.correctsNoteID.value;
+    if (!text || [...text].length > 4000) {
+      message('Enter a note of 1 to 4000 characters.',true);
+      return;
+    }
+    const data = {...target,noteText:text};
+    if (correction) data.correctsNoteID = correction;
+    let saved;
+    try { saved = await api('/notes',data); }
+    catch (problem) {
+      if (!problem.error || problem.error.outcome_uncertain) {
+        unconfirmed = true;
+        message('The save result is unconfirmed. Load the notes before submitting again.',true);
+        return;
+      }
+      throw problem;
+    }
+    el('append').reset();
+    try { await load(target); }
+    catch (problem) { handleError(problem); message('Note #' + saved.noteID + ' saved. Reload to refresh the list.'); return; }
+    message('Note #' + saved.noteID + ' saved.');
+  });
+};
+el('first').onclick = () => act(el('first'),() => load(target));
+el('older').onclick = () => act(el('older'),() => load(target,nextBefore));
+el('logout').onclick = () => act(el('logout'),async () => { await api('/logout',{}); signedOut(); message('Signed out.'); });
+el('login').onsubmit = event => {
+  event.preventDefault();
+  act(event.submitter,async () => {
+    csrf = (await api('/login',Object.fromEntries(new FormData(el('login'))))).csrf;
+    el('login').reset();
+    await start();
+    message('Signed in.');
+  });
+};
+api('/session').then(async session => {
+  csrf = session.csrf;
+  await start();
+}).catch(problem => {
+  if (problem.error?.code === 'NOT_AUTHENTICATED') signedOut();
+  else handleError(problem);
+});
+</script>
+</body>
+</html>

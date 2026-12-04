@@ -53,6 +53,7 @@ dd{margin:4px 0 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 <section id="results" aria-labelledby="results-title" hidden>
 <h2 id="results-title">Loan observation</h2>
 <dl id="fields"></dl>
+<p><a id="oversight-notes" href="/admin/oversight-notes">Oversight notes for this loan</a></p>
 </section>
 </main>
 <script>
@@ -113,6 +114,7 @@ async function start() {
 }
 function render(result) {
   el('results-title').textContent = 'Loan #' + result.loanID;
+  el('oversight-notes').href = '/admin/oversight-notes?loanID=' + encodeURIComponent(result.loanID);
   const facts = {
     'Loan status':result.loanState,
     'Payment condition':result.condition,

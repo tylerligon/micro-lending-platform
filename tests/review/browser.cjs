@@ -122,6 +122,15 @@ async function main() {
     await open(approve);
     await page.getByText('$7000.00',{exact:true}).waitFor();
     await page.getByText('Fictional repairs',{exact:true}).waitFor();
+    await page.getByRole('link',{name:'Oversight notes for this request'}).click();
+    await page.getByRole('heading',{name:'Notes for Request #' + approve,exact:true}).waitFor();
+    await page.getByLabel('Note and reason').fill('Reviewed the submitted documents.');
+    await roleButton('Append note').click();
+    await status(/Note #[0-9]+ saved/);
+    await page.goBack();
+    const withNote = await filter('PendingReview');
+    assert(withNote.items.find(row => row.RequestID === approve).LatestNoteAt);
+    await open(approve);
     const info = (await direct(detailPath(approve))).body;
     assert.equal(info.inputs.monthlyIncome,'7000.00');
     assert.equal(info.inputs.platformBurden,'0.00');
