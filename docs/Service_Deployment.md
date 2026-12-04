@@ -75,6 +75,9 @@ intake and assessment grants, and the browser acceptance test.
 The [review queue guide](Review_Queue.md) covers the scoped read grants and
 administrator decision screen.
 
+The [lender marketplace guide](Lender_Marketplace.md) covers the scoped read
+grants, simulated contributions and safe retries.
+
 ## Identity, permissions and evidence
 
 Lending resolves the actor from its server-side session. A repayment request sends

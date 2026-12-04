@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lender marketplace</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#172b3c;background:#f1f5f7}
+*{box-sizing:border-box}
+body{max-width:1260px;margin:auto;padding:clamp(16px,3vw,36px)}
+header,.actions,#filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #c6d4df}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:12px 0}
+h2{font-size:1.25rem;margin:0 0 14px}
+section{background:white;border:1px solid #d6dfe6;border-radius:10px;padding:20px;margin:16px 0}
+#contribution,#receipt{border-left:5px solid #115259}
+form{display:grid;gap:12px}
+#filters{align-items:end}
+label,.field{display:grid;gap:5px;font-weight:600}
+input,select,button{font:inherit;border-radius:6px;padding:8px 10px;border:1px solid #8294a4;color:inherit;background:white}
+button{border-color:#115259;background:#115259;color:white;cursor:pointer;justify-self:start}
+button.secondary{background:white;color:#115259}
+button:disabled{opacity:.55;cursor:wait}
+a{color:#115259}
+.scroll{overflow-x:auto}
+table{text-align:left;border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{padding:10px 8px;vertical-align:top;border-bottom:1px solid #d6dfe6}
+th{background:#eef3f6}
+td[data-money]{white-space:nowrap;font-variant-numeric:tabular-nums}
+#status{min-height:1.5em}
+#status[data-error]{color:#8f2c25}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Lender marketplace</h1>
+<div class="actions"><a href="/">Home</a><button id="logout" class="secondary" hidden>Sign out</button></div>
+</header>
+<p role="status" id="status" aria-live="polite"></p>
+<section id="signin" hidden>
+<h2>Sign in</h2>
+<form id="login">
+<label>Login <input name="login" autocomplete="username" required></label>
+<label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+<button>Sign in</button>
+</form>
+</section>
+<main id="workspace" hidden>
+<section id="contribution" hidden aria-labelledby="contribution-title">
+<h2 id="contribution-title" tabindex="-1">Fund a request</h2>
+<p id="contribution-info"></p>
+<form id="fund">
+<label>Your contribution <input name="amount" inputmode="decimal" required></label>
+<div class="actions">
+<button id="confirm">Submit contribution</button>
+<button id="close" type="button" class="secondary">Close</button>
+</div>
+</form>
+</section>
+<section id="receipt" hidden aria-labelledby="receipt-title">
+<h2 id="receipt-title">Contribution receipt</h2>
+<p id="receipt-detail"></p>
+</section>
+<section aria-labelledby="fundable-title">
+<h2 id="fundable-title">Fundable requests</h2>
+<form id="filters">
+<label>Minimum principal <input name="minPrincipal" inputmode="decimal"></label>
+<label>Maximum principal <input name="maxPrincipal" inputmode="decimal"></label>
+<div class="field"><label for="term">Installment count</label><select id="term" name="installmentCount"></select></div>
+<button class="secondary">Apply filters</button>
+</form>
+<p id="empty" hidden>No fundable requests match these filters.</p>
+<div class="scroll">
+<table><thead><tr>
+<th scope="col">Request</th><th scope="col">Borrower alias</th><th scope="col">Purpose</th><th scope="col">Principal</th>
+<th scope="col">Pending</th><th scope="col">Remaining</th><th scope="col">Installments</th>
+<th scope="col">Largest installment</th><th scope="col">Approved (UTC)</th><th scope="col">Funding deadline (UTC)</th>
+<th scope="col">Action</th>
+</tr></thead><tbody id="rows"></tbody></table>
+</div>
+<p id="as-of"></p>
+<div class="actions"><button id="first" class="secondary" hidden>First page</button>
+<button id="next" class="secondary" hidden>Next page</button></div>
+</section>
+<section aria-labelledby="history-title">
+<h2 id="history-title">Your contributions</h2>
+<p id="history-empty" hidden>You have no contributions on this page.</p>
+<div class="scroll">
+<table><thead><tr>
+<th scope="col">Contribution</th><th scope="col">Request</th><th scope="col">Your amount</th>
+<th scope="col">Current state</th><th scope="col">Updated (UTC)</th><th scope="col">Loan</th>
+</tr></thead><tbody id="history"></tbody></table>
+</div>
+<div class="actions"><button id="newest" class="secondary" hidden>Newest contributions</button>
+<button id="older" class="secondary" hidden>Older contributions</button></div>
+</section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const moneyPattern = /^(0|[1-9][0-9]{0,15})(\.[0-9]{1,2})?$/;
+const messages = {
+  NOT_AUTHENTICATED:'Sign in to continue.',
+  ROLE_REQUIRED:'Your account does not have access to lender funding.',
+  MARKETPLACE_UNAVAILABLE:'The marketplace is temporarily unavailable.',
+  INVALID_INPUT:'Enter valid principal limits or a contribution with up to two decimal places.',
+  CAPACITY_EXCEEDED:'The amount exceeds the current remaining capacity. Refresh and enter a new amount.',
+  INVALID_STATE:'This request no longer accepts new contributions.',
+  DEADLINE_REACHED:'This request has reached its funding deadline.',
+  ACCOUNT_RESTRICTED:'This request no longer accepts new contributions.',
+  CREDIT_INELIGIBLE:'This request no longer accepts new contributions.',
+  CIPHER_INVALID:'Funding could not be verified. Try the same contribution again.',
+  OPERATION_REFERENCE_CONFLICT:'This reference is already linked to a different operation.'
+};
+let csrf, lenderID, busy = false, filters = {}, nextAfter, nextBefore, pending, selected, lastFundButton;
+const money = value => '$' + value;
+const time = value => value ? value.replace('T',' ').replace(/\.\d+Z$|Z$/,'') : '—';
+function cents(value) {
+  const [whole, fraction = ''] = value.split('.');
+  return BigInt(whole + fraction.padEnd(2, '0'));
+}
+function decimal(value) {
+  const digits = value.toString().padStart(3,'0');
+  return digits.slice(0,-2) + '.' + digits.slice(-2);
+}
+function message(text, error = false) {
+  el('status').textContent = text;
+  el('status').toggleAttribute('data-error', error);
+}
+async function api(path, data, reference) {
+  let config;
+  if (data !== undefined) {
+    const headers = {'Content-Type':'application/json','X-CSRF-Token':csrf || ''};
+    if (reference) headers['Idempotency-Key'] = reference;
+    config = {method:'POST',headers,body:JSON.stringify(data)};
+  }
+  const response = await fetch(path, config);
+  const body = await response.json();
+  if (!response.ok) throw {...body,status:response.status};
+  return body;
+}
+function storageKey() { return 'lending-funding:' + lenderID; }
+function showSignIn() {
+  csrf = lenderID = pending = selected = lastFundButton = null;
+  filters = {};
+  el('rows').replaceChildren();
+  el('history').replaceChildren();
+  el('fund').reset();
+  el('receipt-detail').replaceChildren();
+  el('contribution-info').replaceChildren();
+  el('contribution').hidden = el('receipt').hidden = el('workspace').hidden = el('logout').hidden = true;
+  el('signin').hidden = false;
+}
+function handleError(problem) {
+  const code = problem.error?.code;
+  if (code === 'NOT_AUTHENTICATED') showSignIn();
+  if (code === 'ROLE_REQUIRED') {
+    el('workspace').hidden = true;
+    el('rows').replaceChildren();
+    el('history').replaceChildren();
+  }
+  message(messages[code] || 'The request could not be completed. Refresh to try again.', true);
+}
+async function act(control, task) {
+  if (busy) return;
+  busy = true;
+  control.disabled = true;
+  try { await task(); }
+  catch (problem) { handleError(problem); }
+  finally { control.disabled = false; busy = false; }
+}
+function appendCells(row, values, moneyColumns = []) {
+  for (const [index,value] of values.entries()) {
+    const cell = document.createElement('td');
+    cell.textContent = value;
+    if (moneyColumns.includes(index)) cell.dataset.money = '';
+    row.append(cell);
+  }
+}
+function fundingForm() {
+  const target = pending || selected;
+  el('contribution').hidden = !target;
+  if (!target) return;
+  el('contribution-title').textContent = (pending ? 'Confirm contribution to request #' : 'Fund request #') + target.id;
+  el('contribution-info').textContent = pending ?
+    'The last outcome is unconfirmed. Retry uses the same amount and reference.' :
+    'You can contribute up to ' + money(decimal(target.maximum)) + '.';
+  const input = el('fund').elements.amount;
+  input.readOnly = Boolean(pending);
+  input.value = pending?.amount || '';
+  el('confirm').textContent = pending ? 'Retry same contribution' : 'Submit contribution';
+  el('close').hidden = Boolean(pending);
+  for (const control of el('rows').querySelectorAll('button')) control.disabled = Boolean(pending);
+}
+async function load(after = null) {
+  const search = new URLSearchParams(filters);
+  if (after) search.set('after',after);
+  const result = await api('/fundable-requests?' + search);
+  el('term').replaceChildren(new Option('Any term',''));
+  for (const item of result.terms) el('term').add(new Option(item.Label,item.ValueCode));
+  el('term').value = filters.installmentCount || '';
+  el('rows').replaceChildren();
+  for (const request of result.items) {
+    const row = document.createElement('tr');
+    appendCells(row,['#' + request.RequestID,request.PublicAlias,request.Purpose,money(request.Principal),
+      money(request.PendingTotal),money(request.RemainingAmount),request.InstallmentCount,
+      money(request.LargestInstallment),time(request.ApprovedAt),time(request.Deadline)],[3,4,5,7]);
+    const cell = document.createElement('td');
+    const fund = document.createElement('button');
+    fund.textContent = 'Fund';
+    fund.setAttribute('aria-label','Fund request #' + request.RequestID);
+    fund.onclick = () => {
+      if (busy || pending) return;
+      selected = {id:request.RequestID,maximum:cents(request.RemainingAmount)-(result.canActivate ? 0n : 1n)};
+      lastFundButton = fund;
+      fundingForm();
+      el('fund').elements.amount.focus();
+      message('');
+    };
+    cell.append(fund);
+    row.append(cell);
+    el('rows').append(row);
+  }
+  el('empty').hidden = result.items.length > 0;
+  el('as-of').textContent = 'As of ' + time(result.asOf) + ' UTC';
+  nextAfter = result.nextAfter;
+  el('first').hidden = !after;
+  el('next').hidden = !nextAfter;
+  selected = null;
+  fundingForm();
+}
+async function loadReceipts(before = null) {
+  const result = await api('/lender/contributions' + (before ? '?before=' + encodeURIComponent(before) : ''));
+  lenderID = result.lenderID;
+  el('history').replaceChildren();
+  for (const item of result.items) {
+    const row = document.createElement('tr');
+    appendCells(row,['#' + item.CommitmentID,'#' + item.RequestID,money(item.Amount),item.CommitmentState,
+      time(item.AppliedAt || item.ReleasedAt || item.CreatedAt),item.LoanID ? '#' + item.LoanID : '—'],[2]);
+    el('history').append(row);
+  }
+  el('history-empty').hidden = result.items.length > 0;
+  nextBefore = result.nextBefore;
+  el('newest').hidden = !before;
+  el('older').hidden = !nextBefore;
+}
+async function start() {
+  await loadReceipts();
+  pending = JSON.parse(sessionStorage.getItem(storageKey()));
+  fundingForm();
+  el('workspace').hidden = false;
+  await load();
+}
+async function sendContribution() {
+  if (!pending) {
+    const raw = el('fund').elements.amount.value.trim();
+    if (!moneyPattern.test(raw) || cents(raw) <= 0n || cents(raw) > selected.maximum) {
+      message('Enter a positive amount up to ' + money(decimal(selected.maximum)) + '.', true);
+      return;
+    }
+    const intent = {id:selected.id,amount:decimal(cents(raw)),reference:crypto.randomUUID()};
+    sessionStorage.setItem(storageKey(),JSON.stringify(intent));
+    pending = intent;
+  }
+  fundingForm();
+  let result;
+  try {
+    result = await api('/requests/' + pending.id + '/contributions',{amount:pending.amount},pending.reference);
+  } catch (problem) {
+    if ([400,404,409,422].includes(problem.status)) {
+      sessionStorage.removeItem(storageKey());
+      pending = selected = null;
+      fundingForm();
+      try { await load(); } catch (refreshError) { handleError(refreshError); }
+      handleError(problem);
+    } else if (problem.status === 401 || problem.status === 403) {
+      handleError(problem);
+    } else {
+      message('The result is unconfirmed. Retry the same contribution to check it.', true);
+    }
+    return;
+  }
+  sessionStorage.removeItem(storageKey());
+  pending = selected = null;
+  fundingForm();
+  el('receipt-detail').textContent = 'Contribution #' + result.commitmentID + ' · Request #' + result.requestID +
+    ' · ' + money(result.amount) + ' · ' + result.commitmentState +
+    (result.loanID ? ' · Loan #' + result.loanID + ' activated' : ' · ' + money(result.remainingAmount) + ' remaining at submission');
+  el('receipt').hidden = false;
+  message('Contribution confirmed.');
+  try {
+    await loadReceipts();
+    await load();
+  } catch (problem) {
+    handleError(problem);
+    message('Contribution confirmed. The marketplace could not refresh.');
+  }
+}
+el('filters').onsubmit = event => {
+  event.preventDefault();
+  act(event.submitter, async () => {
+    filters = Object.fromEntries(new FormData(el('filters')));
+    await load();
+    message('');
+  });
+};
+el('fund').onsubmit = event => { event.preventDefault(); act(event.submitter,sendContribution); };
+el('close').onclick = () => { selected = null; fundingForm(); lastFundButton?.focus(); };
+el('first').onclick = () => act(el('first'), () => load());
+el('next').onclick = () => act(el('next'), () => load(nextAfter));
+el('newest').onclick = () => act(el('newest'), () => loadReceipts());
+el('older').onclick = () => act(el('older'), () => loadReceipts(nextBefore));
+el('logout').onclick = () => act(el('logout'), async () => { await api('/logout',{}); showSignIn(); message('Signed out.'); });
+el('login').onsubmit = event => {
+  event.preventDefault();
+  act(event.submitter, async () => {
+    csrf = (await api('/login',Object.fromEntries(new FormData(el('login'))))).csrf;
+    el('login').reset();
+    el('filters').reset();
+    el('signin').hidden = true;
+    el('logout').hidden = false;
+    await start();
+    message('Signed in.');
+  });
+};
+api('/session').then(async session => {
+  csrf = session.csrf;
+  el('logout').hidden = false;
+  await start();
+}).catch(problem => {
+  if (problem.error?.code === 'NOT_AUTHENTICATED') showSignIn();
+  else handleError(problem);
+});
+</script>
+</body>
+</html>

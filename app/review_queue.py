@@ -1,9 +1,5 @@
 """Scoped Lending reads for the review and stalled-funding queue."""
-import base64
-from datetime import date, datetime
-from decimal import Decimal
-import hmac
-import json
+from datetime import date
 import re
 import secrets
 
@@ -13,11 +9,7 @@ from pymysql.cursors import DictCursor
 from admin_console import ActionError, classify
 from credit_workflow import credit_connection, load_credit_keys
 from financial_envelopes import snapshot_decryptor
-
-
-def cursor_signature(secret, boundary, category, submitted_from, submitted_to):
-    identity = json.dumps([boundary, category, str(submitted_from), str(submitted_to)], separators=(',', ':'))
-    return hmac.digest(secret, identity.encode(), 'sha256').hex()
+from page_cursor import make_cursor, read_cursor, serialize
 
 
 def cursor_values(filters, secret):
@@ -47,28 +39,8 @@ def cursor_values(filters, secret):
     after = value('after')
     if not after:
         return category, *dates, None, None
-    if not re.fullmatch(r'[A-Za-z0-9_-]{1,70}\.[a-f0-9]{64}', after):
-        raise ValueError('Invalid review queue cursor')
-    encoded, signature = after.split('.')
-    boundary = base64.urlsafe_b64decode(encoded + '=' * (-len(encoded) % 4)).decode('ascii')
-    if not hmac.compare_digest(signature, cursor_signature(secret, boundary, category, *dates)):
-        raise ValueError('Review queue cursor does not match the filters')
-    match = re.fullmatch(r'([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6})Z/([0-9]{1,20})', boundary)
-    if not match or not 0 < int(match[2]) < 2**64:
-        raise ValueError('Invalid review queue cursor')
-    timestamp = datetime.fromisoformat(match[1])
-    if timestamp.year < 1000:
-        raise ValueError('Invalid review queue cursor')
-    return category, *dates, timestamp, int(match[2])
-
-
-def utc(value):
-    return value.isoformat(timespec='microseconds') + 'Z'
-
-
-def serialize(row):
-    return {key: utc(value) if isinstance(value, datetime) else
-            str(value) if isinstance(value, Decimal) else value for key, value in row.items()}
+    timestamp, request_id = read_cursor(secret, after, category, *dates)
+    return category, *dates, timestamp, request_id
 
 
 def make_review_reader(keyring_path):
@@ -93,9 +65,7 @@ def make_review_reader(keyring_path):
                     next_after = None
                     if len(page) > 20:
                         last = page[19]
-                        boundary = utc(last['StateEnteredAt']) + '/' + last['RequestID']
-                        encoded = base64.urlsafe_b64encode(boundary.encode()).decode().rstrip('=')
-                        next_after = encoded + '.' + cursor_signature(cursor_key, boundary, *args[:3])
+                        next_after = make_cursor(cursor_key, last['StateEnteredAt'], last['RequestID'], *args[:3])
                     return {**serialize(access), 'categories': categories,
                             'items': [serialize(row) for row in page[:20]], 'nextAfter': next_after}
 

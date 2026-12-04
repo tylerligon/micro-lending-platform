@@ -56,6 +56,9 @@ worker runs. Scheduling the expiry worker is separate from this command.
 Use the [review queue](Review_Queue.md) to read pending requests and submit
 decisions through the existing review endpoint.
 
+Use the [lender marketplace](Lender_Marketplace.md) to find fundable requests,
+submit commitments through the same endpoint, and inspect your own history.
+
 ## Transactions and audit
 
 For review and new funding, Lending reserves one socket connection for prepare,

@@ -678,14 +678,13 @@ there is still only one committed business effect. A lost connection/commit resp
 `OUTCOME_UNKNOWN`, never proof of rollback. Resolve a financial action using its receipt
 on a new connection; other actions require a state read before a new user action.
 
-Multi-query reports RQ-02–08 use **REPEATABLE READ, WITH CONSISTENT SNAPSHOT**, read-only
+Multi-query reports RQ-01–08 use **REPEATABLE READ, WITH CONSISTENT SNAPSHOT**, read-only
 transactions so detail/totals share one committed read view. Set server `AsOf` immediately
 after establishing that snapshot and use it for all due-date arithmetic; it labels the
 snapshot's evaluation time, not arbitrary time-travel access. Rows committed after the
 snapshot are excluded. An authorization read in that same snapshot scopes all results;
-next request rechecks revocation. RQ-01 instead uses the locking protocol in §7.1 so its
-eligibility checks have one current protected basis. No paginated response claims that
-its result will remain fundable after its transaction ends.
+next request rechecks revocation. RQ-01 applies its eligibility checks within that
+read snapshot. The funding write still validates against current data under its own locks.
 
 Technical basis: MySQL [isolation levels](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html),
 [error handling](https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/innodb-error-handling.html),
@@ -863,31 +862,24 @@ password arrive from environment injection; they are not written to Git. AES key
 passwords, ciphertext, note/review free text and private numeric values never enter
 AuditChange. General failure responses use catalogue codes only.
 
-**RQ-01:** the query coordinator collects candidate OpenFunding request IDs, locks the
-caller and all candidate borrowers in ascending ID order, then their request IDs; it
-revalidates the candidate set/filters after locks and captures one T. For this classroom
-scope, inspect the complete candidate set before applying the page limit. New candidates
-appearing after initial selection are excluded from this response and can appear on the
-next request. The service decrypts each candidate's frozen inputs internally; calculate
-routine uses current locked obligations and returns eligibility. `sp_rq01_fundable`
-returns **only** the FRD RQ-01 public projection for passing candidates in deadline/ID
-order. No per-candidate evaluation history is inserted for a listing. Pagination filters
-follow eligibility, not a client-provided list of passing IDs. Any cipher failure aborts
-the report safely; it must not silently label a failed check fundable. Funding always
-rechecks independently; listing does not reserve principal. This is a bounded classroom
-implementation choice, with lock duration to be measured on the larger dataset.
+**RQ-01 implementation:** Lending reads ordered candidates in one InnoDB
+repeatable-read, read-only snapshot and uses a single database evaluation
+time. This keeps all eligibility checks on consistent committed data without
+acquiring the candidate borrower and request write locks from the earlier
+design. Lending decrypts the frozen candidate inputs and binds the values to
+SQL. The eligibility procedure calls the same current-exposure and due-date
+logic as funding. The coordinator checks eligibility before applying the
+20-row page limit and returns only the public RQ-01 projection. Cipher failure
+fails the listing. The signed cursor resumes the deadline/RequestID order
+on a fresh snapshot. Funding independently rechecks eligibility inside the
+existing locked write transaction. [Marketplace runbook](Lender_Marketplace.md)
 
-**Early reporting gate:** before accepting this locking strategy, run 10/100/1,000 open
-requests distributed across borrowers, with 1/5/10 marketplace readers plus concurrent
-submission, repayment and funding writers for both overlapping and unrelated borrowers.
-Compare browsing off/on; record candidate/page counts, decrypt time, transaction/lock-held
-time (p50/p95/max), writer latency, lock waits, deadlocks and timeouts, alongside hardware,
-DB version and isolation. Agree an acceptable classroom response/write budget before the
-run and report observed results against it; no measurements exist yet. If browsing causes
-unacceptable blocking, review a bounded-candidate or snapshot/revalidation approach before
-changing the documented report consistency/pagination contract. Funding must always
-recheck eligibility atomically. Do this with the first executable report, not only at the
-final demo; an index or cache alone does not resolve holding many borrower locks.
+**Scaled reporting study:** measure 10, 100 and 1,000 open requests across
+borrowers with concurrent marketplace reads, submission, repayment and funding.
+Compare browsing off and on. Capture candidate counts, pages, decrypt and
+snapshot duration, writer latency, and lock waits. A sparse result may require
+scanning many candidates for one page. Large-scale measurements are separate
+from the browser acceptance run.
 
 ## 8. Reports, audit, indexes, and performance
 
@@ -899,9 +891,9 @@ contributions cannot multiply loan totals. These views alone do not authorize ca
 
 | Report | Routine / source and grain | Access |
 | --- | --- | --- |
-| RQ-01 | sp_rq01_fundable + trusted decryption coordinator (§7.1): one eligible OpenFunding request; current check, capacity, deadline; deadline/ID order | Lender; approved public fields only |
+| RQ-01 | sp_marketplace_candidates and sp_marketplace_eligible + trusted coordinator (§7.1): one eligible OpenFunding request; current check, capacity, deadline; deadline/ID order | Lender; approved public fields only |
 | RQ-02 | sp_rq02_borrower: owned request/loan headers plus separately grouped schedule/payment details | Owning Borrower |
-| RQ-03 | sp_rq03_lender: own commitment events; distinct Applied loan summaries separately | Participating Lender |
+| RQ-03 | sp_marketplace_receipts: own commitment events. Distinct Applied loan reports remain planned. | Participating Lender |
 | RQ-04 | sp_rq04_worklist: unpaid installment grain at T; date/loan filters | Owner / participating Lender / Admin / Auditor |
 | RQ-05 | sp_rq05_delinquency: one delinquent loan, authorized totals only; days-past-due descending | Participating Lender / Admin / Auditor |
 | RQ-06 | sp_rq06_monthly: monthly repayment count, distinct loans, sum/average/running total; zero-filled months | Admin / Auditor |
@@ -1322,7 +1314,7 @@ writes. Real application tests create new actions under a controlled server test
 | P1 | Actual 15-table DDL, ordered build, SQL seed load/counts, constraint/role denial tests | FR-01–05/29/32; BR-01–03/19/21/22; SEC-01/06/13/14; AC-01/03/23/24/26 |
 | P2 | Submission→activation routines/API; actual same-loan/multi-loan locks, cap, self-funding, deadlines, retries and rollback | FR-07–16/30/31; BR-04–13/20/23/24; AC-04–10/15/16/29/30 |
 | P3 | Allocation/completion trigger, observation and notes; final-payment once-only and injected/killed-session rollback | FR-17–23/28; BR-14–18/21/23/25; SEC-08/11/12; AC-11–18/20/27 |
-| P4 | RQ-01–08 field/scope assertions, early RQ-01 lock-contention gate (§7.1), basic UI walkthrough, denied ID guesses and duplicate-join checks | FR-24–27/33; BR-26; SEC-02–07; AC-06/19/21/22/25 |
+| P4 | RQ-01–08 field/scope assertions, RQ-01 snapshot and scaled contention checks (§7.1), basic UI walkthrough, denied ID guesses and duplicate-join checks | FR-24–27/33; BR-26; SEC-02–07; AC-06/19/21/22/25 |
 | P5 | Larger deterministic dataset, measured plans/timings, tagged fresh rebuild, expected vs actual demo record | C-05/09/10; AC-26/28 |
 
 Each stage uses requirement → rule → schema/routine/authorization → positive/negative

@@ -29,6 +29,7 @@ DASHBOARD_FINANCIAL_PAGES = {
 }
 BORROWER_REQUEST = re.compile(r'/borrower/requests/([0-9]{1,20})/(edit|submit)')
 BORROWER_PATHS = {'/borrower/workspace', '/borrower/profile', '/borrower/requests'}
+MARKETPLACE_PATHS = {'/fundable-requests', '/lender/contributions'}
 REVIEW_QUEUE_PATH = '/admin/review/queue'
 REVIEW_DETAIL = re.compile(r'/admin/review/requests/([0-9]{1,20})')
 CREDIT_PATH = re.compile(r'/requests/([0-9]{1,20})/(review|contributions|cancel)')
@@ -234,7 +235,7 @@ class ConcurrentServer(HTTPServer):
 
 
 def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None, extract_snapshot=None, credit_handler=None,
-                borrower_handler=None, review_reader=None):
+                borrower_handler=None, review_reader=None, marketplace_reader=None):
     telemetry = telemetry or Telemetry(os.environ.get('ENTITLEMENTS_LOG_DIR','/tmp/micro-lending-telemetry'))
     sessions = sessions or Sessions()
     telemetry.gauge('db_connection_slots_capacity',4)
@@ -400,6 +401,9 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 action = data['decision'] + 'Request'
                 params = {'version': version, 'reason': data['reason']}
             else:
+                origin = self.headers.get('Origin')
+                if origin and origin != os.environ.get('ENTITLEMENTS_PUBLIC_ORIGIN', 'http://' + self.headers.get('Host', '')):
+                    raise ActionError('INVALID_INPUT', 403)
                 reference = self.headers.get('Idempotency-Key')
                 if set(data) != {'amount'} or not isinstance(data['amount'], str) or not reference:
                     raise ValueError('Invalid contribution input')
@@ -456,6 +460,8 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             if self.path == '/login' and self.command=='POST': self.login(); return
             if self.path=='/' and self.command=='GET':
                 page = Path(__file__).with_name('admin.html').read_text()
+                if marketplace_reader:
+                    page = page.replace('<h1>', '<nav><a href="/marketplace">Lender marketplace</a></nav><h1>', 1)
                 if review_reader:
                     page = page.replace('<h1>', '<nav><a href="/review-queue">Review queue</a></nav><h1>', 1)
                 if borrower_handler:
@@ -468,6 +474,10 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                     self.reply(200, Path(__file__).with_name('dashboard.html').read_text(), 'text/html; charset=utf-8')
                 else:
                     self.reply(404, {'error': {'code': 'NOT_FOUND'}})
+                return
+            if self.path == '/marketplace' and self.command == 'GET' and marketplace_reader:
+                self.reply(200, Path(__file__).with_name('marketplace.html').read_text(encoding='utf-8'),
+                           'text/html; charset=utf-8')
                 return
             if self.path == '/review-queue' and self.command == 'GET' and review_reader:
                 self.reply(200, Path(__file__).with_name('review_queue.html').read_text(encoding='utf-8'),
@@ -485,7 +495,10 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                                      or bool(borrower_api and self.path in ('/borrower/workspace','/borrower/profile')))
             if self.command=='GET':
                 review_detail = REVIEW_DETAIL.fullmatch(self.path)
-                if review_reader and (self.path == REVIEW_QUEUE_PATH or review_detail):
+                if marketplace_reader and self.path in MARKETPLACE_PATHS:
+                    filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
+                    self.reply(200, marketplace_reader(self.db.actor, self.path == '/lender/contributions', filters))
+                elif review_reader and (self.path == REVIEW_QUEUE_PATH or review_detail):
                     filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
                     request_id = int(review_detail[1]) if review_detail else None
                     self.reply(200, review_reader(self.db.actor, request_id, filters))
@@ -545,6 +558,8 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             credit = CREDIT_PATH.fullmatch(self.path)
             if credit:
                 operation = '/requests/' + credit[2]
+            if marketplace_reader and (self.path == '/marketplace' or self.path in MARKETPLACE_PATHS):
+                operation = self.path
             if review_reader and self.path in ('/review-queue', REVIEW_QUEUE_PATH):
                 operation = self.path
             elif review_reader and REVIEW_DETAIL.fullmatch(self.path):
