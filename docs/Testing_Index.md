@@ -24,6 +24,13 @@ AC-04 through the application entry points and adds intake evidence for
 AC-25, AC-33 through AC-35, AC-40 and AC-44. The remaining roles, configured
 domains and multi-loan scenarios retain their own acceptance cases.
 
+## Review queue browser evidence
+
+The [review queue browser run][review-queue] links borrower-created submissions
+to scoped queue reads, Administrator approval and rejection, and corresponding
+audit events. It adds browser evidence for AC-05 and the review parts of
+AC-22, AC-25, AC-35, AC-40 and AC-44.
+
 ## FRD acceptance cases
 
 | ID | FRD references | Passing outcome | Enforcement or design object | Exact test or block | Execution status and evidence |
@@ -108,3 +115,5 @@ The original course checks for a killed repayment transaction and a trigger that
 [credit-run]: evidence/credit-workflow.md
 
 [intake]: evidence/borrower-intake.md
+
+[review-queue]: evidence/review-queue.md

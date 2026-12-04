@@ -31,4 +31,5 @@ database/02_programmability/052_temporal_reads.sql
 database/migrations/050_temporal_baseline.sql
 database/02_programmability/036_credit_workflow.sql
 database/02_programmability/037_borrower_intake.sql
+database/02_programmability/038_review_queue.sql
 database/05_validation/010_object_validation.sql

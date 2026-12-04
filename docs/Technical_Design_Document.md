@@ -192,6 +192,10 @@ drive a common form renderer and current server validation. Workflow metadata
 and live entitlements drive action visibility. The submission gateway commits
 before invoking assessment with a separate technical account.
 
+The implemented [review queue](Review_Queue.md) serves RQ-07 summary and
+Administrator-only detail through scoped Lending reads. Its decision form
+uses the existing review write endpoint and enabled workflow transitions.
+
 The wireframes are design sketches, not evidence of a running UI. A shared sign-in form
 and role navigation lead to three workspaces:
 

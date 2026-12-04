@@ -29,11 +29,13 @@ def main():
     parser.add_argument('--port', default=8765, type=int)
     parser.add_argument('--dashboard-url', default='http://127.0.0.1:8766/dashboard')
     args = parser.parse_args()
-    credit_handler = None
+    credit_handler = review_reader = None
     keyring_path = os.environ.get('LENDING_CREDIT_KEYRING')
     if keyring_path:
         from credit_workflow import make_credit_handler
+        from review_queue import make_review_reader
         credit_handler = make_credit_handler(keyring_path)
+        review_reader = make_review_reader(keyring_path)
     borrower_handler = None
     intake_keyring = os.environ.get('LENDING_INTAKE_KEYRING')
     if intake_keyring:
@@ -41,7 +43,7 @@ def main():
         borrower_handler = make_borrower_handler(intake_keyring)
     with make_server(args.port, dashboard_url=args.dashboard_url,
                      extract_snapshot=reporting_snapshot, credit_handler=credit_handler,
-                     borrower_handler=borrower_handler) as server:
+                     borrower_handler=borrower_handler, review_reader=review_reader) as server:
         server.serve_forever()
 
 

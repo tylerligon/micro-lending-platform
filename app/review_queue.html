@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan review queue</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#172b3c;background:#f1f5f7}
+*{box-sizing:border-box}
+body{max-width:1320px;margin:auto;padding:clamp(16px,3vw,36px)}
+header,.actions,#filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #c6d4df}
+h1{font-size:clamp(1.6rem,4vw,2.4rem);margin:12px 0}
+h2{font-size:1.25rem;margin:0 0 16px}
+section{background:white;border:1px solid #d6dfe6;border-radius:10px;padding:20px;margin:16px 0}
+form{display:grid;gap:12px}
+#filters{align-items:end}
+label{display:grid;gap:5px;font-weight:600}
+input,select,textarea,button{font:inherit;border-radius:6px;padding:8px 10px;border:1px solid #8294a4;color:inherit;background:white}
+textarea{min-height:5rem;resize:vertical}
+button{border-color:#115259;background:#115259;color:white;cursor:pointer;justify-self:start}
+button.secondary{background:white;color:#115259}
+button.danger{background:white;color:#8f2c25;border-color:#8f2c25}
+button:disabled{opacity:.55;cursor:wait}
+a{color:#115259}
+.scroll{overflow-x:auto}
+table{text-align:left;border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{padding:11px 8px;vertical-align:top;border-bottom:1px solid #d6dfe6}
+th{background:#eef3f6}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:14px}
+dt{font-size:.88rem;font-weight:650}
+dd{margin:4px 0 0;overflow-wrap:anywhere}
+#status{min-height:1.5em}
+#status[data-error]{color:#8f2c25}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Loan review queue</h1>
+<div class="actions"><a href="/">Administration</a><button id="logout" class="secondary" hidden>Sign out</button></div>
+</header>
+<p role="status" id="status" aria-live="polite"></p>
+<section id="signin" hidden>
+<h2>Sign in</h2>
+<form id="login">
+<label>Login <input name="login" autocomplete="username" required></label>
+<label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+<button>Sign in</button>
+</form>
+</section>
+<main id="content" hidden>
+<section id="detail" hidden aria-labelledby="detail-title">
+<div class="actions"><h2 id="detail-title" tabindex="-1">Review request</h2><button id="close" class="secondary">Close details</button></div>
+<dl id="facts"></dl>
+<p id="detail-note" hidden></p>
+<form id="decision" hidden>
+<label>Decision reason <textarea name="reason" required maxlength="1000"></textarea></label>
+<div class="actions" id="decision-buttons"></div>
+</form>
+</section>
+<section>
+<h2>Requests</h2>
+<form id="filters">
+<div><label for="category">Category</label><select id="category" name="category"></select></div>
+<label>Submitted from (UTC) <input name="submittedFrom" type="date"></label>
+<label>Submitted through (UTC) <input name="submittedTo" type="date"></label>
+<button class="secondary">Apply filters</button>
+</form>
+<p id="empty" hidden>No requests match these filters.</p>
+<div class="scroll">
+<table><thead><tr>
+<th scope="col">Request</th><th scope="col">Borrower</th><th scope="col">Category</th><th scope="col">Principal</th>
+<th scope="col">Submitted (UTC)</th><th scope="col">Approved (UTC)</th><th scope="col">Time in state</th>
+<th scope="col">Assessment</th><th scope="col">Funding deadline (UTC)</th><th scope="col">Latest note (UTC)</th>
+<th scope="col">Review</th>
+</tr></thead><tbody id="rows"></tbody></table>
+</div>
+<p id="as-of"></p>
+<div class="actions">
+<button id="first" class="secondary" hidden>First page</button>
+<button id="next" class="secondary" hidden>Next page</button>
+</div>
+</section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const decisionCodes = {ApproveRequest:'Approve', RejectRequest:'Reject'};
+const messages = {
+  NOT_AUTHENTICATED:'Sign in to continue.',
+  ROLE_REQUIRED:'Your account does not have access to this action.',
+  STALE_VERSION:'This request changed. Refresh the queue and reopen the request.',
+  UNKNOWN_TARGET:'This request is no longer available for review.',
+  INVALID_STATE:'This review action is no longer available. Reopen the request to check its current actions.',
+  AFFORDABILITY_FAIL:'Approval could not proceed. The current affordability check failed.',
+  DELINQUENCY_PRESENT:'Approval could not proceed. The borrower has outstanding delinquency.',
+  ACCOUNT_RESTRICTED:'Approval requires an active borrower account.',
+  CIPHER_INVALID:'The submitted assessment inputs could not be verified.',
+  INVALID_INPUT:'Check your dates, filter, or decision reason.'
+};
+let csrf, busy = false, filter = {}, nextAfter, lastReviewButton;
+const time = value => value ? value.replace('T',' ').replace(/\.\d+Z$|Z$/,'') : '—';
+const dollars = value => value == null ? '—' : '$' + value;
+const elapsed = minutes => minutes < 60 ? minutes + ' min' :
+  minutes < 1440 ? Math.floor(minutes / 60) + ' h ' + minutes % 60 + ' min' :
+    Math.floor(minutes / 1440) + ' d ' + Math.floor(minutes / 60) % 24 + ' h';
+function message(text, error = false) {
+  el('status').textContent = text;
+  el('status').toggleAttribute('data-error', error);
+}
+async function api(path, data) {
+  const response = await fetch(path, data === undefined ? {} : {
+    method:'POST', headers:{'Content-Type':'application/json','X-CSRF-Token':csrf || ''},
+    body:JSON.stringify(data)
+  });
+  const body = await response.json();
+  if (!response.ok) throw body;
+  return body;
+}
+function closeDetail(restoreFocus = false) {
+  el('decision').reset();
+  el('decision-buttons').replaceChildren();
+  el('facts').replaceChildren();
+  el('detail').hidden = true;
+  if (restoreFocus) lastReviewButton?.focus();
+  lastReviewButton = null;
+}
+function showSignIn() {
+  closeDetail();
+  el('rows').replaceChildren();
+  el('content').hidden = el('logout').hidden = true;
+  el('signin').hidden = false;
+  csrf = null;
+  filter = {};
+}
+function handleError(problem) {
+  const code = problem.error?.code;
+  if (code === 'NOT_AUTHENTICATED') showSignIn();
+  if (code === 'ROLE_REQUIRED') {
+    closeDetail();
+    el('content').hidden = true;
+    el('rows').replaceChildren();
+  }
+  if (['STALE_VERSION','INVALID_STATE','UNKNOWN_TARGET'].includes(code)) closeDetail(true);
+  message(problem.error?.outcome_uncertain ? 'The result is uncertain. Check the queue before trying again.' :
+    messages[code] || 'The request could not be completed. Check the queue before trying again.', true);
+}
+async function act(control, task) {
+  if (busy) return;
+  busy = true;
+  control.disabled = true;
+  try { await task(); }
+  catch (problem) { handleError(problem); }
+  finally { control.disabled = false; busy = false; }
+}
+function button(label, style, handler) {
+  const result = document.createElement('button');
+  result.type = 'button';
+  result.className = style;
+  result.textContent = label;
+  result.onclick = handler;
+  return result;
+}
+async function openReview(id, control) {
+  const {request, inputs, actions} = await api('/admin/review/requests/' + id);
+  closeDetail();
+  lastReviewButton = control;
+  el('detail-title').textContent = 'Review request #' + id;
+  const facts = {
+    'Borrower': '#' + request.BorrowerID, 'Purpose': request.Purpose, 'Principal': dollars(request.Principal),
+    'Installments': request.InstallmentCount, 'Policy': request.PolicyCode, 'Submitted (UTC)': time(request.SubmittedAt),
+    'Assessed (UTC)': time(request.CompletedAt), 'Automatic assessment': request.Result,
+    'Affordability': request.AffordabilityPass ? 'Passed' : 'Failed',
+    'Delinquency check': request.NoDelinquencyPass ? 'Passed' : 'Failed'
+  };
+  if (inputs) Object.assign(facts,{
+    'Frozen monthly income':dollars(inputs.monthlyIncome),
+    'Frozen monthly external obligations':dollars(inputs.externalObligations),
+    'Frozen monthly platform burden':dollars(inputs.platformBurden)
+  });
+  for (const [label, value] of Object.entries(facts)) {
+    const group = document.createElement('div');
+    const key = document.createElement('dt');
+    const data = document.createElement('dd');
+    key.textContent = label;
+    data.textContent = value ?? '—';
+    group.append(key, data);
+    el('facts').append(group);
+  }
+  el('detail-note').hidden = Boolean(inputs && actions.length);
+  el('detail-note').textContent = inputs ? 'No decision action is currently enabled.' :
+    'The frozen financial inputs are unavailable for this request.';
+  el('decision').hidden = !actions.length;
+  for (const rule of actions) {
+    const decision = decisionCodes[rule.ActionCode];
+    if (!decision) continue;
+    const control = document.createElement('button');
+    control.type = 'submit';
+    control.value = decision;
+    control.className = decision === 'Reject' ? 'danger' : '';
+    control.textContent = decision + ' request';
+    control.dataset.resultLabel = rule.ResultLabel;
+    el('decision-buttons').append(control);
+  }
+  el('decision').onsubmit = event => {
+    event.preventDefault();
+    const choice = event.submitter;
+    const reason = el('decision').elements.reason.value.trim();
+    if (!reason) {
+      message('Enter a decision reason.', true);
+      el('decision').elements.reason.focus();
+      return;
+    }
+    act(choice, async () => {
+      const result = await api('/requests/' + id + '/review', {
+        decision:choice.value, reason, expectedVersion:request.RowVersion
+      });
+      closeDetail();
+      const deadline = result.deadline ? ' Funding closes ' + time(result.deadline) + ' UTC.' : '';
+      const confirmation = 'Request #' + id + ' · ' + choice.dataset.resultLabel + '.' + deadline;
+      try { await load(); }
+      catch (problem) { handleError(problem); message(confirmation + ' The queue could not refresh.'); return; }
+      message(confirmation);
+    });
+  };
+  el('detail').hidden = false;
+  el('detail-title').focus();
+  message('');
+}
+async function load(after = null) {
+  const query = new URLSearchParams(filter);
+  if (after) query.set('after', after);
+  const result = await api('/admin/review/queue?' + query);
+  closeDetail();
+  el('content').hidden = false;
+  const categories = el('filters').elements.category;
+  categories.replaceChildren(new Option('All categories',''));
+  for (const item of result.categories) categories.add(new Option(item.Label,item.ValueCode));
+  categories.value = filter.category || '';
+  el('rows').replaceChildren();
+  for (const item of result.items) {
+    const row = document.createElement('tr');
+    for (const value of ['#' + item.RequestID, '#' + item.BorrowerID, item.CategoryLabel, dollars(item.Principal),
+       time(item.SubmittedAt), time(item.ApprovedAt), elapsed(item.MinutesInState), item.AssessmentResult ?? '—',
+       time(item.FundingDeadlineAt), time(item.LatestNoteAt)]) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    }
+    const cell = document.createElement('td');
+    if (result.CanReview && item.Category === 'PendingReview') {
+      const control = button('Review', 'secondary', () => act(control, () => openReview(item.RequestID, control)));
+      control.setAttribute('aria-label', 'Review request #' + item.RequestID);
+      cell.append(control);
+    }
+    row.append(cell);
+    el('rows').append(row);
+  }
+  el('empty').hidden = result.items.length > 0;
+  el('as-of').textContent = 'As of ' + time(result.AsOfUtc) + ' UTC';
+  nextAfter = result.nextAfter;
+  el('first').hidden = !after;
+  el('next').hidden = !nextAfter;
+}
+el('filters').onsubmit = event => {
+  event.preventDefault();
+  act(event.submitter, async () => {
+    filter = Object.fromEntries(new FormData(el('filters')));
+    await load();
+    message('');
+  });
+};
+el('close').onclick = () => closeDetail(true);
+el('first').onclick = () => act(el('first'), () => load());
+el('next').onclick = () => act(el('next'), () => load(nextAfter));
+el('logout').onclick = () => act(el('logout'), async () => { await api('/logout', {}); showSignIn(); message('Signed out.'); });
+el('login').onsubmit = event => {
+  event.preventDefault();
+  act(event.submitter, async () => {
+    csrf = (await api('/login', Object.fromEntries(new FormData(el('login'))))).csrf;
+    el('login').reset();
+    el('filters').reset();
+    el('signin').hidden = true;
+    el('logout').hidden = false;
+    await load();
+    message('Signed in.');
+  });
+};
+api('/session').then(async session => {
+  csrf = session.csrf;
+  el('logout').hidden = false;
+  await load();
+}).catch(problem => {
+  if (problem.error?.code === 'NOT_AUTHENTICATED') showSignIn();
+  else handleError(problem);
+});
+</script>
+</body>
+</html>

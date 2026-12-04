@@ -53,6 +53,9 @@ must occur before the deadline. A separately provisioned
 and mark the request Expired. Funding stops at the deadline regardless of when the
 worker runs. Scheduling the expiry worker is separate from this command.
 
+Use the [review queue](Review_Queue.md) to read pending requests and submit
+decisions through the existing review endpoint.
+
 ## Transactions and audit
 
 For review and new funding, Lending reserves one socket connection for prepare,

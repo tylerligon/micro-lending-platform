@@ -29,6 +29,8 @@ DASHBOARD_FINANCIAL_PAGES = {
 }
 BORROWER_REQUEST = re.compile(r'/borrower/requests/([0-9]{1,20})/(edit|submit)')
 BORROWER_PATHS = {'/borrower/workspace', '/borrower/profile', '/borrower/requests'}
+REVIEW_QUEUE_PATH = '/admin/review/queue'
+REVIEW_DETAIL = re.compile(r'/admin/review/requests/([0-9]{1,20})')
 CREDIT_PATH = re.compile(r'/requests/([0-9]{1,20})/(review|contributions|cancel)')
 DASHBOARD_POST_PATHS = {'/dashboard/summary', '/dashboard/requests', *DASHBOARD_FINANCIAL_PAGES}
 
@@ -232,7 +234,7 @@ class ConcurrentServer(HTTPServer):
 
 
 def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None, extract_snapshot=None, credit_handler=None,
-                borrower_handler=None):
+                borrower_handler=None, review_reader=None):
     telemetry = telemetry or Telemetry(os.environ.get('ENTITLEMENTS_LOG_DIR','/tmp/micro-lending-telemetry'))
     sessions = sessions or Sessions()
     telemetry.gauge('db_connection_slots_capacity',4)
@@ -384,14 +386,19 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                                  'rowVersion':int(row['RowVersion']),'releasedCount':int(row['ReleasedCount'])})
                 return
             if route == 'review':
+                origin = self.headers.get('Origin')
+                if origin and origin != os.environ.get('ENTITLEMENTS_PUBLIC_ORIGIN', 'http://' + self.headers.get('Host', '')):
+                    raise ActionError('INVALID_INPUT', 403)
+                version = data.get('expectedVersion')
+                if isinstance(version, str) and re.fullmatch(r'[0-9]{1,20}', version):
+                    version = int(version)
                 if (set(data) != {'decision','reason','expectedVersion'}
                         or data['decision'] not in ('Approve','Reject')
                         or not isinstance(data['reason'], str)
-                        or type(data['expectedVersion']) is not int
-                        or not 0 <= data['expectedVersion'] < 2**64):
+                        or type(version) is not int or not 0 <= version < 2**64):
                     raise ValueError('Invalid review input')
                 action = data['decision'] + 'Request'
-                params = {'version': data['expectedVersion'], 'reason': data['reason']}
+                params = {'version': version, 'reason': data['reason']}
             else:
                 reference = self.headers.get('Idempotency-Key')
                 if set(data) != {'amount'} or not isinstance(data['amount'], str) or not reference:
@@ -449,6 +456,8 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             if self.path == '/login' and self.command=='POST': self.login(); return
             if self.path=='/' and self.command=='GET':
                 page = Path(__file__).with_name('admin.html').read_text()
+                if review_reader:
+                    page = page.replace('<h1>', '<nav><a href="/review-queue">Review queue</a></nav><h1>', 1)
                 if borrower_handler:
                     page = page.replace('<h1>', '<nav><a href="/borrower">Borrower workspace</a></nav><h1>', 1)
                 if dashboard_url is not None:
@@ -459,6 +468,10 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                     self.reply(200, Path(__file__).with_name('dashboard.html').read_text(), 'text/html; charset=utf-8')
                 else:
                     self.reply(404, {'error': {'code': 'NOT_FOUND'}})
+                return
+            if self.path == '/review-queue' and self.command == 'GET' and review_reader:
+                self.reply(200, Path(__file__).with_name('review_queue.html').read_text(encoding='utf-8'),
+                           'text/html; charset=utf-8')
                 return
             if self.path == '/borrower' and self.command == 'GET' and borrower_handler:
                 self.reply(200, Path(__file__).with_name('borrower.html').read_text(encoding='utf-8'),
@@ -471,7 +484,12 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                                      or bool(credit and credit[2]=='cancel')
                                      or bool(borrower_api and self.path in ('/borrower/workspace','/borrower/profile')))
             if self.command=='GET':
-                if borrower_api and self.path == '/borrower/workspace':
+                review_detail = REVIEW_DETAIL.fullmatch(self.path)
+                if review_reader and (self.path == REVIEW_QUEUE_PATH or review_detail):
+                    filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
+                    request_id = int(review_detail[1]) if review_detail else None
+                    self.reply(200, review_reader(self.db.actor, request_id, filters))
+                elif borrower_api and self.path == '/borrower/workspace':
                     self.borrower('workspace')
                 elif self.path=='/session': self.reply(200,{'csrf':row['csrf'],'user_id':row['user']})
                 elif self.path=='/matrix': self.reply(200,self.db.matrix())
@@ -527,6 +545,10 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             credit = CREDIT_PATH.fullmatch(self.path)
             if credit:
                 operation = '/requests/' + credit[2]
+            if review_reader and self.path in ('/review-queue', REVIEW_QUEUE_PATH):
+                operation = self.path
+            elif review_reader and REVIEW_DETAIL.fullmatch(self.path):
+                operation = '/admin/review/requests'
             borrower_request = BORROWER_REQUEST.fullmatch(self.path)
             if borrower_handler and (self.path in BORROWER_PATHS or self.path == '/borrower'):
                 operation = self.path
