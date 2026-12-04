@@ -29,6 +29,8 @@ DASHBOARD_FINANCIAL_PAGES = {
 }
 BORROWER_REQUEST = re.compile(r'/borrower/requests/([0-9]{1,20})/(edit|submit)')
 BORROWER_PATHS = {'/borrower/workspace', '/borrower/profile', '/borrower/requests'}
+BORROWER_LOAN_LIST = '/borrower/loans'
+BORROWER_LOAN_DETAIL = re.compile(r'/borrower/loans/([0-9]{1,20})')
 MARKETPLACE_PATHS = {'/fundable-requests', '/lender/contributions'}
 REVIEW_QUEUE_PATH = '/admin/review/queue'
 REVIEW_DETAIL = re.compile(r'/admin/review/requests/([0-9]{1,20})')
@@ -57,6 +59,8 @@ def classify(number, message):
     if number == 1644 and 'Dashboard refresh required' in message: return ActionError('REFRESH_REQUIRED',409)
     if number == 1644 and 'Operation reference conflict' in message:
         return ActionError('OPERATION_REFERENCE_CONFLICT',409,number)
+    if number == 1644 and 'Payment exceeds outstanding principal' in message:
+        return ActionError('PAYMENT_EXCEEDS_BALANCE',400,number)
     if number == 1644 and 'Loan already settled' in message:
         return ActionError('LOAN_ALREADY_SETTLED',409,number)
     if number == 1644 and any(detail in message for detail in (
@@ -97,7 +101,7 @@ class Database:
         self.name = os.environ.get('ENTITLEMENTS_DATABASE','micro_lending_midterm_demo')
         if not re.fullmatch('[A-Za-z0-9_]+',self.name): raise ValueError('Invalid database')
 
-    def query(self, sql):
+    def query(self, sql, *, result_sets=False):
         start, started_at = time.monotonic(), time.time()
         acquire_span, database_span = secrets.token_hex(8), secrets.token_hex(8)
         acquired = self.slots.acquire(timeout=3)
@@ -146,7 +150,10 @@ class Database:
                 return []
             xml = re.sub(r'<\?xml[^>]*\?>','',result.stdout)
             root = ET.fromstring('<results>'+xml+'</results>')
-            rows=[{f.attrib['name']:f.text for f in row} for row in root.findall('.//row')]
+            def read_rows(element):
+                return [{f.attrib['name']:f.text for f in row} for row in element.findall('.//row')]
+
+            rows = [read_rows(group) for group in root.findall('resultset')] if result_sets else read_rows(root)
             outcome='success'
             return rows
         finally:
@@ -235,7 +242,7 @@ class ConcurrentServer(HTTPServer):
 
 
 def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None, extract_snapshot=None, credit_handler=None,
-                borrower_handler=None, review_reader=None, marketplace_reader=None):
+                borrower_handler=None, review_reader=None, marketplace_reader=None, loan_reader=None):
     telemetry = telemetry or Telemetry(os.environ.get('ENTITLEMENTS_LOG_DIR','/tmp/micro-lending-telemetry'))
     sessions = sessions or Sessions()
     telemetry.gauge('db_connection_slots_capacity',4)
@@ -359,6 +366,9 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             self.reply(200, result)
 
         def post_repayment(self):
+            origin = self.headers.get('Origin')
+            if origin and origin != os.environ.get('ENTITLEMENTS_PUBLIC_ORIGIN', 'http://' + self.headers.get('Host', '')):
+                raise ActionError('INVALID_INPUT', 403)
             data = self.body()
             if set(data) != {'loan_id', 'amount', 'reference'}:
                 raise ValueError('Expected loan_id, amount and reference')
@@ -460,6 +470,8 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             if self.path == '/login' and self.command=='POST': self.login(); return
             if self.path=='/' and self.command=='GET':
                 page = Path(__file__).with_name('admin.html').read_text()
+                if loan_reader:
+                    page = page.replace('<h1>', '<nav><a href="/borrower/repayment">Borrower repayment</a></nav><h1>', 1)
                 if marketplace_reader:
                     page = page.replace('<h1>', '<nav><a href="/marketplace">Lender marketplace</a></nav><h1>', 1)
                 if review_reader:
@@ -474,6 +486,10 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                     self.reply(200, Path(__file__).with_name('dashboard.html').read_text(), 'text/html; charset=utf-8')
                 else:
                     self.reply(404, {'error': {'code': 'NOT_FOUND'}})
+                return
+            if self.path == '/borrower/repayment' and self.command == 'GET' and loan_reader:
+                self.reply(200, Path(__file__).with_name('borrower_repayment.html').read_text(encoding='utf-8'),
+                           'text/html; charset=utf-8')
                 return
             if self.path == '/marketplace' and self.command == 'GET' and marketplace_reader:
                 self.reply(200, Path(__file__).with_name('marketplace.html').read_text(encoding='utf-8'),
@@ -490,12 +506,18 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             credit = CREDIT_PATH.fullmatch(self.path)
             borrower_request = BORROWER_REQUEST.fullmatch(self.path) if borrower_handler else None
             borrower_api = borrower_handler and (borrower_request or self.path in BORROWER_PATHS)
+            loan_detail = BORROWER_LOAN_DETAIL.fullmatch(self.path)
+            loan_api = loan_reader and (self.path == BORROWER_LOAN_LIST or loan_detail)
             token,row = self.session(allow_restricted=self.path in ('/session','/logout','/repayments')
+                                     or bool(loan_api and self.command=='GET')
                                      or bool(credit and credit[2]=='cancel')
                                      or bool(borrower_api and self.path in ('/borrower/workspace','/borrower/profile')))
             if self.command=='GET':
                 review_detail = REVIEW_DETAIL.fullmatch(self.path)
-                if marketplace_reader and self.path in MARKETPLACE_PATHS:
+                if loan_api:
+                    filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
+                    self.reply(200, loan_reader(self.db, int(loan_detail[1]) if loan_detail else None, filters))
+                elif marketplace_reader and self.path in MARKETPLACE_PATHS:
                     filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
                     self.reply(200, marketplace_reader(self.db.actor, self.path == '/lender/contributions', filters))
                 elif review_reader and (self.path == REVIEW_QUEUE_PATH or review_detail):
@@ -558,6 +580,10 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             credit = CREDIT_PATH.fullmatch(self.path)
             if credit:
                 operation = '/requests/' + credit[2]
+            if loan_reader and self.path in ('/borrower/repayment', BORROWER_LOAN_LIST):
+                operation = self.path
+            elif loan_reader and BORROWER_LOAN_DETAIL.fullmatch(self.path):
+                operation = BORROWER_LOAN_LIST
             if marketplace_reader and (self.path == '/marketplace' or self.path in MARKETPLACE_PATHS):
                 operation = self.path
             if review_reader and self.path in ('/review-queue', REVIEW_QUEUE_PATH):

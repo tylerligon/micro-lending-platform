@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loans and repayment</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#172b3c;background:#f1f5f7}
+*{box-sizing:border-box}
+body{max-width:1120px;margin:auto;padding:clamp(16px,3vw,36px)}
+header,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #c6d4df}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:12px 0}
+h2{font-size:1.25rem;margin:0 0 14px}
+h3{font-size:1.05rem}
+section{background:white;border:1px solid #d6dfe6;border-radius:10px;padding:20px;margin:16px 0}
+#pay,#receipt{border-left:5px solid #115259;margin:18px 0}
+#receipt{padding-left:16px}
+form{display:grid;gap:12px}
+label{display:grid;gap:5px;font-weight:600}
+input,button{font:inherit;border-radius:6px;padding:8px 10px;border:1px solid #8294a4;background:white;color:inherit}
+button{border-color:#115259;background:#115259;color:white;cursor:pointer;justify-self:start}
+button.secondary{background:white;color:#115259}
+button:disabled{opacity:.55;cursor:wait}
+a{color:#115259}
+.scroll{overflow-x:auto}
+table{text-align:left;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;vertical-align:top;border-bottom:1px solid #d6dfe6}
+th{background:#eef3f6}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:18px 0}
+dl div{background:#eef3f6;padding:10px}
+dt{font-size:.88rem;font-weight:650}
+dd{margin:4px 0 0;overflow-wrap:anywhere}
+#status{min-height:1.5em}
+#status[data-error]{color:#8f2c25}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Loans and repayment</h1>
+<div class="actions"><a href="/borrower">Borrower workspace</a><button id="logout" class="secondary" hidden>Sign out</button></div>
+</header>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="signin" hidden>
+<h2>Sign in</h2>
+<form id="login">
+<label>Login <input name="login" autocomplete="username" required></label>
+<label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+<button>Sign in</button>
+</form>
+</section>
+<main id="workspace" hidden>
+<section aria-labelledby="loans-title">
+<h2 id="loans-title">Your loans</h2>
+<p id="empty" hidden>You have no loans on this page.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Loan</th><th scope="col">Purpose</th><th scope="col">Principal</th><th scope="col">Status</th>
+<th scope="col">Activated (UTC)</th><th scope="col">Details</th></tr></thead>
+<tbody id="loans"></tbody></table></div>
+<div class="actions"><button id="first" class="secondary" hidden>Newest loans</button>
+<button id="next" class="secondary" hidden>Older loans</button></div>
+</section>
+<section id="detail" hidden aria-labelledby="loan-title">
+<h2 id="loan-title" tabindex="-1">Loan details</h2>
+<p id="as-of"></p>
+<dl id="balance"></dl>
+<section id="pay" hidden aria-labelledby="pay-title">
+<h3 id="pay-title">Make a simulated repayment</h3>
+<p id="pay-info"></p>
+<form id="payment">
+<label for="amount" id="amount-label">Repayment amount</label><input id="amount" name="amount" inputmode="decimal" required>
+<button id="post">Post repayment</button>
+</form>
+</section>
+<section id="receipt" hidden aria-labelledby="receipt-title">
+<h3 id="receipt-title">Repayment receipt</h3>
+<p id="receipt-summary"></p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Installment</th><th scope="col">Allocated</th></tr></thead>
+<tbody id="allocations"></tbody></table></div>
+</section>
+<h3>Installment schedule</h3>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Installment</th><th scope="col">Due</th><th scope="col">Scheduled</th>
+<th scope="col">Paid</th><th scope="col">Remaining</th></tr></thead>
+<tbody id="schedule"></tbody></table></div>
+<h3>Posted repayments</h3>
+<p id="no-payments" hidden>No repayments on this page.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Repayment</th><th scope="col">Amount</th><th scope="col">Posted (UTC)</th></tr></thead>
+<tbody id="history"></tbody></table></div>
+<div class="actions"><button id="latest-payment" class="secondary" hidden>Newest repayments</button>
+<button id="older-payment" class="secondary" hidden>Older repayments</button></div>
+</section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const moneyPattern = /^(0|[1-9][0-9]{0,15})(\.[0-9]{1,2})?$/;
+const messages = {
+  NOT_AUTHENTICATED:'Sign in to continue.',
+  ACCOUNT_INACTIVE:'Your account is inactive.',
+  ROLE_REQUIRED:'Your account does not have permission for this action.',
+  LOAN_UNAVAILABLE:'This loan is unavailable.',
+  LOAN_ALREADY_SETTLED:'This loan is already repaid.',
+  PAYMENT_EXCEEDS_BALANCE:'This amount exceeds the current outstanding principal.',
+  OPERATION_REFERENCE_CONFLICT:'This reference is already linked to a different operation.',
+  INVALID_INPUT:'Enter a valid repayment amount.'
+};
+let csrf, borrowerID, busy = false, nextBefore, nextPayment, current, pending, receipt;
+const money = value => '$' + value;
+const time = value => value ? value.replace('T',' ').replace(/\.\d+Z$/,'') : '—';
+const storageKey = () => 'lending-repayment:' + borrowerID;
+function cents(value) {
+  const [whole, fraction = ''] = value.split('.');
+  return BigInt(whole + fraction.padEnd(2,'0'));
+}
+function decimal(value) {
+  const digits = value.toString().padStart(3,'0');
+  return digits.slice(0,-2) + '.' + digits.slice(-2);
+}
+function message(text, error = false) {
+  el('status').textContent = text;
+  el('status').toggleAttribute('data-error', error);
+}
+async function api(path, data) {
+  const response = await fetch(path, data === undefined ? {} : {
+    method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf || ''},body:JSON.stringify(data)
+  });
+  const body = await response.json();
+  if (!response.ok) throw {...body,status:response.status};
+  return body;
+}
+function closeDetail() {
+  current = receipt = null;
+  el('detail').hidden = true;
+  for (const id of ['balance','schedule','history','allocations','receipt-summary']) el(id).replaceChildren();
+  el('payment').reset();
+}
+function showSignIn() {
+  closeDetail();
+  el('loans').replaceChildren();
+  el('workspace').hidden = el('logout').hidden = true;
+  el('signin').hidden = false;
+  csrf = borrowerID = pending = null;
+}
+function handleError(problem) {
+  const code = problem.error?.code;
+  if (code === 'NOT_AUTHENTICATED' || code === 'ACCOUNT_INACTIVE') showSignIn();
+  if (code === 'LOAN_UNAVAILABLE') closeDetail();
+  message(messages[code] || 'The service could not complete this request.', true);
+}
+async function act(control, task) {
+  if (busy) return;
+  busy = true;
+  control.disabled = true;
+  try { await task(); }
+  catch (problem) { handleError(problem); }
+  finally { control.disabled = false; busy = false; }
+}
+function tableRow(values) {
+  const row = document.createElement('tr');
+  for (const value of values) {
+    const cell = document.createElement('td');
+    cell.textContent = value ?? '—';
+    row.append(cell);
+  }
+  return row;
+}
+function definition(label, value) {
+  const group = document.createElement('div');
+  const term = document.createElement('dt');
+  const description = document.createElement('dd');
+  term.textContent = label;
+  description.textContent = value ?? '—';
+  group.append(term,description);
+  return group;
+}
+function renderPayment() {
+  const retry = pending?.loan_id === current.loan.LoanID;
+  el('pay').hidden = !retry && !current.payment;
+  el('post').disabled = Boolean(pending && !retry);
+  el('post').textContent = retry ? 'Retry same repayment' : 'Post repayment';
+  el('amount').readOnly = retry || Boolean(pending);
+  el('amount').value = retry ? pending.amount : '';
+  el('amount-label').textContent = current.payment?.label || 'Repayment amount';
+  el('pay-info').textContent = retry ? 'The last outcome is unconfirmed. Retry uses the original amount and reference.' :
+    pending ? 'Confirm your other repayment before posting another.' :
+    current.payment ? 'You can repay up to ' + money(current.payment.max) + '.' : '';
+}
+function renderReceipt() {
+  el('receipt').hidden = !receipt || receipt.loanID !== current.loan.LoanID;
+  if (el('receipt').hidden) return;
+  el('receipt-summary').textContent = 'Repayment #' + receipt.repaymentNumber + ' · Operation #' +
+    receipt.operationID + ' · ' + money(receipt.amount) + ' posted · ' +
+    money(receipt.outstandingAfter) + ' outstanding after this repayment · ' + receipt.loanState;
+  el('allocations').replaceChildren(...receipt.allocations.map(item =>
+    tableRow([item.installmentNumber,money(item.amount)])));
+}
+async function loadDetail(id, beforePayment = null) {
+  current = await api('/borrower/loans/' + id + (beforePayment ? '?beforePayment=' + encodeURIComponent(beforePayment) : ''));
+  const loan = current.loan;
+  el('loan-title').textContent = 'Loan #' + loan.LoanID;
+  el('as-of').textContent = 'Balances as of ' + time(current.AsOfUtc) + ' UTC';
+  el('balance').replaceChildren(...Object.entries({
+    'Status':loan.LoanState, 'Scheduled principal':money(loan.Principal), 'Total repaid':money(loan.TotalRepaid),
+    'Outstanding principal':money(loan.OutstandingPrincipal), 'Next unpaid due date':loan.NextUnpaidDueDate,
+    'Overdue principal':money(loan.OverduePrincipal), 'Oldest overdue due date':loan.OldestOverdueDueDate,
+    'Days past due':loan.DaysPastDue, 'Completed (UTC)':time(loan.CompletedAt)
+  }).map(([key,value]) => definition(key,value)));
+  el('schedule').replaceChildren(...current.schedule.map(item => tableRow([
+    item.InstallmentNumber,item.DueDate,money(item.ScheduledPrincipal),money(item.PaidPrincipal),money(item.RemainingPrincipal)
+  ])));
+  el('history').replaceChildren(...current.repayments.map(item =>
+    tableRow(['#' + item.RepaymentNumber,money(item.Amount),time(item.PostedAt)])));
+  el('no-payments').hidden = current.repayments.length > 0;
+  nextPayment = current.nextBeforePayment;
+  el('latest-payment').hidden = !beforePayment;
+  el('older-payment').hidden = !nextPayment;
+  renderPayment();
+  renderReceipt();
+  el('detail').hidden = false;
+}
+async function loadLoans(before = null) {
+  const page = await api('/borrower/loans' + (before ? '?before=' + encodeURIComponent(before) : ''));
+  borrowerID = page.BorrowerID;
+  el('loans').replaceChildren();
+  for (const loan of page.loans) {
+    const row = tableRow(['#' + loan.LoanID,loan.Purpose,money(loan.Principal),loan.LoanState,time(loan.ActivatedAt)]);
+    const cell = document.createElement('td');
+    const control = document.createElement('button');
+    control.textContent = 'View loan #' + loan.LoanID;
+    control.className = 'secondary';
+    control.onclick = () => act(control, async () => {
+      await loadDetail(loan.LoanID);
+      el('loan-title').focus();
+      message('');
+    });
+    cell.append(control);
+    row.append(cell);
+    el('loans').append(row);
+  }
+  nextBefore = page.nextBefore;
+  el('empty').hidden = page.loans.length > 0;
+  el('first').hidden = !before;
+  el('next').hidden = !nextBefore;
+  return page.loans;
+}
+async function start() {
+  const loans = await loadLoans();
+  pending = JSON.parse(sessionStorage.getItem(storageKey()));
+  el('workspace').hidden = false;
+  if (pending || loans.length === 1) await loadDetail(pending?.loan_id || loans[0].LoanID);
+}
+async function postPayment() {
+  const id = current.loan.LoanID;
+  if (pending?.loan_id !== id && pending) return;
+  if (!pending) {
+    const raw = el('amount').value.trim();
+    const policy = current.payment;
+    if (!policy || !moneyPattern.test(raw) || cents(raw)<cents(policy.min) || cents(raw)>cents(policy.max)) {
+      if (policy) message('Enter an amount from ' + money(policy.min) + ' to ' + money(policy.max) + '.', true);
+      return;
+    }
+    const intent = {loan_id:id,amount:decimal(cents(raw)),reference:crypto.randomUUID()};
+    sessionStorage.setItem(storageKey(),JSON.stringify(intent));
+    pending = intent;
+  }
+  renderPayment();
+  try {
+    receipt = await api('/repayments',pending);
+  } catch (problem) {
+    if ([400,404,409,422].includes(problem.status)) {
+      sessionStorage.removeItem(storageKey());
+      pending = null;
+      try { await loadLoans(); await loadDetail(id); }
+      catch (refreshError) { handleError(refreshError); }
+      handleError(problem);
+    } else if (problem.status === 401 || problem.status === 403) {
+      handleError(problem);
+    } else {
+      message('The result is unconfirmed. Retry the same repayment to check it.', true);
+    }
+    return;
+  }
+  sessionStorage.removeItem(storageKey());
+  pending = null;
+  renderReceipt();
+  renderPayment();
+  message('Repayment confirmed.');
+  try {
+    await loadLoans();
+    await loadDetail(id);
+  } catch {
+    message('Repayment confirmed. Reload to refresh the current balance.');
+  }
+}
+el('payment').onsubmit = event => { event.preventDefault(); act(event.submitter,postPayment); };
+el('first').onclick = () => act(el('first'), () => loadLoans());
+el('next').onclick = () => act(el('next'), () => loadLoans(nextBefore));
+el('latest-payment').onclick = () => act(el('latest-payment'), () => loadDetail(current.loan.LoanID));
+el('older-payment').onclick = () => act(el('older-payment'), () => loadDetail(current.loan.LoanID,nextPayment));
+el('logout').onclick = () => act(el('logout'), async () => { await api('/logout',{}); showSignIn(); message('Signed out.'); });
+el('login').onsubmit = event => {
+  event.preventDefault();
+  act(event.submitter, async () => {
+    csrf = (await api('/login',Object.fromEntries(new FormData(el('login'))))).csrf;
+    el('login').reset();
+    el('signin').hidden = true;
+    el('logout').hidden = false;
+    await start();
+    message('Signed in.');
+  });
+};
+api('/session').then(async session => {
+  csrf = session.csrf;
+  el('logout').hidden = false;
+  await start();
+}).catch(problem => {
+  if (problem.error?.code === 'NOT_AUTHENTICATED') showSignIn();
+  else handleError(problem);
+});
+</script>
+</body>
+</html>

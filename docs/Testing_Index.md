@@ -38,6 +38,14 @@ Administrator approval to partial and final contributions in the browser.
 It adds evidence for RQ-01 and the commitment portion of RQ-03, and for
 AC-06 through AC-08, AC-15, AC-25 and the related audit and entitlement cases.
 
+## Borrower repayment browser evidence
+
+The [borrower repayment run][borrower-repayment] starts with a browser-originated
+loan and follows a browser-posted repayment through its allocations, current
+balance, Auditor dashboard drill-down, and quarterly publication. It adds
+browser evidence for AC-11 through AC-13, AC-15, AC-25, AC-27, and the relevant
+dashboard, warehouse, audit, and service acceptance cases.
+
 ## FRD acceptance cases
 
 | ID | FRD references | Passing outcome | Enforcement or design object | Exact test or block | Execution status and evidence |
@@ -86,7 +94,7 @@ The final-project handoff file `midterm-to-final-requirements.md`, §§1–4, de
 | AC-40–43 · Temporal audit capture and audit query screen | Verify typed versions for the agreed core-table inventory, same-transaction open/close, actor and time, protected closed versions, and durable rejected attempts. Query request-root attribute changes across related records, including as-of, null changes, date-window boundaries and scoped redaction. Add catalog generation and schema-evolution checks if a generator is delivered. | **Partial by subcase.** Eight typed mirrors, populated cutover, NULL transitions, boundary reads, SQL redaction, rollback and restart-persistent attempts passed. A signed-in repayment now records the same human and technical actor across its event and five history versions. The activation suite verified the initiating Lender in schedule history and the matching audit event. The release-wide mutation inventory, audit UI and shared error recovery remain open. [Temporal evidence][temporal] · [Service evidence][services] |
 | AC-44 · Application identity and entitlement mapping | Resolve the human from the application session, enforce current permissions, retain both identities in audit, and query role-to-asset scope. Deny direct writes and reject actor mismatch. | **Partial.** The signed-in posting test verified both identities and denied an actor override, conflicting SQL context, out-of-scope operation and direct writes. The assessment evidence covers a technical-only job. Signed-in review, contributions and activation also have execution evidence. Full asset coverage remains open. [Service evidence][services] · [Assessment evidence](evidence/automatic-assessment.md) |
 | C-08 · Service lifecycle | Run Lending, Dashboard and Reporting as separate processes with explicit API and data ownership. Stop and restart services during the demonstration. | **Passed in the local process test.** Dashboard used Lending over HTTP. Reporting had no working ODS login and used the extract API. Published totals survived the Lending outage. The test exercised each restart. [Service evidence][services] |
-| AC-36 · Intraday extraction | Initialize persistent columnar facts from the dashboard ODS, commit a repayment, then load again. Verify grain and approved columns. | **Passed.** One procedure-posted $102.04 settlement reached the Auditor dashboard, persistent DuckDB and reporting database. Publication replay added zero. The borrower screen remains open. [Same-payment evidence][integrated] |
+| AC-36 · Intraday extraction | Initialize persistent columnar facts from the dashboard ODS, commit a repayment, then load again. Verify grain and approved columns. | **Passed.** One procedure-posted $102.04 settlement reached the Auditor dashboard, persistent DuckDB and reporting database. Publication replay added zero. The [borrower repayment run][borrower-repayment] also follows a browser-posted payment into the dashboard and quarterly report. [Same-payment evidence][integrated] |
 | AC-37 · Commit visibility and restart | Hold a lower ID open across a second writer's multi-row commit and a load. Exercise corrections, rollback and stage interruption. | **Passed locally.** The warehouse consumed IDs 3 and 4 before 2, reconciled a correction across quarters and a key move, and retained its prior checkpoint after an injected constraint failure. Rollback removed ID 5. [Concurrency and recovery evidence][quarterly] |
 | AC-38 · Scoped quarterly BI query | Query one platform row per selected UTC quarter from the reporting database as entitled and unentitled accounts. | **Passed for the SQL BI path.** Separate Administrator and Auditor readers saw the same batch and three rows, including empty Q3. The unentitled account received MySQL 1142. Grants and direct-table denials were checked. [Reader output and grants][quarterly] |
 | AC-39 · Common-boundary reconciliation | Compare source fact keys, UTC times and cents with DuckDB and compare warehouse totals with reporting. Induce publication failure, recover and replay. | **Passed locally.** Two independently captured fact sets and the live reader matched the unchanged [fixture oracle](../tests/reporting/expected.json). The prior report remained visible on failure. Recovery published the pending batch and replay kept its ID, cutoff and totals. [Three-store run][quarterly] |
@@ -126,3 +134,5 @@ The original course checks for a killed repayment transaction and a trigger that
 [review-queue]: evidence/review-queue.md
 
 [marketplace]: evidence/lender-marketplace.md
+
+[borrower-repayment]: evidence/borrower-repayment.md

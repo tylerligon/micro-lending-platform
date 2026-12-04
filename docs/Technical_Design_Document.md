@@ -196,6 +196,11 @@ The implemented [review queue](Review_Queue.md) serves RQ-07 summary and
 Administrator-only detail through scoped Lending reads. Its decision form
 uses the existing review write endpoint and enabled workflow transitions.
 
+The implemented [borrower repayment screen](Borrower_Repayment.md) serves
+owned-loan balances and installment schedules from one scoped ODS snapshot.
+It posts through the current Lending repayment API and distinguishes the
+original committed receipt from the refreshed current balance.
+
 The wireframes are design sketches, not evidence of a running UI. A shared sign-in form
 and role navigation lead to three workspaces:
 

@@ -78,6 +78,9 @@ administrator decision screen.
 The [lender marketplace guide](Lender_Marketplace.md) covers the scoped read
 grants, simulated contributions and safe retries.
 
+The [borrower repayment guide](Borrower_Repayment.md) covers owned-loan reads,
+the repayment screen and the browser-to-dashboard-and-reporting walkthrough.
+
 ## Identity, permissions and evidence
 
 Lending resolves the actor from its server-side session. A repayment request sends

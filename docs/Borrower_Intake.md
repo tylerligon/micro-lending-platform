@@ -96,6 +96,8 @@ committed result on refresh. The demo uses immediate post-commit dispatch
 and this explicit recovery action. A background retry scheduler remains
 future deployment work.
 
+Use [Loans and repayment](Borrower_Repayment.md) after funding activates a loan.
+
 ## Browser verification
 
 Use Node with Playwright available on its module path and a compatible
