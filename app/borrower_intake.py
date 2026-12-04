@@ -1,0 +1,220 @@
+"""Borrower workspace, scoped writes and post-commit assessment dispatch."""
+from collections import defaultdict
+from contextlib import closing
+from datetime import datetime
+from decimal import Decimal
+import base64
+import json
+import os
+from pathlib import Path
+import re
+
+import pymysql
+from pymysql.cursors import DictCursor
+
+from admin_console import ActionError, classify
+from assessment import assess_request
+from financial_envelopes import decrypt_envelope, encrypt_envelope, snapshot_decryptor
+
+
+def connect(account):
+    return pymysql.connect(
+        user=os.environ[f'LENDING_{account}_MYSQL_USER'],
+        password=os.environ.get(f'LENDING_{account}_MYSQL_PASSWORD', ''),
+        database=os.environ.get('ENTITLEMENTS_DATABASE', 'micro_lending_midterm_demo'),
+        unix_socket=os.environ.get('MYSQL_UNIX_SOCKET') or '/tmp/mysql.sock',
+        charset='utf8mb4', autocommit=True, connect_timeout=5, read_timeout=15, write_timeout=10)
+
+
+def call(cursor, sql, *args):
+    cursor.execute(sql, args)
+    result = []
+    while True:
+        if cursor.description:
+            result.append(cursor.fetchall())
+        if not cursor.nextset():
+            return result
+
+
+def unsigned(value, minimum=0):
+    if type(value) is int:
+        value = str(value)
+    if not isinstance(value, str) or not re.fullmatch(r'[0-9]{1,20}', value):
+        raise ValueError('Invalid identifier or version')
+    number = int(value)
+    if not minimum <= number <= 2**64 - 1:
+        raise ValueError('Invalid identifier or version')
+    return number
+
+
+def serialize(row):
+    return {name: (str(value) if isinstance(value, Decimal) or
+                   (value is not None and name in ('RequestID','EvaluationID','RowVersion'))
+                   else value.isoformat() + 'Z' if isinstance(value, datetime) else value)
+            for name, value in row.items()}
+
+
+def form_fields(fields, choices):
+    options = defaultdict(list)
+    for item in choices:
+        options[item['IndicatorCode']].append({'value': item['ValueCode'], 'label': item['Label']})
+    forms = defaultdict(list)
+    for field in fields:
+        forms[field['FormCode']].append({
+            'name': field['FieldCode'], 'label': field['Label'], 'type': field['FieldType'],
+            'required': bool(field['IsRequired']), 'maxLength': field['MaxLength'],
+            'min': str(field['MinAmount']) if field['MinAmount'] is not None else None,
+            'max': str(field['MaxAmount']) if field['MaxAmount'] is not None else None,
+            'options': options[field['IndicatorCode']],
+        })
+    return forms
+
+
+def validate(fields, data, extra=()):
+    if data.keys() - {field['name'] for field in fields} - set(extra):
+        raise ValueError('Unexpected input')
+    result = {}
+    for field in fields:
+        name = field['name']
+        value = data.get(name, '')
+        valid = isinstance(value, str)
+        if valid:
+            value = value.strip()
+            if not value and not field['required']:
+                result[name] = value
+                continue
+            if field['type'] == 'select':
+                valid = value in {option['value'] for option in field['options']}
+            elif field['type'] == 'money':
+                valid = bool(re.fullmatch(r'(0|[1-9][0-9]{0,15})(\.[0-9]{1,2})?', value))
+                if valid:
+                    amount = Decimal(value)
+                    valid = Decimal(field['min']) <= amount <= Decimal(field['max'])
+                    value = format(amount, '.2f')
+            else:
+                valid = bool(value) and len(value) <= field['maxLength']
+        if not valid:
+            raise ActionError('INVALID_FIELD', 422, details={'field': name})
+        result[name] = value
+    return result
+
+
+def make_borrower_handler(keyring_path):
+    intake_user = os.environ.get('LENDING_INTAKE_MYSQL_USER')
+    worker_user = os.environ.get('LENDING_ASSESSMENT_MYSQL_USER')
+    if not intake_user or not worker_user or intake_user == worker_user:
+        raise ValueError('Configure distinct intake and assessment MySQL accounts')
+    config = json.loads(Path(keyring_path).read_text(encoding='utf-8'))
+    keys = {name: base64.b64decode(value, validate=True) for name, value in config['keys'].items()}
+    current = config['current']
+    if current not in keys or len(current) > 70:
+        raise ValueError('Invalid intake encryption key')
+    snapshot = snapshot_decryptor(keys)
+
+    def encrypt(table, binding, field, value):
+        return encrypt_envelope(current, keys[current], table, binding, field, value)
+
+    profile_fields = ('MonthlyIncomeCipher', 'ExternalObligationsCipher')
+
+    def open_profile(actor, income, obligations):
+        try:
+            return tuple(decrypt_envelope(keys, value, 'BorrowerProfile', actor, field)
+                         for field, value in zip(profile_fields, (income, obligations)))
+        except ValueError:
+            raise ActionError('PROFILE_ENVELOPE_INVALID', 409) from None
+
+    def assess(request_id):
+        try:
+            # The worker has its own grant set and no signed-in human context.
+            with closing(connect('ASSESSMENT')) as worker:
+                with worker.cursor() as cursor:
+                    cursor.execute('SET SESSION innodb_lock_wait_timeout=3')
+                assess_request(worker, request_id, snapshot)
+        except (ValueError, pymysql.MySQLError):
+            # The committed request and its original evaluation are safe to resume.
+            return False
+        return True
+
+    def workspace(cursor, request_id=None, before=None):
+        fields, options, transitions, (access,), requests = call(
+            cursor, 'CALL sp_borrower_workspace(%s,%s)', request_id, before)
+        return form_fields(fields, options), transitions, access, requests
+
+    def handle(actor, context, method, route, data, request_id=None, before=None):
+        try:
+            with closing(connect('INTAKE')) as connection, connection.cursor(DictCursor) as cursor:
+                cursor.execute('SET @ml_signed_in_user=%s, @ml_context=UNHEX(%s), '
+                               'SESSION innodb_lock_wait_timeout=3', (actor, context))
+                forms, transitions, access, requests = workspace(cursor, request_id, before)
+                if request_id is not None and not requests:
+                    raise ActionError('UNKNOWN_TARGET', 404)
+
+                if method == 'GET':
+                    profile = None
+                    if access['RowVersion'] is not None:
+                        try:
+                            income, obligations = open_profile(actor, *(access[field] for field in profile_fields))
+                        except ActionError:
+                            profile = {'RowVersion': str(access['RowVersion']), 'needsReplacement': True}
+                        else:
+                            profile = {'RowVersion': str(access['RowVersion']), 'monthlyIncome': income,
+                                       'externalObligations': obligations}
+                    return 200, {
+                        'forms': forms, 'transitions': transitions, 'profile': profile,
+                        'canSaveProfile': bool(access['CanSaveProfile']),
+                        'canResume': bool(access['CanResume']),
+                        'canReadRequests': bool(access['CanReadRequests']),
+                        'requests': [serialize(row) for row in requests[:20]],
+                        'nextBefore': str(requests[19]['RequestID']) if len(requests) > 20 else None,
+                    }
+
+                if route == 'profile':
+                    if not access['CanSaveProfile']:
+                        raise ActionError('ROLE_REQUIRED', 403)
+                    profile = validate(forms['profile'], data, ('expectedVersion',))
+                    version = data['expectedVersion']
+                    amounts = (profile['monthlyIncome'], profile['externalObligations'])
+                    [[row]] = call(cursor, 'CALL sp_save_profile(%s,%s,%s,%s,%s,%s)',
+                                   actor, None if version is None else unsigned(version), *amounts,
+                                   *(encrypt('BorrowerProfile', actor, field, value)
+                                     for field, value in zip(profile_fields, amounts)))
+                    return 200, serialize(row)
+
+                if route in ('create', 'edit'):
+                    draft = validate(forms['draft'], data, ('expectedVersion',) if route == 'edit' else ())
+                    terms = (draft['purpose'], draft['principal'], int(draft['installmentCount']))
+                    if route == 'create':
+                        [[row]] = call(cursor, 'CALL sp_create_loan_request(%s,%s,%s,%s)', actor, *terms)
+                        return 201, serialize(row)
+                    [[row]] = call(cursor, 'CALL sp_update_loan_request(%s,%s,%s,%s,%s,%s)',
+                                   actor, request_id, unsigned(data['expectedVersion']), *terms)
+                    return 200, serialize(row)
+
+                if data.keys() != {'expectedVersion'}:
+                    raise ValueError('Expected version required')
+                version = unsigned(data['expectedVersion'])
+                request = requests[0]
+                if request['RequestState'] == 'Submitted':
+                    call(cursor, 'CALL sp_borrower_resume_assessment(%s,%s)', request_id, version)
+                else:
+                    [[prepared]] = call(cursor, 'CALL sp_prepare_submission(%s,%s,%s)', actor, request_id, version)
+                    prepared_context = prepared['ContextHex'].lower()
+                    income, obligations = open_profile(actor, prepared['IncomeCipher'], prepared['ObligationsCipher'])
+                    call(cursor, 'CALL sp_submit_request(%s,%s,%s,%s,%s,%s,%s,%s)', actor, request_id,
+                         bytes.fromhex(prepared_context), income, obligations,
+                         encrypt('LoanRequest', request_id, 'SubmittedIncomeCipher', income),
+                         encrypt('LoanRequest', request_id, 'SubmittedObligationsCipher', obligations),
+                         encrypt('RequestEvaluation', f'{request_id}/Submission/{prepared_context}',
+                                 'PlatformBurdenCipher', format(prepared['PlatformBurden'], '.2f')))
+            finished = assess(request_id)
+            with closing(connect('INTAKE')) as connection, connection.cursor(DictCursor) as cursor:
+                cursor.execute('SET @ml_signed_in_user=%s', (actor,))
+                *_, records = workspace(cursor, request_id)
+                if not records:
+                    raise ActionError('UNKNOWN_TARGET', 404)
+                row = serialize(records[0])
+            return (200 if finished or row['CompletedAt'] else 202), row
+        except pymysql.MySQLError as error:
+            raise classify(int(error.args[0]), str(error)) from None
+
+    return handle

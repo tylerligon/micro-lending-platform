@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borrower workspace</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#16283a;background:#f2f5f7}
+*{box-sizing:border-box}
+body{max-width:1080px;margin:auto;padding:24px}
+header,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #c9d5df}
+h1{font-size:clamp(1.65rem,4vw,2.4rem)}
+h2{font-size:1.28rem;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:18px}
+section{background:white;border:1px solid #d6dfe6;border-radius:10px;padding:20px;margin-bottom:18px}
+form{display:grid;gap:12px}
+label{display:grid;gap:5px;font-weight:600}
+input,select,textarea,button{font:inherit;border-radius:6px;padding:8px 10px}
+input,select,textarea{border:1px solid #8294a4;width:100%;background:white;color:inherit}
+textarea{resize:vertical;min-height:5em}
+button{border:1px solid #115259;background:#115259;color:white;cursor:pointer;justify-self:start}
+button.secondary{background:white;color:#115259}
+button:disabled{opacity:.6;cursor:wait}
+.table{overflow-x:auto}
+table{text-align:left;border-collapse:collapse;width:100%}
+td,th{padding:9px;border-bottom:1px solid #d6dfe6}
+#status{min-height:1.5em}
+#status[data-error]{color:#9b2919}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Borrower workspace</h1><button id="logout" class="secondary" hidden>Sign out</button></header>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="signin" hidden>
+<h2>Sign in</h2>
+<form id="login">
+<label>Login <input name="login" autocomplete="username" required></label>
+<label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+<button>Sign in</button>
+</form>
+</section>
+<main id="workspace" hidden>
+<div class="grid">
+<section id="profile-panel" hidden>
+<h2>Financial profile</h2>
+<p id="profile-note" hidden>Re-enter your income and obligations to update the saved profile.</p>
+<form id="profile"></form>
+</section>
+<section id="draft-panel" hidden>
+<h2 id="draft-title">New draft</h2>
+<form id="draft"></form>
+</section>
+</div>
+<section id="request-panel" hidden>
+<h2>Your requests</h2>
+<p id="empty" hidden>No requests on this page.</p>
+<div class="table"><table>
+<thead><tr><th scope="col">Request</th><th scope="col">Purpose</th><th scope="col">Principal</th>
+<th scope="col">Term</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+<tbody id="requests"></tbody>
+</table></div>
+<div class="actions">
+<button id="latest" class="secondary" hidden>Newest requests</button>
+<button id="older" class="secondary" hidden>Older requests</button>
+<button id="refresh" class="secondary">Refresh</button>
+</div>
+</section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+let csrf, workspace, editing, before, busy = false;
+const messages = {
+  NOT_AUTHENTICATED: 'Sign in to continue.',
+  ROLE_REQUIRED: 'Your account does not have access to this action.',
+  STALE_VERSION: 'This record changed. Refresh and try again.',
+  UNKNOWN_TARGET: 'This request is unavailable.',
+  INVALID_STATE: 'This action is unavailable for the current request.',
+  PROFILE_REQUIRED: 'Save your financial profile first.',
+  PROFILE_ENVELOPE_INVALID: 'Update your financial profile before submitting.',
+  DB_ERROR: 'The service could not finish the action. Refresh to check the latest status.'
+};
+function status(message, error = false) {
+  el('status').textContent = message;
+  el('status').toggleAttribute('data-error', error);
+}
+async function api(path, data) {
+  const response = await fetch(path, data === undefined ? {} : {
+    method:'POST', headers:{'Content-Type':'application/json','X-CSRF-Token':csrf || ''},
+    body:JSON.stringify(data)
+  });
+  const body = await response.json();
+  if (!response.ok) throw body;
+  return {body, status:response.status};
+}
+function button(label, handler) {
+  const control = document.createElement('button');
+  control.type = 'button';
+  control.className = 'secondary';
+  control.textContent = label;
+  control.onclick = handler;
+  return control;
+}
+function showError(problem) {
+  const field = Object.values(workspace?.forms || {}).flat().find(item => item.name === problem.field);
+  status(field ? 'Check the value for ' + field.label + '.' :
+    messages[problem.error?.code] || 'The action could not be completed.', true);
+}
+function cents(value) {
+  const [whole, fraction = ''] = value.split('.');
+  return BigInt(whole + fraction.padEnd(2, '0'));
+}
+function form(target, fields, values, label, send) {
+  const node = el(target);
+  node.replaceChildren();
+  for (const field of fields) {
+    const wrapper = document.createElement('label');
+    wrapper.textContent = field.label;
+    const input = document.createElement({select:'select',text:'textarea',money:'input'}[field.type]);
+    input.name = field.name;
+    input.required = field.required;
+    if (field.type === 'money') {
+      input.inputMode = 'decimal';
+      input.pattern = '(0|[1-9][0-9]{0,15})([.][0-9]{1,2})?';
+      input.addEventListener('input', () => {
+        input.setCustomValidity('');
+        if (input.value && !input.validity.patternMismatch &&
+            (cents(input.value) < cents(field.min) || cents(input.value) > cents(field.max))) {
+          input.setCustomValidity('Enter a value between ' + field.min + ' and ' + field.max + '.');
+        }
+      });
+    }
+    if (field.maxLength !== null) input.maxLength = field.maxLength;
+    if (field.type === 'select') {
+      input.add(new Option('Select an option', ''));
+      for (const choice of field.options) input.add(new Option(choice.label, choice.value));
+    }
+    input.value = values[field.name] ?? '';
+    wrapper.append(input);
+    node.append(wrapper);
+  }
+  const submit = document.createElement('button');
+  submit.textContent = label;
+  node.append(submit);
+  node.onsubmit = event => {
+    event.preventDefault();
+    act(submit, () => send(Object.fromEntries(new FormData(node))));
+  };
+}
+async function act(control, task) {
+  if (busy) return;
+  busy = true;
+  control.disabled = true;
+  try { await task(); }
+  catch (problem) { showError(problem); }
+  finally { control.disabled = false; busy = false; }
+}
+function allowed(action, state) {
+  return workspace.transitions.some(rule => rule.ActionCode === action && rule.FromState === state);
+}
+function draft() {
+  const request = editing && workspace.requests.find(row => row.RequestID === editing);
+  const canEdit = request && allowed('EditDraft', request.RequestState);
+  el('draft-panel').hidden = !canEdit && !allowed('CreateDraft', 'NotCreated');
+  if (el('draft-panel').hidden) return;
+  el('draft-title').textContent = canEdit ? 'Edit request #' + request.RequestID : 'New draft';
+  const values = canEdit ? {
+    purpose:request.Purpose, principal:request.Principal, installmentCount:String(request.InstallmentCount)
+  } : {};
+  form('draft', workspace.forms.draft, values, canEdit ? 'Save draft changes' : 'Create draft', async data => {
+    if (canEdit) data.expectedVersion = request.RowVersion;
+    const {body} = await api(canEdit ? '/borrower/requests/' + request.RequestID + '/edit' : '/borrower/requests', data);
+    editing = null;
+    await load();
+    status('Draft #' + body.RequestID + ' saved.');
+  });
+  if (canEdit) el('draft').append(button('Close editor', () => { editing = null; draft(); }));
+}
+function render() {
+  el('workspace').hidden = false;
+  el('signin').hidden = true;
+  el('logout').hidden = false;
+  el('profile-panel').hidden = !workspace.canSaveProfile;
+  const profile = workspace.profile || {};
+  el('profile-note').hidden = !profile.needsReplacement;
+  if (workspace.canSaveProfile) form('profile', workspace.forms.profile, profile, 'Save profile', async data => {
+    await api('/borrower/profile', {...data,expectedVersion:profile.RowVersion ?? null});
+    await load(before);
+    status('Profile saved.');
+  });
+  draft();
+  el('request-panel').hidden = !workspace.canReadRequests;
+  el('requests').replaceChildren();
+  el('empty').hidden = workspace.requests.length > 0;
+  for (const request of workspace.requests) {
+    const row = document.createElement('tr');
+    let state = request.StateLabel;
+    if (request.Result === 'Fail') {
+      const reasons = [];
+      if (!request.AffordabilityPass) reasons.push('insufficient monthly capacity');
+      if (!request.NoDelinquencyPass) reasons.push('outstanding delinquency');
+      state += ' · ' + reasons.join(', ');
+    }
+    for (const value of ['#' + request.RequestID, request.Purpose, '$' + request.Principal,
+                         request.TermLabel || 'Unmapped term (' + request.InstallmentCount + ')', state]) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    }
+    const cell = document.createElement('td');
+    cell.className = 'actions';
+    if (allowed('EditDraft', request.RequestState)) cell.append(button('Edit', () => {
+      editing = request.RequestID; draft(); el('draft-title').scrollIntoView({block:'nearest'});
+    }));
+    const resume = request.RequestState === 'Submitted' && workspace.canResume;
+    if (resume || allowed('SubmitRequest', request.RequestState)) {
+      const submit = button(resume ? 'Retry assessment' : 'Submit', () => act(submit, async () => {
+        const result = await api('/borrower/requests/' + request.RequestID + '/submit',
+          {expectedVersion:request.RowVersion});
+        if (editing === request.RequestID) editing = null;
+        await load(before);
+        status(result.status === 202 ? 'Request submitted. Assessment is pending. Retry from your requests.' :
+          'Request #' + result.body.RequestID + ' · ' + result.body.StateLabel + '.');
+      }));
+      cell.append(submit);
+    }
+    row.append(cell);
+    el('requests').append(row);
+  }
+  el('older').hidden = !workspace.nextBefore;
+  el('latest').hidden = !before;
+}
+async function load(page = null) {
+  const {body} = await api('/borrower/workspace' + (page ? '?before=' + encodeURIComponent(page) : ''));
+  workspace = body;
+  before = page;
+  render();
+}
+function signedOut() {
+  csrf = workspace = editing = before = null;
+  el('profile').replaceChildren();
+  el('draft').replaceChildren();
+  el('requests').replaceChildren();
+  el('workspace').hidden = el('logout').hidden = true;
+  el('signin').hidden = false;
+}
+el('older').onclick = () => act(el('older'), () => load(workspace.nextBefore));
+el('latest').onclick = () => act(el('latest'), () => load());
+el('refresh').onclick = () => act(el('refresh'), async () => { await load(before); status('Requests refreshed.'); });
+el('login').onsubmit = event => {
+  event.preventDefault();
+  act(event.submitter, async () => {
+    csrf = (await api('/login', Object.fromEntries(new FormData(el('login'))))).body.csrf;
+    el('login').reset();
+    el('signin').hidden = true;
+    el('logout').hidden = false;
+    await load();
+    status('Signed in.');
+  });
+};
+el('logout').onclick = () => act(el('logout'), async () => { await api('/logout', {}); signedOut(); status('Signed out.'); });
+api('/session').then(async ({body}) => {
+  csrf = body.csrf;
+  el('logout').hidden = false;
+  await load();
+}).catch(problem => {
+  if (problem.error?.code === 'NOT_AUTHENTICATED') signedOut();
+  else showError(problem);
+});
+</script>
+</body>
+</html>

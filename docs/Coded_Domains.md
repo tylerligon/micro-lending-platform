@@ -2,6 +2,17 @@
 
 This inventory describes the current build in the [SQL manifest](../database/manifest.txt). It covers business and audit codes, configuration flags, and the console error codes that can feed the audit log. `CHECK` constrains values on a row. A foreign key (FK) requires a catalogue entry. Command procedures enforce authorization, transitions, and other cross-row rules. The checked-in HTML is an entitlement and workflow administration console. Business records are exposed through SQL routines and reporting views where indicated below.
 
+## Borrower intake
+
+The [borrower workspace](Borrower_Intake.md) resolves its editable fields from
+`BorrowerFormField` and its term choices from the `D1Installments` indicator.
+Active values supply form choices and historical values continue to supply
+request labels. The LoanRequest insert and update triggers check a selected or
+changed term against the active values. D1 still permits only three or six
+installments. The release administrator publishes the field and option definitions.
+The existing workflow administrator can enable or disable an action through the
+versioned and audited workflow procedure.
+
 ## Accounts and entitlements
 
 | Domain | Meaning and values | Storage | SQL enforcement | Application display or validation | Duplication or gaps | Sources |

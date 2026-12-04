@@ -34,8 +34,14 @@ def main():
     if keyring_path:
         from credit_workflow import make_credit_handler
         credit_handler = make_credit_handler(keyring_path)
+    borrower_handler = None
+    intake_keyring = os.environ.get('LENDING_INTAKE_KEYRING')
+    if intake_keyring:
+        from borrower_intake import make_borrower_handler
+        borrower_handler = make_borrower_handler(intake_keyring)
     with make_server(args.port, dashboard_url=args.dashboard_url,
-                     extract_snapshot=reporting_snapshot, credit_handler=credit_handler) as server:
+                     extract_snapshot=reporting_snapshot, credit_handler=credit_handler,
+                     borrower_handler=borrower_handler) as server:
         server.serve_forever()
 
 

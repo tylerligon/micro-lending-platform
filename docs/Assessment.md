@@ -124,9 +124,7 @@ upgraded automatically during this task.
 
 The old checkout lacked an application financial reader. This change adds and
 tests the reader, but does not invent production keys, migrate placeholder
-ciphertext or configure a background scheduler. The submission service must
-create valid envelopes in the existing TDD format, and the deployment owner must
-provide keys, the dedicated SQL account, and invoke the worker after commit or
-through a retrying job runner. Placeholder ciphertext is intentionally rejected.
-The live tests demonstrate this controlled path with ephemeral fictional keys;
-they do not claim the full borrower UI or administrator review is deployed.
+ciphertext or configure a background scheduler. The [borrower workspace](Borrower_Intake.md) creates valid envelopes and calls the
+worker immediately after a successful commit. The deployment supplies keys and
+two dedicated SQL accounts. The browser shows a pending request and offers a
+retry if the worker fails after submission. Placeholder ciphertext is rejected.

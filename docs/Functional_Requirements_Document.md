@@ -8,6 +8,10 @@
 
 ## Micro-Lending Platform
 
+The current [borrower intake workspace](Borrower_Intake.md) covers FR-05 through
+FR-08 and the intake portion of FR-33 and FR-36 through FR-38. The acceptance
+criteria below retain the full project scope.
+
 ### 1. Project Identification
 
 | Item | Information |

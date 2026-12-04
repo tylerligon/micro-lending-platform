@@ -320,3 +320,15 @@ adds RolePermission as an identifying associative entity with two required paren
 (Role and Permission), each with 0..N child grants. Role adds three non-null attributes;
 Permission adds six attributes and RolePermission three. No original FK is removed.
 Full field meanings and implementation constraints: [Entitlements](Entitlements.md).
+
+## Borrower intake metadata
+
+The [intake fragment](../database/02_programmability/037_borrower_intake.sql)
+adds `BorrowerFormField`, keyed by `(FormCode, FieldCode)`, and `IndicatorValue`,
+keyed by `(IndicatorCode, ValueCode)`. A field can have no indicator or reference
+a logical group of indicator values by code. The renderer selects active values
+in display order. The `D1Installments` group defines selectable installments
+and their labels. The LoanRequest insert and update triggers consult the group
+when a term is selected or changed. Existing business keys and relationships
+are preserved. See the [borrower runbook](Borrower_Intake.md) for the write and
+assessment sequence.

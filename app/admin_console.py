@@ -27,6 +27,8 @@ DASHBOARD_FINANCIAL_PAGES = {
     '/dashboard/funded-principal': ('funded-principal', 'ActivationRevision', 'LoansActivated'),
     '/dashboard/repayments': ('repayments', 'RepaymentRevision', 'RepaymentCount'),
 }
+BORROWER_REQUEST = re.compile(r'/borrower/requests/([0-9]{1,20})/(edit|submit)')
+BORROWER_PATHS = {'/borrower/workspace', '/borrower/profile', '/borrower/requests'}
 CREDIT_PATH = re.compile(r'/requests/([0-9]{1,20})/(review|contributions|cancel)')
 DASHBOARD_POST_PATHS = {'/dashboard/summary', '/dashboard/requests', *DASHBOARD_FINANCIAL_PAGES}
 
@@ -62,6 +64,8 @@ def classify(number, message):
         credit_errors = {
             'Request is unavailable': ('UNKNOWN_TARGET', 404),
             'Workflow transition unavailable': ('INVALID_STATE', 409),
+            'Borrower profile is required': ('PROFILE_REQUIRED', 409),
+            'Installment option unavailable': ('INVALID_FIELD', 422),
             'Passing assessment required': ('INVALID_STATE', 409),
             'Funding deadline reached': ('DEADLINE_REACHED', 409),
             'Funding capacity exceeded': ('CAPACITY_EXCEEDED', 409),
@@ -227,7 +231,8 @@ class ConcurrentServer(HTTPServer):
         self.executor.shutdown(wait=True)
 
 
-def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None, extract_snapshot=None, credit_handler=None):
+def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None, extract_snapshot=None, credit_handler=None,
+                borrower_handler=None):
     telemetry = telemetry or Telemetry(os.environ.get('ENTITLEMENTS_LOG_DIR','/tmp/micro-lending-telemetry'))
     sessions = sessions or Sessions()
     telemetry.gauge('db_connection_slots_capacity',4)
@@ -413,6 +418,26 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 raise ActionError(code,409,details=result)
             self.reply(status, result)
 
+        def borrower(self, route, match=None):
+            from borrower_intake import unsigned
+
+            request_id = unsigned(match[1], 1) if match else None
+            before, data = None, {}
+            if self.command == 'GET':
+                filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
+                if filters.keys() - {'before'} or ('before' in filters and len(filters['before']) != 1):
+                    raise ValueError('Invalid paging filter')
+                if 'before' in filters:
+                    before = unsigned(filters['before'][0], 1)
+            else:
+                origin = self.headers.get('Origin')
+                if origin and origin != os.environ.get('ENTITLEMENTS_PUBLIC_ORIGIN', 'http://' + self.headers.get('Host', '')):
+                    raise ActionError('INVALID_INPUT', 403)
+                data = self.body()
+            status, result = borrower_handler(self.db.actor, self.db.context, self.command, route,
+                                              data, request_id, before)
+            self.reply(status, result)
+
         def handle_action(self):
             if self.path == '/healthz' and self.command == 'GET':
                 self.reply(200, {'service': 'lending'})
@@ -424,6 +449,8 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             if self.path == '/login' and self.command=='POST': self.login(); return
             if self.path=='/' and self.command=='GET':
                 page = Path(__file__).with_name('admin.html').read_text()
+                if borrower_handler:
+                    page = page.replace('<h1>', '<nav><a href="/borrower">Borrower workspace</a></nav><h1>', 1)
                 if dashboard_url is not None:
                     page = page.replace('href="/dashboard"', f'href="{html.escape(dashboard_url)}"')
                 self.reply(200,page,'text/html; charset=utf-8'); return
@@ -433,11 +460,20 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 else:
                     self.reply(404, {'error': {'code': 'NOT_FOUND'}})
                 return
+            if self.path == '/borrower' and self.command == 'GET' and borrower_handler:
+                self.reply(200, Path(__file__).with_name('borrower.html').read_text(encoding='utf-8'),
+                           'text/html; charset=utf-8')
+                return
             credit = CREDIT_PATH.fullmatch(self.path)
+            borrower_request = BORROWER_REQUEST.fullmatch(self.path) if borrower_handler else None
+            borrower_api = borrower_handler and (borrower_request or self.path in BORROWER_PATHS)
             token,row = self.session(allow_restricted=self.path in ('/session','/logout','/repayments')
-                                     or bool(credit and credit[2]=='cancel'))
+                                     or bool(credit and credit[2]=='cancel')
+                                     or bool(borrower_api and self.path in ('/borrower/workspace','/borrower/profile')))
             if self.command=='GET':
-                if self.path=='/session': self.reply(200,{'csrf':row['csrf'],'user_id':row['user']})
+                if borrower_api and self.path == '/borrower/workspace':
+                    self.borrower('workspace')
+                elif self.path=='/session': self.reply(200,{'csrf':row['csrf'],'user_id':row['user']})
                 elif self.path=='/matrix': self.reply(200,self.db.matrix())
                 elif self.path=='/workflow': self.reply(200,self.db.workflow())
                 elif self.path in ('/monitoring','/metrics','/trace'):
@@ -457,6 +493,12 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             import hmac
             if not hmac.compare_digest(self.headers.get('X-CSRF-Token',''),row['csrf']):
                 raise ActionError('INVALID_INPUT',403)
+            if borrower_request:
+                self.borrower(borrower_request[2], borrower_request)
+                return
+            if borrower_api and self.path in ('/borrower/profile', '/borrower/requests'):
+                self.borrower('profile' if self.path.endswith('/profile') else 'create')
+                return
             if self.path in DASHBOARD_POST_PATHS:
                 self.dashboard(token, row)
                 return
@@ -485,10 +527,15 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             credit = CREDIT_PATH.fullmatch(self.path)
             if credit:
                 operation = '/requests/' + credit[2]
+            borrower_request = BORROWER_REQUEST.fullmatch(self.path)
+            if borrower_handler and (self.path in BORROWER_PATHS or self.path == '/borrower'):
+                operation = self.path
+            if borrower_handler and borrower_request:
+                operation = '/borrower/requests/' + borrower_request[2]
             try:
                 self.handle_action()
                 telemetry.count('requests_success')
-                if self.command=='POST' and (credit or self.path in ('/role','/permission','/membership','/workflow','/repayments')): telemetry.audit_recovered()
+                if self.command=='POST' and (credit or borrower_request or self.path in BORROWER_PATHS or self.path in ('/role','/permission','/membership','/workflow','/repayments')): telemetry.audit_recovered()
                 outcome = 'success'
             except Exception as exc:
                 error = exc if isinstance(exc,ActionError) else ActionError('INVALID_INPUT',400) if isinstance(exc,(ValueError,KeyError,TypeError)) else ActionError('DB_ERROR',503)

@@ -69,6 +69,9 @@ clears the in-memory sign-in sessions, so sign in again.
 The [credit workflow guide](Credit_Workflow.md) covers the review, contribution,
 activation and cancellation APIs, their private key ring, and the expiry worker grant.
 
+The [borrower intake guide](Borrower_Intake.md) covers the workspace, its separate
+intake and assessment grants, and the browser acceptance test.
+
 ## Identity, permissions and evidence
 
 Lending resolves the actor from its server-side session. A repayment request sends

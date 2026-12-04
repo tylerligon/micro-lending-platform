@@ -184,6 +184,14 @@ or process count change, session ownership must be redesigned under the open dec
 
 ### 2.3 Basic UI scope and study path
 
+The implemented [borrower workspace](Borrower_Intake.md) serves profile, draft,
+submission and assessment status from Lending. The route contract in that
+guide describes the current deployment. It uses scoped procedure reads and
+the existing procedure-owned mutations. Field definitions and indicator values
+drive a common form renderer and current server validation. Workflow metadata
+and live entitlements drive action visibility. The submission gateway commits
+before invoking assessment with a separate technical account.
+
 The wireframes are design sketches, not evidence of a running UI. A shared sign-in form
 and role navigation lead to three workspaces:
 

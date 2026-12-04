@@ -21,20 +21,28 @@ def snapshot_decryptor(keys):
                 table, binding = 'RequestEvaluation', f'{request_id}/Submission/{context_hex}'
             else:
                 raise ValueError()
-            if not isinstance(envelope, bytes) or not 33 <= len(envelope) <= 128 or envelope[:3] != b'ML1':
-                raise ValueError()
-            end = 4 + envelope[3]
-            if envelope[3] == 0 or len(envelope) < end + 28:
-                raise ValueError()
-            key_id = envelope[4:end].decode('ascii')
-            aad = json.dumps([table, binding, field], separators=(',', ':')).encode()
-            value = AESGCM(ring[key_id]).decrypt(envelope[end:end+12], envelope[end+12:], aad).decode('ascii')
-            if not re.fullmatch(r'(0|[1-9][0-9]{0,15})\.[0-9]{2}', value):
-                raise ValueError()
-            return value
+            return decrypt_envelope(ring, envelope, table, binding, field)
         except (ValueError, KeyError, TypeError, InvalidTag):
             raise ValueError('Invalid authenticated financial envelope') from None
     return decrypt
+
+
+def decrypt_envelope(keys, envelope, table, binding, field):
+    """Open an ML1 amount for exactly one table, record and column."""
+    try:
+        if not isinstance(envelope, bytes) or not 33 <= len(envelope) <= 128 or envelope[:3] != b'ML1':
+            raise ValueError()
+        end = 4 + envelope[3]
+        if envelope[3] == 0 or len(envelope) < end + 28:
+            raise ValueError()
+        key_id = envelope[4:end].decode('ascii')
+        aad = json.dumps([table, str(binding), field], separators=(',', ':')).encode()
+        value = AESGCM(keys[key_id]).decrypt(envelope[end:end+12], envelope[end+12:], aad).decode('ascii')
+        if not re.fullmatch(r'(0|[1-9][0-9]{0,15})\.[0-9]{2}', value):
+            raise ValueError()
+        return value
+    except (ValueError, KeyError, TypeError, InvalidTag):
+        raise ValueError('Invalid authenticated financial envelope') from None
 
 
 def encrypt_envelope(key_id, key, table, binding, field, value):
