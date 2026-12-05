@@ -17,8 +17,10 @@ class ConsoleTests(unittest.TestCase):
 
     def test_actor_comes_from_session_not_payload(self):
         db=Database(actor=5)
-        with patch('admin_console.configured_key'), patch('admin_console.service_connection'), \
+        with patch('admin_console.configured_key'), patch('admin_console.service_connection') as connect, \
                 patch('admin_console.DelegatedIdentity') as identity:
+            cursor = connect.return_value.cursor.return_value.__enter__.return_value
+            cursor.nextset.return_value = None
             db.action('/permission',dict(actor=1,role='Borrower',permission='request.cancel',scope=None,version=0))
             self.assertEqual(identity.call_args.args[2:], (5, db.context))
             self.assertEqual(identity.return_value.execute.call_args.args[1:],
