@@ -1024,7 +1024,7 @@
         },
         {
           "name": "ValueCode",
-          "type": "varchar(16)",
+          "type": "varchar(64)",
           "nullable": false,
           "generated": false
         },

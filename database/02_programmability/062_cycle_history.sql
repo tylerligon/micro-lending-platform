@@ -1,7 +1,7 @@
 -- RQ-08. Resolve an existing financing cycle before matching typed event keys.
 INSERT INTO BorrowerFormField (FormCode,FieldCode,Label,FieldType,IsRequired,MaxLength,DisplayOrder,IndicatorCode)
 VALUES ('auditFilter','loanID','Loan ID','id',0,20,100,NULL),
-       ('auditFilter','eventType','Event type','input',0,40,110,NULL),
+       ('auditFilter','eventType','Event type','select',0,NULL,110,'AuditEventType'),
        ('auditFilter','outcome','Outcome','select',0,NULL,120,'AuditOutcome');
 
 INSERT INTO DelegationAsset (PermissionCode,Asset,Operation) VALUES

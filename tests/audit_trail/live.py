@@ -69,10 +69,11 @@ def fixtures(port, root):
         WHERE LoanID=%s AND RepaymentNumber=1 AND InstallmentNumber=2""", (loan,))
     denied_payment = api(port, '/repayments', 'POST', {'loan_id': loan, 'amount':'9999.00',
                          'reference':'private-rejected-reference'}, borrower, status=400)
+    rows(root, "INSERT INTO IndicatorValue VALUES ('AuditEventType','Manual-review','Manual review opened',280,1)")
     rows(root, "INSERT INTO IndicatorValue VALUES ('AuditOutcome','Needs-review','Pending review',50,1)")
     rows(root, """INSERT INTO AuditEvent
         (EventType,Outcome,ActorUserID,TechnicalAccount,SubjectType,SubjectKey,ContextID,ReasonCode)
-        VALUES ('AttemptRejected','Needs-review',70,USER(),'Attempt',%s,UUID_TO_BIN(UUID()),'INVALID_INPUT')""",
+        VALUES ('Manual-review','Needs-review',70,USER(),'Attempt',%s,UUID_TO_BIN(UUID()),'INVALID_INPUT')""",
          ('EditDraft/' + request_id,))
     outcome_id = str(rows(root, 'SELECT LAST_INSERT_ID()')[0][0])
     rows(root, """UPDATE IndicatorValue SET Label='Needs manual review'

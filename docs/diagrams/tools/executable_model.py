@@ -81,7 +81,7 @@ ANALYTICS = {
 ODS_NOTES = {
     "ControlChange": ("One entry per captured control-table mutation, with the row key, safe change images, technical account, correlation and UTC time.",),
     "BorrowerFormField": ("One form field per (FormCode, FieldCode). IndicatorCode selects a coded domain in application logic.",),
-    "IndicatorValue": ("One configured choice per (IndicatorCode, ValueCode). Active codes gate new installment selections.",),
+    "IndicatorValue": ("One configured choice per (IndicatorCode, ValueCode). Active registered codes gate new selections.",),
     "DashboardFinancialDay": ("One UTC day with activation and repayment revision counters.",),
     "DashboardSubmissionDay": ("One UTC day with a submission-page revision counter.",),
     "TemporalCoverage": ("Singleton baseline timestamp. History capture requires this prerequisite.",),

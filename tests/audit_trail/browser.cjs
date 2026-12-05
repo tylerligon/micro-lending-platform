@@ -94,6 +94,8 @@ async function main() {
     assert.equal(governed.length,1);
     assert.equal(governed[0].AuditEventID,fixture.outcomeId);
     assert.equal(governed[0].Outcome,'Needs-review');
+    assert.deepEqual(await allEvents({...requestRoot,eventType:'Manual-review'}),governed);
+    assert.deepEqual(await allEvents({...requestRoot,eventType:'manual-review'}),[]);
     assert.equal(governed[0].OutcomeLabel,'Needs manual review');
     const editAttempt = await page.request.get(origin + '/audit-trail/attempt?context=' + fixture.staleId);
     assert.equal(editAttempt.status(),200);
@@ -108,10 +110,10 @@ async function main() {
     const unrelated = await allEvents({requestID:fixture.rejectedId});
     assert.ok(unrelated.length && unrelated.every(e => !events.some(m => m.AuditEventID === e.AuditEventID)));
     await label('Event search · Loan ID').fill(fixture.loanId);
-    await label('Event search · Event type').fill('RepaymentPosted');
+    await label('Event search · Event type').selectOption('RepaymentPosted');
     await button('Find events').click();
     await text('#cycle-rows','audit-repayment');
-    await label('Event search · Event type').fill('');
+    await label('Event search · Event type').selectOption({label:'Manual review opened'});
     await label('Event search · Outcome').selectOption({label:'Needs manual review'});
     await button('Find events').click();
     await text('#cycle-rows','Needs manual review');

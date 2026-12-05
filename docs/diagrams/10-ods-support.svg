@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" width="2520" height="3636" viewBox="0 0 2520 3636" data-source="Micro_Lending_ERD.drawio" data-source-sha256="ce9976f13ddd33355577ae7f7eeb5fe21ac03c085d444e6b64d03c201aee5f20" data-page-id="ods-support" role="img" aria-label="ODS · Configuration and technical tables">
+<svg xmlns="http://www.w3.org/2000/svg" width="2520" height="3636" viewBox="0 0 2520 3636" data-source="Micro_Lending_ERD.drawio" data-source-sha256="0316cb4265f47b25a72322bb972eb6354ed29b1b2b09db9fcb1d991001523e9f" data-page-id="ods-support" role="img" aria-label="ODS · Configuration and technical tables">
   <title>ODS · Configuration and technical tables</title>
   <rect width="100%" height="100%" fill="#ffffff" />
   <defs>
@@ -1239,7 +1239,7 @@
   </g>
   <g data-cell-id="ods-support.IndicatorValue.column.ValueCode.type">
     <text x="1143.0" y="1092.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
-      <tspan x="1143.0" dy="0">varchar(16)</tspan>
+      <tspan x="1143.0" dy="0">varchar(64)</tspan>
     </text>
   </g>
   <g data-cell-id="ods-support.IndicatorValue.column.ValueCode.flags">
@@ -1292,7 +1292,7 @@
   <g data-cell-id="ods-support.IndicatorValue.details">
     <text x="879.0" y="1202.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
       <tspan x="879.0" dy="0">PK  (IndicatorCode, ValueCode)</tspan>
-      <tspan x="879.0" dy="17.5">One configured choice per (IndicatorCode, ValueCode). Active codes gate new installment</tspan>
+      <tspan x="879.0" dy="17.5">One configured choice per (IndicatorCode, ValueCode). Active registered codes gate new</tspan>
       <tspan x="879.0" dy="17.5">selections.</tspan>
     </text>
   </g>

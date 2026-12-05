@@ -45,6 +45,7 @@ database/02_programmability/057_repayment_form_metadata.sql
 database/02_programmability/060_delegated_identity.sql
 database/02_programmability/061_lending_form_fields.sql
 database/02_programmability/062_stored_domains.sql
+database/02_programmability/063_reference_domains.sql
 database/02_programmability/061_control_capture.sql
 database/02_programmability/062_cycle_history.sql
 database/05_validation/010_object_validation.sql

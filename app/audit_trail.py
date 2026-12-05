@@ -127,7 +127,7 @@ def make_history_reader():
         if start and end and start >= end:
             raise ValueError('Invalid event time range')
         event, outcome = values.get('eventType'), values.get('outcome')
-        if event and not re.fullmatch('[A-Za-z][A-Za-z0-9_]{0,39}', event):
+        if event and len(event) > 40:
             raise ValueError('Invalid event type')
         if outcome and len(outcome) > 12:
             raise ValueError('Invalid audit outcome')
