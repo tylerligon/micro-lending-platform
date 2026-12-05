@@ -49,11 +49,14 @@ to a fresh target before retrying.
 ## Release rehearsal
 
 Set `MYSQLD_BIN` and `MYSQL_CLIENT_BIN` to the MySQL 8 binaries. The combined
-browser step also needs Node, Playwright, a Chromium binary and the
-[assessment Python dependencies](../tests/assessment/requirements.txt).
-Run from the candidate repository with the exact local tag and full commit SHA.
+browser step also needs Node, Playwright and Chrome or Chromium. Install both
+Python requirements files in the evaluator environment and set `NODE_PATH`
+if Playwright is outside Node’s normal module path. Set `CHROMIUM_BIN` if you
+are using an installed browser. Run from the candidate repository with the exact
+local tag and full commit SHA.
 
 ```bash
+"$PYTHON_BIN" -m pip install -r reporting/requirements.txt -r tests/assessment/requirements.txt
 "$PYTHON_BIN" tests/release/candidate.py TAG EXPECTED_FULL_COMMIT_SHA
 ```
 
@@ -62,3 +65,6 @@ It builds the populated predecessor on a separate socket and compares the ODS,
 reporting tables and DuckDB file before and after the tagged upgrade. It then
 runs the operational fixture and the independent Lending, Dashboard and Reporting
 browser flow from the tagged archive.
+
+Run `"$PYTHON_BIN" tests/services/live.py` separately for the process stop and
+restart checks. Use the [partner run sheet](Partner_Rehearsal.md) for manual sign-off.

@@ -332,7 +332,16 @@ The checker defaults to `micro_lending_dev` and `micro_lending_reporting`, runs 
 loader's DuckDB DDL in memory, and reads MySQL through the specified socket. For an
 evaluator build or populated upgrade, pass `--ods` and `--publication` for any renamed
 MySQL schemas and `--warehouse /path/to/warehouse.duckdb` to check the actual warehouse file
-read-only. An alternate MySQL account needs schema metadata, view definitions and read
+read-only. To verify the actual three stores from the evaluator setup, use its
+socket and output file.
+
+```bash
+"$PYTHON_BIN" docs/diagrams/tools/check_executable_model.py \
+  --socket "$MYSQL_UNIX_SOCKET" --ods micro_lending_midterm_demo \
+  --warehouse "$EVALUATOR_HOME/run/warehouse.duckdb"
+```
+
+An alternate MySQL account needs schema metadata, view definitions and read
 access to the three quarterly views. Specify it with `--user` and supply its password
 through `SCHEMA_MODEL_MYSQL_PASSWORD` if needed.
 
@@ -362,6 +371,20 @@ Use the same schema and warehouse flags for refresh and verification. Refresh re
 the catalogue, Markdown, editable layout and SVG exports and overwrites manual layout
 edits. New tables appear from installed metadata. Add semantic notes when a new object
 introduces a grain or a procedure-managed relationship.
+
+## Native editor and SVG exports
+
+In diagrams.net or the draw.io desktop editor, open a disposable copy of
+`Micro_Lending_ERD.drawio`, use **File → Save As** to save a separate
+`.drawio` file, close it, reopen it and switch through the nine pages. Keep the
+checked-in source as the input to the deterministic checks above. The native
+editor can reserialize XML and save different viewport dimensions.
+
+From the repository root, regenerate the current ERD and application SVGs with
+`python docs/diagrams/tools/export_svg.py`. The companion entitlement and
+request workflow source/export pairs use `build_entitlements.py` and
+`build_request_workflow.py` in the same tools directory. Those two sheets show
+earlier milestones. Use the executable ODS sheets for the candidate inventory.
 
 ## Earlier entitlement and workflow sheets
 

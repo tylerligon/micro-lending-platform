@@ -16,38 +16,48 @@ demo instructions and regression tests.
 
 ## Setup and start
 
-1. Install the canonical ODS and reporting schema using the documented build and
-   reporting setup. Provision the private lending runtime's MySQL login path and
-   apply [console grants](../database/entitlements_console_grants.sql) and
-   [lending grants](../database/lending_service_grants.sql) for that account and
-   database. Provision the separate intake, credit and repayment signers and
-   worker grants using the [delegation deployment guide](Delegated_Identity.md).
-   Provision the [quarterly grants](../database/quarterly_grants.sql)
-   for the extract, publisher and BI accounts. The extract credentials belong
-   to Lending. The publisher and reader credentials belong to Reporting.
-2. For a populated ODS with temporal history already installed, stop its writers,
-   back up the database, and apply
-   [060_service_audit.sql](../database/migrations/060_service_audit.sql) to that
-   schema in one fail-fast MySQL client run. Reapply the approved runtime routine
-   grants before restarting. This migration replaces routine definitions and
-   preserves existing rows and triggers. A new canonical build has the new routine
-   bodies already. Historical history rows retain their original attribution.
-3. Install `reporting/requirements.txt` in the Python environment used by Lending and
-   Reporting. Use the same `ENTITLEMENTS_DATABASE` in both processes. Configure
-   `MYSQL_UNIX_SOCKET` for your MySQL instance and `MYSQL_LOGIN_PATH` for Lending's
-   runtime credentials. Supply `ODS_USER` and `ODS_PASSWORD` to Lending. Supply
-   `REPORT_USER`, `REPORT_PASSWORD`, `BI_USER` and `BI_PASSWORD` to Reporting.
-   Privately configure the same `REPORTING_EXTRACT_TOKEN` in Lending and Reporting.
-   Configure a separate `REPORTING_RUN_TOKEN` in Reporting and the demo operator's
-   shell. Use long, randomly generated tokens.
-4. Start the processes in separate terminals from the repository root. Use a
-   persistent warehouse file and select quarters covering your fixtures and demo day.
+1. For a fresh candidate rehearsal, run the [exact-tag evaluator build](Evaluator_Build.md).
+   It installs the canonical ODS, seeds the classroom data, provisions the scoped
+   MySQL accounts and signing keys, and creates a warehouse and initial publication.
+   Set `ENTITLEMENTS_DATABASE=micro_lending_midterm_demo` and use the build's
+   `warehouse.duckdb`. For a populated ODS at `4280c8d`, use the
+   [candidate upgrade](Operational_Reports.md#upgrade). The older
+   [service audit migration](../database/migrations/060_service_audit.sql) belongs
+   to the earlier split-service deployment sequence.
+2. Install both dependency sets in the Python environment for the full workflow.
+   Ensure the [delegation transaction instrumentation](Delegated_Identity.md#grants-and-installation-order)
+   is enabled before testing review, funding or submission. For a manual install,
+   that guide lists the grants and exact account bindings.
+
+   ```sh
+   "$PYTHON_BIN" -m pip install -r reporting/requirements.txt -r tests/assessment/requirements.txt
+   ```
+
+3. Configure Lending and Reporting separately. Use the evaluator's private
+   credentials and delegation files as the source for the assignments below.
+   Use a password-prompted `mysql_config_editor set --login-path=...` for
+   Lending's `console_operator` CLI connection. Supply that login path as
+   `MYSQL_LOGIN_PATH`, the client path as `MYSQL_BIN`, and the server socket as
+   `MYSQL_UNIX_SOCKET`. Use the same socket for Reporting's publication connections.
+
+   | Process | Required private configuration |
+   | --- | --- |
+   | Lending | Match `LENDING_MYSQL_USER`, `LENDING_MYSQL_PASSWORD` and `LENDING_DELEGATION_KEY_HEX` to `console_operator`. Set the same three variables under the `LENDING_INTAKE_`, `LENDING_CREDIT_` and `LENDING_REPAYMENT_` prefixes for `borrower_gateway`, `credit_gateway` and `repay_gateway`. Set `LENDING_ASSESSMENT_MYSQL_USER` and `LENDING_ASSESSMENT_MYSQL_PASSWORD` for `assessment_worker`. Set `ODS_USER` and `ODS_PASSWORD` for `quarterly_extract`. Configure `LENDING_INTAKE_KEYRING` and `LENDING_CREDIT_KEYRING` for the full workflow using the [financial key-ring format](Credit_Workflow.md#setup-and-request-contract). |
+   | Dashboard | Lending's loopback URL. |
+   | Reporting | Set `REPORT_USER` and `REPORT_PASSWORD` for `quarterly_publish`, and `BI_USER` and `BI_PASSWORD` for `quarterly_auditor`. |
+
+   Supply the same privately generated `REPORTING_EXTRACT_TOKEN` to Lending and
+   Reporting. Give Reporting and the operator a separate `REPORTING_RUN_TOKEN`.
+   Select quarters covering the seed and the UTC day of the demo. The example uses
+   the evaluator's 2026 quarter set.
+4. Start the processes in separate terminals from the repository root using
+   the configured Python interpreter.
 
 ```sh
-python app/lending_service.py --port 8765 --dashboard-url http://127.0.0.1:8766/dashboard
-python app/dashboard_service.py --port 8766 --lending-url http://127.0.0.1:8765
-python reporting/service.py --port 8767 --lending-url http://127.0.0.1:8765 \
-  --warehouse /path/to/demo.duckdb --quarters 2026-Q1 2026-Q2 2026-Q4
+"$PYTHON_BIN" app/lending_service.py --port 8765 --dashboard-url http://127.0.0.1:8766/dashboard
+"$PYTHON_BIN" app/dashboard_service.py --port 8766 --lending-url http://127.0.0.1:8765
+"$PYTHON_BIN" reporting/service.py --port 8767 --lending-url http://127.0.0.1:8765 \
+  --warehouse "$EVALUATOR_HOME/run/warehouse.duckdb" --quarters 2026-Q1 2026-Q2 2026-Q3 2026-Q4
 ```
 
 Each process responds independently on `GET /healthz`. Open
@@ -66,7 +76,8 @@ and the increment in the quarterly total. Stop Dashboard and exercise Lending an
 Reporting. Stop Reporting and browse the daily dashboard. Stop Lending and show
 that Reporting still serves the last published totals. A new extract then fails
 cleanly until Lending returns. Restart the processes in any order. Lending restart
-clears the in-memory sign-in sessions, so sign in again.
+clears the in-memory sign-in sessions, so sign in again. The [partner run sheet](Partner_Rehearsal.md)
+gives expected receipts, attribution and replay checks from a fresh build.
 
 The [credit workflow guide](Credit_Workflow.md) covers the review, contribution,
 activation and cancellation APIs, their private key ring, and the expiry worker grant.

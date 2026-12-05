@@ -8,7 +8,7 @@ and local observability.
 
 Automatic assessment (FR-08 / AC-04): see [worker setup, tests and integration contract](docs/Assessment.md) and [December 2 evidence](docs/evidence/automatic-assessment.md).
 
-[Service setup, audit migration and live demo](docs/Service_Deployment.md)
+[Service setup and live demo](docs/Service_Deployment.md) · [Partner run sheet](docs/Partner_Rehearsal.md)
 
 ## Current review documents
 
@@ -29,11 +29,11 @@ are source/export pairs, not competing specifications.
 
 ## Implemented scope
 
-The installed ODS has **35 base tables, 302 columns, 34 foreign keys, 68 CHECKs,
-78 procedures, four functions, eight views and 60 triggers**. It includes eight
-typed history mirrors. The original design validator covers 15 lending entities.
+The installed ODS has **41 base tables, 342 columns, 37 foreign keys, 75 CHECKs,
+123 procedures, 12 functions, eight views and 68 triggers**. It includes eight
+typed history mirrors. The original design validator covers 15 lending entities. The [executable data model](docs/Executable_Data_Model.md) covers all three installed stores.
 The separate warehouse uses DuckDB. A second MySQL schema serves the quarterly report.
-[Integrated verification](docs/evidence/integrated-wave.md)
+[Independent candidate rehearsal](docs/evidence/independent-rehearsal.md) · [Earlier integrated verification](docs/evidence/integrated-wave.md)
 
 Implemented operations include account/role/status management, borrower profile saving,
 Draft creation/editing/cancellation, and same-connection submission preparation/finish.
@@ -64,8 +64,10 @@ Release verification remains open.
 
 ## Validation
 
-Run these commands from the repository root. Check that your Python can run
-the `hashlib.scrypt` call used for password hashing.
+Run the [exact-tag and browser rehearsal](docs/Operational_Reports.md#release-rehearsal)
+and [installed model comparison](docs/ERD.md#verify-the-executable-model) from
+the repository root. For local design and helper checks, first verify that your
+Python can run the `hashlib.scrypt` call used for password hashing.
 
 ```bash
 PYTHON_BIN=${PYTHON_BIN:-python3}
@@ -80,10 +82,11 @@ then rerun the check. Use that interpreter for the suites below.
 "$PYTHON_BIN" docs/diagrams/tools/validate_erd.py
 ```
 
-- **Python unit tests.** `Ran 9 tests` followed by `OK` verifies console helpers,
-  including password hashing, sessions, input handling, retry logic and telemetry.
-  These tests run without MySQL.
-- **Design validator.** `PASS: 5030 design assertions` includes 57 targeted
+- **Python unit tests.** Seven console helper tests passed in the candidate
+  rehearsal. Two unit tests still mock the former SQL CLI write method and error
+  on the delegated path. The live identity and service suites exercise the
+  current path against MySQL.
+- **Design validator.** A passing run includes 57 targeted
   audit-contract cases. It checks the original 15-entity lending model, fixture and
   reference calculations, and diagram export consistency. Its count reflects
   artifact checks. Executable database behavior is covered by the integration suite.
@@ -277,7 +280,7 @@ retains historical findings, resolutions and the proposed durable worker design.
 
 | Editable source | Exports |
 | --- | --- |
-| [Micro_Lending_ERD.drawio](docs/diagrams/Micro_Lending_ERD.drawio) | Original conceptual, accounts/funding and repayments/oversight SVGs described in the ERD guide |
+| [Micro_Lending_ERD.drawio](docs/diagrams/Micro_Lending_ERD.drawio) | Three baseline SVGs and six [physical schema SVGs](docs/Executable_Data_Model.md) for the ODS, warehouse and publication |
 | [Application_Design.drawio](docs/diagrams/Application_Design.drawio) | Proposed full-system flow and wireframes |
 | [Entitlements.drawio](docs/diagrams/Entitlements.drawio) | [Entitlement extension](docs/diagrams/06-entitlements.svg) |
 | [Request_Workflow.drawio](docs/diagrams/Request_Workflow.drawio) | [Workflow extension](docs/diagrams/07-request-workflow.svg) |
@@ -286,5 +289,5 @@ The initial reviewed design package was imported from the team repository at
 [39c00d7](https://github.com/anuvikdas/CS-437-Database-Systems-Implementation/commit/39c00d7558166178393ce3d549aabb4e3f17b724).
 Tyler wrote the initial FRD/TDD drafts; both partners revised the October 19 deliverable.
 Later responsibility follows the commit history, as detailed in response Q22.
-The professor's decision on modular services versus separately deployable microservices
-remains open; configurable tables alone do not establish that architecture requirement.
+The [service deployment](docs/Service_Deployment.md) implements the instructor’s
+independent process lifecycle and API boundaries.
