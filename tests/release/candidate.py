@@ -162,6 +162,37 @@ def check_signed_upgrade(directory, prior, candidate, clean_grants):
         print(f'PASS signed predecessor {signed}: {len(original)} populated-source tables compared; both offline upgrades, grants, all prior rows, publication and DuckDB preserved; both reruns refused',flush=True)
 
 
+def check_published_upgrade(directory, prior, candidate, clean_grants):
+    base = 'd376817a04dee11aaa06def15f4791ad4ccff7d7'
+    tag = 'scratch-published-history-predecessor'
+    subprocess.run(['git','-C',str(prior),'switch','--quiet','--detach',base], check=True)
+    subprocess.run(['git','-C',str(prior),'tag',tag,base], check=True)
+    home = directory/'published-upgrade'
+    home.mkdir()
+    with server(home) as (sock,_), closing(connect(sock)) as root:
+        env = dict(installer(home,sock), MYSQL_DATABASE=ODS)
+        output = home/'built'
+        evaluate(prior,tag,base,output,env)
+        original, published = before_after(root)
+        warehouse = output/'warehouse.duckdb'
+        digest = hashlib.sha256(warehouse.read_bytes()).digest()
+        command = ['bash','build/upgrade_cycle_history.sh']
+        subprocess.run(command,cwd=candidate,env=env,check=True,stdout=subprocess.DEVNULL)
+        after, report = before_after(root)
+        for name, data in original.items():
+            if name in ('BorrowerFormField','ControlChange'):
+                assert data < after[name], name
+            else:
+                assert data == after[name], name
+        assert report == published and hashlib.sha256(warehouse.read_bytes()).digest() == digest
+        check_models(candidate,sock,warehouse)
+        assert service_grants(root,clean_grants) == clean_grants
+        assert subprocess.run(command,cwd=candidate,env=env,capture_output=True).returncode != 0
+        assert before_after(root) == (after, report)
+        print('PASS published December 5 ODS upgrade, unchanged historical financial and audit rows, '
+              'publication, warehouse, grant parity and safe repeat refusal',flush=True)
+
+
 def verify_audit_inventory(root, warehouse, source):
     expected = {}
     for line in source.splitlines():
@@ -286,6 +317,7 @@ def main():
             print(f'PASS populated upgrade: {len(original)} ODS tables, published rows and DuckDB preserved; rerun rejected',
                   flush=True)
         check_signed_upgrade(directory, prior, candidate, clean_grants)
+        check_published_upgrade(directory, prior, candidate, clean_grants)
         for harness in ('tests/reporting/operational_live.py','tests/borrower_repayment/live.py'):
             subprocess.run([sys.executable,harness],cwd=candidate,check=True,timeout=240)
 
