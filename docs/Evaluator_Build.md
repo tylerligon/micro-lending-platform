@@ -73,7 +73,8 @@ A successful run ends with `BUILD PASSED`. The private output contains these fil
 
 | File | Evidence |
 | --- | --- |
-| `build.log` | UTC starts and finishes, ordered step outcomes and sanitized diagnostics. It is present after an output directory has been reserved, including for tag failures. |
+| `build.log` | UTC starts and finishes, sanitized diagnostics and the launcher exit status. The log begins when an output directory has been reserved, including for tag failures. |
+| `build-audit.jsonl` | Append-only events from the archived installer. Each event has a build ID and UTC time. Compare numbered stage starts and results to identify where a run stopped. |
 | `source-register.json` | Tag/commit/tree and launcher HEAD, canonical manifest paths, effective ODS order including the optional seed, and source hashes. |
 | `build-record.json` | Outcome, build ID, component versions, numbered steps, fixture and ODS counts, repayment lookup plan, and verified quarterly values, batch and cutoff. |
 | `warehouse.duckdb` | Persisted warehouse used by the loader and analytics verification. |
@@ -120,7 +121,11 @@ wait "$EVALUATOR_MYSQL_PID"
 
 ## Diagnose and recover
 
-Use the last `FAIL` entry in `build.log`. File/manifest errors identify the missing tagged input or invalid order. For SQL errors, the log gives the stage, MySQL error code, SQLSTATE and script line when available. Runners avoid copying raw result/error messages, SQL statements or credentials into shareable evidence. Validation failures exit nonzero. If a failure occurs after DDL begins, keep the private targets for inspection and use a fresh instance and output directory for another build. The evaluator performs no automatic resets or in-place upgrades.
+Use the last `FAIL` entry in `build.log`. File and manifest errors identify the missing tagged input or invalid order. SQL errors give the stage, MySQL error code, SQLSTATE and script line when the client supplies them. Reports omit raw SQL, query output and credentials.
+
+MySQL may commit individual DDL statements before a script fails. A failed stage records the observed outcome for the script, and an unmatched `stage-started` event means the result is unknown. The installer synchronizes that event to the local journal before executing the stage. An interrupt or termination request refreshes the file and registry results when those stores are available. After a hard kill, look for the last journal event and a possibly unfinished registry row. Compare the live schema against the source and keep the private failed instance for inspection. Use a fresh instance and output directory for another evaluator build, or restore a backup before retrying a populated migration.
+
+The journal covers the supported tagged evaluator. Rejected requests that specify no writable new output directory appear on the console. Results from earlier versions may have only `build.log`. Arbitrary SQL run independently as the database owner requires separate administrative evidence.
 
 The independently verified historical in-place upgrade starts at ODS commit `189ed0f95dbf34f34d392f87e8ee2d9c33192bf4` and ends at `b00bbe1547e28e2b39ef41dcede146b47cfd2b35`. Use the runner from the target revision against the backed-up baseline with callers stopped. Its order follows [the historical upgrade script](../build/upgrade_request_workflow.sh).
 
