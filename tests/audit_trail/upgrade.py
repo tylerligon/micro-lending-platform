@@ -34,7 +34,13 @@ def main():
             command = ['bash','build/upgrade_audit_capture.sh']
             subprocess.run(command, cwd=ROOT, env=env, check=True, stdout=subprocess.DEVNULL)
             new_ods, new_report = before_after(root)
-            assert len(new_ods.pop('ControlChange')) == 3 and new_report.pop('PublicationChange') == set()
+            assert len(new_ods.pop('ControlChange')) == 10 and new_report.pop('PublicationChange') == set()
+            old_options = ods.pop('IndicatorValue')
+            new_options = new_ods.pop('IndicatorValue')
+            assert old_options <= new_options
+            assert {(r[0],r[1]) for r in new_options-old_options} == {
+                ('AccountStatus','Active'),('AccountStatus','Restricted'),('AccountStatus','Inactive'),
+                ('AuditOutcome','Success'),('AuditOutcome','Denied'),('AuditOutcome','Failed'),('AuditOutcome','Interrupted')}
             old_fields = ods.pop('BorrowerFormField')
             new_fields = new_ods.pop('BorrowerFormField')
             assert old_fields <= new_fields

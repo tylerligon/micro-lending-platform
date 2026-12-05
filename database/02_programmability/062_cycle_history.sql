@@ -1,8 +1,12 @@
 -- RQ-08. Resolve an existing financing cycle before matching typed event keys.
-INSERT INTO BorrowerFormField (FormCode,FieldCode,Label,FieldType,IsRequired,MaxLength,DisplayOrder)
-VALUES ('auditFilter','loanID','Loan ID','id',0,20,100),
-       ('auditFilter','eventType','Event type','input',0,40,110),
-       ('auditFilter','outcome','Outcome','input',0,12,120);
+INSERT INTO BorrowerFormField (FormCode,FieldCode,Label,FieldType,IsRequired,MaxLength,DisplayOrder,IndicatorCode)
+VALUES ('auditFilter','loanID','Loan ID','id',0,20,100,NULL),
+       ('auditFilter','eventType','Event type','input',0,40,110,NULL),
+       ('auditFilter','outcome','Outcome','select',0,NULL,120,'AuditOutcome');
+
+INSERT INTO DelegationAsset (PermissionCode,Asset,Operation) VALUES
+    ('request.read','AuditEvent','read financing cycle'),('loan.read','AuditEvent','read financing cycle'),
+    ('request.read','AuditChange','read financing cycle'),('loan.read','AuditChange','read financing cycle');
 
 DELIMITER //
 CREATE PROCEDURE sp_delegated_rq08_history(IN p_User BIGINT UNSIGNED, IN p_Context VARBINARY(255),
@@ -65,6 +69,7 @@ BEGIN
         ORDER BY a.OccurredAt,a.AuditEventID LIMIT 21
     )
     SELECT e.AuditEventID,e.OccurredAt,v_Request AS RequestID,v_Loan AS LoanID,e.EventType,e.Outcome,
+        COALESCE(i.Label,CONCAT('Unmapped outcome (',e.Outcome,')')) AS OutcomeLabel,
         e.ReasonCode,e.ActorUserID,e.ActingRoleCode,e.ServiceActor,e.InitiatingUserID,e.TechnicalAccount,
         e.SubjectType,e.SubjectKey,ev.EvaluationKind,ev.Result AS EvaluationResult,ev.Decision,
         COALESCE(fc.Amount,rep.Amount) AS TransactionAmount,LOWER(HEX(e.ContextID)) AS ContextID,e.OperationID,
@@ -77,6 +82,7 @@ BEGIN
            'LoanID','EvaluationID','RequestID','CorrectsNoteID','ObservedCondition','FundingDeadlineAt',
            'Purpose','PolicyCode','OldestOverdueDueDate','ActivatedAt','AppliedAt','CompletedAt','DecidedAt','ReleasedAt','SubmittedAt'))),JSON_OBJECT()) AS Changes
     FROM event_page e LEFT JOIN OperationReceipt o USING(OperationID)
+    LEFT JOIN IndicatorValue i ON i.IndicatorCode='AuditOutcome' AND i.ValueCode=e.Outcome
     LEFT JOIN RequestEvaluation ev ON e.SubjectType='RequestEvaluation' AND ev.RequestID=v_Request
         AND e.SubjectKey=BINARY CAST(ev.EvaluationID AS CHAR)
     LEFT JOIN FundingCommitment fc ON e.SubjectType='FundingCommitment' AND fc.RequestID=v_Request

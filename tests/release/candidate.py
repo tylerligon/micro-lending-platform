@@ -180,7 +180,7 @@ def check_published_upgrade(directory, prior, candidate, clean_grants):
         subprocess.run(command,cwd=candidate,env=env,check=True,stdout=subprocess.DEVNULL)
         after, report = before_after(root)
         for name, data in original.items():
-            if name in ('BorrowerFormField','ControlChange'):
+            if name in ('BorrowerFormField','ControlChange','IndicatorValue','DelegationAsset'):
                 assert data < after[name], name
             else:
                 assert data == after[name], name

@@ -247,7 +247,7 @@ async function cyclePage(query, after) {
     const join = (...parts) => parts.filter(value => value != null).join(' · ');
     cell(row,join(item.AuditEventID,item.OccurredAt));
     cell(row,join(item.ActorUserID,item.ActingRoleCode,item.ServiceActor,item.InitiatingUserID && ('Initiated by user ' + item.InitiatingUserID),item.TechnicalAccount));
-    cell(row,join(item.EventType,item.Outcome,item.ReasonCode));
+    cell(row,join(item.EventType,item.OutcomeLabel,item.ReasonCode));
     cell(row,join(item.SubjectType,item.SubjectKey));
     cell(row,join(item.OperationID,item.OperationReference));
     cell(row,join(item.ContextID,item.Decision,item.EvaluationResult,item.TransactionAmount,

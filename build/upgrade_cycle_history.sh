@@ -24,4 +24,5 @@ ready=$("${client[@]}" -Ns -e "SELECT EXISTS(SELECT 1 FROM information_schema.RO
 "${client[@]}" -e "GRANT EXECUTE ON PROCEDURE $db.sp_delegated_audit_trail_page TO '$runtime'@'localhost'"
 "${client[@]}" < database/02_programmability/062_cycle_history.sql
 "${client[@]}" -e "GRANT EXECUTE ON PROCEDURE $db.sp_delegated_rq08_history TO '$runtime'@'localhost'"
+bash build/upgrade_stored_domains.sh
 "${client[@]}" < database/05_validation/010_object_validation.sql
