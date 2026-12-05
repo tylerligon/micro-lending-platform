@@ -4721,7 +4721,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="ods-support" name="ODS · Configuration and technical tables">
-    <mxGraphModel dx="2520" dy="2751" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2520" pageHeight="2751" math="0" shadow="0">
+    <mxGraphModel dx="2520" dy="3453" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2520" pageHeight="3453" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -4983,8 +4983,464 @@
         <mxCell id="ods-support.DashboardSubmissionDay.details" value="PK  (DayUTC)&#10;One UTC day with a submission-page revision counter." style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DashboardSubmissionDay">
           <mxGeometry as="geometry" x="14" y="139" width="762" height="42" />
         </mxCell>
+        <mxCell id="ods-support.DelegationActivity" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1690" y="376" width="790" height="355" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity">
+          <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.name" value="DelegationActivity" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=22;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationActivity">
+          <mxGeometry as="geometry" x="14" y="0" width="665" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.kind" value="TABLE" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=right;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationActivity">
+          <mxGeometry as="geometry" x="671" y="0" width="105" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.label.Column" value="Column" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationActivity">
+          <mxGeometry as="geometry" x="14" y="49" width="256" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.label.Installed type" value="Installed type" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationActivity">
+          <mxGeometry as="geometry" x="278" y="49" width="411" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.label.Flags" value="Flags" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationActivity">
+          <mxGeometry as="geometry" x="695" y="49" width="81" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ActivityID" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity">
+          <mxGeometry as="geometry" x="0" y="82" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ActivityID.name" value="ActivityID" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.ActivityID">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ActivityID.type" value="bigint unsigned" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.ActivityID">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ActivityID.flags" value="PK" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.ActivityID">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.OccurredAt" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity">
+          <mxGeometry as="geometry" x="0" y="108" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.OccurredAt.name" value="OccurredAt" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.OccurredAt">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.OccurredAt.type" value="datetime(6)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.OccurredAt">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.OccurredAt.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.OccurredAt">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.Operation" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity">
+          <mxGeometry as="geometry" x="0" y="134" width="790" height="52" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.Operation.name" value="Operation" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.Operation">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="52" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.Operation.type" value="enum('role.assets','permission.matrix','workflow.re&#10;ad','delegation.prune')" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.Operation">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="52" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.Operation.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.Operation">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="52" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.TechnicalAccount" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity">
+          <mxGeometry as="geometry" x="0" y="186" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.TechnicalAccount.name" value="TechnicalAccount" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.TechnicalAccount">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.TechnicalAccount.type" value="varchar(288)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.TechnicalAccount">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.TechnicalAccount.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.TechnicalAccount">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ActorUserID" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity">
+          <mxGeometry as="geometry" x="0" y="212" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ActorUserID.name" value="ActorUserID" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.ActorUserID">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ActorUserID.type" value="bigint unsigned" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.ActorUserID">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ActorUserID.flags" value="?" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.ActorUserID">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ContextID" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity">
+          <mxGeometry as="geometry" x="0" y="238" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ContextID.name" value="ContextID" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.ContextID">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ContextID.type" value="binary(16)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.ContextID">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ContextID.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.ContextID">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.RoleFilter" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity">
+          <mxGeometry as="geometry" x="0" y="264" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.RoleFilter.name" value="RoleFilter" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.RoleFilter">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.RoleFilter.type" value="varchar(16)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.RoleFilter">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.RoleFilter.flags" value="?" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.RoleFilter">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ExpiredCheckouts" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity">
+          <mxGeometry as="geometry" x="0" y="290" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ExpiredCheckouts.name" value="ExpiredCheckouts" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.ExpiredCheckouts">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ExpiredCheckouts.type" value="int unsigned" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.ExpiredCheckouts">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.column.ExpiredCheckouts.flags" value="?" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity.column.ExpiredCheckouts">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationActivity.details" value="PK  (ActivityID)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationActivity">
+          <mxGeometry as="geometry" x="14" y="321" width="762" height="21" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="865" y="402" width="790" height="262" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationAsset">
+          <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.name" value="DelegationAsset" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=22;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationAsset">
+          <mxGeometry as="geometry" x="14" y="0" width="665" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.kind" value="TABLE" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=right;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationAsset">
+          <mxGeometry as="geometry" x="671" y="0" width="105" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.label.Column" value="Column" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationAsset">
+          <mxGeometry as="geometry" x="14" y="49" width="256" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.label.Installed type" value="Installed type" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationAsset">
+          <mxGeometry as="geometry" x="278" y="49" width="411" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.label.Flags" value="Flags" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationAsset">
+          <mxGeometry as="geometry" x="695" y="49" width="81" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.column.PermissionCode" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationAsset">
+          <mxGeometry as="geometry" x="0" y="82" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.column.PermissionCode.name" value="PermissionCode" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationAsset.column.PermissionCode">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.column.PermissionCode.type" value="varchar(40)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationAsset.column.PermissionCode">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.column.PermissionCode.flags" value="PK FK1" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationAsset.column.PermissionCode">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.column.Asset" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationAsset">
+          <mxGeometry as="geometry" x="0" y="108" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.column.Asset.name" value="Asset" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationAsset.column.Asset">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.column.Asset.type" value="varchar(64)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationAsset.column.Asset">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.column.Asset.flags" value="PK" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationAsset.column.Asset">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.column.Operation" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationAsset">
+          <mxGeometry as="geometry" x="0" y="134" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.column.Operation.name" value="Operation" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationAsset.column.Operation">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.column.Operation.type" value="varchar(40)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationAsset.column.Operation">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.column.Operation.flags" value="PK" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationAsset.column.Operation">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationAsset.details" value="PK  (PermissionCode, Asset, Operation)&#10;FK1  (PermissionCode) → Permission (PermissionCode)&#10;EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE NO&#10;ACTION" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationAsset">
+          <mxGeometry as="geometry" x="14" y="165" width="762" height="84" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="605" width="790" height="277" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout">
+          <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.name" value="DelegationCheckout" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=22;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationCheckout">
+          <mxGeometry as="geometry" x="14" y="0" width="665" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.kind" value="TABLE" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=right;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationCheckout">
+          <mxGeometry as="geometry" x="671" y="0" width="105" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.label.Column" value="Column" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationCheckout">
+          <mxGeometry as="geometry" x="14" y="49" width="256" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.label.Installed type" value="Installed type" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationCheckout">
+          <mxGeometry as="geometry" x="278" y="49" width="411" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.label.Flags" value="Flags" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationCheckout">
+          <mxGeometry as="geometry" x="695" y="49" width="81" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ConnectionID" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout">
+          <mxGeometry as="geometry" x="0" y="82" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ConnectionID.name" value="ConnectionID" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.ConnectionID">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ConnectionID.type" value="bigint unsigned" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.ConnectionID">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ConnectionID.flags" value="PK" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.ConnectionID">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.TechnicalAccount" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout">
+          <mxGeometry as="geometry" x="0" y="108" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.TechnicalAccount.name" value="TechnicalAccount" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.TechnicalAccount">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.TechnicalAccount.type" value="varchar(288)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.TechnicalAccount">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.TechnicalAccount.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.TechnicalAccount">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.Challenge" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout">
+          <mxGeometry as="geometry" x="0" y="134" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.Challenge.name" value="Challenge" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.Challenge">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.Challenge.type" value="binary(32)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.Challenge">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.Challenge.flags" value="?" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.Challenge">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ExpiresAt" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout">
+          <mxGeometry as="geometry" x="0" y="160" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ExpiresAt.name" value="ExpiresAt" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.ExpiresAt">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ExpiresAt.type" value="datetime(6)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.ExpiresAt">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ExpiresAt.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.ExpiresAt">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ActorUserID" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout">
+          <mxGeometry as="geometry" x="0" y="186" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ActorUserID.name" value="ActorUserID" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.ActorUserID">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ActorUserID.type" value="bigint unsigned" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.ActorUserID">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ActorUserID.flags" value="?" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.ActorUserID">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ContextID" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout">
+          <mxGeometry as="geometry" x="0" y="212" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ContextID.name" value="ContextID" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.ContextID">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ContextID.type" value="binary(16)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.ContextID">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.column.ContextID.flags" value="?" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout.column.ContextID">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationCheckout.details" value="PK  (ConnectionID)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationCheckout">
+          <mxGeometry as="geometry" x="14" y="243" width="762" height="21" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="865" y="696" width="790" height="355" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.name" value="DelegationPhase" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=22;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="14" y="0" width="665" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.kind" value="TABLE" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=right;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="671" y="0" width="105" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.label.Column" value="Column" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="14" y="49" width="256" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.label.Installed type" value="Installed type" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="278" y="49" width="411" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.label.Flags" value="Flags" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="695" y="49" width="81" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ConnectionID" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="0" y="82" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ConnectionID.name" value="ConnectionID" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.ConnectionID">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ConnectionID.type" value="bigint unsigned" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.ConnectionID">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ConnectionID.flags" value="PK" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.ConnectionID">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ThreadID" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="0" y="108" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ThreadID.name" value="ThreadID" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.ThreadID">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ThreadID.type" value="bigint unsigned" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.ThreadID">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ThreadID.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.ThreadID">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.TransactionEvent" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="0" y="134" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.TransactionEvent.name" value="TransactionEvent" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.TransactionEvent">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.TransactionEvent.type" value="bigint unsigned" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.TransactionEvent">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.TransactionEvent.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.TransactionEvent">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.TechnicalAccount" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="0" y="160" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.TechnicalAccount.name" value="TechnicalAccount" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.TechnicalAccount">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.TechnicalAccount.type" value="varchar(288)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.TechnicalAccount">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.TechnicalAccount.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.TechnicalAccount">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ActorUserID" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="0" y="186" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ActorUserID.name" value="ActorUserID" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.ActorUserID">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ActorUserID.type" value="bigint unsigned" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.ActorUserID">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ActorUserID.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.ActorUserID">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ContextID" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="0" y="212" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ContextID.name" value="ContextID" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.ContextID">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ContextID.type" value="binary(16)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.ContextID">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ContextID.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.ContextID">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.NextCall" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="0" y="238" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.NextCall.name" value="NextCall" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.NextCall">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.NextCall.type" value="varchar(32)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.NextCall">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.NextCall.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.NextCall">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.StateDigest" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="0" y="264" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.StateDigest.name" value="StateDigest" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.StateDigest">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.StateDigest.type" value="binary(32)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.StateDigest">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.StateDigest.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.StateDigest">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ExpiresAt" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="0" y="290" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ExpiresAt.name" value="ExpiresAt" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.ExpiresAt">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ExpiresAt.type" value="datetime(6)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.ExpiresAt">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.column.ExpiresAt.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase.column.ExpiresAt">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationPhase.details" value="PK  (ConnectionID)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationPhase">
+          <mxGeometry as="geometry" x="14" y="321" width="762" height="21" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1690" y="763" width="790" height="173" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationSigner">
+          <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner.name" value="DelegationSigner" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=22;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationSigner">
+          <mxGeometry as="geometry" x="14" y="0" width="665" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner.kind" value="TABLE" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=right;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationSigner">
+          <mxGeometry as="geometry" x="671" y="0" width="105" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner.label.Column" value="Column" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationSigner">
+          <mxGeometry as="geometry" x="14" y="49" width="256" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner.label.Installed type" value="Installed type" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationSigner">
+          <mxGeometry as="geometry" x="278" y="49" width="411" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner.label.Flags" value="Flags" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.DelegationSigner">
+          <mxGeometry as="geometry" x="695" y="49" width="81" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner.column.TechnicalAccount" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationSigner">
+          <mxGeometry as="geometry" x="0" y="82" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner.column.TechnicalAccount.name" value="TechnicalAccount" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationSigner.column.TechnicalAccount">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner.column.TechnicalAccount.type" value="varchar(288)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationSigner.column.TechnicalAccount">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner.column.TechnicalAccount.flags" value="PK" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationSigner.column.TechnicalAccount">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner.column.SigningKey" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationSigner">
+          <mxGeometry as="geometry" x="0" y="108" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner.column.SigningKey.name" value="SigningKey" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationSigner.column.SigningKey">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner.column.SigningKey.type" value="varbinary(32)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationSigner.column.SigningKey">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner.column.SigningKey.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationSigner.column.SigningKey">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.DelegationSigner.details" value="PK  (TechnicalAccount)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.DelegationSigner">
+          <mxGeometry as="geometry" x="14" y="139" width="762" height="21" />
+        </mxCell>
         <mxCell id="ods-support.IndicatorValue" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="1690" y="376" width="790" height="293" />
+          <mxGeometry as="geometry" x="40" y="914" width="790" height="293" />
         </mxCell>
         <mxCell id="ods-support.IndicatorValue.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.IndicatorValue">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -5067,8 +5523,176 @@
         <mxCell id="ods-support.IndicatorValue.details" value="PK  (IndicatorCode, ValueCode)&#10;One configured choice per (IndicatorCode, ValueCode). Active codes gate new installment&#10;selections." style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.IndicatorValue">
           <mxGeometry as="geometry" x="14" y="217" width="762" height="63" />
         </mxCell>
+        <mxCell id="ods-support.LendingFormField" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1690" y="968" width="790" height="559" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.name" value="LendingFormField" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=22;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="14" y="0" width="665" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.kind" value="TABLE" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=right;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="671" y="0" width="105" height="47" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.label.Column" value="Column" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="14" y="49" width="256" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.label.Installed type" value="Installed type" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="278" y="49" width="411" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.label.Flags" value="Flags" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=1;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="695" y="49" width="81" height="30" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.FormCode" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="0" y="82" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.FormCode.name" value="FormCode" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.FormCode">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.FormCode.type" value="varchar(32)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.FormCode">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.FormCode.flags" value="PK" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.FormCode">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.FieldCode" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="0" y="108" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.FieldCode.name" value="FieldCode" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.FieldCode">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.FieldCode.type" value="varchar(32)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.FieldCode">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.FieldCode.flags" value="PK" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.FieldCode">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.Revision" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="0" y="134" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.Revision.name" value="Revision" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.Revision">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.Revision.type" value="bigint unsigned" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.Revision">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.Revision.flags" value="PK" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.Revision">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.Label" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="0" y="160" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.Label.name" value="Label" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.Label">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.Label.type" value="varchar(80)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.Label">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.Label.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.Label">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.FieldKind" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="0" y="186" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.FieldKind.name" value="FieldKind" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.FieldKind">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.FieldKind.type" value="varchar(12)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.FieldKind">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.FieldKind.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.FieldKind">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.IsRequired" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="0" y="212" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.IsRequired.name" value="IsRequired" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.IsRequired">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.IsRequired.type" value="tinyint(1)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.IsRequired">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.IsRequired.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.IsRequired">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.MinFractionDigits" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="0" y="238" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.MinFractionDigits.name" value="MinFractionDigits" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.MinFractionDigits">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.MinFractionDigits.type" value="tinyint unsigned" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.MinFractionDigits">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.MinFractionDigits.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.MinFractionDigits">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ConfiguredAt" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="0" y="264" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ConfiguredAt.name" value="ConfiguredAt" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.ConfiguredAt">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ConfiguredAt.type" value="datetime(6)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.ConfiguredAt">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ConfiguredAt.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.ConfiguredAt">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ConfiguredBy" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="0" y="290" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ConfiguredBy.name" value="ConfiguredBy" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.ConfiguredBy">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ConfiguredBy.type" value="bigint unsigned" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.ConfiguredBy">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ConfiguredBy.flags" value="FK2 ?" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.ConfiguredBy">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ActingRoleCode" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="0" y="316" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ActingRoleCode.name" value="ActingRoleCode" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.ActingRoleCode">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ActingRoleCode.type" value="varchar(16)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.ActingRoleCode">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ActingRoleCode.flags" value="FK1 ?" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.ActingRoleCode">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.TechnicalAccount" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#f5f8fb;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="0" y="342" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.TechnicalAccount.name" value="TechnicalAccount" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.TechnicalAccount">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.TechnicalAccount.type" value="varchar(288)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.TechnicalAccount">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.TechnicalAccount.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.TechnicalAccount">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ContextID" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="0" y="368" width="790" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ContextID.name" value="ContextID" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.ContextID">
+          <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ContextID.type" value="binary(16)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.ContextID">
+          <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.column.ContextID.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField.column.ContextID">
+          <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
+        </mxCell>
+        <mxCell id="ods-support.LendingFormField.details" value="PK  (FormCode, FieldCode, Revision)&#10;FK1  (ActingRoleCode) → Role (RoleCode)&#10;EACH CHILD → PARENT 0..1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE&#10;NO ACTION&#10;FK2  (ConfiguredBy) → User (UserID)&#10;EACH CHILD → PARENT 0..1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE&#10;NO ACTION" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.LendingFormField">
+          <mxGeometry as="geometry" x="14" y="399" width="762" height="147" />
+        </mxCell>
         <mxCell id="ods-support.Permission" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="865" y="402" width="790" height="277" />
+          <mxGeometry as="geometry" x="865" y="1083" width="790" height="277" />
         </mxCell>
         <mxCell id="ods-support.Permission.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.Permission">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -5164,7 +5788,7 @@
           <mxGeometry as="geometry" x="14" y="243" width="762" height="21" />
         </mxCell>
         <mxCell id="ods-support.QuarterlyActivation" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="40" y="605" width="790" height="283" />
+          <mxGeometry as="geometry" x="40" y="1239" width="790" height="283" />
         </mxCell>
         <mxCell id="ods-support.QuarterlyActivation.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.QuarterlyActivation">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -5224,7 +5848,7 @@
           <mxGeometry as="geometry" x="14" y="165" width="762" height="105" />
         </mxCell>
         <mxCell id="ods-support.QuarterlyChange" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="1690" y="701" width="790" height="262" />
+          <mxGeometry as="geometry" x="865" y="1392" width="790" height="262" />
         </mxCell>
         <mxCell id="ods-support.QuarterlyChange.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.QuarterlyChange">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -5284,7 +5908,7 @@
           <mxGeometry as="geometry" x="14" y="165" width="762" height="84" />
         </mxCell>
         <mxCell id="ods-support.QuarterlyRepayment" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="865" y="711" width="790" height="330" />
+          <mxGeometry as="geometry" x="40" y="1554" width="790" height="330" />
         </mxCell>
         <mxCell id="ods-support.QuarterlyRepayment.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.QuarterlyRepayment">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -5356,7 +5980,7 @@
           <mxGeometry as="geometry" x="14" y="191" width="762" height="126" />
         </mxCell>
         <mxCell id="ods-support.RequestWorkflowAction" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="40" y="920" width="790" height="262" />
+          <mxGeometry as="geometry" x="1690" y="1559" width="790" height="262" />
         </mxCell>
         <mxCell id="ods-support.RequestWorkflowAction.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.RequestWorkflowAction">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -5416,7 +6040,7 @@
           <mxGeometry as="geometry" x="14" y="165" width="762" height="84" />
         </mxCell>
         <mxCell id="ods-support.RequestWorkflowState" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="1690" y="995" width="790" height="173" />
+          <mxGeometry as="geometry" x="865" y="1686" width="790" height="173" />
         </mxCell>
         <mxCell id="ods-support.RequestWorkflowState.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.RequestWorkflowState">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -5464,7 +6088,7 @@
           <mxGeometry as="geometry" x="14" y="139" width="762" height="21" />
         </mxCell>
         <mxCell id="ods-support.RequestWorkflowTransition" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="865" y="1073" width="790" height="440" />
+          <mxGeometry as="geometry" x="1690" y="1853" width="790" height="440" />
         </mxCell>
         <mxCell id="ods-support.RequestWorkflowTransition.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.RequestWorkflowTransition">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -5548,7 +6172,7 @@
           <mxGeometry as="geometry" x="14" y="217" width="762" height="210" />
         </mxCell>
         <mxCell id="ods-support.RolePermission" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="1690" y="1200" width="790" height="325" />
+          <mxGeometry as="geometry" x="865" y="1891" width="790" height="325" />
         </mxCell>
         <mxCell id="ods-support.RolePermission.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.RolePermission">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -5608,7 +6232,7 @@
           <mxGeometry as="geometry" x="14" y="165" width="762" height="147" />
         </mxCell>
         <mxCell id="ods-support.TemporalCoverage" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="40" y="1214" width="790" height="194" />
+          <mxGeometry as="geometry" x="40" y="1916" width="790" height="194" />
         </mxCell>
         <mxCell id="ods-support.TemporalCoverage.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.TemporalCoverage">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -5656,7 +6280,7 @@
           <mxGeometry as="geometry" x="14" y="139" width="762" height="42" />
         </mxCell>
         <mxCell id="ods-support.TemporalReaderBinding" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="40" y="1440" width="790" height="257" />
+          <mxGeometry as="geometry" x="40" y="2142" width="790" height="257" />
         </mxCell>
         <mxCell id="ods-support.TemporalReaderBinding.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.TemporalReaderBinding">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -5704,7 +6328,7 @@
           <mxGeometry as="geometry" x="14" y="139" width="762" height="105" />
         </mxCell>
         <mxCell id="ods-support.v_borrower_requests" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="865" y="1545" width="790" height="402" />
+          <mxGeometry as="geometry" x="865" y="2248" width="790" height="402" />
         </mxCell>
         <mxCell id="ods-support.v_borrower_requests.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.v_borrower_requests">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -5848,7 +6472,7 @@
           <mxGeometry as="geometry" x="14" y="347" width="762" height="42" />
         </mxCell>
         <mxCell id="ods-support.v_installment_remaining" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="1690" y="1557" width="790" height="246" />
+          <mxGeometry as="geometry" x="1690" y="2325" width="790" height="246" />
         </mxCell>
         <mxCell id="ods-support.v_installment_remaining.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.v_installment_remaining">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -5920,7 +6544,7 @@
           <mxGeometry as="geometry" x="14" y="191" width="762" height="42" />
         </mxCell>
         <mxCell id="ods-support.v_loan_balances" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="40" y="1729" width="790" height="324" />
+          <mxGeometry as="geometry" x="40" y="2431" width="790" height="324" />
         </mxCell>
         <mxCell id="ods-support.v_loan_balances.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.v_loan_balances">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -6028,7 +6652,7 @@
           <mxGeometry as="geometry" x="14" y="269" width="762" height="42" />
         </mxCell>
         <mxCell id="ods-support.v_request_funding_progress" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="1690" y="1835" width="790" height="350" />
+          <mxGeometry as="geometry" x="1690" y="2603" width="790" height="350" />
         </mxCell>
         <mxCell id="ods-support.v_request_funding_progress.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.v_request_funding_progress">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -6148,7 +6772,7 @@
           <mxGeometry as="geometry" x="14" y="295" width="762" height="42" />
         </mxCell>
         <mxCell id="ods-support.v_temporal_changes" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="865" y="1979" width="790" height="480" />
+          <mxGeometry as="geometry" x="865" y="2682" width="790" height="480" />
         </mxCell>
         <mxCell id="ods-support.v_temporal_changes.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.v_temporal_changes">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />
@@ -6328,7 +6952,7 @@
           <mxGeometry as="geometry" x="14" y="425" width="762" height="42" />
         </mxCell>
         <mxCell id="ods-support.v_temporal_fields" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="40" y="2085" width="790" height="626" />
+          <mxGeometry as="geometry" x="40" y="2787" width="790" height="626" />
         </mxCell>
         <mxCell id="ods-support.v_temporal_fields.header" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.v_temporal_fields">
           <mxGeometry as="geometry" x="0" y="0" width="790" height="47" />

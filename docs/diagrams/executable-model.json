@@ -477,6 +477,244 @@
       "foreign_keys": [],
       "reads": []
     },
+    "DelegationActivity": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "ActivityID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OccurredAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Operation",
+          "type": "enum('role.assets','permission.matrix','workflow.read','delegation.prune')",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ActorUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ContextID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RoleFilter",
+          "type": "varchar(16)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ExpiredCheckouts",
+          "type": "int unsigned",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "ActivityID"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "DelegationAsset": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "PermissionCode",
+          "type": "varchar(40)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Asset",
+          "type": "varchar(64)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Operation",
+          "type": "varchar(40)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "PermissionCode",
+        "Asset",
+        "Operation"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "PermissionCode"
+          ],
+          "store": "ods",
+          "table": "Permission",
+          "references": [
+            "PermissionCode"
+          ],
+          "delete": "NO ACTION",
+          "update": "NO ACTION"
+        }
+      ],
+      "reads": []
+    },
+    "DelegationCheckout": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "ConnectionID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Challenge",
+          "type": "binary(32)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ExpiresAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ActorUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ContextID",
+          "type": "binary(16)",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "ConnectionID"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "DelegationPhase": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "ConnectionID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ThreadID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "TransactionEvent",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ActorUserID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ContextID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "NextCall",
+          "type": "varchar(32)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "StateDigest",
+          "type": "binary(32)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ExpiresAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "ConnectionID"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "DelegationSigner": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "SigningKey",
+          "type": "varbinary(32)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "TechnicalAccount"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
     "FundingCommitment": {
       "kind": "table",
       "columns": [
@@ -905,6 +1143,116 @@
         ]
       ],
       "foreign_keys": [],
+      "reads": []
+    },
+    "LendingFormField": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "FormCode",
+          "type": "varchar(32)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "FieldCode",
+          "type": "varchar(32)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Revision",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Label",
+          "type": "varchar(80)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "FieldKind",
+          "type": "varchar(12)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "IsRequired",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "MinFractionDigits",
+          "type": "tinyint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ConfiguredAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ConfiguredBy",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ActingRoleCode",
+          "type": "varchar(16)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ContextID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "FormCode",
+        "FieldCode",
+        "Revision"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "ActingRoleCode"
+          ],
+          "store": "ods",
+          "table": "Role",
+          "references": [
+            "RoleCode"
+          ],
+          "delete": "NO ACTION",
+          "update": "NO ACTION"
+        },
+        {
+          "columns": [
+            "ConfiguredBy"
+          ],
+          "store": "ods",
+          "table": "User",
+          "references": [
+            "UserID"
+          ],
+          "delete": "NO ACTION",
+          "update": "NO ACTION"
+        }
+      ],
       "reads": []
     },
     "Loan": {

@@ -22,6 +22,25 @@ from repayment_flow import reporting_services
 from security import hash_password
 
 
+def install_clock(root, *overrides):
+    # Only disposable DB fixtures change the clock used by signed connections.
+    rows(root, 'CREATE TABLE TestClock (CurrentAt DATETIME(6) NOT NULL) ENGINE=InnoDB')
+    rows(root, 'INSERT INTO TestClock VALUES (fn_temporal_utc())')
+    rows(root, 'DROP FUNCTION fn_temporal_utc')
+    rows(root, """CREATE FUNCTION fn_temporal_utc() RETURNS DATETIME(6)
+        NOT DETERMINISTIC READS SQL DATA SQL SECURITY DEFINER RETURN (SELECT CurrentAt FROM TestClock)""")
+    for routine, wall_clock in overrides:
+        definition = rows(root, f'SHOW CREATE PROCEDURE {routine}')[0][2]
+        assert wall_clock in definition
+        rows(root, f'DROP PROCEDURE {routine}')
+        rows(root, definition.replace(wall_clock, 'fn_temporal_utc()'))
+
+
+def set_clock(root, value):
+    timestamp = datetime.fromisoformat(value).replace(tzinfo=None)
+    rows(root, 'UPDATE TestClock SET CurrentAt=%s', (timestamp,))
+
+
 def service_ports():
     with ExitStack() as stack:
         sockets = [stack.enter_context(socket.socket()) for _ in range(3)]

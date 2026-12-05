@@ -14,14 +14,15 @@ from threading import Barrier
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests/services'))
-from live import ODS, api, connect, install, login, process, rows, server, service_ports
-from live_quarterly import clock
+from live import ODS, api, connect, install, install_clock, login, process, rows, server, service_ports, set_clock
 from financial_envelopes import snapshot_decryptor
 from security import hash_password
 
 
 def setup(directory, sock, mysql, root):
     install(directory, mysql, root)
+    install_clock(root, ('sp_post_repayment','SYSDATE(6)'), ('sp_prepare_submission','UTC_TIMESTAMP(6)'),
+                  ('sp_assess_request','UTC_TIMESTAMP(6)'), ('sp_pending_assessment_requests','UTC_TIMESTAMP(6)'))
     for account in ('borrower_gateway', 'assessment_worker', 'credit_gateway'):
         rows(root, f"CREATE USER '{account}'@'localhost'")
     for filename in ('borrower_intake_grants.sql', 'credit_workflow_grants.sql',
@@ -181,7 +182,7 @@ def overdue_pair(port, root, sock, decrypt, admin, lender, lender2, year):
     profile(port, borrower, '2000.00')
     _, one = activate(port, borrower, admin, lender, '600.00', 'overdue-one')
     _, two = activate(port, borrower, admin, lender2, '600.00', 'overdue-two')
-    clock(root, f'{year}-02-14T12:00:00Z')
+    set_clock(root, f'{year}-02-14T12:00:00Z')
     pending, opened, empty = [assess_draft(port, borrower, '600.00') for _ in range(3)]
     for item in (pending, opened, empty):
         assert item['Result'] == 'Pass'
@@ -222,7 +223,7 @@ def overdue_pair(port, root, sock, decrypt, admin, lender, lender2, year):
     original_schedules = schedules()
     original_commitments = commitments()
     original_evaluations = tuple(submission(root, item['RequestID']) for item in (pending, opened, empty))
-    clock(root, f'{year}-02-16T12:00:00Z')
+    set_clock(root, f'{year}-02-16T12:00:00Z')
     assert [overview(loan) for loan in (one, two)] == [('Current', '200.00')] * 2
     new_submission(0, 'both overdue with stale Current observations')
     blocked_credit('both-overdue')
@@ -230,6 +231,10 @@ def overdue_pair(port, root, sock, decrypt, admin, lender, lender2, year):
         items = api(port, '/lender/contributions', headers=headers)['items']
         ids = {row['LoanID'] for row in items}
         assert owned in ids and other not in ids
+        scoped = dict(headers, **{'X-Acting-Role': 'Lender'})
+        history = api(port, f'/loans/{owned}/schedule', headers=scoped)
+        assert history['loan']['OverduePrincipal'] == '200.00' and len(history['schedule']) == 3
+        api(port, f'/loans/{other}/schedule', headers=scoped, status=404)
         api(port, f'/admin/loans/{owned}/evaluate', 'POST', {}, headers, status=403)
 
     assert repay(port, borrower, one, '200.00', 'overdue-cure-one')['outstandingAfter'] == '400.00'
@@ -269,7 +274,7 @@ def main():
             key, env = setup(directory, sock, mysql, root)
             decrypt = snapshot_decryptor({'test': key})
             port, *_ = service_ports()
-            clock(root, f'{year}-01-15T12:00:00Z')
+            set_clock(root, f'{year}-01-15T12:00:00Z')
             with process(directory, 'lending', port, 'app/lending_service.py', env):
                 admin = login(port, 'credit-admin')
                 lender = login(port, 'lender1')

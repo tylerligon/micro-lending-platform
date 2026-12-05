@@ -4,6 +4,20 @@ The [integrated December 1 run][integrated] covers the local scratch tag `scratc
 
 The [FRD 1.3 acceptance matrix](Functional_Requirements_Document.md#12-acceptance-criteria) defines the full pass conditions. The [December 1 review][current-review] covers local HEAD `2d54c0038c4d2c231dab7a4771b35f4fc7502b80` plus the listed working-tree changes. The [November 30 baseline][baseline] and its pinned links refer to `0e5679bf206367e19c4a519204e483129d113948`. IDs marked SEC or C refer to FRD security or course criteria.
 
+## Integrated candidate checks
+
+| Cases | Reproduce or review |
+| --- | --- |
+| AC-04, AC-29, AC-30 | `build/test_assessment.sh`, `tests/assessment/live_credit.py` and `tests/assessment/live_recovery.py`. |
+| AC-06, AC-21, AC-22 | `tests/reporting/operational_live.py` and [operational reports](Operational_Reports.md). |
+| AC-28, AC-47 | [Scale fixture, plans and measurements](evidence/scale-ac28-ac47.md). |
+| AC-33–35 | `tests/borrower/live.py`, `tests/review/live.py` and the [coded-domain evidence](evidence/coded-domains-workflow.md). |
+| AC-41, AC-43–45 covered paths | `tests/identity/live.py` and `tests/observability/lending_outcomes.py`. |
+| AC-25, AC-26, AC-46 | [Exact-tag check](Operational_Reports.md#release-rehearsal), [physical model verification](ERD.md#verify-the-executable-model) and `tests/borrower_repayment/live.py`. |
+
+Run the live Python harnesses from the repository root with the documented
+disposable MySQL and browser configuration, as applicable.
+
 ## How to read the evidence
 
 - **Current** means the named check passed in the December 1 review. Results apply to the named check and its tested source.

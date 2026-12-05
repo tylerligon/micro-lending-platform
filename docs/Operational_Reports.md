@@ -24,22 +24,27 @@ The monthly report, participation, worklist and delinquency accept `limit` from
 
 ## Upgrade
 
-For a populated database built at `4280c8d`, stop callers and back up the ODS.
-Set `MYSQL_DATABASE`, `MYSQL_LOGIN_PATH` and, for a dedicated socket,
-`MYSQL_UNIX_SOCKET`. If Lending uses separate runtime and credit accounts, set
-`LENDING_MYSQL_USER` and `LENDING_CREDIT_MYSQL_USER` to those existing localhost
-account names. Privately provision the localhost repayment-format maintenance
-account. Its default name is `repayment_form_admin`. Override that name with
-`LENDING_FORM_MYSQL_USER` if needed. Run this command from the candidate checkout.
+For a populated database built at `4280c8d`, stop callers and workers, and
+make a restorable backup. Set `MYSQL_DATABASE`, `MYSQL_LOGIN_PATH`, and
+`MYSQL_UNIX_SOCKET` for a socket deployment. Set `LENDING_MYSQL_USER`,
+`LENDING_CREDIT_MYSQL_USER` and `LENDING_FORM_MYSQL_USER` to the provisioned
+localhost console, credit and form-administration accounts. Use distinct
+accounts for those services and provision the standard borrower, repayment,
+assessment, expiry, delinquency and identity-pruning accounts. Enable the
+transaction instrument and consumer described in the
+[delegation runbook](Delegated_Identity.md).
 
 ```bash
 bash build/upgrade_operational_reports.sh
 ```
 
-The script installs the report reads and repayment-form metadata, replaces review queue routines, reapplies
-the corresponding grants and checks the canonical ODS census. Restart Lending
-from the same candidate. If the migration stops after DDL begins, restore the
-backup to a fresh target before retrying.
+The upgrade installs the operational reads and form metadata, assessment
+recovery, the account transition guard, and database-verifiable delegation.
+It replaces the review routines, revokes the covered legacy grants, installs
+the signed grants and checks the combined census. Check effective grants
+for additional inherited access and provision the gateway signing keys before
+restarting Lending. If the migration stops after DDL begins, restore the backup
+to a fresh target before retrying.
 
 ## Release rehearsal
 

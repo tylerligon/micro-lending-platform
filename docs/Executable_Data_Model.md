@@ -8,7 +8,7 @@ also describe links handled by procedures, capture triggers, and the quarterly l
 
 | Store | Tables | Table columns | FKs | Views |
 | --- | ---: | ---: | ---: | ---: |
-| Lending MySQL ODS | 35 | 302 | 34 | 8 |
+| Lending MySQL ODS | 41 | 342 | 37 | 8 |
 | Reporting DuckDB | 6 | 33 | 0 | 0 |
 | Reporting MySQL publication | 2 | 7 | 0 | 1 |
 
@@ -113,7 +113,13 @@ constraints the stores enforce.
 | `BorrowerFormField` | (FormCode, FieldCode) | — |
 | `DashboardFinancialDay` | (DayUTC) | — |
 | `DashboardSubmissionDay` | (DayUTC) | — |
+| `DelegationActivity` | (ActivityID) | — |
+| `DelegationAsset` | (PermissionCode, Asset, Operation) | — |
+| `DelegationCheckout` | (ConnectionID) | — |
+| `DelegationPhase` | (ConnectionID) | — |
+| `DelegationSigner` | (TechnicalAccount) | — |
 | `IndicatorValue` | (IndicatorCode, ValueCode) | — |
+| `LendingFormField` | (FormCode, FieldCode, Revision) | — |
 | `Permission` | (PermissionCode) | — |
 | `QuarterlyActivation` (view) | — | — |
 | `QuarterlyChange` | (change_id) | — |
@@ -133,6 +139,9 @@ constraints the stores enforce.
 
 | Child | Enforced reference | Cardinality and actions |
 | --- | --- | --- |
+| `DelegationAsset` | (PermissionCode) → Permission (PermissionCode) | EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE NO ACTION |
+| `LendingFormField` | (ActingRoleCode) → Role (RoleCode) | EACH CHILD → PARENT 0..1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE NO ACTION |
+| `LendingFormField` | (ConfiguredBy) → User (UserID) | EACH CHILD → PARENT 0..1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE NO ACTION |
 | `RequestWorkflowAction` | (PermissionCode) → Permission (PermissionCode) | EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE NO ACTION |
 | `RequestWorkflowTransition` | (ActionCode) → RequestWorkflowAction (ActionCode) | EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE NO ACTION |
 | `RequestWorkflowTransition` | (FromState) → RequestWorkflowState (StateCode) | EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE NO ACTION |

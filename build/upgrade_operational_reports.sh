@@ -6,11 +6,15 @@ mysql=${MYSQL_BIN:-/usr/local/mysql/bin/mysql}
 login=${MYSQL_LOGIN_PATH:-cs437}
 db=${MYSQL_DATABASE:-micro_lending_midterm_demo}
 runtime=${LENDING_MYSQL_USER:-console_operator}
-credit=${LENDING_CREDIT_MYSQL_USER:-$runtime}
+credit=${LENDING_CREDIT_MYSQL_USER:-credit_gateway}
 form_admin=${LENDING_FORM_MYSQL_USER:-repayment_form_admin}
 for name in "$db" "$runtime" "$credit" "$form_admin"; do
     [[ $name =~ ^[A-Za-z0-9_]+$ ]] || { echo 'Use simple MySQL schema and account names.' >&2; exit 2; }
 done
+if [[ $runtime == "$credit" || $runtime == "$form_admin" || $credit == "$form_admin" ]]; then
+    echo 'Use distinct Lending, credit and repayment-form accounts.' >&2
+    exit 2
+fi
 client=("$mysql" "--login-path=$login" "--database=$db")
 if [[ -n ${MYSQL_UNIX_SOCKET:-} ]]; then
     client+=(--protocol=SOCKET "--socket=$MYSQL_UNIX_SOCKET")
@@ -27,7 +31,10 @@ SELECT EXISTS (SELECT 1 FROM mysql.user WHERE Host='localhost' AND User='$runtim
        WHERE NAME='events_transactions_current' AND ENABLED='YES')
    AND EXISTS (SELECT 1 FROM performance_schema.setup_instruments WHERE NAME='transaction' AND ENABLED='YES')
    AND NOT EXISTS (SELECT 1 FROM information_schema.TABLES
-       WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='LendingFormField')
+       WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('LendingFormField','DelegationSigner'))
+   AND NOT EXISTS (SELECT 1 FROM information_schema.ROUTINES
+       WHERE ROUTINE_SCHEMA=DATABASE() AND ROUTINE_NAME='sp_pending_assessment_requests')
+   AND NOT EXISTS (SELECT 1 FROM IndicatorValue WHERE IndicatorCode='RequestPurposePreset')
    AND EXISTS (SELECT 1 FROM information_schema.ROUTINES
        WHERE ROUTINE_SCHEMA=DATABASE() AND ROUTINE_NAME='sp_oversight_notes')
    AND EXISTS (SELECT 1 FROM information_schema.ROUTINES
@@ -63,7 +70,8 @@ revoke_execute() {
 }
 {
     revoke_execute "$runtime" sp_configure_role sp_configure_permission sp_set_role sp_set_request_transition \
-        sp_record_failure sp_failure_exists sp_post_repayment sp_evaluate_delinquency sp_append_note
+        sp_record_failure sp_failure_exists sp_post_repayment sp_evaluate_delinquency sp_append_note \
+        sp_prepare_credit sp_calculate_credit sp_finish_credit sp_cancel_request
     revoke_execute "$credit" sp_prepare_credit sp_calculate_credit sp_finish_credit sp_cancel_request
     revoke_execute repay_gateway sp_post_repayment
     revoke_execute borrower_gateway sp_borrower_workspace sp_save_profile sp_create_loan_request \

@@ -13,28 +13,8 @@ import pymysql
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests/services'))
-from live import ODS, api, connect, denied, install, login, process, rows, server, service_ports
+from live import ODS, api, connect, denied, install, install_clock, login, process, rows, server, service_ports, set_clock
 from security import hash_password
-
-
-def install_clock(root):
-    # Use a DB-owned test time so the signed runtime can still discard SET timestamp.
-    rows(root, 'CREATE TABLE TestClock (CurrentAt DATETIME(6) NOT NULL) ENGINE=InnoDB')
-    rows(root, 'INSERT INTO TestClock VALUES (fn_temporal_utc())')
-    rows(root, 'DROP FUNCTION fn_temporal_utc')
-    rows(root, """CREATE FUNCTION fn_temporal_utc() RETURNS DATETIME(6)
-        NOT DETERMINISTIC READS SQL DATA SQL SECURITY DEFINER RETURN (SELECT CurrentAt FROM TestClock)""")
-    # Repayment samples SYSDATE directly. Route that sample through the same
-    # clock in this fixture so a payment can be posted on the simulated day.
-    definition = rows(root, 'SHOW CREATE PROCEDURE sp_post_repayment')[0][2]
-    assert 'SYSDATE(6)' in definition
-    rows(root, 'DROP PROCEDURE sp_post_repayment')
-    rows(root, definition.replace('SYSDATE(6)', 'fn_temporal_utc()'))
-
-
-def clock(root, value):
-    timestamp = datetime.fromisoformat(value).replace(tzinfo=None)
-    rows(root, 'UPDATE TestClock SET CurrentAt=%s', (timestamp,))
 
 
 def fixture(root, year):
@@ -107,7 +87,7 @@ def exercise(directory, sock, root, year):
 
     schedule = rows(root,'SELECT * FROM Installment WHERE LoanID IN (701,702) ORDER BY LoanID,InstallmentNumber')
     with process(directory,'lending',port,'app/lending_service.py',lending_env):
-        clock(root,f'{year}-01-15T12:00:00Z')
+        set_clock(root,f'{year}-01-15T12:00:00Z')
         once()
         observation(701,'Current', f'{year}-01-15')
         assert not events(701)
@@ -116,7 +96,7 @@ def exercise(directory, sock, root, year):
         admin = login(port,'delinquency-admin')
         due_today = api(port,'/admin/loans/701/evaluate','POST',{},admin)
         assert (due_today['condition'],due_today['overduePrincipal'],due_today['daysPastDue']) == ('Current','0.00',0)
-        clock(root,f'{year}-01-16T00:00:00Z')
+        set_clock(root,f'{year}-01-16T00:00:00Z')
         rows(root, """CREATE TRIGGER test_abort_delinquency BEFORE INSERT ON AuditChange FOR EACH ROW
              BEGIN IF NEW.FieldName='ObservedCondition' AND EXISTS (SELECT 1 FROM AuditEvent
                   WHERE AuditEventID=NEW.AuditEventID AND SubjectType='Loan' AND SubjectKey='701'
@@ -158,7 +138,7 @@ def exercise(directory, sock, root, year):
         assert rows(root,'SELECT AccountStatus FROM `User` WHERE UserID=70') == (('Restricted',),)
         assert events(701)[1][:4] == (70,'repay_gateway@localhost','Delinquent','Current')
 
-        clock(root,f'{year}-02-16T00:00:00Z')
+        set_clock(root,f'{year}-02-16T00:00:00Z')
         subprocess.run(['node',str(ROOT/'tests/delinquency/browser.cjs'),str(port),str(year)],
                        input='Fictional test password\n',text=True,check=True,timeout=90,cwd=ROOT)
         first = events(701)
@@ -166,7 +146,7 @@ def exercise(directory, sock, root, year):
         assert first[-1][:4] == (74,'console_operator@localhost','Current','Delinquent')
         assert rows(root, """SELECT VerifiedUserID,TechnicalAccount FROM LoanHistory
               WHERE LoanID=701 AND CorrelationID=%s""", (first[-1][4],)) == ((74,'console_operator@localhost'),)
-        clock(root,f'{year}-02-16T00:00:02Z')
+        set_clock(root,f'{year}-02-16T00:00:02Z')
         repeated = api(port,'/admin/loans/701/evaluate','POST',{},admin)
         assert repeated['lastEvaluatedAt'].startswith(f'{year}-02-16T00:00:02')
         assert not repeated['conditionChanged'] and events(701) == first
@@ -175,7 +155,7 @@ def exercise(directory, sock, root, year):
 
         api(port,'/repayments','POST',{'loan_id':'701','amount':'350','reference':'delinquency-settle'},
             borrower,status=201)
-        clock(root,f'{year}-02-17T00:00:00Z')
+        set_clock(root,f'{year}-02-17T00:00:00Z')
         with subprocess.Popen([*worker,'--once'],env=worker_env,text=True,stderr=subprocess.PIPE) as other_worker:
             once()
             _, output = other_worker.communicate(timeout=30)
@@ -201,7 +181,7 @@ def main():
         directory = Path(temp)
         with server(directory) as (sock,mysql), closing(connect(sock)) as root:
             install(directory,mysql,root)
-            install_clock(root)
+            install_clock(root, ('sp_post_repayment', 'SYSDATE(6)'))
             rows(root,"CREATE USER 'delinquency_worker'@'localhost'")
             grants = directory/'worker-grants.sql'
             grants.write_text((ROOT/'database/delinquency_worker_grants.sql').read_text().replace(

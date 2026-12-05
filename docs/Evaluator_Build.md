@@ -68,6 +68,7 @@ A successful run ends with `BUILD PASSED`. The private output contains these fil
 | `build-record.json` | Outcome, build ID, component versions, numbered steps, fixture and ODS counts, repayment lookup plan, and verified quarterly values, batch and cutoff. |
 | `warehouse.duckdb` | Persisted warehouse used by the loader and analytics verification. |
 | `private-service-credentials.json` | Generated local account passwords. Keep this file private and out of version control and shared evidence. |
+| `private-delegation-keys.json` | Signing keys for the local gateways. Configure the matching keys only in the private Lending environment and operator client. |
 
 The installer can also query `build_admin.BuildRun`, `build_admin.BuildStep` and `build_admin.StoreVersion`. The first two retain the run and step evidence after the registry is available. The version register receives one row per verified store only after validation. The operational schema is separate from the lending data. If the server becomes unavailable, use the file record to identify the stopped stage.
 

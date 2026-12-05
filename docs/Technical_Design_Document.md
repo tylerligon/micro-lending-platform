@@ -1150,7 +1150,7 @@ parameter matches this context when set. A connection without a human context re
 its technical identity only in the temporal version. The private service credential
 is trusted to carry the application identity, consistent with FR-47. [Repayment](evidence/repayment-posting.md) · [Temporal SQL](evidence/temporal-history.md)
 
-**FR-47 pilot, December 2.** The dedicated repayment and role-to-asset wrappers verify a one-use HMAC bound to the MySQL checkout, current action and arguments. The delegated repayment records the verified human on its payment, allocation and loan versions. The dashboard and other writers retain the boundaries documented above. The instructor accepted application authentication and server-side authorization with database audit; the pilot supplies additional verification. [Proof format, registration, scope and local test evidence](evidence/delegated-identity.md)
+**FR-47 pilot, December 2.** The dedicated repayment and role-to-asset wrappers verify a one-use HMAC bound to the MySQL checkout, current action and arguments. The delegated repayment records the verified human on its payment, allocation and loan versions. The dashboard and other writers retain the boundaries documented above. The instructor accepted application authentication and server-side authorization with database audit; the pilot supplies additional verification. [Current split-service proof format, registration and test evidence](Delegated_Identity.md)
 
 ### 8.3 Quarterly extraction and publication
 

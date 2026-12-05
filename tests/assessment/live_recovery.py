@@ -10,7 +10,7 @@ import time
 
 import pymysql
 
-from live_credit import ROOT, ODS, clock, connect, draft, login, process, profile, rows, server, service_ports
+from live_credit import ROOT, ODS, set_clock, connect, draft, login, process, profile, rows, server, service_ports
 from live_credit import setup, submission, submit
 from assessment import assess_request
 from delegated_identity import DelegatedIdentity
@@ -51,7 +51,7 @@ def interrupt(*args):
 borrower_intake.assess_request = interrupt
 main()
 """)
-    clock(root, f'{year}-01-15T12:00:00Z')
+    set_clock(root, f'{year}-01-15T12:00:00Z')
     with process(directory, 'lending', port, str(killer), env):
         borrower = login(port, 'large-pair')
         profile(port, borrower, '300.00')
@@ -105,7 +105,7 @@ main()
 
     with closing(connect(sock, 'assessment_worker', ODS)) as worker:
         assert query_queue(worker) == (int(other_draft['RequestID']), ())
-    clock(root, f'{year}-01-15T12:00:11Z')
+    set_clock(root, f'{year}-01-15T12:00:11Z')
     with closing(connect(sock, 'assessment_worker', ODS)) as worker:
         assert query_queue(worker) == (int(other_draft['RequestID']), ((request_id,),))
 
