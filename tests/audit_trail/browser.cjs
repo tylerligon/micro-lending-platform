@@ -33,6 +33,23 @@ async function main() {
       assert.equal(response.status(),expected,await response.text());
       return response.json();
     };
+    const history = async (params, expected = 200) => {
+      const response = await page.request.get(origin + '/history?' + new URLSearchParams(params));
+      assert.equal(response.status(), expected, await response.text());
+      return response.json();
+    };
+    const allEvents = async params => {
+      const events = [];
+      let after;
+      do {
+        const result = await history(after ? {...params,after} : params);
+        assert.ok(result.items.length <= 20);
+        events.push(...result.items);
+        after = result.nextAfter;
+      } while (after);
+      assert.equal(new Set(events.map(e => e.AuditEventID)).size,events.length);
+      return events;
+    };
     const search = async (click = 'Search history',expected = 200) => {
       const [response] = await Promise.all([
         page.waitForResponse(r => new URL(r.url()).pathname === searchPath),button(click).click()
@@ -47,11 +64,44 @@ async function main() {
     assert.equal((await page.request.get(origin + searchPath)).status(),401);
     await signIn('audit-owner','Your account does not have Audit Trail access.');
     await direct({requestId:fixture.requestId,actorId:'74'},403);
+    await history({requestID:fixture.requestId},403);
     await page.locator('#workspace').waitFor({state:'hidden'});
     await signOut();
 
     await signIn('audit-admin');
     await text('#coverage','Administrator access');
+    const requestRoot = {requestID:fixture.requestId};
+    const loanRoot = {loanID:fixture.loanId};
+    const events = await allEvents(requestRoot);
+    assert.deepEqual(await allEvents(loanRoot),events);
+    const types = events.map(e => e.EventType);
+    for (const type of ['RequestSubmitted','ReviewApproved','LoanActivated','RepaymentPosted','NoteAppended'])
+      assert.ok(types.includes(type),type);
+    const edit = events.find(e => e.Changes.Purpose?.old === 'Original equipment purpose');
+    assert.equal(edit.Changes.Purpose.new,'<b>Fictional repairs</b>');
+    assert.ok(events.find(e => e.EventType === 'LoanActivated').InitiatingUserID);
+    const posting = events.find(e => e.EventType === 'RepaymentPosted');
+    assert.equal(posting.OperationReference,'audit-repayment');
+    assert.equal(posting.ActorUserID,'70');
+    const expectedOrder = [...events].sort((a,b) =>
+      a.OccurredAt.localeCompare(b.OccurredAt) || Number(BigInt(a.AuditEventID)-BigInt(b.AuditEventID)));
+    assert.deepEqual(events,expectedOrder);
+    const denials = await allEvents({...loanRoot,outcome:'Denied'});
+    assert.ok(denials.some(e => e.ContextID === fixture.attemptId));
+    assert.deepEqual(await allEvents({...loanRoot,eventType:'RepaymentPosted',from:posting.OccurredAt}),[posting]);
+    assert.deepEqual(await allEvents({...loanRoot,eventType:'RepaymentPosted',until:posting.OccurredAt}),[]);
+    await history({...requestRoot,...loanRoot},400);
+    await history({},400);
+    const continuation = (await history(requestRoot)).nextAfter;
+    assert.ok(continuation);
+    await history({requestID:fixture.rejectedId,after:continuation},400);
+    const unrelated = await allEvents({requestID:fixture.rejectedId});
+    assert.ok(unrelated.length && unrelated.every(e => !events.some(m => m.AuditEventID === e.AuditEventID)));
+    await label('Event search · Loan ID').fill(fixture.loanId);
+    await label('Event search · Event type').fill('RepaymentPosted');
+    await button('Find events').click();
+    await text('#cycle-rows','audit-repayment');
+
     await label('Request ID').fill(fixture.requestId);
     const first = await search();
     assert.equal(first.items.length,20);
@@ -117,6 +167,12 @@ async function main() {
     await signOut();
 
     await signIn('auditor');
+    const redacted = await allEvents({loanID:fixture.loanId,eventType:'RepaymentPosted'});
+    assert.equal(redacted.length,1);
+    assert.equal(redacted[0].ActorUserID,'70');
+    assert.equal(redacted[0].OperationReference,null);
+    assert.equal(redacted[0].AuditEventID,posting.AuditEventID);
+    await history({...requestRoot,after:continuation},400);
     await text('#coverage','Auditor access');
     await label('Attempt correlation ID').fill(fixture.attemptId);
     await button('Find attempt').click();
@@ -160,6 +216,7 @@ async function main() {
         data:{role:'Auditor',permission:'loan.read',scope:null,version:Number(auditor.RowVersion)}
       });
       assert.equal(revoked.status(),200,await revoked.text());
+      await history({loanID:fixture.loanId},403);
     } finally {
       await operator.close();
     }

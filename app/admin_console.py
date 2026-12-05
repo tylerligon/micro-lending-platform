@@ -364,6 +364,8 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
     telemetry.gauge('http_requests_in_progress',0)
     login_lock, login_attempts = threading.Lock(), {}
     # Used for equal-cost unknown-login verification. Never an account credential.
+    from audit_trail import make_history_reader
+    history_reader = make_history_reader() if audit_reader else None
     dummy_hash = hash_password(secrets.token_urlsafe(24))
     secure = os.environ.get('ENTITLEMENTS_SECURE_COOKIE') == '1'
 
@@ -759,6 +761,10 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                     filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True,
                                        strict_parsing=True, max_num_fields=1)
                     self.reply(200, read_attempt(self.db, filters, telemetry))
+                elif self.path == '/history' and history_reader:
+                    filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True,
+                                       strict_parsing=True, max_num_fields=7)
+                    self.reply(200, history_reader(self.db, filters))
                 elif self.path == AUDIT_SEARCH and audit_reader:
                     filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
                     self.reply(200, audit_reader(self.db, filters))
@@ -858,7 +864,7 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 operation = self.path
             elif delinquency and DELINQUENCY_ACTION.fullmatch(self.path):
                 operation = '/admin/loans/evaluate'
-            if audit_reader and self.path in (AUDIT_PAGE, AUDIT_SEARCH, AUDIT_ATTEMPT):
+            if audit_reader and self.path in (AUDIT_PAGE, AUDIT_SEARCH, AUDIT_ATTEMPT, '/history'):
                 operation = self.path
             if loan_reader and self.path in ('/borrower/repayment', BORROWER_LOAN_LIST):
                 operation = self.path

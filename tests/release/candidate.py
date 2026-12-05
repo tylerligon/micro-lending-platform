@@ -22,7 +22,7 @@ REPORTING = 'micro_lending_reporting'
 # New permissions are expected. Keep even the old permission rows byte-for-byte.
 ADDITIVE = {'Permission','RolePermission','IndicatorValue','BorrowerFormField'}
 REPORT_GRANTS = {
-    'console_operator': {'sp_rq03_participation','sp_rq04_worklist','sp_rq05_delinquency',
+    'console_operator': {'sp_delegated_rq08_history','sp_rq03_participation','sp_rq04_worklist','sp_rq05_delinquency',
                          'sp_rq06_monthly','sp_report_loan_detail','sp_oversight_notes'},
     'credit_gateway': {'sp_review_queue_page','sp_review_request_detail','sp_marketplace_receipts','sp_delegated_finish_credit'},
     'borrower_gateway': {'sp_delegated_borrower_workspace','sp_delegated_submit_request'},

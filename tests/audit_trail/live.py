@@ -66,6 +66,9 @@ def fixtures(port, root):
         WHERE LoanID=%s AND RepaymentNumber=1 AND InstallmentNumber=2""", (loan,))
     denied_payment = api(port, '/repayments', 'POST', {'loan_id': loan, 'amount':'9999.00',
                          'reference':'private-rejected-reference'}, borrower, status=400)
+    # Force a real page boundary using append-only notes on this financing cycle.
+    for index in range(21):
+        api(port, '/notes', 'POST', {'loanID':loan,'noteText':f'History page check {index}'},admin,status=201)
     return {'attemptId': denied_payment['error']['attempt_context_id'], 'requestId':request_id,'loanId':loan,'editAt':edit_at,'allocationAt':allocation_at,
             'rejectedId':rejected_id,'rejectedAt':rejected_at,'reason':reason,'nullableId':fix['RequestID']}
 
@@ -113,6 +116,7 @@ def main():
                 denied(gateway,'SELECT * FROM v_temporal_fields')
                 denied(gateway,'UPDATE LoanRequestHistory SET TerminalReason=NULL')
             exercise(directory,sock,root)
+    print('PASS RQ-08 request/loan roots, live linked denial, filters, paging, report UI and role redaction')
     print('PASS Audit Trail browser search, bounded pages, roles, temporal redaction, as-of and revocation')
 
 

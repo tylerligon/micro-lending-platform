@@ -1,9 +1,10 @@
 """Validate, scope and page the Lending Audit Trail read."""
 from datetime import datetime, timezone
+import json
 import re
 import secrets
 
-from page_cursor import open_cursor, seal_cursor, utc
+from page_cursor import make_cursor, open_cursor, read_cursor, seal_cursor, utc
 
 
 KEY_WIDTHS = {
@@ -109,3 +110,40 @@ def read_attempt(database, filters, telemetry):
                                      'ActionTarget': event['action'], 'ServiceActor': None, 'TechnicalAccount': None})
                     break
     return {'items': attempts}
+
+
+def make_history_reader():
+    key = secrets.token_bytes(32)
+    accepted = {'requestID', 'loanID', 'from', 'until', 'eventType', 'outcome', 'after'}
+
+    def read(database, filters):
+        if filters.keys() - accepted or any(len(values) != 1 or not values[0] for values in filters.values()):
+            raise ValueError('Invalid event history filters')
+        values = {name: items[0] for name, items in filters.items()}
+        if ('requestID' in values) == ('loanID' in values):
+            raise ValueError('Choose one request or loan')
+        request, loan = (identifier(values[name]) if name in values else None for name in ('requestID', 'loanID'))
+        start, end = (utc_timestamp(values[name]) if name in values else None for name in ('from', 'until'))
+        if start and end and start >= end:
+            raise ValueError('Invalid event time range')
+        event, outcome = values.get('eventType'), values.get('outcome')
+        for code, maximum in ((event, 40), (outcome, 12)):
+            if code and (len(code) > maximum or not re.fullmatch('[A-Za-z][A-Za-z0-9_]*', code)):
+                raise ValueError('Invalid event filter')
+        scope = (database.actor, request, loan, start, end, event, outcome)
+        boundary = read_cursor(key, values['after'], *scope) if 'after' in values else (None, None)
+        args = (request, loan, start, end, event, outcome, *boundary)
+        rows = database.delegated('rq08_history', *(
+            value.isoformat(sep=' ', timespec='microseconds') if isinstance(value, datetime) else value
+            for value in args))
+        page = rows[:20]
+        after = None
+        if len(rows) > len(page):
+            last = page[-1]
+            after = make_cursor(key, datetime.fromisoformat(last['OccurredAt']), last['AuditEventID'], *scope)
+        for row in page:
+            row['OccurredAt'] = utc(datetime.fromisoformat(row['OccurredAt']))
+            row['Changes'] = json.loads(row['Changes'])
+        return {'items': page, 'nextAfter': after}
+
+    return read

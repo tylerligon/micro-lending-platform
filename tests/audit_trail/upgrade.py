@@ -34,7 +34,12 @@ def main():
             command = ['bash','build/upgrade_audit_capture.sh']
             subprocess.run(command, cwd=ROOT, env=env, check=True, stdout=subprocess.DEVNULL)
             new_ods, new_report = before_after(root)
-            assert new_ods.pop('ControlChange') == set() and new_report.pop('PublicationChange') == set()
+            assert len(new_ods.pop('ControlChange')) == 3 and new_report.pop('PublicationChange') == set()
+            old_fields = ods.pop('BorrowerFormField')
+            new_fields = new_ods.pop('BorrowerFormField')
+            assert old_fields <= new_fields
+            assert {(r[0],r[1]) for r in new_fields-old_fields} == {
+                ('auditFilter','loanID'),('auditFilter','eventType'),('auditFilter','outcome')}
             assert ods.pop('DelegationAsset') < new_ods.pop('DelegationAsset')
             assert ods == new_ods and report == new_report
             routines = rows(root, """SELECT ROUTINE_NAME FROM information_schema.ROUTINES
