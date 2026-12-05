@@ -9,6 +9,8 @@ import subprocess
 import sys
 import tempfile
 
+import pymysql
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests/services'))
 from live import ODS, api, connect, denied, install, login, process, rows, server, service_ports
@@ -128,6 +130,18 @@ def main():
                 denied(gateway,'SELECT * FROM v_temporal_fields')
                 denied(gateway,'UPDATE LoanRequestHistory SET TerminalReason=NULL')
             exercise(directory,sock,root)
+            rows(root, """UPDATE IndicatorValue SET IsActive=0
+                WHERE IndicatorCode='AuditEventType' AND ValueCode='Manual-review'""")
+            try:
+                rows(root, """INSERT INTO AuditEvent
+                    (EventType,Outcome,TechnicalAccount,SubjectType,SubjectKey,ContextID)
+                    VALUES ('Manual-review','Success',USER(),'Attempt','test',UUID_TO_BIN(UUID()))""")
+            except pymysql.MySQLError as exc:
+                assert exc.args == (1644, 'AuditEventType reference option unavailable'), exc
+            else:
+                raise AssertionError('Retired audit event type was accepted')
+            assert rows(root, "SELECT COUNT(*) FROM AuditEvent WHERE EventType='Manual-review'") == ((1,),)
+    print('PASS audit event membership reads reference data and retirement preserved history')
     print('PASS RQ-08 request/loan roots, live linked denial, filters, paging, report UI and role redaction')
     print('PASS Audit Trail browser search, bounded pages, roles, temporal redaction, as-of and revocation')
 

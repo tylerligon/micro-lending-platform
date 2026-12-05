@@ -22,6 +22,35 @@ New catalogue rows installed on upgrade are additive. Preserving existing
 code identities and labels retains the expected display for populated stores.
 The stored-domain cutover seeds seven options and validates historical rows before it removes the two legacy membership CHECKs. New or changed values require an exact, active option. A retained value remains valid when another field changes. A publisher can change labels, order and activity, and keeps each published identifier for historical interpretation. A locking read serializes a new selection against retirement. On an installation with control capture, catalogue edits are recorded in `ControlChange`. [Cutover SQL](../database/02_programmability/062_stored_domains.sql), [populated upgrade](../build/upgrade_stored_domains.sh), [MySQL regression](../tests/domains/live.py)
 
+## Stored reference domains
+
+The current manifest installs active-code guards for stored business,
+entitlement, form and audit values. Each guard locks the matching option while
+validating the new value. An unchanged retired code can remain on an existing
+row. The populated cutover checks existing values before it installs the
+guards. Built-in valid combinations, authorization ceilings, executable
+workflow edges, privacy rules and numeric limits continue to apply.
+
+| Stored fields | Reference authority |
+| --- | --- |
+| Role class, effective scope and the four supported scopes on `Permission` | `RoleClass` and `PermissionScope` in `IndicatorValue`. Role and permission identities retain their own tables. |
+| Request policy and state, evaluation kind and decision | `LoanPolicy`, `RequestState`, `EvaluationKind` and `EvaluationDecision`. Existing request workflow tables define executable transitions. Pass/Fail derives from recorded facts. |
+| Receipt action, commitment state, loan state and observed condition | `ReceiptAction`, `CommitmentState`, `LoanState`, `ObservedCondition`. Financial routines continue to determine valid effects. |
+| Audit event type, subject type, service actor and reason | `AuditEventType`, `AuditSubjectType`, `AuditServiceActor`, `AuditReason`. The event report loads active event types from metadata. Historical API queries can filter by an exact retired code. |
+| Audit changed field and stored field kinds | `AuditField`, `FormFieldType`, `RepaymentFieldKind`. The privacy allowlist and implemented form renderers bound their use. |
+
+Temporal, control and publication operations, delegation operation identifiers,
+and installer outcomes are internal execution protocols bound by schema and
+producer behavior. Boolean flags, computed results and private cursor values
+follow their existing type or derivation. Whether Principle 11 also calls for
+reference tables for those internal protocol codes remains a course decision.
+
+Run `python build/generate_reference_domains.py --check` to compare the
+migration with the reference vocabulary and binding specification. The
+populated cutover is `build/upgrade_reference_domains.sh`. [Seed catalogue](../database/reference_domains.json) ·
+[Storage guard generator](../build/generate_reference_domains.py) ·
+[Live event and filter test](../tests/audit_trail/live.py)
+
 The following baseline inventory records the original constraints and source
 references before the release form coverage was expanded.
 
