@@ -66,6 +66,36 @@ the authenticated session, the CSRF token and the routine's current
 entitlement checks. Browser request IDs and record versions are decimal strings
 so large IDs remain exact. Private envelope bytes never leave Lending.
 
+## Publish a purpose preset
+
+An authorized build administrator can publish a draft-purpose preset with one
+statement. Choose a stable, case-sensitive code of up to 16 characters and a
+trimmed, nonblank label within the current draft-purpose limit and the
+catalogue's 80-character label limit. Use a display order between adjacent
+options to place the new choice. This example appears between Home repairs and
+Course materials on the seeded catalogue.
+
+```sql
+INSERT INTO IndicatorValue (IndicatorCode, ValueCode, Label, DisplayOrder)
+VALUES ('RequestPurposePreset', 'EquipmentRepair', 'Equipment repair', 20);
+```
+
+Refresh the borrower workspace. Select **Equipment repair** from **Purpose
+preset (optional)**, fill the remaining draft fields, and save. The service
+checks the active choices and the current draft-purpose rules. SQL checks the
+selected code and resolved label before saving the label as the request's
+purpose through the normal draft command. A custom purpose remains available
+when the preset is blank. Retire an option with `IsActive=0`. Existing request
+purposes and their audit entries keep the text that was saved.
+
+On an ODS that already has the intake fragment, apply
+[the preset fragment](../database/02_programmability/037_borrower_purpose_presets.sql)
+once and reapply the intake grants. Also apply the
+[account transition guard](../database/02_programmability/040_account_status_guard.sql)
+to enforce the documented reactivation path. Run object validation before
+restarting Lending. The preset fragment adds two preset rows, a field
+definition, and one procedure. Existing requests retain their stored purpose.
+
 ## HTTP and recovery
 
 The workspace uses these same-origin paths. POSTs use the existing session
@@ -75,7 +105,7 @@ cookie and `X-CSRF-Token`.
 | --- | --- |
 | GET `/borrower/workspace` | Optional `before` cursor. Returns the scoped current profile, forms, actions and a bounded request page. |
 | POST `/borrower/profile` | `monthlyIncome`, `externalObligations`, and `expectedVersion` (null for a new profile). Returns the saved version. |
-| POST `/borrower/requests` | `purpose`, `principal` as decimal text, and `installmentCount` as the option code. Returns the new draft and version. |
+| POST `/borrower/requests` | `purpose` or `purposePreset`, `principal` as decimal text, and `installmentCount` as the option code. Returns the new draft and version. |
 | POST `/borrower/requests/{id}/edit` | Same fields plus `expectedVersion`. Returns the updated draft and version. |
 | POST `/borrower/requests/{id}/submit` | `expectedVersion`. Returns the request and its assessment. A 202 means submission committed and assessment is still pending. |
 

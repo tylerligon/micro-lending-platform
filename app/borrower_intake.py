@@ -203,8 +203,22 @@ def make_borrower_handler(keyring_path):
                     return 200, serialize(row)
 
                 if route in ('create', 'edit'):
-                    draft = validate(forms['draft'], data, ('expectedVersion',) if route == 'edit' else ())
+                    fields = forms['draft']
+                    preset = data.get('purposePreset', '')
+                    if preset != '':
+                        options = next((field['options'] for field in fields
+                                        if field['name'] == 'purposePreset'), ())
+                        label = next((option['label'] for option in options if option['value'] == preset), None)
+                        if label is None:
+                            raise ActionError('INVALID_FIELD', 422, details={'field': 'purposePreset'})
+                        data = {**data, 'purpose': label}
+                    draft = validate(fields, data, ('expectedVersion',) if route == 'edit' else ())
                     terms = (draft['purpose'], draft['principal'], int(draft['installmentCount']))
+                    if preset:
+                        version = unsigned(data['expectedVersion']) if route == 'edit' else None
+                        [[row]] = call(cursor, 'CALL sp_save_draft_with_purpose_preset(%s,%s,%s,%s,%s,%s,%s)',
+                                       actor, request_id, version, preset, *terms)
+                        return (201 if route == 'create' else 200), serialize(row)
                     if route == 'create':
                         [[row]] = call(cursor, 'CALL sp_create_loan_request(%s,%s,%s,%s)', actor, *terms)
                         return 201, serialize(row)
@@ -237,6 +251,8 @@ def make_borrower_handler(keyring_path):
                 row = serialize(records[0])
             return (200 if finished or row['CompletedAt'] else 202), row
         except pymysql.MySQLError as error:
+            if error.args == (1644, 'Purpose preset unavailable or changed'):
+                raise ActionError('INVALID_FIELD', 422, 1644, details={'field': 'purposePreset'}) from None
             raise classify(int(error.args[0]), str(error)) from None
 
     return handle, recover

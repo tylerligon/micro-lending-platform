@@ -69,6 +69,46 @@ async function main() {
     await page.reload();
     await page.getByRole('button',{name:'Save profile'}).waitFor();
     assert.equal(await page.getByLabel('Monthly income', {exact:true}).inputValue(), '200.00');
+    const presets = page.getByLabel('Purpose preset (optional)');
+    await presets.locator('option').nth(2).waitFor({state:'attached'});
+    const presetOptions = () => presets.locator('option').evaluateAll(
+      options => options.filter(option => option.value).map(option => [option.value, option.text])
+    );
+    assert.deepEqual(await presetOptions(), [
+      ['HomeRepairs','Home repairs'], ['CourseMaterials','Course materials']
+    ]);
+    await barrier('presets-before', 'ok', 'preset-published');
+    await page.getByRole('button',{name:'Refresh',exact:true}).click();
+    await page.getByText('Requests refreshed.',{exact:true}).waitFor();
+    assert.deepEqual(await presetOptions(), [
+      ['HomeRepairs','Home repairs'], ['EquipmentRepair','Equipment repair'], ['CourseMaterials','Course materials']
+    ]);
+    for (const purposePreset of ['equipmentrepair', 'Unregistered']) {
+      const invalid = await direct('/borrower/requests', {
+        purposePreset, principal:'600', installmentCount:'6'
+      });
+      assert.deepEqual([invalid.status,invalid.body.field],[422,'purposePreset']);
+    }
+    await presets.selectOption('EquipmentRepair');
+    assert.equal(await page.getByLabel('Purpose',{exact:true}).isDisabled(), true);
+    await page.getByLabel('Requested principal').fill('600');
+    await page.getByLabel('Installment count').selectOption('6');
+    const presetDraft = await posted('/borrower/requests',
+      page.getByRole('button',{name:'Create draft'}), 201);
+    await row(presetDraft.RequestID).getByText('Equipment repair',{exact:true}).waitFor();
+    await row(presetDraft.RequestID).getByText('6 monthly installments',{exact:true}).waitFor();
+    await row(presetDraft.RequestID).getByRole('button',{name:'Edit',exact:true}).click();
+    await presets.selectOption('CourseMaterials');
+    await posted('/borrower/requests/' + presetDraft.RequestID + '/edit',
+      page.getByRole('button',{name:'Save draft changes'}), 200);
+    await row(presetDraft.RequestID).getByText('Course materials',{exact:true}).waitFor();
+    await barrier('preset-draft', presetDraft.RequestID, 'term-unmapped');
+    await page.getByRole('button',{name:'Refresh',exact:true}).click();
+    await row(presetDraft.RequestID).getByText('Unmapped term (6)',{exact:true}).waitFor();
+    await barrier('report-unmapped', presetDraft.RequestID, 'term-restored');
+    await page.getByRole('button',{name:'Refresh',exact:true}).click();
+    await row(presetDraft.RequestID).getByText('6 monthly installments',{exact:true}).waitFor();
+
     const first = await draft('First draft', '550');
     await row(first.RequestID).getByRole('button',{name:'Edit',exact:true}).click();
     await page.getByLabel('Purpose', {exact:true}).fill('Fictional repairs');
@@ -100,6 +140,26 @@ async function main() {
     await page.getByText('Requests refreshed.',{exact:true}).waitFor();
     assert.equal(await page.getByLabel('Purpose',{exact:true}).getAttribute('maxlength'), '12');
     assert.equal(await page.getByRole('option',{name:'6 monthly installments'}).count(), 0);
+    await page.getByLabel('Purpose',{exact:true}).fill('Tool repair');
+    const principal = page.getByLabel('Requested principal');
+    await principal.fill('99');
+    await page.getByLabel('Installment count').selectOption('3');
+    const browserPosts = [];
+    const recordDraftPost = request => {
+      if (request.url() === origin + '/borrower/requests' && request.method() === 'POST') {
+        browserPosts.push(request);
+      }
+    };
+    page.on('request', recordDraftPost);
+    await page.getByRole('button',{name:'Create draft'}).click();
+    assert.equal(await principal.evaluate(input => input.validity.customError), true);
+    page.off('request', recordDraftPost);
+    assert.equal(browserPosts.length, 0);
+    denied = await direct('/borrower/requests', {
+      purpose:'Tool repair',principal:'99',installmentCount:'3'
+    });
+    assert.deepEqual([denied.status,denied.body.field],[422,'principal']);
+
     const second = await draft('Tool repair', '600');
     await barrier('draft', second.RequestID, 'disabled');
     assert.equal((await direct('/borrower/requests/' + second.RequestID + '/submit',

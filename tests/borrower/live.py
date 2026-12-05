@@ -19,6 +19,74 @@ from financial_envelopes import snapshot_decryptor
 from security import hash_password
 
 
+def rejected(conn, expected, sql, args=()):
+    try:
+        rows(conn, sql, args)
+    except pymysql.MySQLError as error:
+        assert (error.args[0], error.args[1].casefold()) == (expected[0], expected[1].casefold()), error.args
+    else:
+        raise AssertionError(f'SQL accepted a denied action: {sql}')
+
+
+def request_evidence(root, request):
+    return (
+        rows(root, 'SELECT * FROM LoanRequest WHERE RequestID=%s', (request,)),
+        rows(root, 'SELECT * FROM RequestEvaluation WHERE RequestID=%s', (request,)),
+        rows(root, """SELECT AuditEventID FROM AuditEvent WHERE SubjectType='LoanRequest'
+            AND SubjectKey=%s AND Outcome='Success' ORDER BY AuditEventID""", (str(request),)),
+    )
+
+
+def publish_preset(root):
+    assert not rows(root, """SELECT ValueCode FROM IndicatorValue
+        WHERE IndicatorCode='RequestPurposePreset' AND ValueCode='EquipmentRepair'""")
+    assert rows(root, 'SELECT CURRENT_USER()') == (('root@localhost',),)
+    rows(root, """INSERT INTO IndicatorValue (IndicatorCode, ValueCode, Label, DisplayOrder)
+        VALUES ('RequestPurposePreset', 'EquipmentRepair', 'Equipment repair', 20)""")
+    assert rows(root, """SELECT ValueCode,Label,DisplayOrder FROM IndicatorValue
+        WHERE IndicatorCode='RequestPurposePreset' ORDER BY DisplayOrder,ValueCode""") == (
+            ('HomeRepairs','Home repairs',10), ('EquipmentRepair','Equipment repair',20),
+            ('CourseMaterials','Course materials',30))
+    print('PASS root@localhost published EquipmentRepair / Equipment repair / 20 with one INSERT')
+
+
+def check_preset_write(sock, root, request):
+    assert rows(root, 'SELECT Purpose,InstallmentCount,RequestState,RowVersion FROM LoanRequest WHERE RequestID=%s',
+                (request,)) == (('Course materials', 6, 'Draft', 1),)
+    assert rows(root, """SELECT c.OldValue,c.NewValue FROM AuditEvent e JOIN AuditChange c USING(AuditEventID)
+        WHERE e.SubjectType='LoanRequest' AND e.SubjectKey=%s AND e.Outcome='Success'
+          AND e.ActorUserID=70 AND e.TechnicalAccount='borrower_gateway@localhost'
+          AND c.FieldName='Purpose' ORDER BY e.AuditEventID""", (str(request),)) == (
+            (None,'Equipment repair'), ('Equipment repair','Course materials'))
+    rejected(root, (3819, "Check constraint 'IndicatorValue_chk_1' is violated."),
+             "INSERT INTO IndicatorValue VALUES ('D1Installments','4','Four installments',25,1)")
+    before = request_evidence(root, request)
+    for state in ('EquipmentRepair', 'draft'):
+        rejected(root, (3819, "Check constraint 'LoanRequest_chk_4' is violated."),
+                 'UPDATE LoanRequest SET RequestState=%s WHERE RequestID=%s', (state, request))
+    request_count = rows(root, 'SELECT COUNT(*) FROM LoanRequest')
+    with closing(connect(sock, 'borrower_gateway', ODS)) as gateway:
+        rows(gateway, 'SET @ml_signed_in_user=70')
+        for code in ('equipmentrepair', 'Unregistered'):
+            rejected(gateway, (1644, 'Purpose preset unavailable or changed'),
+                     'CALL sp_save_draft_with_purpose_preset(70,NULL,NULL,%s,%s,%s,6)',
+                     (code, 'Equipment repair', '600'))
+        rejected(gateway, (1644, 'Purpose preset unavailable or changed'),
+                 "CALL sp_save_draft_with_purpose_preset(70,NULL,NULL,'EquipmentRepair','Altered label','600',6)")
+        rejected(gateway, (1644, 'Installment count must be 3 or 6'),
+                 "CALL sp_save_draft_with_purpose_preset(70,NULL,NULL,'EquipmentRepair','Equipment repair','600',4)")
+        rows(gateway, 'SET @ml_signed_in_user=71')
+        rejected(gateway, (1644, 'Permission denied'),
+                 "CALL sp_update_loan_request(71,%s,1,'Cross-owner edit','600',6)", (request,))
+        denied(gateway, """INSERT INTO IndicatorValue (IndicatorCode, ValueCode, Label, DisplayOrder)
+            VALUES ('RequestPurposePreset','Blocked','Blocked',90)""")
+    assert rows(root, 'SELECT COUNT(*) FROM LoanRequest') == request_count
+    assert request_evidence(root, request) == before
+    print(f'PASS draft {request}: preset create/edit persisted; SQL rejected case, unknown code, label mismatch,'
+          ' four installments, invalid request states and independent cross-owner edit')
+    return before
+
+
 def exercise(directory, sock, root, password):
     port, *_ = service_ports()
     command = ['node', str(ROOT / 'tests/borrower/browser.cjs'), str(port)]
@@ -48,6 +116,19 @@ def exercise(directory, sock, root, password):
 
             try:
                 send(password)
+                phase('presets-before')
+                publish_preset(root)
+                send('preset-published')
+                preset_id = phase('preset-draft')
+                before = check_preset_write(sock, root, preset_id)
+                # Remove only the label in this disposable catalogue. The retained D1 term stays valid.
+                rows(root, "DELETE FROM IndicatorValue WHERE IndicatorCode='D1Installments' AND ValueCode='6'")
+                send('term-unmapped')
+                assert phase('report-unmapped') == preset_id
+                assert request_evidence(root, preset_id) == before
+                rows(root, "INSERT INTO IndicatorValue VALUES ('D1Installments','6','6 monthly installments',20,1)")
+                print(f'PASS workspace report flagged retained term 6 on draft {preset_id} when its label was missing')
+                send('term-restored')
                 passed_id = phase('passed')
                 rows(root, "UPDATE BorrowerFormField SET MaxLength=12 WHERE FormCode='draft' AND FieldCode='purpose'")
                 rows(root, "UPDATE IndicatorValue SET IsActive=0 WHERE IndicatorCode='D1Installments' AND ValueCode='6'")
@@ -61,9 +142,23 @@ def exercise(directory, sock, root, password):
                         raise AssertionError('SQL accepted a retired term')
                 send('metadata-updated')
                 retry_id = phase('draft')
+                before = request_evidence(root, retry_id)
                 set_submit(False, 0)
+                with closing(connect(sock, 'borrower_gateway', ODS)) as gateway:
+                    rows(gateway, 'SET @ml_signed_in_user=71')
+                    rejected(gateway, (1644, 'Workflow transition unavailable'),
+                             'CALL sp_prepare_submission(71,%s,0)', (retry_id,))
                 send('disabled')
                 phase('stale')
+                assert request_evidence(root, retry_id) == before
+                assert rows(root, """SELECT t.IsEnabled,t.RowVersion,e.ActorUserID,c.OldValue,c.NewValue
+                    FROM RequestWorkflowTransition t JOIN AuditEvent e
+                      ON e.SubjectKey=CONCAT(t.ActionCode,'/',t.FromState)
+                    JOIN AuditChange c USING(AuditEventID)
+                    WHERE t.ActionCode='SubmitRequest' AND t.FromState='Draft'
+                      AND e.EventType='WorkflowConfigured' AND c.FieldName='Configuration'
+                    ORDER BY e.AuditEventID DESC LIMIT 1""") == ((0, 1, 74, '1', '0'),)
+                print(f'PASS disabled Submit denied by direct SQL and HTTP for draft {retry_id}; no state or success audit change')
                 set_submit(True, 1)
                 rows(root, f"""CREATE TRIGGER test_abort_assessment BEFORE UPDATE ON RequestEvaluation
                      FOR EACH ROW BEGIN IF NEW.RequestID={int(retry_id)} AND NEW.CompletedAt IS NOT NULL THEN
@@ -79,6 +174,15 @@ def exercise(directory, sock, root, password):
                 phase('done')
                 browser.stdin.close()
                 assert browser.wait(timeout=30) == 0
+                before = request_evidence(root, fail_id)
+                with closing(connect(sock, 'borrower_gateway', ODS)) as gateway:
+                    rows(gateway, 'SET @ml_signed_in_user=72')
+                    rejected(gateway, (1644, 'Workflow transition unavailable'),
+                             "CALL sp_update_loan_request(72,%s,2,'Reopen','600',3)", (fail_id,))
+                assert request_evidence(root, fail_id) == before
+                assert before[0] and rows(root, 'SELECT RequestState,PolicyCode,InstallmentCount FROM LoanRequest '
+                                          'WHERE RequestID=%s', (fail_id,)) == (('Rejected', 'D1', 3),)
+                print(f'PASS owner could not edit terminal request {fail_id} with its current version')
                 return passed_id, retry_id, fail_id
             finally:
                 if browser.poll() is None:
@@ -106,6 +210,26 @@ def verify(root, key, ids):
                     (str(evaluation),)) == ((None, 'assessment_worker@localhost'),)
     assert rows(root, """SELECT COUNT(*) FROM AuditEvent WHERE SubjectKey=%s AND Outcome='Failed'
         AND EventType='TransactionFailed'""", (f'AssessRequest/{ids[1]}',))[0][0] >= 1
+
+
+def check_account_status(root):
+    rows(root, """INSERT INTO `User` (UserID,LoginName,DisplayName,PublicAlias,PrivateEmailCipher,PasswordHash)
+        VALUES (75,'status-test','Status test','status-test',X'01','fictional')""")
+    rows(root, "CALL sp_set_account_status(74,75,0,'Inactive','Deactivation test')")
+    events = rows(root, """SELECT AuditEventID FROM AuditEvent WHERE SubjectType='User' AND SubjectKey='75'
+        AND EventType='AccountStatusChanged' AND Outcome='Success' ORDER BY AuditEventID""")
+    assert len(events) == 1
+    rejected(root, (1644, 'Account status transition unavailable'),
+             "CALL sp_set_account_status(74,75,1,'Restricted','Illegal transition')")
+    rejected(root, (1644, 'Account status transition unavailable'),
+             "UPDATE `User` SET AccountStatus='Restricted' WHERE UserID=75")
+    assert rows(root, "SELECT AccountStatus,RowVersion FROM `User` WHERE UserID=75") == (('Inactive', 1),)
+    assert rows(root, """SELECT AuditEventID FROM AuditEvent WHERE SubjectType='User' AND SubjectKey='75'
+        AND EventType='AccountStatusChanged' AND Outcome='Success' ORDER BY AuditEventID""") == events
+    rows(root, "CALL sp_set_account_status(74,75,1,'Active','Reactivation test')")
+    rows(root, "CALL sp_set_account_status(74,75,2,'Restricted','Restriction after reactivation')")
+    assert rows(root, "SELECT AccountStatus,RowVersion FROM `User` WHERE UserID=75") == (('Restricted', 3),)
+    print('PASS Inactive -> Restricted denied through the command and direct SQL; reactivation and restriction passed')
 
 
 def main():
@@ -141,6 +265,7 @@ def main():
             ring.write_text(json.dumps({'current':'test','keys':{'test':base64.b64encode(key).decode()}}))
             ring.chmod(0o600)
             verify(root, key, exercise(directory, sock, root, password))
+            check_account_status(root)
     print('PASS browser intake, live metadata and permissions, authenticated snapshot, and assessment recovery')
 
 

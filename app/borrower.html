@@ -175,6 +175,12 @@ function draft() {
     await load();
     status('Draft #' + body.RequestID + ' saved.');
   });
+  const {purpose, purposePreset} = el('draft').elements;
+  if (purposePreset) {
+    purposePreset.addEventListener('change', () => {
+      purpose.disabled = Boolean(purposePreset.value);
+    });
+  }
   if (canEdit) el('draft').append(button('Close editor', () => { editing = null; draft(); }));
 }
 function render() {

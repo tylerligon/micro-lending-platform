@@ -30,7 +30,7 @@ are source/export pairs, not competing specifications.
 ## Implemented scope
 
 The installed ODS has **35 base tables, 302 columns, 34 foreign keys, 68 CHECKs,
-77 procedures, four functions, eight views and 59 triggers**. It includes eight
+78 procedures, four functions, eight views and 60 triggers**. It includes eight
 typed history mirrors. The original design validator covers 15 lending entities.
 The separate warehouse uses DuckDB. A second MySQL schema serves the quarterly report.
 [Integrated verification](docs/evidence/integrated-wave.md)

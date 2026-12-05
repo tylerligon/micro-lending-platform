@@ -13,6 +13,7 @@ database/02_programmability/026_request_workflow.sql
 database/02_programmability/030_procedures.sql
 database/02_programmability/031_draft_cancellation.sql
 database/02_programmability/040_triggers.sql
+database/02_programmability/040_account_status_guard.sql
 database/02_programmability/041_request_delete_guard.sql
 database/02_programmability/012_dashboard_submission_storage.sql
 database/02_programmability/012_daily_ods_metrics.sql
@@ -32,6 +33,7 @@ database/02_programmability/052_temporal_reads.sql
 database/migrations/050_temporal_baseline.sql
 database/02_programmability/036_credit_workflow.sql
 database/02_programmability/037_borrower_intake.sql
+database/02_programmability/037_borrower_purpose_presets.sql
 database/02_programmability/038_review_queue.sql
 database/02_programmability/039_lender_marketplace.sql
 database/02_programmability/040_borrower_loans.sql

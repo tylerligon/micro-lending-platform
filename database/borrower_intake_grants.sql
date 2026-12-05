@@ -4,6 +4,7 @@ GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_borrower_workspace TO '
 GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_save_profile TO 'borrower_gateway'@'localhost';
 GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_create_loan_request TO 'borrower_gateway'@'localhost';
 GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_update_loan_request TO 'borrower_gateway'@'localhost';
+GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_save_draft_with_purpose_preset TO 'borrower_gateway'@'localhost';
 GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_prepare_submission TO 'borrower_gateway'@'localhost';
 GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_submit_request TO 'borrower_gateway'@'localhost';
 GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_borrower_resume_assessment TO 'borrower_gateway'@'localhost';
