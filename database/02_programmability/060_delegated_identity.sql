@@ -165,6 +165,8 @@ CREATE PROCEDURE sp_delegation_failed(IN p_Action VARCHAR(64), IN p_Context VARB
 SQL SECURITY INVOKER
 BEGIN
     DECLARE v_Actor BIGINT UNSIGNED DEFAULT (IF(p_Verified,fn_delegation_actor(p_Context),NULL));
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Delegation failure audit unavailable';
     CALL sp_delegation_end();
     IF v_Actor IS NULL THEN
         CALL sp_record_failure(NULL,p_Action,'NOT_AUTHENTICATED',UUID_TO_BIN(UUID()),FALSE);
@@ -172,7 +174,10 @@ BEGIN
         CALL sp_record_failure(v_Actor,p_Action,CASE
             WHEN p_Number=1213 THEN 'DB_DEADLOCK' WHEN p_Number=1205 THEN 'DB_LOCK_TIMEOUT'
             WHEN p_Number<>1644 THEN 'DB_ERROR' WHEN p_Message LIKE '%audit%failure%' THEN 'INTEGRITY_FAILURE'
-            WHEN p_Message LIKE '%Permission%' THEN 'ROLE_REQUIRED' ELSE 'INVALID_INPUT' END,
+            WHEN p_Message LIKE '%Permission%' THEN 'ROLE_REQUIRED'
+            WHEN p_Message='Loan unavailable: unknown target' THEN 'UNKNOWN_TARGET'
+            WHEN p_Message='Loan unavailable: owner required' THEN 'OWNER_REQUIRED'
+            ELSE 'INVALID_INPUT' END,
             p_Context,p_Number<>1644 OR p_Message LIKE '%audit%failure%');
     END IF;
 END //

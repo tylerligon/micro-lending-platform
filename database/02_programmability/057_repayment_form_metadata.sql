@@ -44,9 +44,13 @@ BEGIN
     DECLARE v_Digits TINYINT UNSIGNED;
     DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
     START TRANSACTION;
-    SELECT q.RequestID INTO v_Request FROM Loan l JOIN LoanRequest q USING (RequestID)
-    WHERE l.LoanID=p_Loan AND q.BorrowerID=v_Actor;
-    IF v_Request IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Loan unavailable'; END IF;
+    SELECT l.RequestID INTO v_Request FROM Loan l WHERE l.LoanID=p_Loan;
+    IF v_Request IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Loan unavailable: unknown target';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM LoanRequest WHERE RequestID=v_Request AND BorrowerID=v_Actor) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Loan unavailable: owner required';
+    END IF;
     CALL sp_require_permission(v_Actor,NULL,'repayment.post',v_Request,v_Role);
     IF NOT EXISTS (SELECT 1 FROM `Role` WHERE RoleCode=v_Role AND RoleClass='Borrower') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Permission denied';

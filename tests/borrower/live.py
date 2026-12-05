@@ -190,10 +190,14 @@ def exercise(directory, sock, root, password):
                 browser.stdin.close()
                 assert browser.wait(timeout=30) == 0
                 before = request_evidence(root, fail_id)
-                with closing(connect(sock, 'borrower_gateway', ODS)) as gateway:
-                    rows(gateway, 'SET @ml_signed_in_user=72')
-                    rejected(gateway, (1644, 'Workflow transition unavailable'),
-                             "CALL sp_update_loan_request(72,%s,2,'Reopen','600',3)", (fail_id,))
+                with closing(connect(sock, 'borrower_gateway', ODS)) as gateway, gateway.cursor() as cursor:
+                    identity = DelegatedIdentity(gateway, key, 72, secrets.token_hex(16))
+                    try:
+                        identity.execute(cursor, 'update_loan_request', fail_id, 2, 'Reopen', '600', 3)
+                    except pymysql.MySQLError as error:
+                        assert error.args == (1644, 'Workflow transition unavailable'), error.args
+                    else:
+                        raise AssertionError('SQL accepted an edit of a terminal request')
                 assert request_evidence(root, fail_id) == before
                 assert before[0] and rows(root, 'SELECT RequestState,PolicyCode,InstallmentCount FROM LoanRequest '
                                           'WHERE RequestID=%s', (fail_id,)) == (('Rejected', 'D1', 3),)

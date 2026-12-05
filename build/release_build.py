@@ -435,8 +435,13 @@ class Release:
             actual = self.service_query(account, REPORT, statement)
             require(list(actual) == expected, f"Published rows did not reconcile for {account}.")
             self.service_query(account, REPORT, "SELECT 1 FROM QuarterlyTotals LIMIT 1", denied=True)
-        roles = self.service_query("console_operator", ODS, "SELECT COUNT(*) FROM Role")
-        require(roles == ((4,),), "Scoped console account could not read Role metadata.")
+        if self.delegation:
+            self.service_query("console_operator", ODS, "SELECT 1 FROM Role LIMIT 1", denied=True)
+            result = self.service_query("console_operator", ODS, "CALL sp_auth_lookup('tagged-build-probe')")
+            require(result == (), "Console authentication returned an unexpected fixture.")
+        else:
+            roles = self.service_query("console_operator", ODS, "SELECT COUNT(*) FROM Role")
+            require(roles == ((4,),), "Scoped console account could not read Role metadata.")
         self.service_query("console_operator", ODS, "SELECT 1 FROM `User` LIMIT 1", denied=True)
         self.evidence["publication"] = {"batch_id": batch, "source_cutoff_utc": cutoff.isoformat() + "Z",
                                         "warehouse_facts": [activations, repayments],
