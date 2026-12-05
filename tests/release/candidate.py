@@ -64,7 +64,7 @@ def evaluate(repo, tag, commit, output, env):
 
 
 def build_evidence(output):
-    names = ('build.log', 'build-record.json', 'source-register.json', 'build-audit.jsonl')
+    names = ('build.log', 'build-record.json', 'source-register.json', 'build-audit.jsonl', 'object-versions.json')
     return (output/name for name in names if (output/name).is_file())
 
 
@@ -199,6 +199,71 @@ def check_published_upgrade(directory, prior, candidate, clean_grants):
               'publication, warehouse, grant parity and safe repeat refusal',flush=True)
 
 
+def check_versioned_upgrade(directory, prior, tag, commit, reference, evidence):
+    predecessor = 'c966c71c7216553e0d2cf028de0af9ee140c5454'
+    prior_tag = 'scratch-before-object-versioning'
+    subprocess.run(['git', '-C', str(prior), 'tag', prior_tag, predecessor], check=True)
+    for label in ('object-upgrade', 'object-upgrade-drift'):
+        target = directory / label
+        target.mkdir()
+        with server(target) as (sock,_), closing(connect(sock)) as root:
+            env = installer(target,sock)
+            build = target/'built'
+            evaluate(prior, prior_tag, predecessor, build, env)
+            store = build/'warehouse.duckdb'
+            original, reporting = before_after(root)
+            financial = ('User', 'LoanRequest', 'RequestEvaluation', 'FundingCommitment',
+                         'Loan', 'Installment', 'Repayment', 'RepaymentAllocation', 'AuditEvent', 'AuditChange')
+            passwords = json.loads((build/'private-service-credentials.json').read_text())
+            grants = service_grants(root, passwords)
+            prior_count = sum(len(original[key]) for key in financial)
+            assert prior_count > 0
+            if label.endswith('-drift'):
+                rows(root, f'CREATE VIEW {REPORTING}.VersionProbe AS SELECT 1 AS Marker')
+            result_dir = target/'version-record'
+            command = [sys.executable, 'build/upgrade_versioned.py', tag, commit, str(store),
+                       str(reference), str(result_dir)]
+            result = subprocess.run(command, cwd=ROOT, env=env, text=True, capture_output=True, timeout=160)
+            state = json.loads((result_dir/'upgrade-record.json').read_text())
+            registered = rows(root, """SELECT Outcome FROM build_admin.BuildRun
+                WHERE ResolvedCommit=%s ORDER BY StartedAt""", (commit,))
+            if label.endswith('-drift'):
+                assert result.returncode != 0 and state['outcome']=='failed', result.stderr
+                assert state['stage']=='verify' and registered==(('failed',),), state
+                differences = json.loads((result_dir/'object-differences.json').read_text())
+                assert any(item['name']=='VersionProbe' and item['expected'] is None for item in differences)
+                assert rows(root, """SELECT COUNT(*) FROM build_admin.StoreVersion
+                                      WHERE ReleaseCommit=%s""", (commit,))==((0,),)
+                assert rows(root, """SELECT COUNT(*) FROM information_schema.TABLES
+                    WHERE TABLE_SCHEMA='build_admin' AND TABLE_NAME='BuildObjectVersion'""")==((0,),)
+                print('PASS installed-but-unverified drift retained the predecessor and received no stamps', flush=True)
+            else:
+                assert result.returncode==0 and state['outcome']=='passed', result.stderr
+                assert registered==(('passed',),), state
+                actual, reported = before_after(root)
+                assert {key: actual[key] for key in financial} == {key: original[key] for key in financial}
+                assert reported == reporting and service_grants(root, passwords)==grants
+                definitions = json.loads(reference.read_text())
+                assert json.loads((result_dir/'objects-after.json').read_text())==definitions
+                new, changed, unchanged = rows(root, """SELECT SUM(PriorSHA256 IS NULL),
+                    SUM(PriorSHA256 <> DefinitionSHA256), SUM(PriorSHA256 = DefinitionSHA256)
+                    FROM build_admin.BuildObjectVersion""")[0]
+                assert new > 0 and changed > 0 and unchanged > 0
+                retry = subprocess.run(command[:-1] + [str(target/'repeat')], cwd=ROOT, env=env,
+                                       text=True, capture_output=True, timeout=160)
+                assert retry.returncode != 0 and 'no prior versioned upgrade attempt' in retry.stderr
+                assert rows(root, """SELECT COUNT(*) FROM build_admin.BuildRun
+                    WHERE ResolvedCommit=%s""", (commit,))==((1,),)
+                print(f'PASS versioned populated upgrade: {new} new, {changed} changed, '
+                      f'{unchanged} unchanged; business data, audit, publication, grants and warehouse preserved',
+                      flush=True)
+            if evidence:
+                archive_dir = evidence / label
+                archive_dir.mkdir()
+                for artifact in result_dir.glob('*.json'):
+                    shutil.copyfile(artifact, archive_dir/artifact.name)
+
+
 def verify_audit_inventory(root, warehouse, source):
     expected = {}
     for line in source.splitlines():
@@ -241,6 +306,9 @@ def main():
             with closing(connect(sock)) as root:
                 assert rows(root, 'SELECT DISTINCT ReleaseCommit FROM build_admin.StoreVersion') == ((args.commit,),)
                 assert rows(root, 'SELECT COUNT(*) FROM build_admin.StoreVersion') == ((3,),)
+                assert rows(root, """SELECT COUNT(*) FROM build_admin.BuildObjectVersion
+                    WHERE PriorSHA256 IS NULL AND DefinitionSHA256 IS NOT NULL""") == (
+                        (record['validation']['object_versions'],),)
                 assert rows(root, """SELECT EnvironmentManifest->>'$.installer_account' = USER()
                     FROM build_admin.BuildRun""") == ((1,),)
                 verify_audit_inventory(root, output/'warehouse.duckdb',
@@ -324,6 +392,8 @@ def main():
                   flush=True)
         check_signed_upgrade(directory, prior, candidate, clean_grants)
         check_published_upgrade(directory, prior, candidate, clean_grants)
+        check_versioned_upgrade(directory, prior, args.tag, args.commit,
+                                clean/'built'/'object-versions.json', args.evidence_dir)
         for harness in ('tests/reporting/operational_live.py','tests/borrower_repayment/live.py'):
             subprocess.run([sys.executable,harness],cwd=candidate,check=True,timeout=240)
 

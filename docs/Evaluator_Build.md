@@ -77,11 +77,27 @@ A successful run ends with `BUILD PASSED`. The private output contains these fil
 | `build-audit.jsonl` | Append-only events from the archived installer. Each event has a build ID and UTC time. Compare numbered stage starts and results to identify where a run stopped. |
 | `source-register.json` | Tag/commit/tree and launcher HEAD, canonical manifest paths, effective ODS order including the optional seed, and source hashes. |
 | `build-record.json` | Outcome, build ID, component versions, numbered steps, fixture and ODS counts, repayment lookup plan, and verified quarterly values, batch and cutoff. |
+| `object-versions.json` | SHA-256 for each installed MySQL table, view, routine, trigger or event and each DuckDB table, view, index or sequence. |
 | `warehouse.duckdb` | Persisted warehouse used by the loader and analytics verification. |
 | `private-service-credentials.json` | Generated local account passwords. Keep this file private and out of version control and shared evidence. |
 | `private-delegation-keys.json` | Signing keys for the local gateways. Configure the matching keys only in the private Lending environment and operator client. |
 
-The installer can also query `build_admin.BuildRun`, `build_admin.BuildStep` and `build_admin.StoreVersion`. The first two retain the run and step evidence after the registry is available. The version register receives one row per verified store only after validation. The operational schema is separate from the lending data. If the server becomes unavailable, use the file record to identify the stopped stage.
+The installer can query `build_admin.BuildRun`, `BuildStep`, `StoreVersion` and `BuildObjectVersion`. Join object versions to a passed build run to see verified definitions.
+
+```sql
+SELECT r.RequestedTag, r.ResolvedCommit, v.StoreName, v.ObjectKind, v.ObjectName,
+       HEX(v.PriorSHA256) AS before_sha256, HEX(v.DefinitionSHA256) AS after_sha256
+FROM build_admin.BuildObjectVersion AS v JOIN build_admin.BuildRun AS r USING (BuildRunID)
+WHERE r.Outcome = 'passed' AND v.ObjectName = 'sp_delegated_rq08_history'
+ORDER BY v.ObservedAt;
+```
+
+Hashes include the server's SQL definition and creation attributes. MySQL table
+hashes include columns, indexes and constraints. The next `AUTO_INCREMENT` value
+and trigger creation timestamp are excluded so inserting rows or rebuilding a
+trigger does not alter its definition evidence. Compare hashes on the same MySQL
+and DuckDB versions. The registry stores definitions by hash and contains no
+business rows. Existing grant verification uses separate evidence.
 
 For a direct check as the reporting Auditor, get that account’s generated password from the private credentials file and enter it at the prompt.
 
@@ -118,6 +134,30 @@ wait "$EVALUATOR_MYSQL_PID"
 | `quarterly_extract` | SELECT on ODS `QuarterlyActivation`, `QuarterlyRepayment` and `QuarterlyChange`. |
 | `quarterly_publish` | SELECT, INSERT and DELETE on `QuarterlyTotals`. SELECT on `QuarterlyPublication` and UPDATE on its `batch_id` and `source_cutoff` columns. |
 | `quarterly_admin`, `quarterly_auditor` | SELECT on `PublishedQuarterly` only. |
+
+## Verify a populated upgrade
+
+Take an offline backup of the December 5 evaluator handback at
+`c966c71c7216553e0d2cf028de0af9ee140c5454` and stop the writers. Use the
+installer login path for that instance and keep its original warehouse path.
+Build the selected successor on a separate fresh instance to obtain its verified
+`object-versions.json`. Switch the checkout to that clean successor commit and
+run the upgrade against the populated server.
+
+```bash
+"$PYTHON_BIN" build/upgrade_versioned.py "$RELEASE_TAG" "$RELEASE_SHA" \
+  /absolute/predecessor/warehouse.duckdb /absolute/clean/object-versions.json \
+  /absolute/new-upgrade-output
+```
+
+The runner checks the predecessor build record and warehouse identity before
+applying the migration. It verifies the installed successor with the clean
+snapshot and the original DuckDB file hash. Matching definitions receive a
+version stamp in the corresponding build run. A missing prior hash identifies
+an addition, a missing new hash identifies a retired object, and two different
+hashes identify a replacement. A failed or interrupted upgrade requires
+inspection and backup recovery before retry. The output shows the completed
+stage and any definition differences without exposing their SQL text.
 
 ## Diagnose and recover
 
