@@ -127,9 +127,10 @@ def make_history_reader():
         if start and end and start >= end:
             raise ValueError('Invalid event time range')
         event, outcome = values.get('eventType'), values.get('outcome')
-        for code, maximum in ((event, 40), (outcome, 12)):
-            if code and (len(code) > maximum or not re.fullmatch('[A-Za-z][A-Za-z0-9_]*', code)):
-                raise ValueError('Invalid event filter')
+        if event and not re.fullmatch('[A-Za-z][A-Za-z0-9_]{0,39}', event):
+            raise ValueError('Invalid event type')
+        if outcome and len(outcome) > 12:
+            raise ValueError('Invalid audit outcome')
         scope = (database.actor, request, loan, start, end, event, outcome)
         boundary = read_cursor(key, values['after'], *scope) if 'after' in values else (None, None)
         args = (request, loan, start, end, event, outcome, *boundary)

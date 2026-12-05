@@ -262,7 +262,7 @@ async function cyclePage(query, after) {
 el('cycle').onsubmit = e => {
   e.preventDefault();
   clearCycle();
-  const query = [...new FormData(e.target)].filter(([,value]) => value.trim());
+  const query = [...new FormData(e.target)].filter(([,value]) => value !== '');
   act(e.submitter,() => cyclePage(query,null));
 };
 el('cycle-next').onclick = () => act(el('cycle-next'),() => cyclePage(cycleQuery,cycleAfter));

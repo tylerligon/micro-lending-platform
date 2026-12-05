@@ -90,6 +90,11 @@ async function main() {
     assert.ok(denials.some(e => e.ContextID === fixture.attemptId));
     assert.ok(denials.some(e => e.ContextID === fixture.staleId && e.SubjectKey === 'EditDraft/' + fixture.requestId));
     assert.ok(!JSON.stringify(events).includes('Stale edit'));
+    const governed = await allEvents({...requestRoot,outcome:'Needs-review'});
+    assert.equal(governed.length,1);
+    assert.equal(governed[0].AuditEventID,fixture.outcomeId);
+    assert.equal(governed[0].Outcome,'Needs-review');
+    assert.equal(governed[0].OutcomeLabel,'Needs manual review');
     const editAttempt = await page.request.get(origin + '/audit-trail/attempt?context=' + fixture.staleId);
     assert.equal(editAttempt.status(),200);
     assert.equal((await editAttempt.json()).items[0].ActionTarget,'EditDraft/' + fixture.requestId);
@@ -106,6 +111,11 @@ async function main() {
     await label('Event search · Event type').fill('RepaymentPosted');
     await button('Find events').click();
     await text('#cycle-rows','audit-repayment');
+    await label('Event search · Event type').fill('');
+    await label('Event search · Outcome').selectOption({label:'Needs manual review'});
+    await button('Find events').click();
+    await text('#cycle-rows','Needs manual review');
+    assert.equal(await page.locator('#cycle-rows tr').count(),1);
 
     await label('Request ID').fill(fixture.requestId);
     const first = await search();

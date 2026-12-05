@@ -69,10 +69,18 @@ def fixtures(port, root):
         WHERE LoanID=%s AND RepaymentNumber=1 AND InstallmentNumber=2""", (loan,))
     denied_payment = api(port, '/repayments', 'POST', {'loan_id': loan, 'amount':'9999.00',
                          'reference':'private-rejected-reference'}, borrower, status=400)
+    rows(root, "INSERT INTO IndicatorValue VALUES ('AuditOutcome','Needs-review','Pending review',50,1)")
+    rows(root, """INSERT INTO AuditEvent
+        (EventType,Outcome,ActorUserID,TechnicalAccount,SubjectType,SubjectKey,ContextID,ReasonCode)
+        VALUES ('AttemptRejected','Needs-review',70,USER(),'Attempt',%s,UUID_TO_BIN(UUID()),'INVALID_INPUT')""",
+         ('EditDraft/' + request_id,))
+    outcome_id = str(rows(root, 'SELECT LAST_INSERT_ID()')[0][0])
+    rows(root, """UPDATE IndicatorValue SET Label='Needs manual review'
+        WHERE IndicatorCode='AuditOutcome' AND ValueCode='Needs-review'""")
     # Force a real page boundary using append-only notes on this financing cycle.
     for index in range(21):
         api(port, '/notes', 'POST', {'loanID':loan,'noteText':f'History page check {index}'},admin,status=201)
-    return {'staleId':stale['error']['attempt_context_id'],'attemptId': denied_payment['error']['attempt_context_id'], 'requestId':request_id,'loanId':loan,'editAt':edit_at,'allocationAt':allocation_at,
+    return {'outcomeId':outcome_id, 'staleId':stale['error']['attempt_context_id'],'attemptId': denied_payment['error']['attempt_context_id'], 'requestId':request_id,'loanId':loan,'editAt':edit_at,'allocationAt':allocation_at,
             'rejectedId':rejected_id,'rejectedAt':rejected_at,'reason':reason,'nullableId':fix['RequestID']}
 
 
