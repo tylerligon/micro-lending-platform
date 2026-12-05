@@ -55,18 +55,10 @@ td[data-id]{font-variant-numeric:tabular-nums;min-width:7rem}
 <p id="coverage"></p>
 <form id="filters">
 <fieldset><legend>Record</legend>
-<label>Request ID <input name="requestId" inputmode="numeric"></label>
-<div class="field"><label for="source">Source table</label><select id="source" name="table"></select></div>
-<label>Record key <input name="recordKey" placeholder="Example: 402/1" maxlength="62"></label>
+<div id="record-fields" style="display:contents"></div>
 </fieldset>
 <fieldset><legend>Time and actor</legend>
-<div class="field"><label for="mode">View</label><select id="mode">
-<option value="changes">Changes over time</option><option value="asof">As-of detail</option></select></div>
-<label id="from-label">From (UTC, inclusive) <input name="from" placeholder="2026-12-03T10:00:00Z" maxlength="27"></label>
-<label id="until-label">Until (UTC, exclusive) <input name="until" placeholder="2026-12-04T00:00:00Z" maxlength="27"></label>
-<label id="at-label" hidden>As-of time (UTC) <input name="at" placeholder="2026-12-03T10:00:00Z" maxlength="27" disabled></label>
-<label>Verified user ID <input name="actorId" inputmode="numeric"></label>
-<label>Technical account <input name="technicalAccount" placeholder="service@localhost" maxlength="288"></label>
+<div id="audit-fields" style="display:contents"></div>
 </fieldset>
 <button>Search history</button>
 </form>
@@ -84,6 +76,7 @@ td[data-id]{font-variant-numeric:tabular-nums;min-width:7rem}
 <p id="range" aria-live="polite"></p><button id="next" class="secondary" disabled>Next page</button></div>
 </section>
 </main>
+<script src="/lending-form.js"></script>
 <script>
 const el = id => document.getElementById(id);
 const messages = {
@@ -118,8 +111,10 @@ function clearWorkspace() {
   el('workspace').hidden = true;
   el('coverage').textContent = '';
   el('filters').reset();
-  el('mode').value = 'changes';
-  updateMode();
+  if (el('mode')) {
+    el('mode').value = 'changes';
+    updateMode();
+  }
 }
 function signedOut() {
   clearWorkspace();
@@ -161,8 +156,17 @@ function updateCoverage(result) {
 }
 async function start() {
   const result = await api('/audit-trail/search');
-  el('source').replaceChildren(new Option('All source tables',''));
-  for (const name of result.tables) el('source').add(new Option(name,name));
+  const fields = await LendingForm.load('auditFilter');
+  const recordFields = ['requestId','table','recordKey'];
+  const source = fields.find(field => field.name === 'table');
+  source.options = result.tables.map(name => ({label:name,value:name}));
+  LendingForm.render(el('record-fields'), fields.filter(field => recordFields.includes(field.name)), {},
+    {ids:{table:'source'}, blank:{table:'All source tables'}});
+  LendingForm.render(el('audit-fields'), fields.filter(field => !recordFields.includes(field.name)), {},
+    {ids:{mode:'mode'}, labelIds:{from:'from-label',until:'until-label',at:'at-label'}});
+  el('mode').removeAttribute('name');
+  el('mode').onchange = updateMode;
+  updateMode();
   updateCoverage(result);
   el('signin').hidden = true;
   el('workspace').hidden = false;
@@ -207,7 +211,6 @@ async function page(query,pages) {
   el('results').hidden = false;
   message('');
 }
-el('mode').onchange = updateMode;
 el('filters').onsubmit = event => {
   event.preventDefault();
   act(event.submitter,async () => {

@@ -60,6 +60,7 @@ SQL
 "${client[@]}" < database/02_programmability/037_borrower_purpose_presets.sql
 "${client[@]}" < database/02_programmability/040_account_status_guard.sql
 MYSQL_DATABASE="$db" bash build/upgrade_delegation.sh
+MYSQL_DATABASE="$db" bash build/upgrade_lending_forms.sh
 
 revoke_execute() {
     local account=$1 routine

@@ -42,6 +42,7 @@ BEGIN
     DECLARE v_Revision BIGINT UNSIGNED;
     DECLARE v_Label VARCHAR(80);
     DECLARE v_Digits TINYINT UNSIGNED;
+    DECLARE v_Required BOOLEAN;
     DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
     START TRANSACTION;
     SELECT l.RequestID INTO v_Request FROM Loan l WHERE l.LoanID=p_Loan;
@@ -55,11 +56,11 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM `Role` WHERE RoleCode=v_Role AND RoleClass='Borrower') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Permission denied';
     END IF;
-    SELECT Revision,Label,MinFractionDigits INTO v_Revision,v_Label,v_Digits
+    SELECT Revision,Label,MinFractionDigits,IsRequired INTO v_Revision,v_Label,v_Digits,v_Required
     FROM LendingFormField WHERE FormCode='PostRepayment' AND FieldCode='amount'
     ORDER BY Revision DESC LIMIT 1;
     IF p_Reference IS NULL THEN
-        SELECT CAST(v_Revision AS CHAR) AS Revision,v_Label AS Label,v_Digits AS MinFractionDigits;
+        SELECT CAST(v_Revision AS CHAR) AS Revision,v_Label AS Label,v_Digits AS MinFractionDigits,v_Required AS IsRequired;
     ELSEIF NOT EXISTS (SELECT 1 FROM OperationReceipt WHERE CallerUserID=v_Actor AND OperationReference=p_Reference) THEN
         IF p_Revision IS NOT NULL AND p_Revision<>v_Revision THEN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Stale repayment form version';

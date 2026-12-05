@@ -9,6 +9,10 @@ BEGIN
        OR NOT (NEW.CreatedAt <=> OLD.CreatedAt) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Request identity is immutable';
     END IF;
+    IF OLD.RequestState IN ('Funded','Rejected','Cancelled','Expired') AND
+       (NEW.RequestState<>OLD.RequestState OR NOT (NEW.TerminalReason <=> OLD.TerminalReason)) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Terminal request state and reason are immutable';
+    END IF;
     IF OLD.RequestState <> 'Draft' AND (
         NEW.RequestState = 'Draft' OR NOT (BINARY NEW.Purpose <=> BINARY OLD.Purpose)
         OR NOT (NEW.Principal <=> OLD.Principal) OR NOT (NEW.InstallmentCount <=> OLD.InstallmentCount)

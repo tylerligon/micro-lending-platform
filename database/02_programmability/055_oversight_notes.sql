@@ -55,6 +55,9 @@ BEGIN
         OR CHAR_LENGTH(p_Text)>4000 OR NOT REGEXP_LIKE(p_Text,'[^[:space:]]') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='One oversight target and a nonblank note are required';
     END IF;
+    IF NOT fn_lending_text_valid('noteAppend','noteText',p_Text) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Note fails current form definition';
+    END IF;
     SET v_Reason='UNKNOWN_TARGET';
     IF (p_Request IS NOT NULL AND NOT EXISTS (SELECT 1 FROM LoanRequest WHERE RequestID=p_Request))
         OR (p_Loan IS NOT NULL AND NOT EXISTS (SELECT 1 FROM Loan WHERE LoanID=p_Loan)) THEN

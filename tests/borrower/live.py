@@ -201,7 +201,10 @@ def exercise(directory, sock, root, password):
                 assert request_evidence(root, fail_id) == before
                 assert before[0] and rows(root, 'SELECT RequestState,PolicyCode,InstallmentCount FROM LoanRequest '
                                           'WHERE RequestID=%s', (fail_id,)) == (('Rejected', 'D1', 3),)
-                print(f'PASS owner could not edit terminal request {fail_id} with its current version')
+                rejected(root, (1644, 'Terminal request state and reason are immutable'),
+                         "UPDATE LoanRequest SET RequestState='PendingReview' WHERE RequestID=%s", (fail_id,))
+                assert request_evidence(root, fail_id) == before
+                print(f'PASS owner and direct SQL could not reopen terminal request {fail_id}')
                 return passed_id, retry_id, fail_id
             finally:
                 if browser.poll() is None:

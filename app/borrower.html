@@ -55,6 +55,7 @@ td,th{padding:9px;border-bottom:1px solid #d6dfe6}
 </div>
 <section id="request-panel" hidden>
 <h2>Your requests</h2>
+<form id="cancellation" hidden></form>
 <p id="empty" hidden>No requests on this page.</p>
 <div class="table"><table>
 <thead><tr><th scope="col">Request</th><th scope="col">Purpose</th><th scope="col">Principal</th>
@@ -68,6 +69,7 @@ td,th{padding:9px;border-bottom:1px solid #d6dfe6}
 </div>
 </section>
 </main>
+<script src="/lending-form.js"></script>
 <script>
 const el = id => document.getElementById(id);
 let csrf, workspace, editing, before, busy = false;
@@ -107,39 +109,9 @@ function showError(problem) {
   status(field ? 'Check the value for ' + field.label + '.' :
     messages[problem.error?.code] || 'The action could not be completed.', true);
 }
-function cents(value) {
-  const [whole, fraction = ''] = value.split('.');
-  return BigInt(whole + fraction.padEnd(2, '0'));
-}
 function form(target, fields, values, label, send) {
   const node = el(target);
-  node.replaceChildren();
-  for (const field of fields) {
-    const wrapper = document.createElement('label');
-    wrapper.textContent = field.label;
-    const input = document.createElement({select:'select',text:'textarea',money:'input'}[field.type]);
-    input.name = field.name;
-    input.required = field.required;
-    if (field.type === 'money') {
-      input.inputMode = 'decimal';
-      input.pattern = '(0|[1-9][0-9]{0,15})([.][0-9]{1,2})?';
-      input.addEventListener('input', () => {
-        input.setCustomValidity('');
-        if (input.value && !input.validity.patternMismatch &&
-            (cents(input.value) < cents(field.min) || cents(input.value) > cents(field.max))) {
-          input.setCustomValidity('Enter a value between ' + field.min + ' and ' + field.max + '.');
-        }
-      });
-    }
-    if (field.maxLength !== null) input.maxLength = field.maxLength;
-    if (field.type === 'select') {
-      input.add(new Option('Select an option', ''));
-      for (const choice of field.options) input.add(new Option(choice.label, choice.value));
-    }
-    input.value = values[field.name] ?? '';
-    wrapper.append(input);
-    node.append(wrapper);
-  }
+  LendingForm.render(node, fields, values, {blank:{installmentCount:'Select an option'}});
   const submit = document.createElement('button');
   submit.textContent = label;
   node.append(submit);
@@ -185,6 +157,7 @@ function draft() {
 }
 function render() {
   el('workspace').hidden = false;
+  el('cancellation').hidden = true;
   el('signin').hidden = true;
   el('logout').hidden = false;
   el('profile-panel').hidden = !workspace.canSaveProfile;
@@ -219,6 +192,23 @@ function render() {
     if (allowed('EditDraft', request.RequestState)) cell.append(button('Edit', () => {
       editing = request.RequestID; draft(); el('draft-title').scrollIntoView({block:'nearest'});
     }));
+    const cancelAction = request.RequestState === 'Draft' ? 'CancelDraft' : 'CancelRequest';
+    if (allowed(cancelAction, request.RequestState)) {
+      cell.append(button('Cancel request', () => {
+        const target = el('cancellation');
+        target.hidden = false;
+        form('cancellation', workspace.forms.cancel, {}, 'Confirm cancellation', async ({reason}) => {
+          await api('/requests/' + request.RequestID + '/cancel', {
+            reason, expectedVersion:request.RowVersion
+          });
+          if (editing === request.RequestID) editing = null;
+          await load(before);
+          status('Request #' + request.RequestID + ' cancelled.');
+        });
+        target.append(button('Keep request', () => { target.hidden = true; }));
+        target.elements.reason.focus();
+      }));
+    }
     const resume = request.RequestState === 'Submitted' && workspace.canResume;
     if (resume || allowed('SubmitRequest', request.RequestState)) {
       const submit = button(resume ? 'Retry assessment' : 'Submit', () => act(submit, async () => {

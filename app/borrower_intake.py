@@ -1,5 +1,4 @@
 """Borrower workspace, scoped writes and post-commit assessment dispatch."""
-from collections import defaultdict
 from contextlib import closing
 from datetime import datetime
 from decimal import Decimal
@@ -16,6 +15,7 @@ from delegated_identity import DelegatedIdentity, configured_key
 
 from admin_console import ActionError, classify
 from assessment import assess_request
+from lending_forms import form_fields, validate
 from financial_envelopes import decrypt_envelope, encrypt_envelope, snapshot_decryptor
 
 
@@ -53,51 +53,6 @@ def serialize(row):
                    (value is not None and name in ('RequestID','EvaluationID','RowVersion'))
                    else value.isoformat() + 'Z' if isinstance(value, datetime) else value)
             for name, value in row.items()}
-
-
-def form_fields(fields, choices):
-    options = defaultdict(list)
-    for item in choices:
-        options[item['IndicatorCode']].append({'value': item['ValueCode'], 'label': item['Label']})
-    forms = defaultdict(list)
-    for field in fields:
-        forms[field['FormCode']].append({
-            'name': field['FieldCode'], 'label': field['Label'], 'type': field['FieldType'],
-            'required': bool(field['IsRequired']), 'maxLength': field['MaxLength'],
-            'min': str(field['MinAmount']) if field['MinAmount'] is not None else None,
-            'max': str(field['MaxAmount']) if field['MaxAmount'] is not None else None,
-            'options': options[field['IndicatorCode']],
-        })
-    return forms
-
-
-def validate(fields, data, extra=()):
-    if data.keys() - {field['name'] for field in fields} - set(extra):
-        raise ValueError('Unexpected input')
-    result = {}
-    for field in fields:
-        name = field['name']
-        value = data.get(name, '')
-        valid = isinstance(value, str)
-        if valid:
-            value = value.strip()
-            if not value and not field['required']:
-                result[name] = value
-                continue
-            if field['type'] == 'select':
-                valid = value in {option['value'] for option in field['options']}
-            elif field['type'] == 'money':
-                valid = bool(re.fullmatch(r'(0|[1-9][0-9]{0,15})(\.[0-9]{1,2})?', value))
-                if valid:
-                    amount = Decimal(value)
-                    valid = Decimal(field['min']) <= amount <= Decimal(field['max'])
-                    value = format(amount, '.2f')
-            else:
-                valid = bool(value) and len(value) <= field['maxLength']
-        if not valid:
-            raise ActionError('INVALID_FIELD', 422, details={'field': name})
-        result[name] = value
-    return result
 
 
 def make_borrower_handler(keyring_path):
