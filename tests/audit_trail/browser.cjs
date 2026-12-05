@@ -90,9 +90,9 @@ async function main() {
     assert.ok(denials.some(e => e.ContextID === fixture.attemptId));
     assert.ok(denials.some(e => e.ContextID === fixture.staleId && e.SubjectKey === 'EditDraft/' + fixture.requestId));
     assert.ok(!JSON.stringify(events).includes('Stale edit'));
-    const attempt = await page.request.get(origin + '/audit-trail/attempt?context=' + fixture.staleId);
-    assert.equal(attempt.status(),200);
-    assert.equal((await attempt.json()).items[0].ActionTarget,'EditDraft/' + fixture.requestId);
+    const editAttempt = await page.request.get(origin + '/audit-trail/attempt?context=' + fixture.staleId);
+    assert.equal(editAttempt.status(),200);
+    assert.equal((await editAttempt.json()).items[0].ActionTarget,'EditDraft/' + fixture.requestId);
     assert.deepEqual(await allEvents({...loanRoot,eventType:'RepaymentPosted',from:posting.OccurredAt}),[posting]);
     assert.deepEqual(await allEvents({...loanRoot,eventType:'RepaymentPosted',until:posting.OccurredAt}),[]);
     await history({...requestRoot,...loanRoot},400);
