@@ -107,7 +107,7 @@ def capture_warehouse(path):
     with duckdb.connect(str(path), read_only=True) as con:
         for kind, function in statements.items():
             name_col = f"{kind.lower()}_name"
-            query = f"SELECT schema_name, {name_col}, sql FROM {function}() WHERE database_name=current_database()"
+            query = f"SELECT schema_name, {name_col}, sql FROM {function} WHERE database_name=current_database()"
             for schema, name, definition in con.execute(query).fetchall():
                 if not definition:
                     raise VersionError("A DuckDB object definition is missing or unreadable.")

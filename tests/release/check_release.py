@@ -24,6 +24,7 @@ SECRET_MARKER = "SECRET_RELEASE_TEST_MARKER"
 ACCOUNTS = ("console_operator", "quarterly_extract", "quarterly_publish",
             "quarterly_admin", "quarterly_auditor")
 OVERLAY = (EVAL, "build/release_build.py", "build/release_registry.sql",
+           "build/object_versions.py", "build/object_version_registry.sql",
            QUARTERLY_SOURCE,
            "database/quarterly_reporting.sql", GRANTS, "reporting/load_quarterly.py",
            "app/ods_snapshot.py", "reporting/requirements.txt")
