@@ -65,33 +65,39 @@ def stable_table_ddl(ddl):
 def capture_mysql():
     schemas = ",".join(map(literal, (ODS, REPORT)))
     listing = mysql(f"""
-        SELECT JSON_ARRAY(TABLE_SCHEMA, IF(TABLE_TYPE='VIEW','VIEW','TABLE'),TABLE_NAME)
+        SELECT JSON_ARRAY(TABLE_SCHEMA, IF(TABLE_TYPE='VIEW','VIEW','TABLE'),TABLE_NAME,NULL)
             FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ({schemas})
-        UNION ALL SELECT JSON_ARRAY(ROUTINE_SCHEMA,ROUTINE_TYPE,ROUTINE_NAME)
+        UNION ALL SELECT JSON_ARRAY(ROUTINE_SCHEMA,ROUTINE_TYPE,ROUTINE_NAME,NULL)
             FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA IN ({schemas})
-        UNION ALL SELECT JSON_ARRAY(TRIGGER_SCHEMA,'TRIGGER',TRIGGER_NAME)
+        UNION ALL SELECT JSON_ARRAY(TRIGGER_SCHEMA,'TRIGGER',TRIGGER_NAME,ACTION_ORDER)
             FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA IN ({schemas})
-        UNION ALL SELECT JSON_ARRAY(EVENT_SCHEMA,'EVENT',EVENT_NAME)
+        UNION ALL SELECT JSON_ARRAY(EVENT_SCHEMA,'EVENT',EVENT_NAME,NULL)
             FROM information_schema.EVENTS WHERE EVENT_SCHEMA IN ({schemas});
     """)
-    keys = sorted(tuple(json.loads(line)) for line in listing.splitlines())
+    items = sorted(tuple(json.loads(line)) for line in listing.splitlines())
+    keys = [item[:3] for item in items]
     if {schema for schema, _, _ in keys} != {ODS, REPORT} or len(set(keys)) != len(keys):
         raise VersionError("Expected unique object definitions in both MySQL schemas.")
     script = "SET SESSION sql_quote_show_create=1;\n"
     script += "".join(f"SHOW CREATE {kind} {ident(schema)}.{ident(name)};\n"
                       for schema, kind, name in keys)
     output = re.sub(r"<\?xml[^>]*\?>", "", mysql(script, xml=True))
-    results = ET.fromstring("<results>" + output + "</results>").findall("resultset")
+    try:
+        results = ET.fromstring("<results>" + output + "</results>").findall("resultset")
+    except ET.ParseError as exc:
+        raise VersionError("MySQL returned unreadable object-definition output.") from exc
     if len(results) != len(keys):
         raise VersionError("MySQL returned an incomplete definition inventory.")
     fingerprints = {}
-    for key, result in zip(keys, results, strict=True):
-        schema, kind, name = key
+    for item, result in zip(items, results, strict=True):
+        schema, kind, name, action_order = item
         fields = {field.get("name"): field.text for field in result.findall("row/field")}
         definition = FIELDS[kind]
         if not fields.get(definition):
             raise VersionError("A MySQL object definition is missing or unreadable.")
         fields.pop("Created", None)
+        if kind == "TRIGGER":
+            fields["Action Order"] = action_order
         if kind == "TABLE":
             fields[definition] = stable_table_ddl(fields[definition])
         fingerprints[(schema, schema, kind, name)] = digest(fields)

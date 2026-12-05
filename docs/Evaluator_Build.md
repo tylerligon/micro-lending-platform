@@ -96,7 +96,7 @@ Hashes include the server's SQL definition and creation attributes. MySQL table
 hashes include columns, indexes and constraints. The next `AUTO_INCREMENT` value
 and trigger creation timestamp are excluded so inserting rows or rebuilding a
 trigger does not alter its definition evidence. Compare hashes on the same MySQL
-and DuckDB versions. The registry stores definitions by hash and contains no
+and DuckDB versions and use the same installer account for matching MySQL definers. The registry stores definitions by hash and contains no
 business rows. Existing grant verification uses separate evidence.
 
 For a direct check as the reporting Auditor, get that account’s generated password from the private credentials file and enter it at the prompt.

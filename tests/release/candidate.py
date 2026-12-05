@@ -231,7 +231,8 @@ def check_versioned_upgrade(directory, prior, tag, commit, reference, evidence):
                 assert result.returncode != 0 and state['outcome']=='failed', result.stderr
                 assert state['stage']=='verify' and registered==(('failed',),), state
                 differences = json.loads((result_dir/'object-differences.json').read_text())
-                assert any(item['name']=='VersionProbe' and item['expected'] is None for item in differences)
+                assert any(item['name'].lower()=='versionprobe' and item['expected'] is None
+                           for item in differences), differences
                 assert rows(root, """SELECT COUNT(*) FROM build_admin.StoreVersion
                                       WHERE ReleaseCommit=%s""", (commit,))==((0,),)
                 assert rows(root, """SELECT COUNT(*) FROM information_schema.TABLES
