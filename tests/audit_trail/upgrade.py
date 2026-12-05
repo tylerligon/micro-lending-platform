@@ -18,10 +18,19 @@ def main():
         with server(directory) as (sock, _), closing(connect(sock)) as root:
             env = installer(directory,sock)
             output = directory/'prior-build'
-            evaluate(ROOT,'cs437-private-verified-candidate',BASE,output,env)
+            prior = directory/'predecessor'
+            subprocess.run(['git','clone','--quiet','--shared',str(ROOT),str(prior)],check=True)
+            subprocess.run(['git','-C',str(prior),'switch','--quiet','--detach',BASE],check=True)
+            subprocess.run(['git','-C',str(prior),'tag','scratch-audit-predecessor',BASE],check=True)
+            evaluate(prior,'scratch-audit-predecessor',BASE,output,env)
             ods, report = before_after(root)
             assert ods['LoanRequestHistory'] and report['QuarterlyTotals']
             env.update(MYSQL_DATABASE=ODS, LENDING_MYSQL_USER='console_operator')
+            subprocess.run(['bash','build/upgrade_lending_forms.sh'],cwd=ROOT,env=env,check=True)
+            forms, report_after_forms = before_after(root)
+            assert all(snapshot <= forms[name] for name,snapshot in ods.items())
+            assert report == report_after_forms
+            ods = forms
             command = ['bash','build/upgrade_audit_capture.sh']
             subprocess.run(command, cwd=ROOT, env=env, check=True, stdout=subprocess.DEVNULL)
             new_ods, new_report = before_after(root)

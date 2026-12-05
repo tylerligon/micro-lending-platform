@@ -58,5 +58,4 @@ publications over a direct local connection have the technical installer
 identity and no delegated human. Capture operation, stable row key and safe
 old/new metadata fields, including retirement through `IsActive`. Capture
 failure must roll back the catalogue change. Preserve existing procedure audit
-and avoid double-counting a workflow toggle. A production catalogue publication
-audit remains dependent on the integrated audit owner's capture.
+and avoid double-counting a workflow toggle. The integrated [control capture](audit-coverage.md) records these catalogue changes and checks rollback if the audit insert fails.

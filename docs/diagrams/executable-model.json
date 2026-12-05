@@ -222,7 +222,7 @@
         },
         {
           "name": "FieldType",
-          "type": "enum('text','money','select')",
+          "type": "enum('text','money','select','id','date','input','version','boolean','month')",
           "nullable": false,
           "generated": false
         },
@@ -422,6 +422,71 @@
           "OpenMarker"
         ]
       ],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "ControlChange": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "ChangeID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OccurredAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ContextID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "VerifiedUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "SourceTable",
+          "type": "varchar(32)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Operation",
+          "type": "enum('INSERT','UPDATE','DELETE')",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "BeforeConfig",
+          "type": "json",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "AfterConfig",
+          "type": "json",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "ChangeID"
+      ],
+      "unique_keys": [],
       "foreign_keys": [],
       "reads": []
     },
@@ -3575,6 +3640,71 @@
     }
   },
   "publication": {
+    "PublicationChange": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "change_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamp(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "technical_account",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "batch_id",
+          "type": "char(36)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "source_table",
+          "type": "enum('QuarterlyTotals','QuarterlyPublication')",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "operation",
+          "type": "enum('INSERT','DELETE','UPDATE')",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "record_key",
+          "type": "varchar(7)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "prior_batch_id",
+          "type": "char(36)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "source_cutoff",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "change_id"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
     "PublishedQuarterly": {
       "kind": "view",
       "columns": [

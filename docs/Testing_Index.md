@@ -8,6 +8,7 @@ The [FRD 1.3 acceptance matrix](Functional_Requirements_Document.md#12-acceptanc
 
 | Cases | Reproduce or review |
 | --- | --- |
+| All cases | Run `python tests/release/verify_acceptance.py TAG FULL_SHA NEW_DIRECTORY` in the configured evaluator environment. The driver checks out the resolved tag, records each suite exit and saves the sanitized three-store build record. |
 | AC-04, AC-29, AC-30 | `build/test_assessment.sh`, `tests/assessment/live_credit.py` and `tests/assessment/live_recovery.py`. |
 | AC-06, AC-21, AC-22 | `tests/reporting/operational_live.py` and [operational reports](Operational_Reports.md). |
 | AC-28, AC-47 | [Scale fixture, plans and measurements](evidence/scale-ac28-ac47.md). |

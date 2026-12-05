@@ -8,9 +8,9 @@ also describe links handled by procedures, capture triggers, and the quarterly l
 
 | Store | Tables | Table columns | FKs | Views |
 | --- | ---: | ---: | ---: | ---: |
-| Lending MySQL ODS | 41 | 342 | 37 | 8 |
+| Lending MySQL ODS | 42 | 351 | 37 | 8 |
 | Reporting DuckDB | 6 | 33 | 0 | 0 |
-| Reporting MySQL publication | 2 | 7 | 0 | 1 |
+| Reporting MySQL publication | 3 | 16 | 0 | 1 |
 
 The evaluator's separate build registry has its own lifecycle. Its source is
 [build/release_registry.sql](../build/release_registry.sql). This inventory covers the three application stores.
@@ -35,6 +35,7 @@ quarter rows and advances their common cutoff together.
 | `warehouse.batch_quarters` | One selected UTC calendar quarter per verified batch. Grain columns `(batch_seq, quarter)`. batch_seq associates the row with batches. The loader independently aggregates the two fact grains. Counts and integer cents are stored with deltas against the preceding batch. A selected quarter without events has zero measures. |
 | `warehouse.attempts` | One append per loader outcome or stage observation. There is no unique attempt identifier. batch_id may be a candidate that never reaches batches. |
 | `publication.QuarterlyPublication` | One publication control row, singleton = 1. Grain columns `(singleton)`. batch_id and source_cutoff identify the current warehouse batch and cutoff. Both are NULL until the first publication. |
+| `publication.PublicationChange` | One committed publication mutation per change ID. Grain columns `(change_id)`. batch_id links the technical publisher, UTC time and changed quarter or control row. |
 | `publication.QuarterlyTotals` | One row per selected UTC quarter in the current published batch. Grain columns `(quarter)`. The publisher replaces this set from batch_quarters and updates QuarterlyPublication in one transaction. QuarterlyTotals carries no batch ID. The singleton supplies the shared publication metadata. |
 | `publication.PublishedQuarterly` | One exposed row per selected quarter after publication. Grain columns `(quarter)`. Cross joins QuarterlyTotals with QuarterlyPublication where singleton = 1 and batch_id is present. Readers see common batch metadata on each visible row. Before publication the view is empty. |
 
@@ -111,6 +112,7 @@ constraints the stores enforce.
 | Object | Primary key | Additional unique keys |
 | --- | --- | --- |
 | `BorrowerFormField` | (FormCode, FieldCode) | — |
+| `ControlChange` | (ChangeID) | — |
 | `DashboardFinancialDay` | (DayUTC) | — |
 | `DashboardSubmissionDay` | (DayUTC) | — |
 | `DelegationActivity` | (ActivityID) | — |
@@ -162,6 +164,7 @@ constraints the stores enforce.
 | `v_temporal_fields` | `ods.borrowerprofilehistory`, `ods.fundingcommitmenthistory`, `ods.installmenthistory`, `ods.loanhistory`, `ods.loanrequesthistory`, `ods.repaymentallocationhistory`, `ods.repaymenthistory`, `ods.requestevaluationhistory` |
 
 - **BorrowerFormField** One form field per (FormCode, FieldCode). IndicatorCode selects a coded domain in application logic.
+- **ControlChange** One entry per captured control-table mutation, with the row key, safe change images, technical account, correlation and UTC time.
 - **DashboardFinancialDay** One UTC day with activation and repayment revision counters.
 - **DashboardSubmissionDay** One UTC day with a submission-page revision counter.
 - **IndicatorValue** One configured choice per (IndicatorCode, ValueCode). Active codes gate new installment selections.
@@ -208,6 +211,7 @@ can outlive live rows. The render lists declared FKs wherever they exist.
 
 | Object | Primary key | Additional unique keys |
 | --- | --- | --- |
+| `PublicationChange` | (change_id) | — |
 | `PublishedQuarterly` (view) | — | — |
 | `QuarterlyPublication` | (singleton) | — |
 | `QuarterlyTotals` | (quarter) | — |
