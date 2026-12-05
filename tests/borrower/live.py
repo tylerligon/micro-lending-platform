@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests/services'))
 from live import ODS, api, connect, denied, install, login, process, rows, server, service_ports
 sys.path.insert(0, str(ROOT / 'app'))
+from delegated_identity import DelegatedIdentity
 from financial_envelopes import snapshot_decryptor
 from security import hash_password
 
@@ -132,10 +133,13 @@ def exercise(directory, sock, root, password):
                 passed_id = phase('passed')
                 rows(root, "UPDATE BorrowerFormField SET MaxLength=12 WHERE FormCode='draft' AND FieldCode='purpose'")
                 rows(root, "UPDATE IndicatorValue SET IsActive=0 WHERE IndicatorCode='D1Installments' AND ValueCode='6'")
-                with closing(connect(sock, 'borrower_gateway', ODS)) as gateway:
-                    rows(gateway, 'SET @ml_signed_in_user=71')
+                with closing(pymysql.connect(unix_socket=str(sock),user='borrower_gateway',database=ODS,
+                                             autocommit=True,binary_prefix=True)) as gateway, gateway.cursor() as cursor:
+                    key = bytes.fromhex(json.loads((directory / 'delegation-env.json').read_text())
+                                        ['LENDING_INTAKE_DELEGATION_KEY_HEX'])
+                    identity = DelegatedIdentity(gateway, key, 71, secrets.token_hex(16))
                     try:
-                        rows(gateway, "CALL sp_create_loan_request(71,'Direct term','600',6)")
+                        identity.execute(cursor, 'create_loan_request', 'Direct term', '600', 6)
                     except pymysql.MySQLError as error:
                         assert error.args == (1644, 'Installment option unavailable')
                     else:

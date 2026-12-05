@@ -49,6 +49,7 @@ BEGIN
         SET @ml_assessment_request=NULL;
         RESIGNAL;
     END;
+    SET @ml_signed_in_user=NULL,@ml_context=NULL,@@session.timestamp=DEFAULT,@@session.time_zone='+00:00';
     IF v_Request IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Matching prepared assessment required';
     END IF;
@@ -77,6 +78,7 @@ BEGIN
         END;
         RESIGNAL;
     END;
+    SET @ml_signed_in_user=NULL,@ml_context=NULL,@@session.timestamp=DEFAULT,@@session.time_zone='+00:00';
     SET @ml_assessment_request=NULL;
     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
     START TRANSACTION;
@@ -133,6 +135,7 @@ assessment: BEGIN
         END;
         RESIGNAL;
     END;
+    SET @ml_signed_in_user=NULL,@ml_context=NULL,@@session.timestamp=DEFAULT,@@session.time_zone='+00:00';
     IF p_RequestID IS NULL OR NOT (p_RequestID <=> @ml_assessment_request) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Matching prepared assessment required';
     END IF;

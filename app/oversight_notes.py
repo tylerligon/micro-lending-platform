@@ -33,8 +33,8 @@ def append(database, data):
     if not isinstance(text, str) or not text.strip() or len(text) > 4000:
         raise ValueError('Enter a note of 1 to 4000 characters')
     correction = data.get('correctsNoteID')
-    args = ','.join(map(literal, (request, loan, text.strip(), note_id(correction) if correction is not None else None)))
-    row, = database.query(f'CALL sp_append_note({args});')
+    row, = database.delegated('append_note', request, loan, text.strip(),
+                              note_id(correction) if correction is not None else None)
     return timestamp(row)
 
 

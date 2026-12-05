@@ -14,8 +14,27 @@ import pymysql
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests/services'))
 from live import ODS, api, connect, denied, install, login, process, rows, server, service_ports
-from live_quarterly import clock
 from security import hash_password
+
+
+def install_clock(root):
+    # Use a DB-owned test time so the signed runtime can still discard SET timestamp.
+    rows(root, 'CREATE TABLE TestClock (CurrentAt DATETIME(6) NOT NULL) ENGINE=InnoDB')
+    rows(root, 'INSERT INTO TestClock VALUES (fn_temporal_utc())')
+    rows(root, 'DROP FUNCTION fn_temporal_utc')
+    rows(root, """CREATE FUNCTION fn_temporal_utc() RETURNS DATETIME(6)
+        NOT DETERMINISTIC READS SQL DATA SQL SECURITY DEFINER RETURN (SELECT CurrentAt FROM TestClock)""")
+    # Repayment samples SYSDATE directly. Route that sample through the same
+    # clock in this fixture so a payment can be posted on the simulated day.
+    definition = rows(root, 'SHOW CREATE PROCEDURE sp_post_repayment')[0][2]
+    assert 'SYSDATE(6)' in definition
+    rows(root, 'DROP PROCEDURE sp_post_repayment')
+    rows(root, definition.replace('SYSDATE(6)', 'fn_temporal_utc()'))
+
+
+def clock(root, value):
+    timestamp = datetime.fromisoformat(value).replace(tzinfo=None)
+    rows(root, 'UPDATE TestClock SET CurrentAt=%s', (timestamp,))
 
 
 def fixture(root, year):
@@ -137,7 +156,7 @@ def exercise(directory, sock, root, year):
         observation(701,'Current',f'{year}-01-16')
         observation(702,'Delinquent',f'{year}-01-16')
         assert rows(root,'SELECT AccountStatus FROM `User` WHERE UserID=70') == (('Restricted',),)
-        assert events(701)[1][:4] == (70,'console_operator@localhost','Delinquent','Current')
+        assert events(701)[1][:4] == (70,'repay_gateway@localhost','Delinquent','Current')
 
         clock(root,f'{year}-02-16T00:00:00Z')
         subprocess.run(['node',str(ROOT/'tests/delinquency/browser.cjs'),str(port),str(year)],
@@ -180,8 +199,9 @@ def main():
     year = datetime.now(timezone.utc).year + 1
     with tempfile.TemporaryDirectory(prefix='delinquency-',dir='/tmp') as temp:
         directory = Path(temp)
-        with server(directory,fixed_clock=True) as (sock,mysql), closing(connect(sock)) as root:
+        with server(directory) as (sock,mysql), closing(connect(sock)) as root:
             install(directory,mysql,root)
+            install_clock(root)
             rows(root,"CREATE USER 'delinquency_worker'@'localhost'")
             grants = directory/'worker-grants.sql'
             grants.write_text((ROOT/'database/delinquency_worker_grants.sql').read_text().replace(

@@ -7,19 +7,12 @@ from pathlib import Path
 
 import pymysql
 
+from delegated_identity import DelegatedIdentity, configured_key, service_connection
 from financial_envelopes import encrypt_envelope, snapshot_decryptor
 
 
 class CreditCipherError(Exception):
     """A retained or generated envelope could not be used."""
-
-
-def call(cursor, statement, arguments):
-    cursor.execute(statement, arguments)
-    row = cursor.fetchone()
-    while cursor.nextset():
-        pass
-    return row
 
 
 def load_credit_keys(keyring_path):
@@ -32,13 +25,15 @@ def load_credit_keys(keyring_path):
 
 
 def credit_connection():
-    return pymysql.connect(
-        user=os.environ['LENDING_CREDIT_MYSQL_USER'], password=os.environ.get('LENDING_CREDIT_MYSQL_PASSWORD', ''),
-        database=os.environ.get('ENTITLEMENTS_DATABASE', 'micro_lending_midterm_demo'),
-        autocommit=True, charset='utf8mb4',
-        unix_socket=os.environ.get('MYSQL_UNIX_SOCKET') or '/tmp/mysql.sock',
-        connect_timeout=5, read_timeout=25, write_timeout=10,
-    )
+    return service_connection('CREDIT_')
+
+
+def delegated(identity, cursor, operation, *arguments):
+    identity.execute(cursor, operation, *arguments)
+    row = cursor.fetchone()
+    while cursor.nextset():
+        pass
+    return row
 
 
 def make_credit_handler(keyring_path):
@@ -51,9 +46,10 @@ def make_credit_handler(keyring_path):
     def handle(actor, context, action, request_id, version=None, reason=None, amount=None, reference=None):
         with credit_connection() as connection, connection.cursor() as cursor:
             try:
-                cursor.execute('SET @ml_signed_in_user=%s, @ml_context=UNHEX(%s)', (actor, context))
-                prepared = call(cursor, 'CALL sp_prepare_credit(%s,%s,%s,%s,%s,%s)',
-                                (action, request_id, version, reason, amount, reference))
+                cursor.execute('SET SESSION innodb_lock_wait_timeout=3')
+                identity = DelegatedIdentity(connection, configured_key('CREDIT_'), actor, context)
+                prepared = delegated(identity, cursor, 'prepare_credit',
+                                     action, request_id, version, reason, amount, reference)
                 if len(prepared) == 1:
                     receipt, = prepared
                 else:
@@ -65,14 +61,14 @@ def make_credit_handler(keyring_path):
                                                field='SubmittedObligationsCipher')
                     except ValueError:
                         raise CreditCipherError() from None
-                    burden, = call(cursor, 'CALL sp_calculate_credit(%s,%s)', (income, obligations))
+                    burden, = delegated(identity, cursor, 'calculate_credit', income, obligations)
                     try:
                         envelope = encrypt_envelope(current, keys[current], 'RequestEvaluation',
                                                     f'{request_id}/{kind}/{context_hex}',
                                                     'PlatformBurdenCipher', burden)
                     except ValueError:
                         raise CreditCipherError() from None
-                    receipt, = call(cursor, 'CALL sp_finish_credit(%s)', (envelope,))
+                    receipt, = delegated(identity, cursor, 'finish_credit', envelope)
             except Exception:
                 with suppress(pymysql.MySQLError):
                     connection.rollback()

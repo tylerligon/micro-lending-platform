@@ -15,7 +15,7 @@ from threading import Barrier
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / 'tests/services')]
 from live import api, install, login, process, request as http_request, service_ports
-from live_quarterly import ODS, clock, connect, denied, rows, server
+from live_quarterly import ODS, connect, denied, rows, server
 from app.assessment import assess_request
 from financial_envelopes import encrypt_envelope, snapshot_decryptor
 from security import hash_password
@@ -264,29 +264,44 @@ def test_workflow(root, sock, port, key):
     assess(expiry)
     review(expiry)
     fund(expiry,'20','expire-partial')
-    rows(root,"UPDATE LoanRequest SET FundingDeadlineAt='2027-01-01 12:00:00' WHERE RequestID=%s",(expiry,))
-    clock(root,'2027-01-01T12:00:00Z')
-    try:
-        assert fund(expiry,'80','expired-exact',status=409)['error']['code']=='DEADLINE_REACHED'
-        with connect(sock,'funding_expiry_worker',ODS) as worker:
-            assert call(worker,'CALL sp_expire_request(%s)',(expiry,))[0][1:] == ('Expired',4,1)
-    finally:
-        rows(root,"SET GLOBAL init_connect=''")
+    rows(root, 'UPDATE LoanRequest SET FundingDeadlineAt=fn_temporal_utc() WHERE RequestID=%s', (expiry,))
+    assert fund(expiry,'80','expired',status=409)['error']['code']=='DEADLINE_REACHED'
+    with connect(sock,'funding_expiry_worker',ODS) as worker:
+        assert call(worker,'CALL sp_expire_request(%s)',(expiry,))[0][1:] == ('Expired',4,1)
     assert commitments(expiry) == ((20,'Released'),)
     assert rows(root,'SELECT LoanID FROM Loan WHERE RequestID=%s',(expiry,)) == ()
     assert rows(root,"""SELECT ActorUserID,ServiceActor,TechnicalAccount FROM AuditEvent
                       WHERE EventType='RequestExpired' AND SubjectKey=%s""",(str(expiry),)) == (
                           (None,'Expiration','funding_expiry_worker@localhost'),)
-    print('PASS cancellation and activation race, cancellation release, and expiry at the exact deadline', flush=True)
+    print('PASS cancellation and activation race, cancellation release, and refusal to fund after the deadline', flush=True)
 
     month_end = submit(root,key,64,'100.00')
     assess(month_end)
-    clock(root,'2028-01-31T12:00:00Z')
+    # Exercise the calendar edge at the administrative routine boundary. The
+    # signed runtime deliberately discards caller-set statement timestamps.
+    rows(root, "SET timestamp=UNIX_TIMESTAMP('2028-01-31 12:00:00')")
     try:
-        review(month_end)
-        january = fund(month_end,'100','month-end')
+        decrypt = snapshot_decryptor({'test': key})
+        for actor, action, expected, reason, amount, reference in (
+            (60,'ApproveRequest',version(month_end),'Fictional approval',None,None),
+            (301,'CommitFunding',None,None,'100','month-end'),
+        ):
+            rows(root, 'SET @ml_signed_in_user=%s', (actor,))
+            ((income, obligations, context, kind),) = call(
+                root, 'CALL sp_prepare_credit(%s,%s,%s,%s,%s,%s)',
+                (action, month_end, expected, reason, amount, reference))
+            arguments = {'request_id': month_end, 'context_hex': context}
+            ((burden,),) = call(root, 'CALL sp_calculate_credit(%s,%s)', (
+                decrypt(income, field='SubmittedIncomeCipher', **arguments),
+                decrypt(obligations, field='SubmittedObligationsCipher', **arguments)))
+            envelope = encrypt_envelope('test', key, 'RequestEvaluation',
+                                        f'{month_end}/{kind}/{context}', 'PlatformBurdenCipher', burden)
+            ((receipt,),) = call(root, 'CALL sp_finish_credit(%s)', (envelope,))
+            if isinstance(receipt, bytes):
+                receipt = receipt.decode('utf-8')
+            january = json.loads(receipt.split('\n', 1)[1])
     finally:
-        rows(root,"SET GLOBAL init_connect=''")
+        rows(root, 'SET timestamp=DEFAULT,@ml_signed_in_user=NULL')
     assert rows(root,'SELECT CAST(DueDate AS CHAR) FROM Installment WHERE LoanID=%s ORDER BY InstallmentNumber',
                 (int(january['loanID']),)) == (('2028-02-29',),('2028-03-31',),('2028-04-30',))
     print('PASS fixed January 31 activation retained month-end anniversaries', flush=True)
@@ -297,6 +312,7 @@ def main():
         directory = Path(temp)
         with server(directory,fixed_clock=True) as (sock,mysql), connect(sock) as root:
             install(directory,mysql,root)
+            rows(root, "CREATE USER 'credit_gateway'@'localhost'")
             grants = directory / 'credit-grants.sql'
             grants.write_text((ROOT/'database/credit_workflow_grants.sql').read_text().replace(
                 'micro_lending_midterm_demo', ODS))
@@ -331,7 +347,7 @@ def main():
             env = dict(os.environ, ENTITLEMENTS_DATABASE=ODS, MYSQL_UNIX_SOCKET=str(sock),
                 MYSQL_BIN=os.environ['MYSQL_CLIENT_BIN'], LENDING_MYSQL_USER='console_operator',
                 MYSQL_LOGIN_PATH='cs437-isolated-no-login-path', LENDING_CREDIT_KEYRING=str(keyring),
-                LENDING_CREDIT_MYSQL_USER='console_operator', LENDING_CREDIT_MYSQL_PASSWORD='',
+                LENDING_CREDIT_MYSQL_USER='credit_gateway', LENDING_CREDIT_MYSQL_PASSWORD='',
                 ENTITLEMENTS_LOG_DIR=str(directory/'telemetry'))
             with process(directory,'lending',port,'app/lending_service.py',env):
                 test_workflow(root,sock,port,key)

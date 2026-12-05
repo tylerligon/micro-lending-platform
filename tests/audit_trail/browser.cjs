@@ -86,7 +86,7 @@ async function main() {
     const repayment = await direct({table:'Repayment',recordKey:fixture.loanId + '/1'});
     assert.equal(byField(repayment.items,'Amount').NewValue,'250.00');
     assert.equal(byField(repayment.items,'Amount').VerifiedUserID,'70');
-    assert.equal(byField(repayment.items,'Amount').TechnicalAccount,'console_operator@localhost');
+    assert.equal(byField(repayment.items,'Amount').TechnicalAccount,'repay_gateway@localhost');
     const cleared = await direct({requestId:fixture.nullableId,table:'LoanRequest',recordKey:fixture.nullableId});
     assert.equal(byField(cleared.items,'Purpose').NewValue,'Fixture for nullable attribute\x01\ufffe');
     assert(cleared.items.some(row => row.FieldName === 'TerminalReason' && row.NewValue === null &&

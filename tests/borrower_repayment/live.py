@@ -27,11 +27,11 @@ def verify_repayment(root, loan_id):
         (1,1,Decimal('200')), (1,2,Decimal('50')), (2,2,Decimal('150')), (3,3,Decimal('200')))
     assert rows(root, """SELECT ActorUserID,TechnicalAccount FROM AuditEvent WHERE EventType='RepaymentPosted'
          AND SubjectKey IN (CONCAT(%s,'/1'),CONCAT(%s,'/2'),CONCAT(%s,'/3'))""", (loan_id,)*3) == (
-        (70,'console_operator@localhost'),)*3
+        (70,'repay_gateway@localhost'),)*3
     assert rows(root, """SELECT InitiatingUserID,OccurredAt FROM AuditEvent
          WHERE EventType='LoanCompleted' AND SubjectKey=%s""", (str(loan_id),)) == ((70,loan[1]),)
     assert rows(root, """SELECT VerifiedUserID,TechnicalAccount FROM RepaymentHistory
-         WHERE LoanID=%s AND RepaymentNumber=1""", (loan_id,)) == ((70,'console_operator@localhost'),)
+         WHERE LoanID=%s AND RepaymentNumber=1""", (loan_id,)) == ((70,'repay_gateway@localhost'),)
 
 
 def browser_flow(root, sock, lending, dashboard, reporting, auth):

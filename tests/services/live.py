@@ -60,6 +60,10 @@ def login(port, user):
 
 @contextmanager
 def process(directory, name, port, script, env, *args):
+    if name == 'lending':
+        fixture = directory / 'delegation-env.json'
+        if fixture.exists():
+            env = {**env, **json.loads(fixture.read_text())}
     logfile = directory / f'{name}.log'
     with logfile.open('wb') as log:
         with subprocess.Popen([sys.executable, script, '--port', str(port), *args],
@@ -91,11 +95,20 @@ def install(directory, mysql, root):
     mysql(ROOT / 'tests/reporting/quarterly_seed.sql', ODS)
     reporting_services(mysql, root)
     root.select_db(ODS)
-    rows(root, "CREATE USER 'console_operator'@'localhost'")
-    for filename in ('entitlements_console_grants.sql', 'lending_service_grants.sql'):
+    rows(root, "CREATE USER 'console_operator'@'localhost', 'repay_gateway'@'localhost'")
+    for filename in ('entitlements_console_grants.sql', 'lending_service_grants.sql', 'repayment_grants.sql'):
         path = directory / filename
         path.write_text((ROOT / 'database' / filename).read_text().replace('micro_lending_midterm_demo', ODS))
         mysql(path, ODS)
+    delegation = {'LENDING_REPAYMENT_MYSQL_USER': 'repay_gateway'}
+    for service, login in (('', 'console_operator'), ('INTAKE_', 'borrower_gateway'),
+                           ('CREDIT_', 'credit_gateway'), ('REPAYMENT_', 'repay_gateway')):
+        key = secrets.token_hex(32)
+        rows(root, 'INSERT INTO DelegationSigner VALUES (%s,UNHEX(%s))', (login + '@localhost', key))
+        delegation[f'LENDING_{service}DELEGATION_KEY_HEX'] = key
+    fixture = directory / 'delegation-env.json'
+    fixture.touch(mode=0o600)
+    fixture.write_text(json.dumps(delegation))
     password_hash = hash_password('Fictional test password')
     rows(root, 'UPDATE `User` SET PasswordHash=%s WHERE UserID IN (1,5)', (password_hash,))
     # Verify the populated upgrade preserves both history and operational data.
@@ -134,11 +147,9 @@ def exercise(directory, sock, root):
         try:
             rows(runtime, "CALL sp_post_repayment(1,NULL,401,'1.00','mismatched-context')")
         except pymysql.MySQLError as error:
-            assert error.args[0] == 1644 and 'signed-in actor mismatch' in error.args[1]
+            assert error.args[0] == 1370, error
         else:
-            raise AssertionError('Actor mismatch was accepted')
-    assert rows(root, "SELECT ActorUserID FROM AuditEvent WHERE AttemptedOperationReference="
-                      "'mismatched-context' AND Outcome='Denied'") == ((5,),)
+            raise AssertionError('Unsigned repayment routine was callable')
     assert rows(root, 'SELECT COUNT(*) FROM RepaymentHistory') == ((1,),)
     with process(directory, 'reporting', reporting, 'reporting/service.py', reporting_env, *report_args):
         with process(directory, 'lending', lending, 'app/lending_service.py', lending_env):
@@ -180,7 +191,7 @@ def exercise(directory, sock, root):
                 FROM AuditEvent WHERE EventType='RepaymentPosted' AND SubjectKey='401/2'""")
             assert len(db_audit) == 1
             actor, technical, occurred, context = db_audit[0]
-            assert actor == 1 and technical == 'console_operator@localhost' and occurred.date() == day
+            assert actor == 1 and technical == 'repay_gateway@localhost' and occurred.date() == day
             for table, where, count in (
                 ('Repayment', 'RepaymentNumber=2', 1),
                 ('RepaymentAllocation', 'RepaymentNumber=2', 3),

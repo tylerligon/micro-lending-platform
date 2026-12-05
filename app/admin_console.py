@@ -1,6 +1,7 @@
 """Concurrent, session-authenticated local administration application.
 Run python3 app/admin_console.py after the isolated build; see docs/Entitlements.md.
 """
+from contextlib import closing
 from datetime import date, datetime
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
@@ -17,6 +18,7 @@ import threading
 import time
 from urllib.parse import urlsplit, parse_qs
 from xml.etree import ElementTree as ET
+from delegated_identity import DelegatedIdentity, configured_key, service_connection
 from page_cursor import utc
 from security import Sessions, hash_password, verify_password
 from telemetry import Telemetry
@@ -144,6 +146,7 @@ def classify(number, message):
     if number == 1644 and ('Owner' in message or 'Owned' in message): return ActionError('OWNER_REQUIRED',403,number)
     if number == 1644 and 'Participation' in message: return ActionError('PARTICIPATION_REQUIRED',403,number)
     if number == 1644 and 'Permission' in message: return ActionError('ROLE_REQUIRED',403,number)
+    if number == 1644 and 'Delegation denied' in message: return ActionError('DELEGATION_DENIED',403,number)
     return ActionError('INVALID_INPUT' if number == 1644 else 'DB_ERROR',400 if number == 1644 else 503,number)
 
 
@@ -158,6 +161,11 @@ class Database:
         if not re.fullmatch('[A-Za-z0-9_]+',self.name): raise ValueError('Invalid database')
 
     def query(self, sql, *, result_sets=False):
+        operation = re.search(r'CALL (sp_[a-z_]+)', sql)
+        return self._measure(operation[1] if operation else 'SELECT',
+                             lambda: self._query_cli(sql, result_sets))
+
+    def _measure(self, operation, execute):
         start, started_at = time.monotonic(), time.time()
         acquire_span, database_span = secrets.token_hex(8), secrets.token_hex(8)
         acquired = self.slots.acquire(timeout=3)
@@ -174,47 +182,11 @@ class Database:
         if self.telemetry:
             self.telemetry.gauge('db_connection_slots_in_use',delta=1)
             self.telemetry.count('db_operations_total')
-        match=re.search(r'CALL (sp_[a-z_]+)',sql)
-        operation=match.group(1) if match else 'SELECT'
-        if 'SELECT r.RoleCode,r.RoleClass' in sql: operation='permission_matrix'
         execution_start, execution_at, outcome = time.monotonic(),time.time(),'error'
         try:
-            # CLI round-trip includes connection establishment and SQL execution.
-            command = [os.environ.get('MYSQL_BIN','/usr/local/mysql/bin/mysql'),
-                       '--login-path='+os.environ.get('MYSQL_LOGIN_PATH','cs437'),
-                       '--connect-timeout=3','--xml',self.name]
-            socket = os.environ.get('MYSQL_UNIX_SOCKET')
-            if socket:
-                command[2:2] = ['--protocol=SOCKET', '--socket=' + socket]
-            mysql_user = os.environ.get('LENDING_MYSQL_USER')
-            if mysql_user:
-                command[2:2] = ['--user=' + mysql_user]
-            # Each CLI call uses a fresh connection. No identity can survive into another request.
-            prepared = (
-                f"SET @ml_context=UNHEX('{self.context}'), @ml_signed_in_user={literal(self.actor)}; "
-                "SET SESSION innodb_lock_wait_timeout=3; " + sql
-            )
-            try:
-                result = subprocess.run(command,input=prepared,text=True,capture_output=True,timeout=10)
-            except (subprocess.TimeoutExpired, OSError) as exc:
-                raise ActionError('CONNECTION_LOST',503,2013,True) from exc
-            if result.returncode:
-                match = re.search(r'ERROR (\d+)',result.stderr)
-                raise classify(int(match.group(1)) if match else 2003,result.stderr)
-            if not result.stdout.strip():
-                outcome='success'
-                return []
-            xml = re.sub(r'<\?xml[^>]*\?>','',result.stdout)
-            try:
-                root = ET.fromstring('<results>'+xml+'</results>')
-            except ET.ParseError:
-                raise ActionError('DB_ERROR', 503, uncertain=True) from None
-            def read_rows(element):
-                return [{f.attrib['name']:f.text for f in row} for row in element.findall('.//row')]
-
-            rows = [read_rows(group) for group in root.findall('resultset')] if result_sets else read_rows(root)
-            outcome='success'
-            return rows
+            result = execute()
+            outcome = 'success'
+            return result
         finally:
             elapsed=time.monotonic()-execution_start
             self.slots.release()
@@ -227,38 +199,88 @@ class Database:
                                    start_time=execution_at,end_time=time.time(),duration_ms=round(elapsed*1000,2),outcome=outcome)
                 if elapsed >= .5: self.telemetry.count('slow_database_calls')
 
+    def _query_cli(self, sql, result_sets):
+        # CLI round-trip includes connection establishment and SQL execution.
+        command = [os.environ.get('MYSQL_BIN','/usr/local/mysql/bin/mysql'),
+                   '--login-path='+os.environ.get('MYSQL_LOGIN_PATH','cs437'),
+                   '--connect-timeout=3','--xml',self.name]
+        socket = os.environ.get('MYSQL_UNIX_SOCKET')
+        if socket:
+            command[2:2] = ['--protocol=SOCKET', '--socket=' + socket]
+        mysql_user = os.environ.get('LENDING_MYSQL_USER')
+        if mysql_user:
+            command[2:2] = ['--user=' + mysql_user]
+        # Each CLI call uses a fresh connection. No identity can survive into another request.
+        prepared = (
+            f"SET @ml_context=UNHEX('{self.context}'), @ml_signed_in_user={literal(self.actor)}; "
+            "SET SESSION innodb_lock_wait_timeout=3; " + sql
+        )
+        try:
+            result = subprocess.run(command,input=prepared,text=True,capture_output=True,timeout=10)
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            raise ActionError('CONNECTION_LOST',503,2013,True) from exc
+        if result.returncode:
+            match = re.search(r'ERROR (\d+)',result.stderr)
+            raise classify(int(match.group(1)) if match else 2003,result.stderr)
+        if not result.stdout.strip():
+            return []
+        xml = re.sub(r'<\?xml[^>]*\?>','',result.stdout)
+        try:
+            root = ET.fromstring('<results>'+xml+'</results>')
+        except ET.ParseError:
+            raise ActionError('DB_ERROR', 503, uncertain=True) from None
+        def read_rows(element):
+            return [{f.attrib['name']:f.text for f in row} for row in element.findall('.//row')]
+
+        rows = [read_rows(group) for group in root.findall('resultset')] if result_sets else read_rows(root)
+        return rows
+
+    def delegated(self, operation, *arguments, service=''):
+        import pymysql
+        from pymysql.cursors import DictCursor
+
+        def execute():
+            try:
+                key = configured_key(service)
+                with closing(service_connection(service, database=self.name)) as connection:
+                    with connection.cursor(DictCursor) as cursor:
+                        cursor.execute('SET SESSION innodb_lock_wait_timeout=3')
+                        DelegatedIdentity(connection, key, self.actor, self.context).execute(
+                            cursor, operation, *arguments)
+                        rows = cursor.fetchall() if cursor.description else []
+                        while cursor.nextset():
+                            pass
+                        return [{name: value.decode('utf-8') if isinstance(value, bytes)
+                                 else str(value) if value is not None else None
+                                 for name, value in row.items()} for row in rows]
+            except pymysql.MySQLError as error:
+                raise classify(*error.args[:2]) from None
+
+        event = 'permission_matrix' if operation == 'permission_matrix' else 'sp_' + operation
+        return self._measure(event, execute)
+
     def matrix(self):
-        return self.query(f"START TRANSACTION; CALL sp_require_permission({literal(self.actor)},NULL,'permission.manage',NULL,@r); "
-            "SELECT r.RoleCode,r.RoleClass,r.Description,r.IsActive,r.RowVersion,p.PermissionCode,rp.ScopeCode,"
-            "CASE r.RoleClass WHEN 'Borrower' THEN p.BorrowerScope WHEN 'Lender' THEN p.LenderScope "
-            "WHEN 'Administrator' THEN p.AdministratorScope ELSE p.AuditorScope END AS SupportedScope "
-            "FROM `Role` r CROSS JOIN Permission p LEFT JOIN RolePermission rp ON rp.RoleCode=r.RoleCode "
-            "AND rp.PermissionCode=p.PermissionCode ORDER BY r.RoleCode,p.PermissionCode; COMMIT;")
+        return self.delegated('permission_matrix')
 
     def workflow(self):
-        return self.query(f"START TRANSACTION; CALL sp_require_permission({literal(self.actor)},NULL,'permission.manage',NULL,@r); "
-            "SELECT t.ActionCode,t.FromState,t.ToState,a.PermissionCode,a.SuccessEventType,t.IsEnabled,t.RowVersion "
-            "FROM RequestWorkflowTransition t JOIN RequestWorkflowAction a USING(ActionCode) ORDER BY t.ActionCode,t.FromState; COMMIT;")
+        return self.delegated('workflow_policy')
 
     def action(self, route, data):
-        name, keys = {'/role':('sp_configure_role',['code','category','description','active','version']),
-                      '/permission':('sp_configure_permission',['role','permission','scope','version']),
-                      '/membership':('sp_set_role',['user','role','grant']),
-                      '/workflow':('sp_set_request_transition',['action','state','enabled','version'])}[route]
+        name, keys = {'/role':('configure_role',['code','category','description','active','version']),
+                      '/permission':('configure_permission',['role','permission','scope','version']),
+                      '/membership':('set_role',['user','role','grant']),
+                      '/workflow':('set_request_transition',['action','state','enabled','version'])}[route]
         values = [data[k] for k in keys]
         for key,value in zip(keys,values):
             if key in ('version','user') and value is not None and type(value) is not int: raise ValueError('Integer required')
             if key in ('active','grant','enabled') and type(value) is not bool: raise ValueError('Boolean required')
             if isinstance(value,str) and len(value)>255: raise ValueError('Value too long')
-        sql = 'CALL '+name+'('+','.join(map(literal,[self.actor]+values))+');'
-        return self.transaction(route, sql)
+        return self.transaction(route, lambda: self.delegated(name, *values))
 
-    def transaction(self, route, sql):
-        # Use only for a whole procedure call on a fresh connection. A lost
-        # connection or unreadable response does not prove the action rolled back.
+    def transaction(self, route, execute):
         while True:
             try:
-                return self.query(sql)
+                return execute()
             except ActionError as error:
                 if error.uncertain or error.number not in (1213, 1205):
                     raise
@@ -281,11 +303,14 @@ class Database:
                 time.sleep(0.02 * (self.attempts - 1))
 
     def failure(self, action, error):
-        # SQL routines may already have recorded this context. Read first, then avoid duplicates.
-        existing = self.query("CALL sp_failure_exists(UNHEX('"+self.context+"'));")
-        if existing and int(existing[0]['n']): return
-        self.query('CALL sp_record_failure('+','.join(map(literal,[self.actor,action,error.audit_reason()]))+
-                   ",UNHEX('"+self.context+"'),"+str(int(error.status>=500))+');')
+        # Verification failures are recorded by the database without a person.
+        if error.code == 'DELEGATION_DENIED':
+            return
+        if self.actor is not None:
+            self.delegated('record_failure', action, error.audit_reason(), error.status >= 500)
+        else:
+            arguments = ','.join(map(literal, (action, error.audit_reason(), error.status >= 500)))
+            self.query(f"CALL sp_anonymous_failure({arguments},UNHEX('{self.context}'));")
 
 
 class ConcurrentServer(HTTPServer):
@@ -469,7 +494,7 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 raise ActionError('INVALID_INPUT', 403)
             if not 0 < loan_id < 2**64 or self.body() != {}:
                 raise ValueError('Expected loan ID and empty evaluation body')
-            result, = self.db.query(f'CALL sp_evaluate_delinquency({literal(loan_id)});')
+            result, = self.db.delegated('evaluate_delinquency', loan_id)
             for field in ('asOf','lastEvaluatedAt'):
                 result[field] = utc(datetime.fromisoformat(result[field]))
             for field in ('evaluated','conditionChanged'):
@@ -491,16 +516,16 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             if (type(loan_id) is not int or not 0 < loan_id < 2**64
                     or not isinstance(amount, str) or not isinstance(reference, str)):
                 raise ValueError('Invalid repayment data')
-            validate = ''
-            if loan_reader:
-                revision = data.get('formRevision')
-                if 'formRevision' in data and (not isinstance(revision, str)
-                        or not re.fullmatch(r'[0-9]{1,20}',revision) or not 0 < int(revision) < 2**64):
-                    raise ValueError('Invalid repayment form revision')
-                terms = ','.join(map(literal, (loan_id, reference, amount, int(revision) if revision else None)))
-                validate = f'CALL sp_repayment_form_terms({terms}); '
-            args = ','.join(map(literal, (self.db.actor, None, loan_id, amount, reference)))
-            rows = self.db.transaction('/repayments', f'{validate}CALL sp_post_repayment({args});')
+            revision = data.get('formRevision')
+            if 'formRevision' in data and (not isinstance(revision, str)
+                    or not re.fullmatch(r'[0-9]{1,20}', revision) or not 0 < int(revision) < 2**64):
+                raise ValueError('Invalid repayment form revision')
+            def post():
+                if loan_reader:
+                    return self.db.delegated('post_repayment_form', loan_id, amount, reference,
+                                             int(revision) if revision else None, service='REPAYMENT_')
+                return self.db.delegated('post_repayment', loan_id, amount, reference, service='REPAYMENT_')
+            rows = self.db.transaction('/repayments', post)
             try:
                 row, = rows
                 status, receipt = row['ReceiptSnapshot'].split('\n', 1)
@@ -517,8 +542,8 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 if (set(data) != {'reason','expectedVersion'} or not isinstance(data['reason'],str)
                         or type(data['expectedVersion']) is not int or not 0 <= data['expectedVersion'] < 2**64):
                     raise ValueError('Invalid cancellation input')
-                args = ','.join(map(literal, (request_id,data['expectedVersion'],data['reason'])))
-                row, = self.db.query(f'CALL sp_cancel_request({args});')
+                row, = self.db.delegated('cancel_request', request_id, data['expectedVersion'], data['reason'],
+                                         service='CREDIT_')
                 self.reply(200, {'requestID':row['RequestID'],'state':row['RequestState'],
                                  'rowVersion':int(row['RowVersion']),'releasedCount':int(row['ReleasedCount'])})
                 return
@@ -707,6 +732,13 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                     self.borrower('workspace')
                 elif self.path=='/session': self.reply(200,{'csrf':row['csrf'],'user_id':row['user']})
                 elif self.path=='/matrix': self.reply(200,self.db.matrix())
+                elif self.path=='/role-assets':
+                    filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
+                    role, = filters.get('role', [None])
+                    if filters.keys() - {'role'} or (role is not None and
+                            not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]{0,15}', role)):
+                        raise ValueError('Invalid role filter')
+                    self.reply(200, self.db.delegated('role_assets', role))
                 elif self.path=='/workflow': self.reply(200,self.db.workflow())
                 elif self.path in ('/monitoring','/metrics','/trace'):
                     self.db.matrix() # Requires live permission.manage, not merely a session.
@@ -766,7 +798,7 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             self.db = Database(context=context,telemetry=telemetry,parent_span=span)
             telemetry.gauge('http_requests_in_progress',delta=1)
             telemetry.count('http_requests_total')
-            operation = self.path if self.path in DASHBOARD_POST_PATHS or self.path in ('/','/dashboard','/login','/logout','/session','/matrix','/monitoring','/metrics','/trace','/role','/permission','/membership','/workflow','/repayments','/healthz','/internal/v1/reporting-snapshot') else '/unknown'
+            operation = self.path if self.path in DASHBOARD_POST_PATHS or self.path in ('/','/dashboard','/login','/logout','/session','/matrix','/role-assets','/monitoring','/metrics','/trace','/role','/permission','/membership','/workflow','/repayments','/healthz','/internal/v1/reporting-snapshot') else '/unknown'
             credit = CREDIT_PATH.fullmatch(self.path)
             if credit:
                 operation = '/requests/' + credit[2]

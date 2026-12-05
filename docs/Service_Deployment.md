@@ -20,7 +20,9 @@ demo instructions and regression tests.
    reporting setup. Provision the private lending runtime's MySQL login path and
    apply [console grants](../database/entitlements_console_grants.sql) and
    [lending grants](../database/lending_service_grants.sql) for that account and
-   database. Provision the [quarterly grants](../database/quarterly_grants.sql)
+   database. Provision the separate intake, credit and repayment signers and
+   worker grants using the [delegation deployment guide](Delegated_Identity.md).
+   Provision the [quarterly grants](../database/quarterly_grants.sql)
    for the extract, publisher and BI accounts. The extract credentials belong
    to Lending. The publisher and reader credentials belong to Reporting.
 2. For a populated ODS with temporal history already installed, stop its writers,
@@ -103,21 +105,14 @@ checks the current Borrower permission and loan ownership before posting. Runtim
 grants allow the procedure call and deny direct writes. Restricted borrowers
 retain repayment access.
 
-Each lending database call opens a fresh connection. It sets
-`@ml_signed_in_user` from the authenticated session and uses that actor for
-the stored procedure call. The permission gate checks agreement when the
-context is present. The procedure writes the event, and the capture routines
-write the same user ID, MySQL connection identity, database time and correlation
-into the temporal versions inside the business transaction. Failed business
-operations roll back the versions and can retain a separate denied or failed
-event. A rejected HTTP request uses the authenticated actor for its attempt
-record when available.
-
-The dedicated service credential is the trust boundary for human delegation.
-The context is trusted as supplied by Lending, and the database enforces
-entitlements using the supplied identity. MySQL independently authenticates
-the service account. Operator scripts and technical-only workers set no
-human context. Historical seed rows remain unattributed to a signed-in user.
+For a protected write or role-to-asset read, Lending signs the actor, command
+arguments and correlation with a one-use challenge from its private MySQL
+connection. MySQL checks the proof and the caller's live permissions. Submission
+and credit reserve the connection through all transaction phases. Mutation
+events and temporal versions retain the verified person, the technical login,
+database time and the action correlation. Failed transactions can retain a
+separate attempt event. Technical-only workers use their own grants and leave
+the human actor empty. Historical seed rows retain their original attribution.
 The standalone SQL history readers still use their dedicated bindings.
 
 Reporting's read-only ODS snapshot contains scoped facts, the visible journal

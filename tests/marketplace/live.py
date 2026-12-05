@@ -165,7 +165,6 @@ def main():
                                   .replace('micro_lending_midterm_demo', ODS)
                                   .replace("'console_operator'", "'credit_gateway'"))
                 mysql(grants, ODS)
-            rows(root, f"GRANT EXECUTE ON PROCEDURE {ODS}.sp_cancel_request TO 'console_operator'@'localhost'")
             with closing(connect(sock, 'credit_gateway', ODS)) as gateway:
                 denied(gateway, 'SELECT SubmittedIncomeCipher FROM LoanRequest')
                 denied(gateway, 'SELECT CallerUserID FROM OperationReceipt')

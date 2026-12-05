@@ -524,6 +524,7 @@ SQL SECURITY DEFINER
 BEGIN
     DECLARE v_PreviousContext BINARY(16) DEFAULT @ml_context;
     DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN SET @ml_context=v_PreviousContext; RESIGNAL; END;
+    SET @ml_signed_in_user=NULL,@ml_context=NULL,@@session.timestamp=DEFAULT,@@session.time_zone='+00:00';
     SET @ml_context=fn_action_context();
     CALL sp_end_credit_request('ExpireFunding',p_Request,NULL,NULL);
     SET @ml_context=v_PreviousContext;

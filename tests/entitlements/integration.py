@@ -4,7 +4,7 @@ MYSQLD_BIN and MYSQL_CLIENT_BIN select installed binaries. No running/developmen
 from concurrent.futures import ThreadPoolExecutor
 from http.cookiejar import CookieJar
 from pathlib import Path
-import json,os,select,shutil,socket,subprocess,sys,tempfile,threading,time
+import json,os,secrets,select,shutil,socket,subprocess,sys,tempfile,threading,time
 import urllib.request,urllib.error
 from unittest.mock import patch
 
@@ -146,7 +146,8 @@ def main():
             sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
         options=['--no-defaults','--user='+__import__('getpass').getuser(),f'--basedir={Path(binary).parent.parent}',f'--datadir={data}']
         subprocess.run([binary]+options+['--initialize-insecure',f'--log-error={directory}/init.log'],check=True)
-        process=subprocess.Popen([binary]+options+['--socket=','--bind-address=127.0.0.1',f'--port={port}','--mysqlx=0',f'--log-error={directory}/server.log'])
+        mysql_socket = directory/'mysql.sock'
+        process=subprocess.Popen([binary]+options+[f'--socket={mysql_socket}','--bind-address=127.0.0.1',f'--port={port}','--mysqlx=0',f'--log-error={directory}/server.log'])
         commands=[client,'--no-defaults','--protocol=TCP','--host=127.0.0.1',f'--port={port}','--user=root','--batch','--binary-as-hex']
         def sql(text,db=None,ok=True):
             result=subprocess.run(commands+([db] if db else []),input=text,text=True,capture_output=True)
@@ -241,10 +242,14 @@ def main():
             assert result.returncode and result.stdout == '' and 'ERROR 1370 (42000)' in result.stderr, result.stderr
             print('PASS console runtime denied EXECUTE on the private dashboard routine (1370 / 42000)', flush=True)
             wrapper=directory/'mysql-wrapper'
-            wrapper.write_text('#!'+sys.executable+'\nimport os,sys\nos.execv('+repr(client)+','+repr(runtime_commands)+"+[x for x in sys.argv[1:] if not x.startswith('--login-path=')])\n")
+            wrapper.write_text('#!'+sys.executable+'\nimport os,sys\nos.execv('+repr(client)+','+repr(runtime_commands)+"+[x for x in sys.argv[1:] if not x.startswith(('--login-path=','--socket=','--protocol='))])\n")
             # commands[:7] includes --batch; XML option overrides batch formatting.
             wrapper.chmod(0o700)
-            with patch.dict(os.environ,{'MYSQL_BIN':str(wrapper),'ENTITLEMENTS_DATABASE':db}):
+            key = secrets.token_hex(32)
+            sql(f"INSERT INTO DelegationSigner VALUES ('console_operator@localhost',UNHEX('{key}'));",db)
+            with patch.dict(os.environ, {'MYSQL_BIN': str(wrapper), 'ENTITLEMENTS_DATABASE': db,
+                           'MYSQL_UNIX_SOCKET': str(mysql_socket), 'LENDING_MYSQL_USER': 'console_operator',
+                           'LENDING_DELEGATION_KEY_HEX': key}):
                 telemetry=Telemetry(directory/'telemetry')
                 server=make_server(0,telemetry=telemetry)
                 thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
@@ -308,9 +313,10 @@ def main():
                     assert http(b,'/permission',dict(role='Administrator',permission='role.assign',scope='ALL',version=version+1),cb)[0]==200
                     # A real failed MySQL connection produces fallback evidence and a local alert.
                     bad=directory/'unavailable-mysql'
-                    bad.write_text('#!'+sys.executable+'\nimport os,sys\nos.execv('+repr(client)+','+repr([client,'--no-defaults','--protocol=TCP','--host=127.0.0.1','--port=1','--user=console_operator'])+"+[x for x in sys.argv[1:] if not x.startswith('--login-path=')])\n")
+                    bad.write_text('#!'+sys.executable+'\nimport os,sys\nos.execv('+repr(client)+','+repr([client,'--no-defaults','--protocol=TCP','--host=127.0.0.1','--port=1','--user=console_operator'])+"+[x for x in sys.argv[1:] if not x.startswith(('--login-path=','--socket=','--protocol='))])\n")
                     bad.chmod(0o700)
-                    with patch.dict(os.environ,{'MYSQL_BIN':str(bad)}):
+                    with patch.dict(os.environ, {'MYSQL_BIN': str(bad),
+                                                'MYSQL_UNIX_SOCKET': str(directory/'unavailable.sock')}):
                         status,failure=http(a,'/matrix')
                         assert status==503,(status,failure)
                     assert (directory/'telemetry/audit-fallback.jsonl').exists()

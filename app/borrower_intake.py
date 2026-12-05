@@ -12,6 +12,7 @@ import re
 
 import pymysql
 from pymysql.cursors import DictCursor
+from delegated_identity import DelegatedIdentity, configured_key
 
 from admin_console import ActionError, classify
 from assessment import assess_request
@@ -24,11 +25,10 @@ def connect(account):
         password=os.environ.get(f'LENDING_{account}_MYSQL_PASSWORD', ''),
         database=os.environ.get('ENTITLEMENTS_DATABASE', 'micro_lending_midterm_demo'),
         unix_socket=os.environ.get('MYSQL_UNIX_SOCKET') or '/tmp/mysql.sock',
-        charset='utf8mb4', autocommit=True, connect_timeout=5, read_timeout=15, write_timeout=10)
+        charset='utf8mb4', autocommit=True, binary_prefix=True, connect_timeout=5, read_timeout=15, write_timeout=10)
 
 
-def call(cursor, sql, *args):
-    cursor.execute(sql, args)
+def collect(cursor):
     result = []
     while True:
         if cursor.description:
@@ -157,17 +157,21 @@ def make_borrower_handler(keyring_path):
                     after, through = 0, None
             stop.wait(5)
 
-    def workspace(cursor, request_id=None, before=None):
-        fields, options, transitions, (access,), requests = call(
-            cursor, 'CALL sp_borrower_workspace(%s,%s)', request_id, before)
+    def delegated(identity, cursor, operation, *args):
+        identity.execute(cursor, operation, *args)
+        return collect(cursor)
+
+    def workspace(identity, cursor, request_id=None, before=None):
+        fields, options, transitions, (access,), requests = delegated(
+            identity, cursor, 'borrower_workspace', request_id, before)
         return form_fields(fields, options), transitions, access, requests
 
     def handle(actor, context, method, route, data, request_id=None, before=None):
         try:
             with closing(connect('INTAKE')) as connection, connection.cursor(DictCursor) as cursor:
-                cursor.execute('SET @ml_signed_in_user=%s, @ml_context=UNHEX(%s), '
-                               'SESSION innodb_lock_wait_timeout=3', (actor, context))
-                forms, transitions, access, requests = workspace(cursor, request_id, before)
+                cursor.execute('SET SESSION innodb_lock_wait_timeout=3')
+                identity = DelegatedIdentity(connection, configured_key('INTAKE_'), actor, context)
+                forms, transitions, access, requests = workspace(identity, cursor, request_id, before)
                 if request_id is not None and not requests:
                     raise ActionError('UNKNOWN_TARGET', 404)
 
@@ -196,8 +200,7 @@ def make_borrower_handler(keyring_path):
                     profile = validate(forms['profile'], data, ('expectedVersion',))
                     version = data['expectedVersion']
                     amounts = (profile['monthlyIncome'], profile['externalObligations'])
-                    [[row]] = call(cursor, 'CALL sp_save_profile(%s,%s,%s,%s,%s,%s)',
-                                   actor, None if version is None else unsigned(version), *amounts,
+                    [[row]] = delegated(identity, cursor, 'save_profile', None if version is None else unsigned(version), *amounts,
                                    *(encrypt('BorrowerProfile', actor, field, value)
                                      for field, value in zip(profile_fields, amounts)))
                     return 200, serialize(row)
@@ -216,14 +219,13 @@ def make_borrower_handler(keyring_path):
                     terms = (draft['purpose'], draft['principal'], int(draft['installmentCount']))
                     if preset:
                         version = unsigned(data['expectedVersion']) if route == 'edit' else None
-                        [[row]] = call(cursor, 'CALL sp_save_draft_with_purpose_preset(%s,%s,%s,%s,%s,%s,%s)',
-                                       actor, request_id, version, preset, *terms)
+                        [[row]] = delegated(identity, cursor, 'save_draft_with_purpose_preset',
+                                            request_id, version, preset, *terms)
                         return (201 if route == 'create' else 200), serialize(row)
                     if route == 'create':
-                        [[row]] = call(cursor, 'CALL sp_create_loan_request(%s,%s,%s,%s)', actor, *terms)
+                        [[row]] = delegated(identity, cursor, 'create_loan_request', *terms)
                         return 201, serialize(row)
-                    [[row]] = call(cursor, 'CALL sp_update_loan_request(%s,%s,%s,%s,%s,%s)',
-                                   actor, request_id, unsigned(data['expectedVersion']), *terms)
+                    [[row]] = delegated(identity, cursor, 'update_loan_request', request_id, unsigned(data['expectedVersion']), *terms)
                     return 200, serialize(row)
 
                 if data.keys() != {'expectedVersion'}:
@@ -231,12 +233,12 @@ def make_borrower_handler(keyring_path):
                 version = unsigned(data['expectedVersion'])
                 request = requests[0]
                 if request['RequestState'] == 'Submitted':
-                    call(cursor, 'CALL sp_borrower_resume_assessment(%s,%s)', request_id, version)
+                    delegated(identity, cursor, 'borrower_resume_assessment', request_id, version)
                 else:
-                    [[prepared]] = call(cursor, 'CALL sp_prepare_submission(%s,%s,%s)', actor, request_id, version)
+                    [[prepared]] = delegated(identity, cursor, 'prepare_submission', request_id, version)
                     prepared_context = prepared['ContextHex'].lower()
                     income, obligations = open_profile(actor, prepared['IncomeCipher'], prepared['ObligationsCipher'])
-                    call(cursor, 'CALL sp_submit_request(%s,%s,%s,%s,%s,%s,%s,%s)', actor, request_id,
+                    delegated(identity, cursor, 'submit_request', request_id,
                          bytes.fromhex(prepared_context), income, obligations,
                          encrypt('LoanRequest', request_id, 'SubmittedIncomeCipher', income),
                          encrypt('LoanRequest', request_id, 'SubmittedObligationsCipher', obligations),
@@ -244,8 +246,8 @@ def make_borrower_handler(keyring_path):
                                  'PlatformBurdenCipher', format(prepared['PlatformBurden'], '.2f')))
             finished = assess(request_id)
             with closing(connect('INTAKE')) as connection, connection.cursor(DictCursor) as cursor:
-                cursor.execute('SET @ml_signed_in_user=%s', (actor,))
-                *_, records = workspace(cursor, request_id)
+                identity = DelegatedIdentity(connection, configured_key('INTAKE_'), actor, context)
+                *_, records = workspace(identity, cursor, request_id)
                 if not records:
                     raise ActionError('UNKNOWN_TARGET', 404)
                 row = serialize(records[0])

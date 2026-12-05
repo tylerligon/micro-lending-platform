@@ -133,6 +133,7 @@ END //
 CREATE PROCEDURE sp_run_due_delinquency(IN p_Loan BIGINT UNSIGNED)
 SQL SECURITY DEFINER
 BEGIN
+    SET @ml_signed_in_user=NULL,@ml_context=NULL;
     CALL sp_observe_delinquency(p_Loan,TRUE);
 END //
 DELIMITER ;
