@@ -208,6 +208,10 @@ def main():
                     FROM build_admin.BuildRun""") == ((1,),)
                 verify_audit_inventory(root, output/'warehouse.duckdb',
                                        git('show', f'{args.commit}:docs/evidence/audit-coverage.md'))
+                assert rows(root, f"""SELECT DISTINCT r.PermissionCode FROM {ODS}.RolePermission r
+                    LEFT JOIN {ODS}.DelegationAsset a USING(PermissionCode)
+                    WHERE a.PermissionCode IS NULL""") == ()
+                print('PASS every assigned human permission has a role-to-asset entry',flush=True)
                 verify_integrity(root)
                 clean_grants = service_grants(root, json.loads((output/'private-service-credentials.json').read_text()))
             check_models(candidate, sock, output/'warehouse.duckdb')

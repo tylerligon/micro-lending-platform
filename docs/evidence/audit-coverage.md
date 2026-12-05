@@ -73,4 +73,4 @@ python tests/audit_trail/upgrade.py
 python -m unittest discover -s tests/entitlements -p test_console.py -v
 ```
 
-For the exact-tag evaluator, `python tests/release/candidate.py <local-scratch-tag> <full-commit>` checks the live inventory, three stamped stores and the integrated predecessor upgrade. Physical model exports and the acceptance workbook are maintained separately. Model owners need to include ODS `ControlChange` and reporting `PublicationChange`. The DuckDB table shapes are unchanged. Other read-only ODS screens retain the candidate's existing session-based or named-reader identity contracts.
+For the exact-tag evaluator, `python tests/release/candidate.py <local-scratch-tag> <full-commit>` checks the live inventory, three stamped stores and the integrated predecessor upgrade. The integrated model exports include ODS `ControlChange` and reporting `PublicationChange`. The DuckDB table shapes are unchanged. Other read-only ODS screens retain the candidate's existing session-based or named-reader identity contracts.

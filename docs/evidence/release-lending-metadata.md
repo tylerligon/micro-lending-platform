@@ -58,8 +58,7 @@ publications over a direct local connection have the technical installer
 identity and no delegated human. Capture operation, stable row key and safe
 old/new metadata fields, including retirement through `IsActive`. Capture
 failure must roll back the catalogue change. Preserve existing procedure audit
-and avoid double-counting a workflow toggle. A production catalogue publication
-audit remains dependent on the integrated audit owner's capture.
+and avoid double-counting a workflow toggle. The integrated [control capture](audit-coverage.md) records these catalogue mutations. A failure to insert the audit row rolls back the edit.
 
 ## Recorded acceptance run
 
@@ -73,11 +72,7 @@ independent HTTP ports on December 5, 2026.
 | AC-35 | The borrower completed submission and cancellation. Review approved and rejected requests with the appropriate role. A borrower and an Auditor could not approve an eligible request. The stale action from a disabled Approve control returned 409, and reopening hid Approve. A terminal request could not be opened for editing or revived by direct SQL. Funding, expiry, assessment, loan completion and replay passed their existing lifecycle regressions. |
 | Fresh build and populated upgrades | The evaluator built and registered the ODS, warehouse and publication stores. The historical reports upgrade preserved its 35 original ODS tables. A second rehearsal started from the supplied integrated candidate and preserved prior rows in all 41 ODS tables, adding values only to the field and option catalogues. Both rehearsals preserved published rows and the DuckDB file and rejected a second upgrade. |
 
-The physical model records the predecessor `BorrowerFormField.FieldType` enum.
-The release model owner must regenerate that definition after integration.
-The release-audit owner must verify capture for committed field and option
-publication. Existing workflow toggles and rejected business attempts were
-verified in this branch.
+The [integrated physical model](../Executable_Data_Model.md) includes the widened field type and the ODS and publication change tables. The tagged checks compare both upgraded databases with the clean-build catalogue.
 
 Run from the disposable checkout with MySQL 8 binaries, Python dependencies
 and Playwright available. `CHROMIUM_BIN` can select a locally installed browser.

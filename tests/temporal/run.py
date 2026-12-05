@@ -257,26 +257,27 @@ def changes_and_attempts(s):
           JOIN AuditEvent a ON a.ContextID=r.CorrelationID WHERE r.RequestID={key}
           AND a.EventType='RequestSubmitted' AND e.HistoryOp='INSERT'"""),"1")
 
+    # Exercise nullable field changes on the live, nonterminal request.
     ctx=uuid4().hex
     s.sql(f"""SET @ml_context=UNHEX('{ctx}'); START TRANSACTION;
-              UPDATE LoanRequest SET TerminalReason='reviewed' WHERE RequestID=101;
-              UPDATE LoanRequest SET TerminalReason=NULL WHERE RequestID=101; COMMIT""")
+              UPDATE LoanRequest SET FundingDeadlineAt='2026-06-01 00:00:00.000000' WHERE RequestID={key};
+              UPDATE LoanRequest SET FundingDeadlineAt=NULL WHERE RequestID={key}; COMMIT""")
     boundaries=s.sql(f"SELECT ValidFrom FROM LoanRequestHistory WHERE CorrelationID=UNHEX('{ctx}') ORDER BY HistoryID").splitlines()
     a,b=boundaries
     assert a<b
     def detail(t):
-        rows=s.sql(f"CALL sp_temporal_as_of(101,'LoanRequest','101','{t}')",user="ta_admin")
-        return next(r.split("\t")[-1] for r in rows.splitlines() if "\tTerminalReason\t" in r)
-    equal(detail(a),"reviewed")
+        rows=s.sql(f"CALL sp_temporal_as_of({key},'LoanRequest','{key}','{t}')",user="ta_admin")
+        return next(r.split("\t")[-1] for r in rows.splitlines() if "\tFundingDeadlineAt\t" in r)
+    equal(detail(a),"2026-06-01 00:00:00.000000")
     equal(detail(b),"NULL")
     def window(start,end,actor):
-        return s.sql(f"CALL sp_temporal_changes(101,'LoanRequest','101','{start}',{end},'{actor}',NULL)",user="ta_admin")
-    equal(window(a,f"'{b}'","root@localhost").split("\t")[-3:],["TerminalReason","NULL","reviewed"])
-    equal(window(b,"NULL","root@localhost").split("\t")[-3:],["TerminalReason","reviewed","NULL"])
+        return s.sql(f"CALL sp_temporal_changes({key},'LoanRequest','{key}','{start}',{end},'{actor}',NULL)",user="ta_admin")
+    equal(window(a,f"'{b}'","root@localhost").split("\t")[-3:],["FundingDeadlineAt","NULL","2026-06-01 00:00:00.000000"])
+    equal(window(b,"NULL","root@localhost").split("\t")[-3:],["FundingDeadlineAt","2026-06-01 00:00:00.000000","NULL"])
     equal(window(b,"NULL","nobody@localhost"),"")
-    print("PASS live profile/draft/submit: ciphertext-only diff masked, case-only purpose retained, request+evaluation+event share correlation; NULL -> reviewed -> NULL across exact half-open windows.")
+    print("PASS live profile/draft/submit: ciphertext-only diff masked, case-only purpose retained, request+evaluation+event share correlation; NULL -> 2026-06-01 00:00:00.000000 -> NULL across exact half-open windows.")
 
-    s.sql("UPDATE LoanRequestHistory SET ValidTo=NULL WHERE RequestID=101 AND ValidTo IS NOT NULL",
+    s.sql(f"UPDATE LoanRequestHistory SET ValidTo=NULL WHERE RequestID={key} AND ValidTo IS NOT NULL",
           user="ta_admin", error="denied")
     equal(s.sql("SET time_zone='-05:00', timestamp=3600; SELECT YEAR(fn_temporal_utc())>2020, @@session.time_zone"),
           "1\t-05:00")
@@ -285,11 +286,11 @@ def changes_and_attempts(s):
     original_clock = FRAGMENTS[0].read_text().split("DELIMITER //", 1)[1].split("END //", 1)[0] + "END //"
     s.sql("DROP FUNCTION fn_temporal_utc; CREATE FUNCTION fn_temporal_utc() RETURNS DATETIME(6) "
           "DETERMINISTIC RETURN CAST('2000-01-01' AS DATETIME(6))")
-    s.sql("START TRANSACTION; UPDATE LoanRequest SET TerminalReason='one' WHERE RequestID=101;"
-          "UPDATE LoanRequest SET TerminalReason='two' WHERE RequestID=101; COMMIT")
-    equal(detail(b),"two")
-    equal(s.sql(f"SELECT COUNT(*) FROM LoanRequestHistory WHERE RequestID=101 AND ValidFrom=ValidTo AND ValidFrom='{b}'"),"2")
-    equal([row.split("\t")[-1] for row in window(b,"NULL","root@localhost").splitlines()],["NULL","one","two"])
+    s.sql(f"START TRANSACTION; UPDATE LoanRequest SET FundingDeadlineAt='2026-06-02 00:00:00.000000' WHERE RequestID={key};"
+          f"UPDATE LoanRequest SET FundingDeadlineAt='2026-06-03 00:00:00.000000' WHERE RequestID={key}; COMMIT")
+    equal(detail(b),"2026-06-03 00:00:00.000000")
+    equal(s.sql(f"SELECT COUNT(*) FROM LoanRequestHistory WHERE RequestID={key} AND ValidFrom=ValidTo AND ValidFrom='{b}'"),"2")
+    equal([row.split("\t")[-1] for row in window(b,"NULL","root@localhost").splitlines()],["NULL","2026-06-02 00:00:00.000000","2026-06-03 00:00:00.000000"])
     s.sql("DROP FUNCTION fn_temporal_utc;\nDELIMITER //\n" + original_clock + "\nDELIMITER ;")
     print("PASS induced clock tie: zero-width intermediate versions retained; latest version wins at shared boundary.")
 
