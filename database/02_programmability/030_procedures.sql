@@ -29,11 +29,10 @@ CREATE PROCEDURE sp_require_role(IN p_UserID BIGINT UNSIGNED,
     IN p_Role VARCHAR(16), IN p_AllowRestricted BOOLEAN)
 SQL SECURITY DEFINER
 BEGIN
-    DECLARE v_Status VARCHAR(16) DEFAULT NULL;
+    DECLARE v_Status VARCHAR(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin DEFAULT NULL;
     DECLARE v_RoleID BIGINT UNSIGNED DEFAULT NULL;
     SELECT AccountStatus INTO v_Status FROM `User` WHERE UserID = p_UserID FOR UPDATE;
-    IF v_Status IS NULL OR v_Status = 'Inactive'
-       OR (v_Status = 'Restricted' AND NOT p_AllowRestricted) THEN
+    IF NOT (v_Status <=> 'Active' OR (v_Status <=> 'Restricted' AND p_AllowRestricted <=> TRUE)) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Account is not eligible for this action';
     END IF;
     SELECT UserRoleID INTO v_RoleID FROM UserRole
@@ -135,7 +134,7 @@ BEGIN
     DECLARE v_NextState VARCHAR(20);
     DECLARE v_Event VARCHAR(40);
     DECLARE v_Principal DECIMAL(18,2);
-    DECLARE v_AccountStatus VARCHAR(16) DEFAULT NULL;
+    DECLARE v_AccountStatus VARCHAR(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin DEFAULT NULL;
     DECLARE v_UserRoleID BIGINT UNSIGNED DEFAULT NULL;
     DECLARE v_ProfileUserID BIGINT UNSIGNED DEFAULT NULL;
     DECLARE v_RequestID BIGINT UNSIGNED;
@@ -273,7 +272,7 @@ BEGIN
     DECLARE v_RoleID BIGINT UNSIGNED DEFAULT NULL;
     DECLARE v_AuditID BIGINT UNSIGNED;
     DECLARE v_Time DATETIME(6);
-    DECLARE v_Status VARCHAR(16);
+    DECLARE v_Status VARCHAR(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin;
     DECLARE v_Class VARCHAR(16);
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
  BEGIN
@@ -308,8 +307,8 @@ BEGIN
     END IF;
     CALL sp_protect_access_admin(p_UserID, p_RoleCode, p_Grant);
     IF p_Grant = 1 THEN
-        IF v_Status = 'Inactive' THEN
-            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cannot grant a role to an Inactive account';
+        IF v_Status NOT IN ('Active', 'Restricted') THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Account is not eligible for a role grant';
         END IF;
         IF v_RoleID IS NOT NULL THEN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Role is already active';
@@ -381,18 +380,22 @@ BEGIN
     IF p_ExpectedVersion IS NULL OR p_ExpectedVersion <> v_Version THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Stale account version';
     END IF;
-    IF p_Status IS NULL OR BINARY p_Status NOT IN ('Active', 'Restricted', 'Inactive')
+    IF p_Status IS NULL OR CHAR_LENGTH(p_Status) NOT BETWEEN 1 AND 16
        OR p_Reason IS NULL OR CHAR_LENGTH(TRIM(p_Reason)) = 0 OR CHAR_LENGTH(p_Reason) > 1000 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Canonical status and a nonblank reason are required';
     END IF;
     IF BINARY p_Status = BINARY v_OldStatus THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Account already has this status';
     END IF;
+    -- Only implemented destinations have a command policy. The storage trigger
+    -- checks the transition and the catalogue independently of these permissions.
     IF BINARY p_Status <> 'Active' THEN
         CALL sp_protect_access_admin(p_UserID, 'Administrator', FALSE);
-    END IF;
-    IF BINARY p_Status = 'Inactive' THEN
-        CALL sp_require_no_live_participation(p_UserID);
+        IF BINARY p_Status = 'Inactive' THEN
+            CALL sp_require_no_live_participation(p_UserID);
+        ELSEIF BINARY p_Status <> 'Restricted' THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Account status transition unavailable';
+        END IF;
     END IF;
     CALL sp_early_audit('AccountStatusChanged', p_AdminID, v_ActingRole, 'User', p_UserID,
         fn_action_context(), v_AuditID);
