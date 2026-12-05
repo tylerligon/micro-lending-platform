@@ -7,6 +7,8 @@ from pathlib import Path
 import hashlib
 import xml.etree.ElementTree as ET
 
+from executable_model import PAGES
+
 NS='http://www.w3.org/2000/svg'
 ET.register_namespace('',NS)
 def S(tag,attrs=None): return ET.Element('{'+NS+'}'+tag, {k:str(v) for k,v in (attrs or {}).items()})
@@ -44,6 +46,7 @@ def export(path):
     import json
     model=json.loads(path.with_name('model.json').read_text())
     names={p['id']:p['export'] for p in model['pages']+model.get('design_pages',[])}
+    names.update({page_id: svg for page_id, _, svg, _ in PAGES})
     outputs=[]
     for page in pages:
         outputs.append(export_page(path,raw,page,names[page.get('id')]))

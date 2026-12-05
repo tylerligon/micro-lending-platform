@@ -10,6 +10,7 @@ from datetime import date, datetime, timezone
 import calendar, copy, hashlib, importlib.util, json, re, tempfile
 import xml.etree.ElementTree as ET
 from audit_rules import audit_errors
+from executable_model import PAGES
 from test_audit_rules import run_audit_cases
 
 ROOT=Path(__file__).resolve().parents[1];REPO=ROOT.parents[1]
@@ -42,7 +43,9 @@ for rel in m['relationships']:
  check(rel['id']+' FK optionality',('0..1' if any(a[x]['nullable']=='Yes' for x in rel['columns']) else '1')==rel['parents_per_child'])
 
 source=ROOT/'Micro_Lending_ERD.drawio';raw=source.read_bytes();mx=ET.fromstring(raw)
-check('one source with three pages',len(mx.findall('diagram'))==3 and source.name=='Micro_Lending_ERD.drawio')
+check('one source with baseline and executable pages',
+ [page.get('id') for page in mx.findall('diagram')]==[p['id'] for p in m['pages']]+[p[0] for p in PAGES]
+ and source.name=='Micro_Lending_ERD.drawio')
 allids=set(); seenfields=set(); seenfks=set()
 svg_ns={'s':'http://www.w3.org/2000/svg'}
 for page,p in zip(mx.findall('diagram'),m['pages']):

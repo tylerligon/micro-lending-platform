@@ -1,0 +1,1514 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2520" height="1693" viewBox="0 0 2520 1693" data-source="Micro_Lending_ERD.drawio" data-source-sha256="c082d4d3bb2a535a5f644a64349e84a3b63cb8a81d30a1b8353bcc30a366ffc5" data-page-id="ods-accounts" role="img" aria-label="ODS · Accounts and funding">
+  <title>ODS · Accounts and funding</title>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#235983" />
+    </marker>
+  </defs>
+  <g data-cell-id="ods-accounts.title">
+    <text x="45.0" y="60.25" font-family="DejaVu Sans" font-size="30.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="45.0" dy="0">ODS · Accounts and funding</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.subtitle">
+    <text x="45.0" y="109.75" font-family="DejaVu Sans" font-size="18.0" fill="#183247" text-anchor="start">
+      <tspan x="45.0" dy="0">PK primary key · U unique group · FK enforced foreign key · G generated · ? nullable. Relationship notes describe capture, extraction and publication behavior.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="40.0" y="150.0" width="790.0" height="314.0" />
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="40.0" y="150.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.name">
+    <text x="54.0" y="181.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">BorrowerProfile</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.kind">
+    <text x="816.0" y="178.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="816.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.label.Column">
+    <text x="54.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.label.Installed type">
+    <text x="318.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="318.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.label.Flags">
+    <text x="735.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="735.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.UserID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="232.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.UserID.name">
+    <text x="54.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">UserID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.UserID.type">
+    <text x="318.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.UserID.flags">
+    <text x="735.0" y="248.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">PK FK1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.MonthlyIncomeCipher">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="258.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.MonthlyIncomeCipher.name">
+    <text x="54.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">MonthlyIncomeCipher</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.MonthlyIncomeCipher.type">
+    <text x="318.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varbinary(128)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.MonthlyIncomeCipher.flags" />
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.ExternalObligationsCipher">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="284.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.ExternalObligationsCipher.name">
+    <text x="54.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">ExternalObligationsCipher</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.ExternalObligationsCipher.type">
+    <text x="318.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varbinary(128)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.ExternalObligationsCipher.flags" />
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.UpdatedAt">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="310.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.UpdatedAt.name">
+    <text x="54.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">UpdatedAt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.UpdatedAt.type">
+    <text x="318.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.UpdatedAt.flags" />
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.RowVersion">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="336.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.RowVersion.name">
+    <text x="54.0" y="354.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">RowVersion</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.RowVersion.type">
+    <text x="318.0" y="354.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.BorrowerProfile.column.RowVersion.flags" />
+  <g data-cell-id="ods-accounts.BorrowerProfile.details">
+    <text x="54.0" y="388.0" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">PK  (UserID)</tspan>
+      <tspan x="54.0" dy="17.5">FK1  (UserID) → User (UserID)</tspan>
+      <tspan x="54.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..1   ·   DELETE RESTRICT   ·   UPDATE</tspan>
+      <tspan x="54.0" dy="17.5">RESTRICT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="865.0" y="150.0" width="790.0" height="586.0" />
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="865.0" y="150.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.name">
+    <text x="879.0" y="181.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">FundingCommitment</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.kind">
+    <text x="1641.0" y="178.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="1641.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.label.Column">
+    <text x="879.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.label.Installed type">
+    <text x="1143.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1143.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.label.Flags">
+    <text x="1560.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1560.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.CommitmentID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="232.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.CommitmentID.name">
+    <text x="879.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">CommitmentID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.CommitmentID.type">
+    <text x="1143.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.CommitmentID.flags">
+    <text x="1560.0" y="248.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.RequestID">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="258.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.RequestID.name">
+    <text x="879.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">RequestID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.RequestID.type">
+    <text x="1143.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.RequestID.flags">
+    <text x="1560.0" y="274.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">FK3</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.OperationID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="284.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.OperationID.name">
+    <text x="879.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">OperationID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.OperationID.type">
+    <text x="1143.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.OperationID.flags">
+    <text x="1560.0" y="300.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">U2 FK2</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.EvaluationID">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="310.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.EvaluationID.name">
+    <text x="879.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">EvaluationID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.EvaluationID.type">
+    <text x="1143.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.EvaluationID.flags">
+    <text x="1560.0" y="326.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">U1 FK1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.Amount">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="336.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.Amount.name">
+    <text x="879.0" y="354.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">Amount</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.Amount.type">
+    <text x="1143.0" y="354.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">decimal(18,2)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.Amount.flags" />
+  <g data-cell-id="ods-accounts.FundingCommitment.column.CommitmentState">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="362.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.CommitmentState.name">
+    <text x="879.0" y="380.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">CommitmentState</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.CommitmentState.type">
+    <text x="1143.0" y="380.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(8)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.CommitmentState.flags" />
+  <g data-cell-id="ods-accounts.FundingCommitment.column.CreatedAt">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="388.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.CreatedAt.name">
+    <text x="879.0" y="406.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">CreatedAt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.CreatedAt.type">
+    <text x="1143.0" y="406.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.CreatedAt.flags" />
+  <g data-cell-id="ods-accounts.FundingCommitment.column.AppliedAt">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="414.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.AppliedAt.name">
+    <text x="879.0" y="432.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">AppliedAt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.AppliedAt.type">
+    <text x="1143.0" y="432.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.AppliedAt.flags">
+    <text x="1560.0" y="430.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.ReleasedAt">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="440.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.ReleasedAt.name">
+    <text x="879.0" y="458.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">ReleasedAt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.ReleasedAt.type">
+    <text x="1143.0" y="458.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.column.ReleasedAt.flags">
+    <text x="1560.0" y="456.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.FundingCommitment.details">
+    <text x="879.0" y="506.0" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">PK  (CommitmentID)</tspan>
+      <tspan x="879.0" dy="17.5">U1  (EvaluationID)</tspan>
+      <tspan x="879.0" dy="17.5">U2  (OperationID)</tspan>
+      <tspan x="879.0" dy="17.5">FK1  (EvaluationID) → RequestEvaluation (EvaluationID)</tspan>
+      <tspan x="879.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..1   ·   DELETE RESTRICT   ·   UPDATE</tspan>
+      <tspan x="879.0" dy="17.5">RESTRICT</tspan>
+      <tspan x="879.0" dy="17.5">FK2  (OperationID) → OperationReceipt (OperationID)</tspan>
+      <tspan x="879.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..1   ·   DELETE RESTRICT   ·   UPDATE</tspan>
+      <tspan x="879.0" dy="17.5">RESTRICT</tspan>
+      <tspan x="879.0" dy="17.5">FK3  (RequestID) → LoanRequest (RequestID)</tspan>
+      <tspan x="879.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE RESTRICT   ·   UPDATE</tspan>
+      <tspan x="879.0" dy="17.5">RESTRICT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="1690.0" y="150.0" width="790.0" height="548.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1690.0" y="150.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.name">
+    <text x="1704.0" y="181.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">LoanRequest</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.kind">
+    <text x="2466.0" y="178.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="2466.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.label.Column">
+    <text x="1704.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.label.Installed type">
+    <text x="1968.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1968.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.label.Flags">
+    <text x="2385.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="2385.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.RequestID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="232.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.RequestID.name">
+    <text x="1704.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">RequestID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.RequestID.type">
+    <text x="1968.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.RequestID.flags">
+    <text x="2385.0" y="248.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.BorrowerID">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="258.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.BorrowerID.name">
+    <text x="1704.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">BorrowerID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.BorrowerID.type">
+    <text x="1968.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.BorrowerID.flags">
+    <text x="2385.0" y="274.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">FK1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.Purpose">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="284.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.Purpose.name">
+    <text x="1704.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">Purpose</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.Purpose.type">
+    <text x="1968.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(1000)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.Purpose.flags" />
+  <g data-cell-id="ods-accounts.LoanRequest.column.Principal">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="310.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.Principal.name">
+    <text x="1704.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">Principal</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.Principal.type">
+    <text x="1968.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">decimal(18,2)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.Principal.flags" />
+  <g data-cell-id="ods-accounts.LoanRequest.column.InstallmentCount">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="336.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.InstallmentCount.name">
+    <text x="1704.0" y="354.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">InstallmentCount</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.InstallmentCount.type">
+    <text x="1968.0" y="354.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">smallint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.InstallmentCount.flags" />
+  <g data-cell-id="ods-accounts.LoanRequest.column.PolicyCode">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="362.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.PolicyCode.name">
+    <text x="1704.0" y="380.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">PolicyCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.PolicyCode.type">
+    <text x="1968.0" y="380.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(8)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.PolicyCode.flags">
+    <text x="2385.0" y="378.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.RequestState">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="388.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.RequestState.name">
+    <text x="1704.0" y="406.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">RequestState</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.RequestState.type">
+    <text x="1968.0" y="406.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(20)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.RequestState.flags" />
+  <g data-cell-id="ods-accounts.LoanRequest.column.CreatedAt">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="414.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.CreatedAt.name">
+    <text x="1704.0" y="432.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">CreatedAt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.CreatedAt.type">
+    <text x="1968.0" y="432.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.CreatedAt.flags" />
+  <g data-cell-id="ods-accounts.LoanRequest.column.SubmittedAt">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="440.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.SubmittedAt.name">
+    <text x="1704.0" y="458.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">SubmittedAt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.SubmittedAt.type">
+    <text x="1968.0" y="458.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.SubmittedAt.flags">
+    <text x="2385.0" y="456.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.FundingDeadlineAt">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="466.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.FundingDeadlineAt.name">
+    <text x="1704.0" y="484.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">FundingDeadlineAt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.FundingDeadlineAt.type">
+    <text x="1968.0" y="484.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.FundingDeadlineAt.flags">
+    <text x="2385.0" y="482.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.TerminalReason">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="492.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.TerminalReason.name">
+    <text x="1704.0" y="510.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">TerminalReason</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.TerminalReason.type">
+    <text x="1968.0" y="510.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(1000)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.TerminalReason.flags">
+    <text x="2385.0" y="508.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.RowVersion">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="518.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.RowVersion.name">
+    <text x="1704.0" y="536.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">RowVersion</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.RowVersion.type">
+    <text x="1968.0" y="536.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.RowVersion.flags" />
+  <g data-cell-id="ods-accounts.LoanRequest.column.SubmittedIncomeCipher">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="544.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.SubmittedIncomeCipher.name">
+    <text x="1704.0" y="562.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">SubmittedIncomeCipher</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.SubmittedIncomeCipher.type">
+    <text x="1968.0" y="562.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varbinary(128)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.SubmittedIncomeCipher.flags">
+    <text x="2385.0" y="560.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.SubmittedObligationsCipher">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="570.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.SubmittedObligationsCipher.name">
+    <text x="1704.0" y="588.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">SubmittedObligationsCipher</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.SubmittedObligationsCipher.type">
+    <text x="1968.0" y="588.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varbinary(128)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.column.SubmittedObligationsCipher.flags">
+    <text x="2385.0" y="586.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.LoanRequest.details">
+    <text x="1704.0" y="622.0" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">PK  (RequestID)</tspan>
+      <tspan x="1704.0" dy="17.5">FK1  (BorrowerID) → User (UserID)</tspan>
+      <tspan x="1704.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE RESTRICT   ·   UPDATE</tspan>
+      <tspan x="1704.0" dy="17.5">RESTRICT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="40.0" y="496.0" width="790.0" height="335.0" />
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="40.0" y="496.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.name">
+    <text x="54.0" y="527.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">OperationReceipt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.kind">
+    <text x="816.0" y="524.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="816.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.label.Column">
+    <text x="54.0" y="565.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.label.Installed type">
+    <text x="318.0" y="565.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="318.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.label.Flags">
+    <text x="735.0" y="565.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="735.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.OperationID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="578.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.OperationID.name">
+    <text x="54.0" y="596.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">OperationID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.OperationID.type">
+    <text x="318.0" y="596.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.OperationID.flags">
+    <text x="735.0" y="594.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.CallerUserID">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="604.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.CallerUserID.name">
+    <text x="54.0" y="622.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">CallerUserID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.CallerUserID.type">
+    <text x="318.0" y="622.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.CallerUserID.flags">
+    <text x="735.0" y="620.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">U1 FK1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.OperationReference">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="630.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.OperationReference.name">
+    <text x="54.0" y="648.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">OperationReference</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.OperationReference.type">
+    <text x="318.0" y="648.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(64)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.OperationReference.flags">
+    <text x="735.0" y="646.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">U1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.ActionCode">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="656.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.ActionCode.name">
+    <text x="54.0" y="674.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">ActionCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.ActionCode.type">
+    <text x="318.0" y="674.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(20)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.ActionCode.flags" />
+  <g data-cell-id="ods-accounts.OperationReceipt.column.ReceiptSnapshot">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="682.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.ReceiptSnapshot.name">
+    <text x="54.0" y="700.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">ReceiptSnapshot</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.ReceiptSnapshot.type">
+    <text x="318.0" y="700.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">mediumblob</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.column.ReceiptSnapshot.flags">
+    <text x="735.0" y="698.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.OperationReceipt.details">
+    <text x="54.0" y="735.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">PK  (OperationID)</tspan>
+      <tspan x="54.0" dy="17.5">U1  (CallerUserID, OperationReference)</tspan>
+      <tspan x="54.0" dy="17.5">FK1  (CallerUserID) → User (UserID)</tspan>
+      <tspan x="54.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE RESTRICT   ·   UPDATE</tspan>
+      <tspan x="54.0" dy="17.5">RESTRICT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="1690.0" y="730.0" width="790.0" height="705.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1690.0" y="730.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.name">
+    <text x="1704.0" y="761.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">RequestEvaluation</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.kind">
+    <text x="2466.0" y="758.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="2466.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.label.Column">
+    <text x="1704.0" y="799.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.label.Installed type">
+    <text x="1968.0" y="799.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1968.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.label.Flags">
+    <text x="2385.0" y="799.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="2385.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.EvaluationID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="812.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.EvaluationID.name">
+    <text x="1704.0" y="830.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">EvaluationID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.EvaluationID.type">
+    <text x="1968.0" y="830.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.EvaluationID.flags">
+    <text x="2385.0" y="828.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.RequestID">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="838.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.RequestID.name">
+    <text x="1704.0" y="856.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">RequestID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.RequestID.type">
+    <text x="1968.0" y="856.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.RequestID.flags">
+    <text x="2385.0" y="854.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">U1 U2 FK2</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.EvaluationKind">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="864.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.EvaluationKind.name">
+    <text x="1704.0" y="882.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">EvaluationKind</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.EvaluationKind.type">
+    <text x="1968.0" y="882.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.EvaluationKind.flags">
+    <text x="2385.0" y="880.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">U1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.AttemptNumber">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="890.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.AttemptNumber.name">
+    <text x="1704.0" y="908.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">AttemptNumber</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.AttemptNumber.type">
+    <text x="1968.0" y="908.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">int unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.AttemptNumber.flags">
+    <text x="2385.0" y="906.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">U1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.EvaluatedAt">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="916.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.EvaluatedAt.name">
+    <text x="1704.0" y="934.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">EvaluatedAt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.EvaluatedAt.type">
+    <text x="1968.0" y="934.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.EvaluatedAt.flags" />
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.PlatformBurdenCipher">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="942.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.PlatformBurdenCipher.name">
+    <text x="1704.0" y="960.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">PlatformBurdenCipher</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.PlatformBurdenCipher.type">
+    <text x="1968.0" y="960.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varbinary(128)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.PlatformBurdenCipher.flags" />
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.NoDelinquencyPass">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="968.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.NoDelinquencyPass.name">
+    <text x="1704.0" y="986.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">NoDelinquencyPass</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.NoDelinquencyPass.type">
+    <text x="1968.0" y="986.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">tinyint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.NoDelinquencyPass.flags" />
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.AffordabilityPass">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="994.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.AffordabilityPass.name">
+    <text x="1704.0" y="1012.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">AffordabilityPass</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.AffordabilityPass.type">
+    <text x="1968.0" y="1012.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">tinyint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.AffordabilityPass.flags">
+    <text x="2385.0" y="1010.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.CompletedAt">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="1020.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.CompletedAt.name">
+    <text x="1704.0" y="1038.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">CompletedAt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.CompletedAt.type">
+    <text x="1968.0" y="1038.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.CompletedAt.flags">
+    <text x="2385.0" y="1036.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.Result">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="1046.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.Result.name">
+    <text x="1704.0" y="1064.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">Result</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.Result.type">
+    <text x="1968.0" y="1064.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(4)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.Result.flags">
+    <text x="2385.0" y="1062.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">? G</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.AdministratorID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="1072.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.AdministratorID.name">
+    <text x="1704.0" y="1090.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">AdministratorID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.AdministratorID.type">
+    <text x="1968.0" y="1090.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.AdministratorID.flags">
+    <text x="2385.0" y="1088.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">FK1 ?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.Decision">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="1098.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.Decision.name">
+    <text x="1704.0" y="1116.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">Decision</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.Decision.type">
+    <text x="1968.0" y="1116.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(8)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.Decision.flags">
+    <text x="2385.0" y="1114.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.Reason">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="1124.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.Reason.name">
+    <text x="1704.0" y="1142.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">Reason</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.Reason.type">
+    <text x="1968.0" y="1142.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(1000)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.Reason.flags">
+    <text x="2385.0" y="1140.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.DecidedAt">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="1150.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.DecidedAt.name">
+    <text x="1704.0" y="1168.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">DecidedAt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.DecidedAt.type">
+    <text x="1968.0" y="1168.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.DecidedAt.flags">
+    <text x="2385.0" y="1166.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.ContextID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="1176.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.ContextID.name">
+    <text x="1704.0" y="1194.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">ContextID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.ContextID.type">
+    <text x="1968.0" y="1194.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">binary(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.ContextID.flags" />
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.FinalReviewMarker">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="1202.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.FinalReviewMarker.name">
+    <text x="1704.0" y="1220.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">FinalReviewMarker</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.FinalReviewMarker.type">
+    <text x="1968.0" y="1220.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">tinyint</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.column.FinalReviewMarker.flags">
+    <text x="2385.0" y="1218.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">U2 ? G</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.RequestEvaluation.details">
+    <text x="1704.0" y="1262.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">PK  (EvaluationID)</tspan>
+      <tspan x="1704.0" dy="17.5">U1  (RequestID, EvaluationKind, AttemptNumber)</tspan>
+      <tspan x="1704.0" dy="17.5">U2  (RequestID, FinalReviewMarker)</tspan>
+      <tspan x="1704.0" dy="17.5">FK1  (AdministratorID) → User (UserID)</tspan>
+      <tspan x="1704.0" dy="17.5">EACH CHILD → PARENT 0..1   ·   EACH PARENT → CHILD 0..N   ·   DELETE RESTRICT   ·   UPDATE</tspan>
+      <tspan x="1704.0" dy="17.5">RESTRICT</tspan>
+      <tspan x="1704.0" dy="17.5">FK2  (RequestID) → LoanRequest (RequestID)</tspan>
+      <tspan x="1704.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE RESTRICT   ·   UPDATE</tspan>
+      <tspan x="1704.0" dy="17.5">RESTRICT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="865.0" y="768.0" width="790.0" height="251.0" />
+  </g>
+  <g data-cell-id="ods-accounts.Role.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="865.0" y="768.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-accounts.Role.name">
+    <text x="879.0" y="799.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">Role</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.kind">
+    <text x="1641.0" y="796.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="1641.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.label.Column">
+    <text x="879.0" y="837.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.label.Installed type">
+    <text x="1143.0" y="837.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1143.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.label.Flags">
+    <text x="1560.0" y="837.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1560.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.RoleCode">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="850.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.RoleCode.name">
+    <text x="879.0" y="868.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">RoleCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.RoleCode.type">
+    <text x="1143.0" y="868.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.RoleCode.flags">
+    <text x="1560.0" y="866.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.Description">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="876.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.Description.name">
+    <text x="879.0" y="894.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">Description</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.Description.type">
+    <text x="1143.0" y="894.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(255)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.Description.flags" />
+  <g data-cell-id="ods-accounts.Role.column.RoleClass">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="902.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.RoleClass.name">
+    <text x="879.0" y="920.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">RoleClass</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.RoleClass.type">
+    <text x="1143.0" y="920.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.RoleClass.flags" />
+  <g data-cell-id="ods-accounts.Role.column.IsActive">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="928.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.IsActive.name">
+    <text x="879.0" y="946.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">IsActive</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.IsActive.type">
+    <text x="1143.0" y="946.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">tinyint(1)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.IsActive.flags" />
+  <g data-cell-id="ods-accounts.Role.column.RowVersion">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="954.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.RowVersion.name">
+    <text x="879.0" y="972.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">RowVersion</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.RowVersion.type">
+    <text x="1143.0" y="972.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.Role.column.RowVersion.flags" />
+  <g data-cell-id="ods-accounts.Role.details">
+    <text x="879.0" y="1000.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">PK  (RoleCode)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="40.0" y="863.0" width="790.0" height="397.0" />
+  </g>
+  <g data-cell-id="ods-accounts.User.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="40.0" y="863.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-accounts.User.name">
+    <text x="54.0" y="894.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">User</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.kind">
+    <text x="816.0" y="891.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="816.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.label.Column">
+    <text x="54.0" y="932.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.label.Installed type">
+    <text x="318.0" y="932.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="318.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.label.Flags">
+    <text x="735.0" y="932.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="735.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.UserID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="945.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.User.column.UserID.name">
+    <text x="54.0" y="963.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">UserID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.UserID.type">
+    <text x="318.0" y="963.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.UserID.flags">
+    <text x="735.0" y="961.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.LoginName">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="971.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.User.column.LoginName.name">
+    <text x="54.0" y="989.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">LoginName</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.LoginName.type">
+    <text x="318.0" y="989.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(80)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.LoginName.flags">
+    <text x="735.0" y="987.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">U1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.DisplayName">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="997.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.User.column.DisplayName.name">
+    <text x="54.0" y="1015.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">DisplayName</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.DisplayName.type">
+    <text x="318.0" y="1015.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(120)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.DisplayName.flags" />
+  <g data-cell-id="ods-accounts.User.column.PublicAlias">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="1023.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.User.column.PublicAlias.name">
+    <text x="54.0" y="1041.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">PublicAlias</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.PublicAlias.type">
+    <text x="318.0" y="1041.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(40)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.PublicAlias.flags">
+    <text x="735.0" y="1039.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">U2</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.PrivateEmailCipher">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="1049.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.User.column.PrivateEmailCipher.name">
+    <text x="54.0" y="1067.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">PrivateEmailCipher</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.PrivateEmailCipher.type">
+    <text x="318.0" y="1067.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varbinary(512)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.PrivateEmailCipher.flags" />
+  <g data-cell-id="ods-accounts.User.column.PasswordHash">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="1075.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.User.column.PasswordHash.name">
+    <text x="54.0" y="1093.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">PasswordHash</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.PasswordHash.type">
+    <text x="318.0" y="1093.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(255)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.PasswordHash.flags" />
+  <g data-cell-id="ods-accounts.User.column.AccountStatus">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="1101.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.User.column.AccountStatus.name">
+    <text x="54.0" y="1119.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">AccountStatus</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.AccountStatus.type">
+    <text x="318.0" y="1119.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.AccountStatus.flags" />
+  <g data-cell-id="ods-accounts.User.column.CreatedAt">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="1127.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.User.column.CreatedAt.name">
+    <text x="54.0" y="1145.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">CreatedAt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.CreatedAt.type">
+    <text x="318.0" y="1145.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.CreatedAt.flags" />
+  <g data-cell-id="ods-accounts.User.column.RowVersion">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="1153.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.User.column.RowVersion.name">
+    <text x="54.0" y="1171.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">RowVersion</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.RowVersion.type">
+    <text x="318.0" y="1171.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.User.column.RowVersion.flags" />
+  <g data-cell-id="ods-accounts.User.details">
+    <text x="54.0" y="1203.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">PK  (UserID)</tspan>
+      <tspan x="54.0" dy="17.5">U1  (LoginName)</tspan>
+      <tspan x="54.0" dy="17.5">U2  (PublicAlias)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="865.0" y="1051.0" width="790.0" height="602.0" />
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="865.0" y="1051.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.name">
+    <text x="879.0" y="1082.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">UserRole</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.kind">
+    <text x="1641.0" y="1079.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="1641.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.label.Column">
+    <text x="879.0" y="1120.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.label.Installed type">
+    <text x="1143.0" y="1120.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1143.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.label.Flags">
+    <text x="1560.0" y="1120.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1560.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.UserRoleID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="1133.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.UserRoleID.name">
+    <text x="879.0" y="1151.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">UserRoleID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.UserRoleID.type">
+    <text x="1143.0" y="1151.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.UserRoleID.flags">
+    <text x="1560.0" y="1149.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.UserID">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="1159.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.UserID.name">
+    <text x="879.0" y="1177.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">UserID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.UserID.type">
+    <text x="1143.0" y="1177.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.UserID.flags">
+    <text x="1560.0" y="1175.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">U1 FK4</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.RoleCode">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="1185.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.RoleCode.name">
+    <text x="879.0" y="1203.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">RoleCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.RoleCode.type">
+    <text x="1143.0" y="1203.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.RoleCode.flags">
+    <text x="1560.0" y="1201.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">U1 FK3</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.GrantedAt">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="1211.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.GrantedAt.name">
+    <text x="879.0" y="1229.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">GrantedAt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.GrantedAt.type">
+    <text x="1143.0" y="1229.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.GrantedAt.flags" />
+  <g data-cell-id="ods-accounts.UserRole.column.GrantedByUserID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="1237.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.GrantedByUserID.name">
+    <text x="879.0" y="1255.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">GrantedByUserID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.GrantedByUserID.type">
+    <text x="1143.0" y="1255.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.GrantedByUserID.flags">
+    <text x="1560.0" y="1253.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">FK1 ?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.RevokedAt">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="1263.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.RevokedAt.name">
+    <text x="879.0" y="1281.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">RevokedAt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.RevokedAt.type">
+    <text x="1143.0" y="1281.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.RevokedAt.flags">
+    <text x="1560.0" y="1279.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.RevokedByUserID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="1289.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.RevokedByUserID.name">
+    <text x="879.0" y="1307.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">RevokedByUserID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.RevokedByUserID.type">
+    <text x="1143.0" y="1307.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.RevokedByUserID.flags">
+    <text x="1560.0" y="1305.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">FK2 ?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.ActiveMarker">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="1315.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.ActiveMarker.name">
+    <text x="879.0" y="1333.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">ActiveMarker</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.ActiveMarker.type">
+    <text x="1143.0" y="1333.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">tinyint</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.column.ActiveMarker.flags">
+    <text x="1560.0" y="1331.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">U1 ? G</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-accounts.UserRole.details">
+    <text x="879.0" y="1384.5" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">PK  (UserRoleID)</tspan>
+      <tspan x="879.0" dy="17.5">U1  (UserID, RoleCode, ActiveMarker)</tspan>
+      <tspan x="879.0" dy="17.5">FK1  (GrantedByUserID) → User (UserID)</tspan>
+      <tspan x="879.0" dy="17.5">EACH CHILD → PARENT 0..1   ·   EACH PARENT → CHILD 0..N   ·   DELETE RESTRICT   ·   UPDATE</tspan>
+      <tspan x="879.0" dy="17.5">RESTRICT</tspan>
+      <tspan x="879.0" dy="17.5">FK2  (RevokedByUserID) → User (UserID)</tspan>
+      <tspan x="879.0" dy="17.5">EACH CHILD → PARENT 0..1   ·   EACH PARENT → CHILD 0..N   ·   DELETE RESTRICT   ·   UPDATE</tspan>
+      <tspan x="879.0" dy="17.5">RESTRICT</tspan>
+      <tspan x="879.0" dy="17.5">FK3  (RoleCode) → Role (RoleCode)</tspan>
+      <tspan x="879.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE RESTRICT   ·   UPDATE</tspan>
+      <tspan x="879.0" dy="17.5">RESTRICT</tspan>
+      <tspan x="879.0" dy="17.5">FK4  (UserID) → User (UserID)</tspan>
+      <tspan x="879.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE RESTRICT   ·   UPDATE</tspan>
+      <tspan x="879.0" dy="17.5">RESTRICT</tspan>
+    </text>
+  </g>
+</svg>

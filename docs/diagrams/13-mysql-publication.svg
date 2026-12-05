@@ -1,0 +1,348 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2520" height="593" viewBox="0 0 2520 593" data-source="Micro_Lending_ERD.drawio" data-source-sha256="c082d4d3bb2a535a5f644a64349e84a3b63cb8a81d30a1b8353bcc30a366ffc5" data-page-id="publication" role="img" aria-label="MySQL · Quarterly publication">
+  <title>MySQL · Quarterly publication</title>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#235983" />
+    </marker>
+  </defs>
+  <g data-cell-id="publication.title">
+    <text x="45.0" y="60.25" font-family="DejaVu Sans" font-size="30.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="45.0" dy="0">MySQL · Quarterly publication</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.subtitle">
+    <text x="45.0" y="109.75" font-family="DejaVu Sans" font-size="18.0" fill="#183247" text-anchor="start">
+      <tspan x="45.0" dy="0">PK primary key · U unique group · FK enforced foreign key · G generated · ? nullable. Relationship notes describe capture, extraction and publication behavior.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="40.0" y="150.0" width="790.0" height="403.0" />
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="40.0" y="150.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.name">
+    <text x="54.0" y="181.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">PublishedQuarterly</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.kind">
+    <text x="816.0" y="178.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="816.0" dy="0">VIEW</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.label.Column">
+    <text x="54.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.label.Installed type">
+    <text x="318.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="318.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.label.Flags">
+    <text x="735.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="735.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.quarter">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="232.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.quarter.name">
+    <text x="54.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">quarter</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.quarter.type">
+    <text x="318.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">char(7)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.quarter.flags" />
+  <g data-cell-id="publication.PublishedQuarterly.column.activated_count">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="258.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.activated_count.name">
+    <text x="54.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">activated_count</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.activated_count.type">
+    <text x="318.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.activated_count.flags" />
+  <g data-cell-id="publication.PublishedQuarterly.column.funded_principal_cents">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="284.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.funded_principal_cents.name">
+    <text x="54.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">funded_principal_cents</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.funded_principal_cents.type">
+    <text x="318.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">decimal(38,0)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.funded_principal_cents.flags" />
+  <g data-cell-id="publication.PublishedQuarterly.column.repaid_principal_cents">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="310.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.repaid_principal_cents.name">
+    <text x="54.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">repaid_principal_cents</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.repaid_principal_cents.type">
+    <text x="318.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">decimal(38,0)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.repaid_principal_cents.flags" />
+  <g data-cell-id="publication.PublishedQuarterly.column.batch_id">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="336.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.batch_id.name">
+    <text x="54.0" y="354.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">batch_id</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.batch_id.type">
+    <text x="318.0" y="354.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">char(36)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.batch_id.flags">
+    <text x="735.0" y="352.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.source_cutoff">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="362.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.source_cutoff.name">
+    <text x="54.0" y="380.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">source_cutoff</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.source_cutoff.type">
+    <text x="318.0" y="380.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.column.source_cutoff.flags">
+    <text x="735.0" y="378.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.PublishedQuarterly.details">
+    <text x="54.0" y="419.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">No declared primary key</tspan>
+      <tspan x="54.0" dy="17.5">One exposed row per selected quarter after publication. Grain columns (quarter).</tspan>
+      <tspan x="54.0" dy="17.5">Cross joins QuarterlyTotals with QuarterlyPublication where singleton = 1 and batch_id is</tspan>
+      <tspan x="54.0" dy="17.5">present.</tspan>
+      <tspan x="54.0" dy="17.5">Readers see common batch metadata on each visible row. Before publication the view is</tspan>
+      <tspan x="54.0" dy="17.5">empty.</tspan>
+      <tspan x="54.0" dy="17.5">Reads publication.quarterlypublication, publication.quarterlytotals</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="865.0" y="150.0" width="790.0" height="262.0" />
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="865.0" y="150.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.name">
+    <text x="879.0" y="181.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">QuarterlyPublication</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.kind">
+    <text x="1641.0" y="178.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="1641.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.label.Column">
+    <text x="879.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.label.Installed type">
+    <text x="1143.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1143.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.label.Flags">
+    <text x="1560.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1560.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.column.singleton">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="232.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.column.singleton.name">
+    <text x="879.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">singleton</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.column.singleton.type">
+    <text x="1143.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">tinyint</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.column.singleton.flags">
+    <text x="1560.0" y="248.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.column.batch_id">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="258.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.column.batch_id.name">
+    <text x="879.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">batch_id</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.column.batch_id.type">
+    <text x="1143.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">char(36)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.column.batch_id.flags">
+    <text x="1560.0" y="274.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.column.source_cutoff">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="284.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.column.source_cutoff.name">
+    <text x="879.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">source_cutoff</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.column.source_cutoff.type">
+    <text x="1143.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.column.source_cutoff.flags">
+    <text x="1560.0" y="300.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyPublication.details">
+    <text x="879.0" y="336.0" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">PK  (singleton)</tspan>
+      <tspan x="879.0" dy="17.5">One publication control row, singleton = 1.</tspan>
+      <tspan x="879.0" dy="17.5">batch_id and source_cutoff identify the current warehouse batch and cutoff.</tspan>
+      <tspan x="879.0" dy="17.5">Both are NULL until the first publication.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="1690.0" y="150.0" width="790.0" height="330.0" />
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1690.0" y="150.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.name">
+    <text x="1704.0" y="181.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">QuarterlyTotals</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.kind">
+    <text x="2466.0" y="178.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="2466.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.label.Column">
+    <text x="1704.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.label.Installed type">
+    <text x="1968.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1968.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.label.Flags">
+    <text x="2385.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="2385.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.column.quarter">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="232.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.column.quarter.name">
+    <text x="1704.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">quarter</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.column.quarter.type">
+    <text x="1968.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">char(7)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.column.quarter.flags">
+    <text x="2385.0" y="248.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.column.activated_count">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="258.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.column.activated_count.name">
+    <text x="1704.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">activated_count</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.column.activated_count.type">
+    <text x="1968.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.column.activated_count.flags" />
+  <g data-cell-id="publication.QuarterlyTotals.column.funded_principal_cents">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="284.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.column.funded_principal_cents.name">
+    <text x="1704.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">funded_principal_cents</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.column.funded_principal_cents.type">
+    <text x="1968.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">decimal(38,0)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.column.funded_principal_cents.flags" />
+  <g data-cell-id="publication.QuarterlyTotals.column.repaid_principal_cents">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="310.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.column.repaid_principal_cents.name">
+    <text x="1704.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">repaid_principal_cents</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.column.repaid_principal_cents.type">
+    <text x="1968.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">decimal(38,0)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication.QuarterlyTotals.column.repaid_principal_cents.flags" />
+  <g data-cell-id="publication.QuarterlyTotals.details">
+    <text x="1704.0" y="365.5" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">PK  (quarter)</tspan>
+      <tspan x="1704.0" dy="17.5">One row per selected UTC quarter in the current published batch.</tspan>
+      <tspan x="1704.0" dy="17.5">The publisher replaces this set from batch_quarters and updates QuarterlyPublication in one</tspan>
+      <tspan x="1704.0" dy="17.5">transaction.</tspan>
+      <tspan x="1704.0" dy="17.5">QuarterlyTotals carries no batch ID. The singleton supplies the shared publication</tspan>
+      <tspan x="1704.0" dy="17.5">metadata.</tspan>
+    </text>
+  </g>
+</svg>

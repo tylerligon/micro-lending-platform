@@ -1,13 +1,12 @@
 # Micro-Lending ERD — compact study and implementation guide
 
-> **Current extension:** [Request workflow tables](Table_Driven_Workflows.md) add three entities and four FKs to the entitlement extension. Current total: 20 tables / 136 columns / 33 FKs. [Editable source](diagrams/Request_Workflow.drawio) and [SVG](diagrams/07-request-workflow.svg) describe these relationships; the original lending diagrams below remain the 15-table baseline.
-
-> **Model scope:** The lending dictionary below is the original 15-table baseline. [Entitlements](Entitlements.md) adds two tables and [request workflows](Table_Driven_Workflows.md) adds three; the current executable build has 20 tables, 136 columns and 33 FKs. Current implementation/test status is maintained in the linked contracts and README.
-
+> **Executable release:** The [physical data model](Executable_Data_Model.md) covers the installed MySQL ODS,
+> DuckDB warehouse, and MySQL publication schema. The lending dictionary below describes the original
+> 15-entity design.
 
 **Baseline:** FRD 1.2 · TDD 1.2 · October 19, 2026.
 **Original lending model:** 15 entities, 114 attributes, 27 foreign-key constraints.
-**Deliverable:** one editable draw.io file, three pages, three corresponding SVGs.
+**Editable model:** three baseline sheets and six executable schema sheets, each with a corresponding SVG.
 
 Start with page 1 to explain the business, then use pages 2–3 to answer key/column
 questions. The full [TDD dictionary](Technical_Design_Document.md#4-complete-application-data-dictionary)
@@ -28,7 +27,8 @@ switch pages using the bottom tabs. Each table's rows are grouped with that tabl
 | --- | --- | --- |
 | 1 | [Conceptual model](diagrams/01-conceptual.svg) | The lending story; Chen relationships, participation, weak entity, and attribute mapping. |
 | 2 | [Accounts, requests and funding](diagrams/02-accounts-funding.svg) | Complete typed detail for 8 tables, including frozen inputs, evaluations and retries. |
-| 3 | [Loans, repayments and oversight](diagrams/03-repayments-oversight.svg) | Complete typed detail for 7 tables; derived reporting structures clearly distinguished. |
+| 3 | [Loans, repayments and oversight](diagrams/03-repayments-oversight.svg) | Complete typed detail for 7 baseline tables. |
+| 4–9 | [Executable data model](Executable_Data_Model.md) | Physical ODS tables, views and history, plus the warehouse and publication grains. |
 
 ![Conceptual micro-lending model](diagrams/01-conceptual.svg)
 
@@ -59,7 +59,7 @@ implementation contracts; the original lending behavior and fixed D1 scope are u
 | Delivery/source drift | Canonical model section references; supplied handouts in repo; API/session contracts, editable application flow and wireframes, direct version targets | Instructor architecture approval, names/section, resolved tested dependency lock, real UI |
 
 The two application-design views in [TDD §2.1](Technical_Design_Document.md#21-architecture-decision-and-editable-views)
-are separate from the **three-page ERD**. No audit/review report document is added.
+are separate from the ERD. No audit/review report document is added.
 
 ## Approved scope and assumptions
 
@@ -107,7 +107,7 @@ P4 = [supplied ERD resources](course/ERD_Resources.pdf), conceptual-versus-relat
 | Lookup and associative entities | Role lookup; UserRole, FundingCommitment events and RepaymentAllocation classified below | P2 p.1 |
 | 3NF | Key dependencies, distinct historical snapshots, no repeated role/component lists; TDD §5 | P1 p.12 |
 | Transactions, entitlements, audit, reporting | Financial entities and TDD §§6–8; audit tables and derived-report inset on page 3 | P2; P3 p.1 |
-| Editable source, SVGs, explanatory Markdown in docs/ | One three-page source, three exports and this explanation, committed together | P3 p.1 |
+| Editable source, SVGs, explanatory Markdown in docs/ | Three baseline sheets in the editable source, matching SVGs and this explanation | P3 p.1 |
 | Agreement with FRD/TDD/schema | FRD 1.2/TDD 1.2 updated together; dictionary/source/export checks pass. The lending baseline and current permission/workflow extension have separate executable SQL integration evidence; see the current contracts | P2 p.1 |
 
 The professor does not prescribe 11 views, 23 tables, 139 attributes, or 39 FKs.
@@ -279,8 +279,7 @@ wrong receipt caller/service/initiator, untrusted Bootstrap or missing status ex
 must be rejected. The complete fixture includes four retained status explanations and
 both permitted cancellation actors; Admin-only explanation projection is checked.
 The exports were rendered to PNG and inspected for clipping, intersecting labels,
-readability and coverage. One ERD source contains three pages; a separate application
-design source contains the two course-requested flow/wireframe views.
+readability and coverage. A separate application design source contains the two course-requested flow and wireframe views.
 
 **Limits:** Full financial workflow implementation consistency remains unverified.
 This diagram verifier checks the original lending design, not runtime
@@ -295,7 +294,7 @@ The editable draw.io XML is the layout source; SVGs are exported directly from i
 save the source uncompressed and export without rebuilding:
 
 ```bash
-python3 docs/diagrams/tools/export_svg.py
+python3 docs/diagrams/tools/export_svg.py docs/diagrams/Micro_Lending_ERD.drawio
 python3 docs/diagrams/tools/validate_erd.py
 ```
 
@@ -304,16 +303,71 @@ lines used here. It fails on unsupported shapes; for new shape types extend it o
 native exports and update the validation workflow honestly. Re-run PNG/native visual
 inspection after layout changes. Do not label arbitrary manually replaced SVGs verified.
 
-For a schema change, update FRD/TDD/model first. `build_erd.py` regenerates the standard
-layout and **overwrites manual layout edits**; export and validate afterward. The prior
-11-file diagram set is superseded, not a second source of truth. Commit source, exports,
-dictionary, samples, and explanations together. No separate audit document is produced.
+## Verify the executable model
 
-## Current entitlement extension
+Run from the repository root with Python 3.10 or later and the dependencies in
+`reporting/requirements.txt`. Use a disposable MySQL instance with the candidate
+ODS manifest and publication SQL installed. For a clean install on a fresh private
+server, set `MYSQL_BIN` to its MySQL client and `MODEL_SOCKET` to its socket.
+
+```bash
+set -e
+mysql_model=("$MYSQL_BIN" --no-defaults --protocol=SOCKET --socket="$MODEL_SOCKET" --user=root)
+"${mysql_model[@]}" < database/00_create_database.sql
+while IFS= read -r path; do
+  case "$path" in ''|'#'*|database/00_create_database.sql) continue ;; esac
+  "${mysql_model[@]}" micro_lending_dev < "$path"
+done < database/manifest.txt
+"${mysql_model[@]}" < database/quarterly_reporting.sql
+```
+
+Compare the installed metadata with the checked-in catalogue and all generated artifacts.
+
+```bash
+python docs/diagrams/tools/check_executable_model.py --socket "$MODEL_SOCKET"
+python docs/diagrams/tools/validate_erd.py
+```
+
+The checker defaults to `micro_lending_dev` and `micro_lending_reporting`, runs the
+loader's DuckDB DDL in memory, and reads MySQL through the specified socket. For an
+evaluator build or populated upgrade, pass `--ods` and `--publication` for any renamed
+MySQL schemas and `--warehouse /path/to/warehouse.duckdb` to check the actual warehouse file
+read-only. An alternate MySQL account needs schema metadata, view definitions and read
+access to the three quarterly views. Specify it with `--user` and supply its password
+through `SCHEMA_MODEL_MYSQL_PASSWORD` if needed.
+
+The checker compares ordered columns, types, nullability, generated flags, primary and
+unique keys, foreign keys and their actions, and MySQL view dependencies. It also checks
+quarterly keys, projections, and publication singleton constraints, then checks for
+duplicate or NULL grain keys in installed quarterly views. Run the populated three-store regression for evidence
+that projections and measures agree on live rows. Set `MYSQLD_BIN` and
+`MYSQL_CLIENT_BIN` to the corresponding MySQL binaries.
+
+```bash
+python tests/reporting/live_quarterly.py
+```
+
+When the integrated revision changes schema objects, install that revision in a fresh
+disposable instance or migrate a populated copy. Review grain and lineage changes in
+[executable_model.py](diagrams/tools/executable_model.py) and the checker alongside the
+loader or view changes. After reviewing any intended drift, regenerate and verify.
+
+```bash
+python docs/diagrams/tools/check_executable_model.py --socket "$MODEL_SOCKET" --refresh
+python docs/diagrams/tools/check_executable_model.py --socket "$MODEL_SOCKET"
+python docs/diagrams/tools/validate_erd.py
+```
+
+Use the same schema and warehouse flags for refresh and verification. Refresh rebuilds
+the catalogue, Markdown, editable layout and SVG exports and overwrites manual layout
+edits. New tables appear from installed metadata. Add semantic notes when a new object
+introduces a grain or a procedure-managed relationship.
+
+## Earlier entitlement and workflow sheets
 
 The three original pages and model.json describe the original 15-table baseline.
 Read them together with [Entitlements.drawio](diagrams/Entitlements.drawio) and
-[its SVG](diagrams/06-entitlements.svg) for the two-table entitlement addition. The current 20-table build also includes
+[its SVG](diagrams/06-entitlements.svg) for the two-table entitlement addition. The earlier 20-table design also included
 [Request_Workflow.drawio](diagrams/Request_Workflow.drawio) and
 [its SVG](diagrams/07-request-workflow.svg). The extension
 adds RolePermission as an identifying associative entity with two required parents

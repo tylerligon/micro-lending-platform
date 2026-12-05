@@ -1,0 +1,2541 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2520" height="2751" viewBox="0 0 2520 2751" data-source="Micro_Lending_ERD.drawio" data-source-sha256="c082d4d3bb2a535a5f644a64349e84a3b63cb8a81d30a1b8353bcc30a366ffc5" data-page-id="ods-support" role="img" aria-label="ODS · Configuration and technical tables">
+  <title>ODS · Configuration and technical tables</title>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#235983" />
+    </marker>
+  </defs>
+  <g data-cell-id="ods-support.title">
+    <text x="45.0" y="60.25" font-family="DejaVu Sans" font-size="30.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="45.0" dy="0">ODS · Configuration and technical tables</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.subtitle">
+    <text x="45.0" y="109.75" font-family="DejaVu Sans" font-size="18.0" fill="#183247" text-anchor="start">
+      <tspan x="45.0" dy="0">PK primary key · U unique group · FK enforced foreign key · G generated · ? nullable. Relationship notes describe capture, extraction and publication behavior.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="40.0" y="150.0" width="790.0" height="423.0" />
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="40.0" y="150.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.name">
+    <text x="54.0" y="181.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">BorrowerFormField</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.kind">
+    <text x="816.0" y="178.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="816.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.label.Column">
+    <text x="54.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.label.Installed type">
+    <text x="318.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="318.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.label.Flags">
+    <text x="735.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="735.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.FormCode">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="232.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.FormCode.name">
+    <text x="54.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">FormCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.FormCode.type">
+    <text x="318.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.FormCode.flags">
+    <text x="735.0" y="248.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.FieldCode">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="258.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.FieldCode.name">
+    <text x="54.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">FieldCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.FieldCode.type">
+    <text x="318.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(32)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.FieldCode.flags">
+    <text x="735.0" y="274.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.Label">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="284.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.Label.name">
+    <text x="54.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">Label</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.Label.type">
+    <text x="318.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(80)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.Label.flags" />
+  <g data-cell-id="ods-support.BorrowerFormField.column.FieldType">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="310.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.FieldType.name">
+    <text x="54.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">FieldType</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.FieldType.type">
+    <text x="318.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">enum('text','money','select')</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.FieldType.flags" />
+  <g data-cell-id="ods-support.BorrowerFormField.column.IsRequired">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="336.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.IsRequired.name">
+    <text x="54.0" y="354.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">IsRequired</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.IsRequired.type">
+    <text x="318.0" y="354.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">tinyint(1)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.IsRequired.flags" />
+  <g data-cell-id="ods-support.BorrowerFormField.column.MaxLength">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="362.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.MaxLength.name">
+    <text x="54.0" y="380.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">MaxLength</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.MaxLength.type">
+    <text x="318.0" y="380.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">smallint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.MaxLength.flags">
+    <text x="735.0" y="378.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.MinAmount">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="388.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.MinAmount.name">
+    <text x="54.0" y="406.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">MinAmount</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.MinAmount.type">
+    <text x="318.0" y="406.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">decimal(18,2)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.MinAmount.flags">
+    <text x="735.0" y="404.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.MaxAmount">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="414.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.MaxAmount.name">
+    <text x="54.0" y="432.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">MaxAmount</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.MaxAmount.type">
+    <text x="318.0" y="432.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">decimal(18,2)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.MaxAmount.flags">
+    <text x="735.0" y="430.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.IndicatorCode">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="440.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.IndicatorCode.name">
+    <text x="54.0" y="458.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">IndicatorCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.IndicatorCode.type">
+    <text x="318.0" y="458.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(32)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.IndicatorCode.flags">
+    <text x="735.0" y="456.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.DisplayOrder">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="466.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.DisplayOrder.name">
+    <text x="54.0" y="484.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">DisplayOrder</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.DisplayOrder.type">
+    <text x="318.0" y="484.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">smallint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.BorrowerFormField.column.DisplayOrder.flags" />
+  <g data-cell-id="ods-support.BorrowerFormField.details">
+    <text x="54.0" y="516.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">PK  (FormCode, FieldCode)</tspan>
+      <tspan x="54.0" dy="17.5">One form field per (FormCode, FieldCode). IndicatorCode selects a coded domain in</tspan>
+      <tspan x="54.0" dy="17.5">application logic.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="865.0" y="150.0" width="790.0" height="220.0" />
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="865.0" y="150.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.name">
+    <text x="879.0" y="181.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">DashboardFinancialDay</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.kind">
+    <text x="1641.0" y="178.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="1641.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.label.Column">
+    <text x="879.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.label.Installed type">
+    <text x="1143.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1143.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.label.Flags">
+    <text x="1560.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1560.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.column.DayUTC">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="232.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.column.DayUTC.name">
+    <text x="879.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">DayUTC</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.column.DayUTC.type">
+    <text x="1143.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">date</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.column.DayUTC.flags">
+    <text x="1560.0" y="248.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.column.ActivationRevision">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="258.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.column.ActivationRevision.name">
+    <text x="879.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">ActivationRevision</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.column.ActivationRevision.type">
+    <text x="1143.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.column.ActivationRevision.flags" />
+  <g data-cell-id="ods-support.DashboardFinancialDay.column.RepaymentRevision">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="284.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.column.RepaymentRevision.name">
+    <text x="879.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">RepaymentRevision</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.column.RepaymentRevision.type">
+    <text x="1143.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardFinancialDay.column.RepaymentRevision.flags" />
+  <g data-cell-id="ods-support.DashboardFinancialDay.details">
+    <text x="879.0" y="332.5" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">PK  (DayUTC)</tspan>
+      <tspan x="879.0" dy="17.5">One UTC day with activation and repayment revision counters.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardSubmissionDay">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="1690.0" y="150.0" width="790.0" height="194.0" />
+  </g>
+  <g data-cell-id="ods-support.DashboardSubmissionDay.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1690.0" y="150.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.DashboardSubmissionDay.name">
+    <text x="1704.0" y="181.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">DashboardSubmissionDay</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardSubmissionDay.kind">
+    <text x="2466.0" y="178.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="2466.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardSubmissionDay.label.Column">
+    <text x="1704.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardSubmissionDay.label.Installed type">
+    <text x="1968.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1968.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardSubmissionDay.label.Flags">
+    <text x="2385.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="2385.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardSubmissionDay.column.DayUTC">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="232.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.DashboardSubmissionDay.column.DayUTC.name">
+    <text x="1704.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">DayUTC</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardSubmissionDay.column.DayUTC.type">
+    <text x="1968.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">date</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardSubmissionDay.column.DayUTC.flags">
+    <text x="2385.0" y="248.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardSubmissionDay.column.Revision">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="258.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.DashboardSubmissionDay.column.Revision.name">
+    <text x="1704.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">Revision</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardSubmissionDay.column.Revision.type">
+    <text x="1968.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.DashboardSubmissionDay.column.Revision.flags" />
+  <g data-cell-id="ods-support.DashboardSubmissionDay.details">
+    <text x="1704.0" y="306.5" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">PK  (DayUTC)</tspan>
+      <tspan x="1704.0" dy="17.5">One UTC day with a submission-page revision counter.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="1690.0" y="376.0" width="790.0" height="293.0" />
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1690.0" y="376.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.name">
+    <text x="1704.0" y="407.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">IndicatorValue</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.kind">
+    <text x="2466.0" y="404.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="2466.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.label.Column">
+    <text x="1704.0" y="445.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.label.Installed type">
+    <text x="1968.0" y="445.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1968.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.label.Flags">
+    <text x="2385.0" y="445.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="2385.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.IndicatorCode">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="458.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.IndicatorCode.name">
+    <text x="1704.0" y="476.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">IndicatorCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.IndicatorCode.type">
+    <text x="1968.0" y="476.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(32)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.IndicatorCode.flags">
+    <text x="2385.0" y="474.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.ValueCode">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="484.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.ValueCode.name">
+    <text x="1704.0" y="502.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">ValueCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.ValueCode.type">
+    <text x="1968.0" y="502.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.ValueCode.flags">
+    <text x="2385.0" y="500.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.Label">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="510.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.Label.name">
+    <text x="1704.0" y="528.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">Label</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.Label.type">
+    <text x="1968.0" y="528.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(80)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.Label.flags" />
+  <g data-cell-id="ods-support.IndicatorValue.column.DisplayOrder">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="536.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.DisplayOrder.name">
+    <text x="1704.0" y="554.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">DisplayOrder</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.DisplayOrder.type">
+    <text x="1968.0" y="554.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">smallint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.DisplayOrder.flags" />
+  <g data-cell-id="ods-support.IndicatorValue.column.IsActive">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="562.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.IsActive.name">
+    <text x="1704.0" y="580.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">IsActive</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.IsActive.type">
+    <text x="1968.0" y="580.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">tinyint(1)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.IndicatorValue.column.IsActive.flags" />
+  <g data-cell-id="ods-support.IndicatorValue.details">
+    <text x="1704.0" y="612.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">PK  (IndicatorCode, ValueCode)</tspan>
+      <tspan x="1704.0" dy="17.5">One configured choice per (IndicatorCode, ValueCode). Active codes gate new installment</tspan>
+      <tspan x="1704.0" dy="17.5">selections.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="865.0" y="402.0" width="790.0" height="277.0" />
+  </g>
+  <g data-cell-id="ods-support.Permission.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="865.0" y="402.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.Permission.name">
+    <text x="879.0" y="433.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">Permission</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.kind">
+    <text x="1641.0" y="430.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="1641.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.label.Column">
+    <text x="879.0" y="471.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.label.Installed type">
+    <text x="1143.0" y="471.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1143.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.label.Flags">
+    <text x="1560.0" y="471.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1560.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.PermissionCode">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="484.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.Permission.column.PermissionCode.name">
+    <text x="879.0" y="502.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">PermissionCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.PermissionCode.type">
+    <text x="1143.0" y="502.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(40)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.PermissionCode.flags">
+    <text x="1560.0" y="500.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.BorrowerScope">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="510.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.Permission.column.BorrowerScope.name">
+    <text x="879.0" y="528.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">BorrowerScope</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.BorrowerScope.type">
+    <text x="1143.0" y="528.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.BorrowerScope.flags">
+    <text x="1560.0" y="526.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.LenderScope">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="536.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.Permission.column.LenderScope.name">
+    <text x="879.0" y="554.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">LenderScope</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.LenderScope.type">
+    <text x="1143.0" y="554.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.LenderScope.flags">
+    <text x="1560.0" y="552.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.AdministratorScope">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="562.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.Permission.column.AdministratorScope.name">
+    <text x="879.0" y="580.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">AdministratorScope</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.AdministratorScope.type">
+    <text x="1143.0" y="580.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.AdministratorScope.flags">
+    <text x="1560.0" y="578.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.AuditorScope">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="588.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.Permission.column.AuditorScope.name">
+    <text x="879.0" y="606.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">AuditorScope</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.AuditorScope.type">
+    <text x="1143.0" y="606.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.AuditorScope.flags">
+    <text x="1560.0" y="604.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.AllowRestricted">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="614.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.Permission.column.AllowRestricted.name">
+    <text x="879.0" y="632.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">AllowRestricted</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.AllowRestricted.type">
+    <text x="1143.0" y="632.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">tinyint(1)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.Permission.column.AllowRestricted.flags" />
+  <g data-cell-id="ods-support.Permission.details">
+    <text x="879.0" y="660.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">PK  (PermissionCode)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="40.0" y="605.0" width="790.0" height="283.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="40.0" y="605.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.name">
+    <text x="54.0" y="636.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">QuarterlyActivation</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.kind">
+    <text x="816.0" y="633.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="816.0" dy="0">VIEW</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.label.Column">
+    <text x="54.0" y="674.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.label.Installed type">
+    <text x="318.0" y="674.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="318.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.label.Flags">
+    <text x="735.0" y="674.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="735.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.column.loan_id">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="687.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.column.loan_id.name">
+    <text x="54.0" y="705.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">loan_id</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.column.loan_id.type">
+    <text x="318.0" y="705.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.column.loan_id.flags" />
+  <g data-cell-id="ods-support.QuarterlyActivation.column.event_at">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="713.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.column.event_at.name">
+    <text x="54.0" y="731.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">event_at</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.column.event_at.type">
+    <text x="318.0" y="731.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.column.event_at.flags" />
+  <g data-cell-id="ods-support.QuarterlyActivation.column.principal_cents">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="739.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.column.principal_cents.name">
+    <text x="54.0" y="757.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">principal_cents</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.column.principal_cents.type">
+    <text x="318.0" y="757.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">decimal(18,0)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyActivation.column.principal_cents.flags" />
+  <g data-cell-id="ods-support.QuarterlyActivation.details">
+    <text x="54.0" y="792.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">No declared primary key</tspan>
+      <tspan x="54.0" dy="17.5">One activation per loan. Grain columns (loan_id).</tspan>
+      <tspan x="54.0" dy="17.5">Loan.LoanID identifies the activation. Loan.RequestID joins LoanRequest for principal.</tspan>
+      <tspan x="54.0" dy="17.5">ActivatedAt supplies event_at. Principal × 100 supplies principal_cents.</tspan>
+      <tspan x="54.0" dy="17.5">Reads ods.loan, ods.loanrequest</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="1690.0" y="701.0" width="790.0" height="262.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1690.0" y="701.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.name">
+    <text x="1704.0" y="732.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">QuarterlyChange</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.kind">
+    <text x="2466.0" y="729.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="2466.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.label.Column">
+    <text x="1704.0" y="770.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.label.Installed type">
+    <text x="1968.0" y="770.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1968.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.label.Flags">
+    <text x="2385.0" y="770.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="2385.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.column.change_id">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="783.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.column.change_id.name">
+    <text x="1704.0" y="801.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">change_id</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.column.change_id.type">
+    <text x="1968.0" y="801.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.column.change_id.flags">
+    <text x="2385.0" y="799.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.column.loan_id">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="809.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.column.loan_id.name">
+    <text x="1704.0" y="827.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">loan_id</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.column.loan_id.type">
+    <text x="1968.0" y="827.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.column.loan_id.flags" />
+  <g data-cell-id="ods-support.QuarterlyChange.column.repayment_number">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="835.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.column.repayment_number.name">
+    <text x="1704.0" y="853.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">repayment_number</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.column.repayment_number.type">
+    <text x="1968.0" y="853.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">int unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyChange.column.repayment_number.flags" />
+  <g data-cell-id="ods-support.QuarterlyChange.details">
+    <text x="1704.0" y="887.0" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">PK  (change_id)</tspan>
+      <tspan x="1704.0" dy="17.5">One invalidation journal entry per change ID.</tspan>
+      <tspan x="1704.0" dy="17.5">A zero repayment_number identifies an activation. Positive numbers identify repayments.</tspan>
+      <tspan x="1704.0" dy="17.5">Repeated keys and tombstones are retained. There is no FK to a live fact.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="865.0" y="711.0" width="790.0" height="330.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="865.0" y="711.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.name">
+    <text x="879.0" y="742.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">QuarterlyRepayment</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.kind">
+    <text x="1641.0" y="739.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="1641.0" dy="0">VIEW</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.label.Column">
+    <text x="879.0" y="780.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.label.Installed type">
+    <text x="1143.0" y="780.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1143.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.label.Flags">
+    <text x="1560.0" y="780.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1560.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.loan_id">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="793.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.loan_id.name">
+    <text x="879.0" y="811.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">loan_id</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.loan_id.type">
+    <text x="1143.0" y="811.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.loan_id.flags" />
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.repayment_number">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="819.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.repayment_number.name">
+    <text x="879.0" y="837.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">repayment_number</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.repayment_number.type">
+    <text x="1143.0" y="837.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">int unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.repayment_number.flags" />
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.event_at">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="845.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.event_at.name">
+    <text x="879.0" y="863.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">event_at</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.event_at.type">
+    <text x="1143.0" y="863.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.event_at.flags" />
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.principal_cents">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="871.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.principal_cents.name">
+    <text x="879.0" y="889.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">principal_cents</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.principal_cents.type">
+    <text x="1143.0" y="889.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">decimal(18,0)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.QuarterlyRepayment.column.principal_cents.flags" />
+  <g data-cell-id="ods-support.QuarterlyRepayment.details">
+    <text x="879.0" y="926.5" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">No declared primary key</tspan>
+      <tspan x="879.0" dy="17.5">One posted repayment per loan and repayment number. Grain columns (loan_id,</tspan>
+      <tspan x="879.0" dy="17.5">repayment_number).</tspan>
+      <tspan x="879.0" dy="17.5">Repayment supplies LoanID, RepaymentNumber and PostedAt.</tspan>
+      <tspan x="879.0" dy="17.5">Amount × 100 supplies principal_cents. Allocation rows do not enter the fact.</tspan>
+      <tspan x="879.0" dy="17.5">Reads ods.repayment</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="40.0" y="920.0" width="790.0" height="262.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="40.0" y="920.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.name">
+    <text x="54.0" y="951.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">RequestWorkflowAction</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.kind">
+    <text x="816.0" y="948.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="816.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.label.Column">
+    <text x="54.0" y="989.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.label.Installed type">
+    <text x="318.0" y="989.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="318.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.label.Flags">
+    <text x="735.0" y="989.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="735.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.column.ActionCode">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="1002.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.column.ActionCode.name">
+    <text x="54.0" y="1020.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">ActionCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.column.ActionCode.type">
+    <text x="318.0" y="1020.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(32)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.column.ActionCode.flags">
+    <text x="735.0" y="1018.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.column.PermissionCode">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="1028.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.column.PermissionCode.name">
+    <text x="54.0" y="1046.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">PermissionCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.column.PermissionCode.type">
+    <text x="318.0" y="1046.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(40)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.column.PermissionCode.flags">
+    <text x="735.0" y="1044.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">FK1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.column.SuccessEventType">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="1054.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.column.SuccessEventType.name">
+    <text x="54.0" y="1072.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">SuccessEventType</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.column.SuccessEventType.type">
+    <text x="318.0" y="1072.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(40)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowAction.column.SuccessEventType.flags" />
+  <g data-cell-id="ods-support.RequestWorkflowAction.details">
+    <text x="54.0" y="1106.0" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">PK  (ActionCode)</tspan>
+      <tspan x="54.0" dy="17.5">FK1  (PermissionCode) → Permission (PermissionCode)</tspan>
+      <tspan x="54.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE NO</tspan>
+      <tspan x="54.0" dy="17.5">ACTION</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowState">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="1690.0" y="995.0" width="790.0" height="173.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowState.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1690.0" y="995.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowState.name">
+    <text x="1704.0" y="1026.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">RequestWorkflowState</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowState.kind">
+    <text x="2466.0" y="1023.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="2466.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowState.label.Column">
+    <text x="1704.0" y="1064.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowState.label.Installed type">
+    <text x="1968.0" y="1064.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1968.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowState.label.Flags">
+    <text x="2385.0" y="1064.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="2385.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowState.column.StateCode">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="1077.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowState.column.StateCode.name">
+    <text x="1704.0" y="1095.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">StateCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowState.column.StateCode.type">
+    <text x="1968.0" y="1095.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(20)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowState.column.StateCode.flags">
+    <text x="2385.0" y="1093.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowState.column.Description">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="1103.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowState.column.Description.name">
+    <text x="1704.0" y="1121.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">Description</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowState.column.Description.type">
+    <text x="1968.0" y="1121.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(255)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowState.column.Description.flags" />
+  <g data-cell-id="ods-support.RequestWorkflowState.details">
+    <text x="1704.0" y="1149.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">PK  (StateCode)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="865.0" y="1073.0" width="790.0" height="440.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="865.0" y="1073.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.name">
+    <text x="879.0" y="1104.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">RequestWorkflowTransition</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.kind">
+    <text x="1641.0" y="1101.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="1641.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.label.Column">
+    <text x="879.0" y="1142.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.label.Installed type">
+    <text x="1143.0" y="1142.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1143.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.label.Flags">
+    <text x="1560.0" y="1142.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1560.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.ActionCode">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="1155.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.ActionCode.name">
+    <text x="879.0" y="1173.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">ActionCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.ActionCode.type">
+    <text x="1143.0" y="1173.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(32)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.ActionCode.flags">
+    <text x="1560.0" y="1171.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">PK FK1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.FromState">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="1181.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.FromState.name">
+    <text x="879.0" y="1199.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">FromState</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.FromState.type">
+    <text x="1143.0" y="1199.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(20)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.FromState.flags">
+    <text x="1560.0" y="1197.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">PK FK2</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.ToState">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="1207.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.ToState.name">
+    <text x="879.0" y="1225.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">ToState</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.ToState.type">
+    <text x="1143.0" y="1225.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(20)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.ToState.flags">
+    <text x="1560.0" y="1223.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">FK3</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.IsEnabled">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="1233.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.IsEnabled.name">
+    <text x="879.0" y="1251.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">IsEnabled</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.IsEnabled.type">
+    <text x="1143.0" y="1251.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">tinyint(1)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.IsEnabled.flags" />
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.RowVersion">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="1259.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.RowVersion.name">
+    <text x="879.0" y="1277.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">RowVersion</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.RowVersion.type">
+    <text x="1143.0" y="1277.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RequestWorkflowTransition.column.RowVersion.flags" />
+  <g data-cell-id="ods-support.RequestWorkflowTransition.details">
+    <text x="879.0" y="1321.5" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">PK  (ActionCode, FromState)</tspan>
+      <tspan x="879.0" dy="17.5">FK1  (ActionCode) → RequestWorkflowAction (ActionCode)</tspan>
+      <tspan x="879.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE NO</tspan>
+      <tspan x="879.0" dy="17.5">ACTION</tspan>
+      <tspan x="879.0" dy="17.5">FK2  (FromState) → RequestWorkflowState (StateCode)</tspan>
+      <tspan x="879.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE NO</tspan>
+      <tspan x="879.0" dy="17.5">ACTION</tspan>
+      <tspan x="879.0" dy="17.5">FK3  (ToState) → RequestWorkflowState (StateCode)</tspan>
+      <tspan x="879.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE NO</tspan>
+      <tspan x="879.0" dy="17.5">ACTION</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RolePermission">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="1690.0" y="1200.0" width="790.0" height="325.0" />
+  </g>
+  <g data-cell-id="ods-support.RolePermission.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1690.0" y="1200.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.RolePermission.name">
+    <text x="1704.0" y="1231.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">RolePermission</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RolePermission.kind">
+    <text x="2466.0" y="1228.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="2466.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RolePermission.label.Column">
+    <text x="1704.0" y="1269.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RolePermission.label.Installed type">
+    <text x="1968.0" y="1269.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1968.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RolePermission.label.Flags">
+    <text x="2385.0" y="1269.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="2385.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RolePermission.column.RoleCode">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="1282.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.RolePermission.column.RoleCode.name">
+    <text x="1704.0" y="1300.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">RoleCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RolePermission.column.RoleCode.type">
+    <text x="1968.0" y="1300.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RolePermission.column.RoleCode.flags">
+    <text x="2385.0" y="1298.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">PK FK2</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RolePermission.column.PermissionCode">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="1308.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.RolePermission.column.PermissionCode.name">
+    <text x="1704.0" y="1326.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">PermissionCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RolePermission.column.PermissionCode.type">
+    <text x="1968.0" y="1326.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(40)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RolePermission.column.PermissionCode.flags">
+    <text x="2385.0" y="1324.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">PK FK1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RolePermission.column.ScopeCode">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="1334.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.RolePermission.column.ScopeCode.name">
+    <text x="1704.0" y="1352.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">ScopeCode</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RolePermission.column.ScopeCode.type">
+    <text x="1968.0" y="1352.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.RolePermission.column.ScopeCode.flags" />
+  <g data-cell-id="ods-support.RolePermission.details">
+    <text x="1704.0" y="1391.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">PK  (RoleCode, PermissionCode)</tspan>
+      <tspan x="1704.0" dy="17.5">FK1  (PermissionCode) → Permission (PermissionCode)</tspan>
+      <tspan x="1704.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE NO</tspan>
+      <tspan x="1704.0" dy="17.5">ACTION</tspan>
+      <tspan x="1704.0" dy="17.5">FK2  (RoleCode) → Role (RoleCode)</tspan>
+      <tspan x="1704.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE NO</tspan>
+      <tspan x="1704.0" dy="17.5">ACTION</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalCoverage">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="40.0" y="1214.0" width="790.0" height="194.0" />
+  </g>
+  <g data-cell-id="ods-support.TemporalCoverage.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="40.0" y="1214.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.TemporalCoverage.name">
+    <text x="54.0" y="1245.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">TemporalCoverage</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalCoverage.kind">
+    <text x="816.0" y="1242.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="816.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalCoverage.label.Column">
+    <text x="54.0" y="1283.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalCoverage.label.Installed type">
+    <text x="318.0" y="1283.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="318.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalCoverage.label.Flags">
+    <text x="735.0" y="1283.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="735.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalCoverage.column.Singleton">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="1296.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.TemporalCoverage.column.Singleton.name">
+    <text x="54.0" y="1314.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">Singleton</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalCoverage.column.Singleton.type">
+    <text x="318.0" y="1314.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">tinyint</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalCoverage.column.Singleton.flags">
+    <text x="735.0" y="1312.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalCoverage.column.CoverageStart">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="1322.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.TemporalCoverage.column.CoverageStart.name">
+    <text x="54.0" y="1340.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">CoverageStart</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalCoverage.column.CoverageStart.type">
+    <text x="318.0" y="1340.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalCoverage.column.CoverageStart.flags" />
+  <g data-cell-id="ods-support.TemporalCoverage.details">
+    <text x="54.0" y="1370.5" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">PK  (Singleton)</tspan>
+      <tspan x="54.0" dy="17.5">Singleton baseline timestamp. History capture requires this prerequisite.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="40.0" y="1440.0" width="790.0" height="257.0" />
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="40.0" y="1440.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding.name">
+    <text x="54.0" y="1471.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">TemporalReaderBinding</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding.kind">
+    <text x="816.0" y="1468.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="816.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding.label.Column">
+    <text x="54.0" y="1509.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding.label.Installed type">
+    <text x="318.0" y="1509.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="318.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding.label.Flags">
+    <text x="735.0" y="1509.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="735.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding.column.TechnicalAccount">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="1522.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding.column.TechnicalAccount.name">
+    <text x="54.0" y="1540.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">TechnicalAccount</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding.column.TechnicalAccount.type">
+    <text x="318.0" y="1540.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(288)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding.column.TechnicalAccount.flags">
+    <text x="735.0" y="1538.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding.column.UserID">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="1548.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding.column.UserID.name">
+    <text x="54.0" y="1566.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">UserID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding.column.UserID.type">
+    <text x="318.0" y="1566.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding.column.UserID.flags">
+    <text x="735.0" y="1564.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">FK1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.TemporalReaderBinding.details">
+    <text x="54.0" y="1601.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">PK  (TechnicalAccount)</tspan>
+      <tspan x="54.0" dy="17.5">FK1  (UserID) → User (UserID)</tspan>
+      <tspan x="54.0" dy="17.5">EACH CHILD → PARENT 1   ·   EACH PARENT → CHILD 0..N   ·   DELETE NO ACTION   ·   UPDATE NO</tspan>
+      <tspan x="54.0" dy="17.5">ACTION</tspan>
+      <tspan x="54.0" dy="17.5">Maps a dedicated MySQL reader account to its authorized application User.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="865.0" y="1545.0" width="790.0" height="402.0" />
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="865.0" y="1545.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.name">
+    <text x="879.0" y="1576.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">v_borrower_requests</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.kind">
+    <text x="1641.0" y="1573.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="1641.0" dy="0">VIEW</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.label.Column">
+    <text x="879.0" y="1614.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.label.Installed type">
+    <text x="1143.0" y="1614.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1143.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.label.Flags">
+    <text x="1560.0" y="1614.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1560.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.BorrowerID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="1627.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.BorrowerID.name">
+    <text x="879.0" y="1645.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">BorrowerID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.BorrowerID.type">
+    <text x="1143.0" y="1645.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.BorrowerID.flags" />
+  <g data-cell-id="ods-support.v_borrower_requests.column.PublicAlias">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="1653.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.PublicAlias.name">
+    <text x="879.0" y="1671.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">PublicAlias</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.PublicAlias.type">
+    <text x="1143.0" y="1671.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(40)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.PublicAlias.flags" />
+  <g data-cell-id="ods-support.v_borrower_requests.column.RequestID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="1679.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.RequestID.name">
+    <text x="879.0" y="1697.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">RequestID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.RequestID.type">
+    <text x="1143.0" y="1697.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.RequestID.flags" />
+  <g data-cell-id="ods-support.v_borrower_requests.column.Purpose">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="1705.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.Purpose.name">
+    <text x="879.0" y="1723.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">Purpose</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.Purpose.type">
+    <text x="1143.0" y="1723.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(1000)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.Purpose.flags" />
+  <g data-cell-id="ods-support.v_borrower_requests.column.Principal">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="1731.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.Principal.name">
+    <text x="879.0" y="1749.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">Principal</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.Principal.type">
+    <text x="1143.0" y="1749.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">decimal(18,2)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.Principal.flags" />
+  <g data-cell-id="ods-support.v_borrower_requests.column.InstallmentCount">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="1757.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.InstallmentCount.name">
+    <text x="879.0" y="1775.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">InstallmentCount</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.InstallmentCount.type">
+    <text x="1143.0" y="1775.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">smallint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.InstallmentCount.flags" />
+  <g data-cell-id="ods-support.v_borrower_requests.column.RequestState">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="1783.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.RequestState.name">
+    <text x="879.0" y="1801.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">RequestState</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.RequestState.type">
+    <text x="1143.0" y="1801.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(20)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.RequestState.flags" />
+  <g data-cell-id="ods-support.v_borrower_requests.column.RowVersion">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="1809.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.RowVersion.name">
+    <text x="879.0" y="1827.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">RowVersion</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.RowVersion.type">
+    <text x="1143.0" y="1827.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.RowVersion.flags" />
+  <g data-cell-id="ods-support.v_borrower_requests.column.CreatedAt">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="1835.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.CreatedAt.name">
+    <text x="879.0" y="1853.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">CreatedAt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.CreatedAt.type">
+    <text x="1143.0" y="1853.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.CreatedAt.flags" />
+  <g data-cell-id="ods-support.v_borrower_requests.column.SubmittedAt">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="1861.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.SubmittedAt.name">
+    <text x="879.0" y="1879.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">SubmittedAt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.SubmittedAt.type">
+    <text x="1143.0" y="1879.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.column.SubmittedAt.flags">
+    <text x="1560.0" y="1877.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_borrower_requests.details">
+    <text x="879.0" y="1909.5" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">No declared primary key</tspan>
+      <tspan x="879.0" dy="17.5">Reads ods.loanrequest, ods.user</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="1690.0" y="1557.0" width="790.0" height="246.0" />
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1690.0" y="1557.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.name">
+    <text x="1704.0" y="1588.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">v_installment_remaining</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.kind">
+    <text x="2466.0" y="1585.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="2466.0" dy="0">VIEW</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.label.Column">
+    <text x="1704.0" y="1626.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.label.Installed type">
+    <text x="1968.0" y="1626.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1968.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.label.Flags">
+    <text x="2385.0" y="1626.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="2385.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.column.LoanID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="1639.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.column.LoanID.name">
+    <text x="1704.0" y="1657.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">LoanID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.column.LoanID.type">
+    <text x="1968.0" y="1657.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.column.LoanID.flags" />
+  <g data-cell-id="ods-support.v_installment_remaining.column.InstallmentNumber">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="1665.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.column.InstallmentNumber.name">
+    <text x="1704.0" y="1683.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">InstallmentNumber</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.column.InstallmentNumber.type">
+    <text x="1968.0" y="1683.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">smallint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.column.InstallmentNumber.flags" />
+  <g data-cell-id="ods-support.v_installment_remaining.column.DueDate">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="1691.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.column.DueDate.name">
+    <text x="1704.0" y="1709.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">DueDate</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.column.DueDate.type">
+    <text x="1968.0" y="1709.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">date</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.column.DueDate.flags" />
+  <g data-cell-id="ods-support.v_installment_remaining.column.RemainingPrincipal">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="1717.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.column.RemainingPrincipal.name">
+    <text x="1704.0" y="1735.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">RemainingPrincipal</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.column.RemainingPrincipal.type">
+    <text x="1968.0" y="1735.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">decimal(41,2)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_installment_remaining.column.RemainingPrincipal.flags" />
+  <g data-cell-id="ods-support.v_installment_remaining.details">
+    <text x="1704.0" y="1765.5" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">No declared primary key</tspan>
+      <tspan x="1704.0" dy="17.5">Reads ods.installment, ods.repaymentallocation</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="40.0" y="1729.0" width="790.0" height="324.0" />
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="40.0" y="1729.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.name">
+    <text x="54.0" y="1760.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">v_loan_balances</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.kind">
+    <text x="816.0" y="1757.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="816.0" dy="0">VIEW</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.label.Column">
+    <text x="54.0" y="1798.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.label.Installed type">
+    <text x="318.0" y="1798.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="318.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.label.Flags">
+    <text x="735.0" y="1798.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="735.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.LoanID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="1811.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.LoanID.name">
+    <text x="54.0" y="1829.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">LoanID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.LoanID.type">
+    <text x="318.0" y="1829.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.LoanID.flags" />
+  <g data-cell-id="ods-support.v_loan_balances.column.RequestID">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="1837.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.RequestID.name">
+    <text x="54.0" y="1855.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">RequestID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.RequestID.type">
+    <text x="318.0" y="1855.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.RequestID.flags" />
+  <g data-cell-id="ods-support.v_loan_balances.column.BorrowerID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="1863.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.BorrowerID.name">
+    <text x="54.0" y="1881.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">BorrowerID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.BorrowerID.type">
+    <text x="318.0" y="1881.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.BorrowerID.flags" />
+  <g data-cell-id="ods-support.v_loan_balances.column.LoanState">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="1889.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.LoanState.name">
+    <text x="54.0" y="1907.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">LoanState</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.LoanState.type">
+    <text x="318.0" y="1907.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(8)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.LoanState.flags" />
+  <g data-cell-id="ods-support.v_loan_balances.column.ScheduledPrincipal">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="1915.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.ScheduledPrincipal.name">
+    <text x="54.0" y="1933.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">ScheduledPrincipal</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.ScheduledPrincipal.type">
+    <text x="318.0" y="1933.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">decimal(40,2)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.ScheduledPrincipal.flags" />
+  <g data-cell-id="ods-support.v_loan_balances.column.AllocatedPrincipal">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="1941.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.AllocatedPrincipal.name">
+    <text x="54.0" y="1959.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">AllocatedPrincipal</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.AllocatedPrincipal.type">
+    <text x="318.0" y="1959.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">decimal(64,2)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.AllocatedPrincipal.flags" />
+  <g data-cell-id="ods-support.v_loan_balances.column.OutstandingPrincipal">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="1967.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.OutstandingPrincipal.name">
+    <text x="54.0" y="1985.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">OutstandingPrincipal</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.OutstandingPrincipal.type">
+    <text x="318.0" y="1985.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">decimal(63,2)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_loan_balances.column.OutstandingPrincipal.flags" />
+  <g data-cell-id="ods-support.v_loan_balances.details">
+    <text x="54.0" y="2015.5" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">No declared primary key</tspan>
+      <tspan x="54.0" dy="17.5">Reads ods.installment, ods.loan, ods.loanrequest, ods.v_installment_remaining</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="1690.0" y="1835.0" width="790.0" height="350.0" />
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1690.0" y="1835.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.name">
+    <text x="1704.0" y="1866.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">v_request_funding_progress</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.kind">
+    <text x="2466.0" y="1863.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="2466.0" dy="0">VIEW</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.label.Column">
+    <text x="1704.0" y="1904.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.label.Installed type">
+    <text x="1968.0" y="1904.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1968.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.label.Flags">
+    <text x="2385.0" y="1904.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="2385.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.RequestID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="1917.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.RequestID.name">
+    <text x="1704.0" y="1935.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">RequestID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.RequestID.type">
+    <text x="1968.0" y="1935.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.RequestID.flags" />
+  <g data-cell-id="ods-support.v_request_funding_progress.column.BorrowerID">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="1943.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.BorrowerID.name">
+    <text x="1704.0" y="1961.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">BorrowerID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.BorrowerID.type">
+    <text x="1968.0" y="1961.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.BorrowerID.flags" />
+  <g data-cell-id="ods-support.v_request_funding_progress.column.RequestState">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="1969.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.RequestState.name">
+    <text x="1704.0" y="1987.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">RequestState</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.RequestState.type">
+    <text x="1968.0" y="1987.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">varchar(20)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.RequestState.flags" />
+  <g data-cell-id="ods-support.v_request_funding_progress.column.Principal">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="1995.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.Principal.name">
+    <text x="1704.0" y="2013.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">Principal</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.Principal.type">
+    <text x="1968.0" y="2013.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">decimal(18,2)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.Principal.flags" />
+  <g data-cell-id="ods-support.v_request_funding_progress.column.PendingPrincipal">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="2021.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.PendingPrincipal.name">
+    <text x="1704.0" y="2039.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">PendingPrincipal</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.PendingPrincipal.type">
+    <text x="1968.0" y="2039.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">decimal(40,2)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.PendingPrincipal.flags" />
+  <g data-cell-id="ods-support.v_request_funding_progress.column.AppliedPrincipal">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="2047.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.AppliedPrincipal.name">
+    <text x="1704.0" y="2065.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">AppliedPrincipal</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.AppliedPrincipal.type">
+    <text x="1968.0" y="2065.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">decimal(40,2)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.AppliedPrincipal.flags" />
+  <g data-cell-id="ods-support.v_request_funding_progress.column.ReleasedPrincipal">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="2073.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.ReleasedPrincipal.name">
+    <text x="1704.0" y="2091.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">ReleasedPrincipal</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.ReleasedPrincipal.type">
+    <text x="1968.0" y="2091.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">decimal(40,2)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.ReleasedPrincipal.flags" />
+  <g data-cell-id="ods-support.v_request_funding_progress.column.RemainingToFund">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="2099.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.RemainingToFund.name">
+    <text x="1704.0" y="2117.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">RemainingToFund</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.RemainingToFund.type">
+    <text x="1968.0" y="2117.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">decimal(42,2)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_request_funding_progress.column.RemainingToFund.flags" />
+  <g data-cell-id="ods-support.v_request_funding_progress.details">
+    <text x="1704.0" y="2147.5" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">No declared primary key</tspan>
+      <tspan x="1704.0" dy="17.5">Reads ods.fundingcommitment, ods.loanrequest</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="865.0" y="1979.0" width="790.0" height="480.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="865.0" y="1979.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.name">
+    <text x="879.0" y="2010.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">v_temporal_changes</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.kind">
+    <text x="1641.0" y="2007.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="1641.0" dy="0">VIEW</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.label.Column">
+    <text x="879.0" y="2048.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.label.Installed type">
+    <text x="1143.0" y="2048.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1143.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.label.Flags">
+    <text x="1560.0" y="2048.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1560.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.RequestID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="2061.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.RequestID.name">
+    <text x="879.0" y="2079.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">RequestID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.RequestID.type">
+    <text x="1143.0" y="2079.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.RequestID.flags">
+    <text x="1560.0" y="2077.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.ProfileUserID">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="2087.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.ProfileUserID.name">
+    <text x="879.0" y="2105.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">ProfileUserID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.ProfileUserID.type">
+    <text x="1143.0" y="2105.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.ProfileUserID.flags">
+    <text x="1560.0" y="2103.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.SourceTable">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="2113.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.SourceTable.name">
+    <text x="879.0" y="2131.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">SourceTable</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.SourceTable.type">
+    <text x="1143.0" y="2131.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(19)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.SourceTable.flags" />
+  <g data-cell-id="ods-support.v_temporal_changes.column.RecordKey">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="2139.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.RecordKey.name">
+    <text x="879.0" y="2157.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">RecordKey</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.RecordKey.type">
+    <text x="1143.0" y="2157.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(37)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.RecordKey.flags">
+    <text x="1560.0" y="2155.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.HistoryID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="2165.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.HistoryID.name">
+    <text x="879.0" y="2183.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">HistoryID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.HistoryID.type">
+    <text x="1143.0" y="2183.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.HistoryID.flags" />
+  <g data-cell-id="ods-support.v_temporal_changes.column.ValidFrom">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="2191.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.ValidFrom.name">
+    <text x="879.0" y="2209.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">ValidFrom</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.ValidFrom.type">
+    <text x="1143.0" y="2209.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.ValidFrom.flags" />
+  <g data-cell-id="ods-support.v_temporal_changes.column.HistoryOp">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="2217.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.HistoryOp.name">
+    <text x="879.0" y="2235.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">HistoryOp</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.HistoryOp.type">
+    <text x="1143.0" y="2235.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(8)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.HistoryOp.flags" />
+  <g data-cell-id="ods-support.v_temporal_changes.column.TechnicalAccount">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="2243.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.TechnicalAccount.name">
+    <text x="879.0" y="2261.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">TechnicalAccount</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.TechnicalAccount.type">
+    <text x="1143.0" y="2261.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(288)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.TechnicalAccount.flags" />
+  <g data-cell-id="ods-support.v_temporal_changes.column.VerifiedUserID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="2269.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.VerifiedUserID.name">
+    <text x="879.0" y="2287.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">VerifiedUserID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.VerifiedUserID.type">
+    <text x="1143.0" y="2287.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.VerifiedUserID.flags">
+    <text x="1560.0" y="2285.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.CorrelationID">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="2295.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.CorrelationID.name">
+    <text x="879.0" y="2313.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">CorrelationID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.CorrelationID.type">
+    <text x="1143.0" y="2313.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">binary(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.CorrelationID.flags" />
+  <g data-cell-id="ods-support.v_temporal_changes.column.FieldName">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="2321.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.FieldName.name">
+    <text x="879.0" y="2339.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">FieldName</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.FieldName.type">
+    <text x="1143.0" y="2339.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">varchar(64)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.FieldName.flags">
+    <text x="1560.0" y="2337.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.OldValue">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="2347.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.OldValue.name">
+    <text x="879.0" y="2365.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">OldValue</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.OldValue.type">
+    <text x="1143.0" y="2365.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">text</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.OldValue.flags">
+    <text x="1560.0" y="2363.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.NewValue">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="2373.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.NewValue.name">
+    <text x="879.0" y="2391.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">NewValue</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.NewValue.type">
+    <text x="1143.0" y="2391.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">text</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.column.NewValue.flags">
+    <text x="1560.0" y="2389.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_changes.details">
+    <text x="879.0" y="2421.5" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">No declared primary key</tspan>
+      <tspan x="879.0" dy="17.5">Reads ods.v_temporal_fields</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="40.0" y="2085.0" width="790.0" height="626.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="40.0" y="2085.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.name">
+    <text x="54.0" y="2116.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">v_temporal_fields</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.kind">
+    <text x="816.0" y="2113.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="816.0" dy="0">VIEW</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.label.Column">
+    <text x="54.0" y="2154.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.label.Installed type">
+    <text x="318.0" y="2154.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="318.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.label.Flags">
+    <text x="735.0" y="2154.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="735.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.SourceTable">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="2167.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.SourceTable.name">
+    <text x="54.0" y="2185.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">SourceTable</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.SourceTable.type">
+    <text x="318.0" y="2185.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(19)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.SourceTable.flags" />
+  <g data-cell-id="ods-support.v_temporal_fields.column.RecordKey">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="2193.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.RecordKey.name">
+    <text x="54.0" y="2211.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">RecordKey</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.RecordKey.type">
+    <text x="318.0" y="2211.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(37)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.RecordKey.flags">
+    <text x="735.0" y="2209.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.EventRequestID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="2219.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.EventRequestID.name">
+    <text x="54.0" y="2237.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">EventRequestID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.EventRequestID.type">
+    <text x="318.0" y="2237.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.EventRequestID.flags">
+    <text x="735.0" y="2235.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.DirectRequestID">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="2245.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.DirectRequestID.name">
+    <text x="54.0" y="2263.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">DirectRequestID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.DirectRequestID.type">
+    <text x="318.0" y="2263.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.DirectRequestID.flags">
+    <text x="735.0" y="2261.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.ParentLoanID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="2271.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.ParentLoanID.name">
+    <text x="54.0" y="2289.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">ParentLoanID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.ParentLoanID.type">
+    <text x="318.0" y="2289.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.ParentLoanID.flags">
+    <text x="735.0" y="2287.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.ProfileUserID">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="2297.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.ProfileUserID.name">
+    <text x="54.0" y="2315.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">ProfileUserID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.ProfileUserID.type">
+    <text x="318.0" y="2315.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.ProfileUserID.flags">
+    <text x="735.0" y="2313.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.HistoryID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="2323.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.HistoryID.name">
+    <text x="54.0" y="2341.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">HistoryID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.HistoryID.type">
+    <text x="318.0" y="2341.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.HistoryID.flags" />
+  <g data-cell-id="ods-support.v_temporal_fields.column.ValidFrom">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="2349.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.ValidFrom.name">
+    <text x="54.0" y="2367.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">ValidFrom</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.ValidFrom.type">
+    <text x="318.0" y="2367.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.ValidFrom.flags" />
+  <g data-cell-id="ods-support.v_temporal_fields.column.ValidTo">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="2375.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.ValidTo.name">
+    <text x="54.0" y="2393.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">ValidTo</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.ValidTo.type">
+    <text x="318.0" y="2393.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">datetime(6)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.ValidTo.flags">
+    <text x="735.0" y="2391.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.HistoryOp">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="2401.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.HistoryOp.name">
+    <text x="54.0" y="2419.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">HistoryOp</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.HistoryOp.type">
+    <text x="318.0" y="2419.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(8)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.HistoryOp.flags" />
+  <g data-cell-id="ods-support.v_temporal_fields.column.TechnicalAccount">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="2427.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.TechnicalAccount.name">
+    <text x="54.0" y="2445.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">TechnicalAccount</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.TechnicalAccount.type">
+    <text x="318.0" y="2445.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(288)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.TechnicalAccount.flags" />
+  <g data-cell-id="ods-support.v_temporal_fields.column.VerifiedUserID">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="2453.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.VerifiedUserID.name">
+    <text x="54.0" y="2471.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">VerifiedUserID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.VerifiedUserID.type">
+    <text x="318.0" y="2471.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint unsigned</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.VerifiedUserID.flags">
+    <text x="735.0" y="2469.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.CorrelationID">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="2479.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.CorrelationID.name">
+    <text x="54.0" y="2497.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">CorrelationID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.CorrelationID.type">
+    <text x="318.0" y="2497.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">binary(16)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.CorrelationID.flags" />
+  <g data-cell-id="ods-support.v_temporal_fields.column.FieldName">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="2505.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.FieldName.name">
+    <text x="54.0" y="2523.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">FieldName</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.FieldName.type">
+    <text x="318.0" y="2523.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">varchar(64)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.FieldName.flags">
+    <text x="735.0" y="2521.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.OldValue">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="2531.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.OldValue.name">
+    <text x="54.0" y="2549.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">OldValue</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.OldValue.type">
+    <text x="318.0" y="2549.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">text</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.OldValue.flags">
+    <text x="735.0" y="2547.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.NewValue">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="2557.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.NewValue.name">
+    <text x="54.0" y="2575.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">NewValue</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.NewValue.type">
+    <text x="318.0" y="2575.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">text</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.NewValue.flags">
+    <text x="735.0" y="2573.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.IsChanged">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="2583.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.IsChanged.name">
+    <text x="54.0" y="2601.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">IsChanged</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.IsChanged.type">
+    <text x="318.0" y="2601.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">bigint</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.column.IsChanged.flags">
+    <text x="735.0" y="2599.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-support.v_temporal_fields.details">
+    <text x="54.0" y="2635.0" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">No declared primary key</tspan>
+      <tspan x="54.0" dy="17.5">Reads ods.borrowerprofilehistory, ods.fundingcommitmenthistory, ods.installmenthistory,</tspan>
+      <tspan x="54.0" dy="17.5">ods.loanhistory, ods.loanrequesthistory, ods.repaymentallocationhistory,</tspan>
+      <tspan x="54.0" dy="17.5">ods.repaymenthistory, ods.requestevaluationhistory</tspan>
+    </text>
+  </g>
+</svg>

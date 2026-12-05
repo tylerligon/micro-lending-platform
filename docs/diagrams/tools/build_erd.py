@@ -1,9 +1,12 @@
-"""Regenerate the three-page layout from model.json. Overwrites manual layout edits.
+"""Regenerate the baseline and executable ERD layouts. Overwrites manual layout edits.
 To export an existing manually edited layout, run export_svg.py instead.
 """
+import argparse
 from pathlib import Path
 import json, textwrap
 import xml.etree.ElementTree as ET
+
+from executable_model import draw_pages
 
 D=Path(__file__).resolve().parents[1]
 M=json.loads((D/'model.json').read_text())
@@ -229,6 +232,14 @@ def logical(pageinfo):
  graph=mx.findall('diagram')[-1].find('mxGraphModel');graph.set('pageHeight',str(int(bottom+220)));graph.set('dy',str(int(bottom+220)))
 
 logical(M['pages'][1]);logical(M['pages'][2])
+catalogue=json.loads((D/'executable-model.json').read_text())
+for height in draw_pages(catalogue, M, page, banner, node, txt):
+ graph=mx.findall('diagram')[-1].find('mxGraphModel')
+ graph.set('pageHeight',str(height));graph.set('dy',str(height))
+
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output-dir', type=Path, default=D)
+args=parser.parse_args()
 ET.indent(mx)
-(D/'Micro_Lending_ERD.drawio').write_bytes(ET.tostring(mx,encoding='utf-8',xml_declaration=True))
-print('Wrote 3 editable pages.')
+(args.output_dir/'Micro_Lending_ERD.drawio').write_bytes(ET.tostring(mx,encoding='utf-8',xml_declaration=True))
+print(f'Wrote {len(mx.findall("diagram"))} editable pages.')

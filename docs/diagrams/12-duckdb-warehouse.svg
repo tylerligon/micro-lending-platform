@@ -1,0 +1,758 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2520" height="975" viewBox="0 0 2520 975" data-source="Micro_Lending_ERD.drawio" data-source-sha256="c082d4d3bb2a535a5f644a64349e84a3b63cb8a81d30a1b8353bcc30a366ffc5" data-page-id="warehouse" role="img" aria-label="DuckDB · Quarterly warehouse">
+  <title>DuckDB · Quarterly warehouse</title>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#235983" />
+    </marker>
+  </defs>
+  <g data-cell-id="warehouse.title">
+    <text x="45.0" y="60.25" font-family="DejaVu Sans" font-size="30.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="45.0" dy="0">DuckDB · Quarterly warehouse</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.subtitle">
+    <text x="45.0" y="109.75" font-family="DejaVu Sans" font-size="18.0" fill="#183247" text-anchor="start">
+      <tspan x="45.0" dy="0">PK primary key · U unique group · FK enforced foreign key · G generated · ? nullable. Relationship notes describe capture, extraction and publication behavior.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.activations">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="40.0" y="150.0" width="790.0" height="241.0" />
+  </g>
+  <g data-cell-id="warehouse.activations.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="40.0" y="150.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="warehouse.activations.name">
+    <text x="54.0" y="181.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">activations</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.activations.kind">
+    <text x="816.0" y="178.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="816.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.activations.label.Column">
+    <text x="54.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.activations.label.Installed type">
+    <text x="318.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="318.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.activations.label.Flags">
+    <text x="735.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="735.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.activations.column.loan_id">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="232.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.activations.column.loan_id.name">
+    <text x="54.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">loan_id</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.activations.column.loan_id.type">
+    <text x="318.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">UBIGINT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.activations.column.loan_id.flags">
+    <text x="735.0" y="248.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.activations.column.event_at">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="258.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.activations.column.event_at.name">
+    <text x="54.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">event_at</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.activations.column.event_at.type">
+    <text x="318.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">TIMESTAMP</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.activations.column.event_at.flags" />
+  <g data-cell-id="warehouse.activations.column.principal_cents">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="284.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.activations.column.principal_cents.name">
+    <text x="54.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">principal_cents</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.activations.column.principal_cents.type">
+    <text x="318.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">DECIMAL(18,0)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.activations.column.principal_cents.flags" />
+  <g data-cell-id="warehouse.activations.details">
+    <text x="54.0" y="334.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">PK  (loan_id)</tspan>
+      <tspan x="54.0" dy="17.5">One activation per loan.</tspan>
+      <tspan x="54.0" dy="17.5">Loaded from ods.QuarterlyActivation by loan_id at the Lending snapshot cutoff.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="865.0" y="150.0" width="790.0" height="314.0" />
+  </g>
+  <g data-cell-id="warehouse.attempts.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="865.0" y="150.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="warehouse.attempts.name">
+    <text x="879.0" y="181.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">attempts</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.kind">
+    <text x="1641.0" y="178.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="1641.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.label.Column">
+    <text x="879.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.label.Installed type">
+    <text x="1143.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1143.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.label.Flags">
+    <text x="1560.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1560.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.column.attempted_at">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="232.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.attempts.column.attempted_at.name">
+    <text x="879.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">attempted_at</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.column.attempted_at.type">
+    <text x="1143.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">TIMESTAMP</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.column.attempted_at.flags">
+    <text x="1560.0" y="248.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.column.batch_id">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="258.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.attempts.column.batch_id.name">
+    <text x="879.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">batch_id</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.column.batch_id.type">
+    <text x="1143.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">VARCHAR</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.column.batch_id.flags" />
+  <g data-cell-id="warehouse.attempts.column.stage">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="284.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.attempts.column.stage.name">
+    <text x="879.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">stage</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.column.stage.type">
+    <text x="1143.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">VARCHAR</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.column.stage.flags" />
+  <g data-cell-id="warehouse.attempts.column.outcome">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="310.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.attempts.column.outcome.name">
+    <text x="879.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">outcome</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.column.outcome.type">
+    <text x="1143.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">VARCHAR</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.column.outcome.flags" />
+  <g data-cell-id="warehouse.attempts.column.detail">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="336.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.attempts.column.detail.name">
+    <text x="879.0" y="354.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">detail</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.column.detail.type">
+    <text x="1143.0" y="354.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">VARCHAR</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.attempts.column.detail.flags" />
+  <g data-cell-id="warehouse.attempts.details">
+    <text x="879.0" y="388.0" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">No declared primary key</tspan>
+      <tspan x="879.0" dy="17.5">One append per loader outcome or stage observation.</tspan>
+      <tspan x="879.0" dy="17.5">There is no unique attempt identifier. batch_id may be a candidate that never reaches</tspan>
+      <tspan x="879.0" dy="17.5">batches.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="1690.0" y="150.0" width="790.0" height="434.0" />
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1690.0" y="150.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.name">
+    <text x="1704.0" y="181.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">batch_quarters</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.kind">
+    <text x="2466.0" y="178.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="2466.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.label.Column">
+    <text x="1704.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.label.Installed type">
+    <text x="1968.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1968.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.label.Flags">
+    <text x="2385.0" y="219.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="2385.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.batch_seq">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="232.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.batch_seq.name">
+    <text x="1704.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">batch_seq</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.batch_seq.type">
+    <text x="1968.0" y="250.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">BIGINT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.batch_seq.flags">
+    <text x="2385.0" y="248.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.quarter">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="258.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.quarter.name">
+    <text x="1704.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">quarter</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.quarter.type">
+    <text x="1968.0" y="276.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">VARCHAR</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.quarter.flags">
+    <text x="2385.0" y="274.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.activated_count">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="284.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.activated_count.name">
+    <text x="1704.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">activated_count</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.activated_count.type">
+    <text x="1968.0" y="302.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">BIGINT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.activated_count.flags" />
+  <g data-cell-id="warehouse.batch_quarters.column.funded_principal_cents">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="310.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.funded_principal_cents.name">
+    <text x="1704.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">funded_principal_cents</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.funded_principal_cents.type">
+    <text x="1968.0" y="328.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">DECIMAL(38,0)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.funded_principal_cents.flags" />
+  <g data-cell-id="warehouse.batch_quarters.column.repaid_principal_cents">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="336.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.repaid_principal_cents.name">
+    <text x="1704.0" y="354.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">repaid_principal_cents</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.repaid_principal_cents.type">
+    <text x="1968.0" y="354.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">DECIMAL(38,0)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.repaid_principal_cents.flags" />
+  <g data-cell-id="warehouse.batch_quarters.column.activated_delta">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="362.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.activated_delta.name">
+    <text x="1704.0" y="380.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">activated_delta</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.activated_delta.type">
+    <text x="1968.0" y="380.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">BIGINT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.activated_delta.flags" />
+  <g data-cell-id="warehouse.batch_quarters.column.funded_delta">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="388.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.funded_delta.name">
+    <text x="1704.0" y="406.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">funded_delta</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.funded_delta.type">
+    <text x="1968.0" y="406.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">DECIMAL(38,0)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.funded_delta.flags" />
+  <g data-cell-id="warehouse.batch_quarters.column.repaid_delta">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="414.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.repaid_delta.name">
+    <text x="1704.0" y="432.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">repaid_delta</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.repaid_delta.type">
+    <text x="1968.0" y="432.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">DECIMAL(38,0)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batch_quarters.column.repaid_delta.flags" />
+  <g data-cell-id="warehouse.batch_quarters.details">
+    <text x="1704.0" y="469.5" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">PK  (batch_seq, quarter)</tspan>
+      <tspan x="1704.0" dy="17.5">One selected UTC calendar quarter per verified batch.</tspan>
+      <tspan x="1704.0" dy="17.5">batch_seq associates the row with batches. The loader independently aggregates the two fact</tspan>
+      <tspan x="1704.0" dy="17.5">grains.</tspan>
+      <tspan x="1704.0" dy="17.5">Counts and integer cents are stored with deltas against the preceding batch.</tspan>
+      <tspan x="1704.0" dy="17.5">A selected quarter without events has zero measures.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="40.0" y="423.0" width="790.0" height="512.0" />
+  </g>
+  <g data-cell-id="warehouse.batches.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="40.0" y="423.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="warehouse.batches.name">
+    <text x="54.0" y="454.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">batches</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.kind">
+    <text x="816.0" y="451.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="816.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.label.Column">
+    <text x="54.0" y="492.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="54.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.label.Installed type">
+    <text x="318.0" y="492.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="318.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.label.Flags">
+    <text x="735.0" y="492.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="735.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.batch_seq">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="505.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batches.column.batch_seq.name">
+    <text x="54.0" y="523.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">batch_seq</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.batch_seq.type">
+    <text x="318.0" y="523.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">BIGINT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.batch_seq.flags">
+    <text x="735.0" y="521.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.batch_id">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="531.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batches.column.batch_id.name">
+    <text x="54.0" y="549.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">batch_id</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.batch_id.type">
+    <text x="318.0" y="549.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">VARCHAR</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.batch_id.flags">
+    <text x="735.0" y="547.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">U1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.parent_id">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="557.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batches.column.parent_id.name">
+    <text x="54.0" y="575.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">parent_id</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.parent_id.type">
+    <text x="318.0" y="575.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">VARCHAR</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.parent_id.flags">
+    <text x="735.0" y="573.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="735.0" dy="0">?</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.source_uuid">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="583.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batches.column.source_uuid.name">
+    <text x="54.0" y="601.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">source_uuid</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.source_uuid.type">
+    <text x="318.0" y="601.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">VARCHAR</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.source_uuid.flags" />
+  <g data-cell-id="warehouse.batches.column.source_schema">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="609.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batches.column.source_schema.name">
+    <text x="54.0" y="627.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">source_schema</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.source_schema.type">
+    <text x="318.0" y="627.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">VARCHAR</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.source_schema.flags" />
+  <g data-cell-id="warehouse.batches.column.source_cutoff">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="635.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batches.column.source_cutoff.name">
+    <text x="54.0" y="653.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">source_cutoff</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.source_cutoff.type">
+    <text x="318.0" y="653.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">TIMESTAMP</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.source_cutoff.flags" />
+  <g data-cell-id="warehouse.batches.column.quarters">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="661.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batches.column.quarters.name">
+    <text x="54.0" y="679.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">quarters</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.quarters.type">
+    <text x="318.0" y="679.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">VARCHAR</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.quarters.flags" />
+  <g data-cell-id="warehouse.batches.column.published">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="687.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batches.column.published.name">
+    <text x="54.0" y="705.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">published</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.published.type">
+    <text x="318.0" y="705.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">BOOLEAN</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.published.flags" />
+  <g data-cell-id="warehouse.batches.column.change_count">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="713.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batches.column.change_count.name">
+    <text x="54.0" y="731.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">change_count</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.change_count.type">
+    <text x="318.0" y="731.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">BIGINT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.change_count.flags" />
+  <g data-cell-id="warehouse.batches.column.activation_count">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="40.0" y="739.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batches.column.activation_count.name">
+    <text x="54.0" y="757.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">activation_count</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.activation_count.type">
+    <text x="318.0" y="757.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">BIGINT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.activation_count.flags" />
+  <g data-cell-id="warehouse.batches.column.repayment_count">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="40.0" y="765.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.batches.column.repayment_count.name">
+    <text x="54.0" y="783.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">repayment_count</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.repayment_count.type">
+    <text x="318.0" y="783.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="318.0" dy="0">BIGINT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.batches.column.repayment_count.flags" />
+  <g data-cell-id="warehouse.batches.details">
+    <text x="54.0" y="820.5" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="54.0" dy="0">PK  (batch_seq)</tspan>
+      <tspan x="54.0" dy="17.5">U1  (batch_id)</tspan>
+      <tspan x="54.0" dy="17.5">One verified warehouse batch per batch sequence.</tspan>
+      <tspan x="54.0" dy="17.5">batch_id is the unique publication token. parent_id references the prior batch_id in loader</tspan>
+      <tspan x="54.0" dy="17.5">logic.</tspan>
+      <tspan x="54.0" dy="17.5">source_uuid, source_schema and source_cutoff identify the ODS snapshot.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="865.0" y="496.0" width="790.0" height="267.0" />
+  </g>
+  <g data-cell-id="warehouse.repayments.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="865.0" y="496.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="warehouse.repayments.name">
+    <text x="879.0" y="527.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">repayments</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments.kind">
+    <text x="1641.0" y="524.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="1641.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments.label.Column">
+    <text x="879.0" y="565.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="879.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments.label.Installed type">
+    <text x="1143.0" y="565.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1143.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments.label.Flags">
+    <text x="1560.0" y="565.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1560.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments.column.loan_id">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="578.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.repayments.column.loan_id.name">
+    <text x="879.0" y="596.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">loan_id</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments.column.loan_id.type">
+    <text x="1143.0" y="596.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">UBIGINT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments.column.loan_id.flags">
+    <text x="1560.0" y="594.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments.column.repayment_number">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="604.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.repayments.column.repayment_number.name">
+    <text x="879.0" y="622.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">repayment_number</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments.column.repayment_number.type">
+    <text x="1143.0" y="622.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">UINTEGER</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments.column.repayment_number.flags">
+    <text x="1560.0" y="620.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="1560.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments.column.event_at">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="865.0" y="630.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.repayments.column.event_at.name">
+    <text x="879.0" y="648.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">event_at</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments.column.event_at.type">
+    <text x="1143.0" y="648.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">TIMESTAMP</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments.column.event_at.flags" />
+  <g data-cell-id="warehouse.repayments.column.principal_cents">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="865.0" y="656.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.repayments.column.principal_cents.name">
+    <text x="879.0" y="674.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">principal_cents</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments.column.principal_cents.type">
+    <text x="1143.0" y="674.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1143.0" dy="0">DECIMAL(18,0)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.repayments.column.principal_cents.flags" />
+  <g data-cell-id="warehouse.repayments.details">
+    <text x="879.0" y="706.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="879.0" dy="0">PK  (loan_id, repayment_number)</tspan>
+      <tspan x="879.0" dy="17.5">One posted repayment per loan and repayment number.</tspan>
+      <tspan x="879.0" dy="17.5">Loaded from ods.QuarterlyRepayment by (loan_id, repayment_number) at the same cutoff.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.seen_changes">
+    <rect stroke="#235983" fill="white" stroke-width="1.5" x="1690.0" y="616.0" width="790.0" height="236.0" />
+  </g>
+  <g data-cell-id="warehouse.seen_changes.header">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1690.0" y="616.0" width="790.0" height="47.0" />
+  </g>
+  <g data-cell-id="warehouse.seen_changes.name">
+    <text x="1704.0" y="647.75" font-family="DejaVu Sans" font-size="22.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">seen_changes</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.seen_changes.kind">
+    <text x="2466.0" y="644.75" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="end" font-weight="bold">
+      <tspan x="2466.0" dy="0">TABLE</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.seen_changes.label.Column">
+    <text x="1704.0" y="685.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1704.0" dy="0">Column</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.seen_changes.label.Installed type">
+    <text x="1968.0" y="685.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1968.0" dy="0">Installed type</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.seen_changes.label.Flags">
+    <text x="2385.0" y="685.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="2385.0" dy="0">Flags</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.seen_changes.column.change_id">
+    <rect stroke="none" fill="#f5f8fb" stroke-width="1.5" x="1690.0" y="698.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.seen_changes.column.change_id.name">
+    <text x="1704.0" y="716.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">change_id</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.seen_changes.column.change_id.type">
+    <text x="1968.0" y="716.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">UBIGINT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.seen_changes.column.change_id.flags">
+    <text x="2385.0" y="714.75" font-family="DejaVu Sans" font-size="10.0" fill="#183247" text-anchor="start">
+      <tspan x="2385.0" dy="0">PK</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.seen_changes.column.batch_seq">
+    <rect stroke="none" fill="white" stroke-width="1.5" x="1690.0" y="724.0" width="790.0" height="26.0" />
+  </g>
+  <g data-cell-id="warehouse.seen_changes.column.batch_seq.name">
+    <text x="1704.0" y="742.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">batch_seq</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.seen_changes.column.batch_seq.type">
+    <text x="1968.0" y="742.25" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1968.0" dy="0">BIGINT</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse.seen_changes.column.batch_seq.flags" />
+  <g data-cell-id="warehouse.seen_changes.details">
+    <text x="1704.0" y="776.0" font-family="DejaVu Sans" font-size="14.0" fill="#183247" text-anchor="start">
+      <tspan x="1704.0" dy="0">PK  (change_id)</tspan>
+      <tspan x="1704.0" dy="17.5">One processed ODS journal entry per change ID.</tspan>
+      <tspan x="1704.0" dy="17.5">change_id copies ods.QuarterlyChange.change_id.</tspan>
+      <tspan x="1704.0" dy="17.5">batch_seq associates it with the first processing batch in batches.</tspan>
+    </text>
+  </g>
+</svg>

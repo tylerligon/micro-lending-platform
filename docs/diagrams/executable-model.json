@@ -1,0 +1,3613 @@
+{
+  "ods": {
+    "AuditChange": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "AuditEventID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "FieldName",
+          "type": "varchar(64)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OldValue",
+          "type": "varchar(1000)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "NewValue",
+          "type": "varchar(1000)",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "AuditEventID",
+        "FieldName"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "AuditEventID"
+          ],
+          "store": "ods",
+          "table": "AuditEvent",
+          "references": [
+            "AuditEventID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        }
+      ],
+      "reads": []
+    },
+    "AuditEvent": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "AuditEventID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OccurredAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "EventType",
+          "type": "varchar(40)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Outcome",
+          "type": "varchar(12)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ActorUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ActingRoleCode",
+          "type": "varchar(16)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ServiceActor",
+          "type": "varchar(24)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "InitiatingUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "SubjectType",
+          "type": "varchar(32)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "SubjectKey",
+          "type": "varchar(128)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ContextID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OperationID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "AttemptedOperationReference",
+          "type": "varchar(64)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ReasonCode",
+          "type": "varchar(40)",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "AuditEventID"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "ActingRoleCode"
+          ],
+          "store": "ods",
+          "table": "Role",
+          "references": [
+            "RoleCode"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "ActorUserID"
+          ],
+          "store": "ods",
+          "table": "User",
+          "references": [
+            "UserID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "InitiatingUserID"
+          ],
+          "store": "ods",
+          "table": "User",
+          "references": [
+            "UserID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "OperationID"
+          ],
+          "store": "ods",
+          "table": "OperationReceipt",
+          "references": [
+            "OperationID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        }
+      ],
+      "reads": []
+    },
+    "BorrowerFormField": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "FormCode",
+          "type": "varchar(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "FieldCode",
+          "type": "varchar(32)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Label",
+          "type": "varchar(80)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "FieldType",
+          "type": "enum('text','money','select')",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "IsRequired",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "MaxLength",
+          "type": "smallint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "MinAmount",
+          "type": "decimal(18,2)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "MaxAmount",
+          "type": "decimal(18,2)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "IndicatorCode",
+          "type": "varchar(32)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "DisplayOrder",
+          "type": "smallint unsigned",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "FormCode",
+        "FieldCode"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "BorrowerProfile": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "UserID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "MonthlyIncomeCipher",
+          "type": "varbinary(128)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ExternalObligationsCipher",
+          "type": "varbinary(128)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "UpdatedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RowVersion",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "UserID"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "UserID"
+          ],
+          "store": "ods",
+          "table": "User",
+          "references": [
+            "UserID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        }
+      ],
+      "reads": []
+    },
+    "BorrowerProfileHistory": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "HistoryID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PriorHistoryID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ValidFrom",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ValidTo",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "HistoryOp",
+          "type": "enum('BASELINE','INSERT','UPDATE','DELETE')",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "VerifiedUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "CorrelationID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OpenMarker",
+          "type": "tinyint",
+          "nullable": true,
+          "generated": true
+        },
+        {
+          "name": "UserID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "MonthlyIncomeCipher",
+          "type": "varbinary(128)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ExternalObligationsCipher",
+          "type": "varbinary(128)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "UpdatedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RowVersion",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "HistoryID"
+      ],
+      "unique_keys": [
+        [
+          "UserID",
+          "OpenMarker"
+        ]
+      ],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "DashboardFinancialDay": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "DayUTC",
+          "type": "date",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ActivationRevision",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RepaymentRevision",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "DayUTC"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "DashboardSubmissionDay": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "DayUTC",
+          "type": "date",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Revision",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "DayUTC"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "FundingCommitment": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "CommitmentID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RequestID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OperationID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "EvaluationID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Amount",
+          "type": "decimal(18,2)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "CommitmentState",
+          "type": "varchar(8)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "CreatedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "AppliedAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ReleasedAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "CommitmentID"
+      ],
+      "unique_keys": [
+        [
+          "EvaluationID"
+        ],
+        [
+          "OperationID"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "EvaluationID"
+          ],
+          "store": "ods",
+          "table": "RequestEvaluation",
+          "references": [
+            "EvaluationID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "OperationID"
+          ],
+          "store": "ods",
+          "table": "OperationReceipt",
+          "references": [
+            "OperationID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "RequestID"
+          ],
+          "store": "ods",
+          "table": "LoanRequest",
+          "references": [
+            "RequestID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        }
+      ],
+      "reads": []
+    },
+    "FundingCommitmentHistory": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "HistoryID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PriorHistoryID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ValidFrom",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ValidTo",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "HistoryOp",
+          "type": "enum('BASELINE','INSERT','UPDATE','DELETE')",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "VerifiedUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "CorrelationID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OpenMarker",
+          "type": "tinyint",
+          "nullable": true,
+          "generated": true
+        },
+        {
+          "name": "CommitmentID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RequestID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OperationID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "EvaluationID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Amount",
+          "type": "decimal(18,2)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "CommitmentState",
+          "type": "varchar(8)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "CreatedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "AppliedAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ReleasedAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "HistoryID"
+      ],
+      "unique_keys": [
+        [
+          "CommitmentID",
+          "OpenMarker"
+        ]
+      ],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "IndicatorValue": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "IndicatorCode",
+          "type": "varchar(32)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ValueCode",
+          "type": "varchar(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Label",
+          "type": "varchar(80)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "DisplayOrder",
+          "type": "smallint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "IsActive",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "IndicatorCode",
+        "ValueCode"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "Installment": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "LoanID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "InstallmentNumber",
+          "type": "smallint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "DueDate",
+          "type": "date",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ScheduledPrincipal",
+          "type": "decimal(18,2)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "LoanID",
+        "InstallmentNumber"
+      ],
+      "unique_keys": [
+        [
+          "LoanID",
+          "DueDate"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "LoanID"
+          ],
+          "store": "ods",
+          "table": "Loan",
+          "references": [
+            "LoanID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        }
+      ],
+      "reads": []
+    },
+    "InstallmentHistory": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "HistoryID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PriorHistoryID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ValidFrom",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ValidTo",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "HistoryOp",
+          "type": "enum('BASELINE','INSERT','UPDATE','DELETE')",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "VerifiedUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "CorrelationID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OpenMarker",
+          "type": "tinyint",
+          "nullable": true,
+          "generated": true
+        },
+        {
+          "name": "CapturedRequestID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "LoanID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "InstallmentNumber",
+          "type": "smallint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "DueDate",
+          "type": "date",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ScheduledPrincipal",
+          "type": "decimal(18,2)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "HistoryID"
+      ],
+      "unique_keys": [
+        [
+          "LoanID",
+          "InstallmentNumber",
+          "OpenMarker"
+        ]
+      ],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "Loan": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "LoanID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RequestID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ActivatedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "LoanState",
+          "type": "varchar(8)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "CompletedAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ObservedCondition",
+          "type": "varchar(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "LastEvaluatedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "LoanID"
+      ],
+      "unique_keys": [
+        [
+          "RequestID"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "RequestID"
+          ],
+          "store": "ods",
+          "table": "LoanRequest",
+          "references": [
+            "RequestID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        }
+      ],
+      "reads": []
+    },
+    "LoanHistory": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "HistoryID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PriorHistoryID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ValidFrom",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ValidTo",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "HistoryOp",
+          "type": "enum('BASELINE','INSERT','UPDATE','DELETE')",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "VerifiedUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "CorrelationID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OpenMarker",
+          "type": "tinyint",
+          "nullable": true,
+          "generated": true
+        },
+        {
+          "name": "LoanID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RequestID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ActivatedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "LoanState",
+          "type": "varchar(8)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "CompletedAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ObservedCondition",
+          "type": "varchar(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "LastEvaluatedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "HistoryID"
+      ],
+      "unique_keys": [
+        [
+          "LoanID",
+          "OpenMarker"
+        ]
+      ],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "LoanRequest": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "RequestID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "BorrowerID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Purpose",
+          "type": "varchar(1000)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Principal",
+          "type": "decimal(18,2)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "InstallmentCount",
+          "type": "smallint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PolicyCode",
+          "type": "varchar(8)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "RequestState",
+          "type": "varchar(20)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "CreatedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "SubmittedAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "FundingDeadlineAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "TerminalReason",
+          "type": "varchar(1000)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "RowVersion",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "SubmittedIncomeCipher",
+          "type": "varbinary(128)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "SubmittedObligationsCipher",
+          "type": "varbinary(128)",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "RequestID"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "BorrowerID"
+          ],
+          "store": "ods",
+          "table": "User",
+          "references": [
+            "UserID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        }
+      ],
+      "reads": []
+    },
+    "LoanRequestHistory": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "HistoryID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PriorHistoryID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ValidFrom",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ValidTo",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "HistoryOp",
+          "type": "enum('BASELINE','INSERT','UPDATE','DELETE')",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "VerifiedUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "CorrelationID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OpenMarker",
+          "type": "tinyint",
+          "nullable": true,
+          "generated": true
+        },
+        {
+          "name": "RequestID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "BorrowerID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Purpose",
+          "type": "varchar(1000)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Principal",
+          "type": "decimal(18,2)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "InstallmentCount",
+          "type": "smallint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PolicyCode",
+          "type": "varchar(8)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "RequestState",
+          "type": "varchar(20)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "CreatedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "SubmittedAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "FundingDeadlineAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "TerminalReason",
+          "type": "varchar(1000)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "RowVersion",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "SubmittedIncomeCipher",
+          "type": "varbinary(128)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "SubmittedObligationsCipher",
+          "type": "varbinary(128)",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "HistoryID"
+      ],
+      "unique_keys": [
+        [
+          "RequestID",
+          "OpenMarker"
+        ]
+      ],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "OperationReceipt": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "OperationID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "CallerUserID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OperationReference",
+          "type": "varchar(64)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ActionCode",
+          "type": "varchar(20)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ReceiptSnapshot",
+          "type": "mediumblob",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "OperationID"
+      ],
+      "unique_keys": [
+        [
+          "CallerUserID",
+          "OperationReference"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "CallerUserID"
+          ],
+          "store": "ods",
+          "table": "User",
+          "references": [
+            "UserID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        }
+      ],
+      "reads": []
+    },
+    "OversightNote": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "NoteID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RequestID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "LoanID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "AdministratorID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "CreatedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "NoteText",
+          "type": "text",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "CorrectsNoteID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "NoteID"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "AdministratorID"
+          ],
+          "store": "ods",
+          "table": "User",
+          "references": [
+            "UserID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "CorrectsNoteID"
+          ],
+          "store": "ods",
+          "table": "OversightNote",
+          "references": [
+            "NoteID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "LoanID"
+          ],
+          "store": "ods",
+          "table": "Loan",
+          "references": [
+            "LoanID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "RequestID"
+          ],
+          "store": "ods",
+          "table": "LoanRequest",
+          "references": [
+            "RequestID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        }
+      ],
+      "reads": []
+    },
+    "Permission": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "PermissionCode",
+          "type": "varchar(40)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "BorrowerScope",
+          "type": "varchar(16)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "LenderScope",
+          "type": "varchar(16)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "AdministratorScope",
+          "type": "varchar(16)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "AuditorScope",
+          "type": "varchar(16)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "AllowRestricted",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "PermissionCode"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "QuarterlyActivation": {
+      "kind": "view",
+      "columns": [
+        {
+          "name": "loan_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "event_at",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "principal_cents",
+          "type": "decimal(18,0)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": [
+        "ods.loan",
+        "ods.loanrequest"
+      ]
+    },
+    "QuarterlyChange": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "change_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "loan_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "repayment_number",
+          "type": "int unsigned",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "change_id"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "QuarterlyRepayment": {
+      "kind": "view",
+      "columns": [
+        {
+          "name": "loan_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "repayment_number",
+          "type": "int unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "event_at",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "principal_cents",
+          "type": "decimal(18,0)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": [
+        "ods.repayment"
+      ]
+    },
+    "Repayment": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "LoanID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RepaymentNumber",
+          "type": "int unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OperationID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Amount",
+          "type": "decimal(18,2)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PostedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "LoanID",
+        "RepaymentNumber"
+      ],
+      "unique_keys": [
+        [
+          "OperationID"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "LoanID"
+          ],
+          "store": "ods",
+          "table": "Loan",
+          "references": [
+            "LoanID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "OperationID"
+          ],
+          "store": "ods",
+          "table": "OperationReceipt",
+          "references": [
+            "OperationID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        }
+      ],
+      "reads": []
+    },
+    "RepaymentAllocation": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "LoanID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RepaymentNumber",
+          "type": "int unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "InstallmentNumber",
+          "type": "smallint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "AllocatedPrincipal",
+          "type": "decimal(18,2)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "LoanID",
+        "RepaymentNumber",
+        "InstallmentNumber"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "LoanID",
+            "InstallmentNumber"
+          ],
+          "store": "ods",
+          "table": "Installment",
+          "references": [
+            "LoanID",
+            "InstallmentNumber"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "LoanID",
+            "RepaymentNumber"
+          ],
+          "store": "ods",
+          "table": "Repayment",
+          "references": [
+            "LoanID",
+            "RepaymentNumber"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        }
+      ],
+      "reads": []
+    },
+    "RepaymentAllocationHistory": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "HistoryID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PriorHistoryID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ValidFrom",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ValidTo",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "HistoryOp",
+          "type": "enum('BASELINE','INSERT','UPDATE','DELETE')",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "VerifiedUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "CorrelationID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OpenMarker",
+          "type": "tinyint",
+          "nullable": true,
+          "generated": true
+        },
+        {
+          "name": "CapturedRequestID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "LoanID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RepaymentNumber",
+          "type": "int unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "InstallmentNumber",
+          "type": "smallint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "AllocatedPrincipal",
+          "type": "decimal(18,2)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "HistoryID"
+      ],
+      "unique_keys": [
+        [
+          "LoanID",
+          "RepaymentNumber",
+          "InstallmentNumber",
+          "OpenMarker"
+        ]
+      ],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "RepaymentHistory": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "HistoryID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PriorHistoryID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ValidFrom",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ValidTo",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "HistoryOp",
+          "type": "enum('BASELINE','INSERT','UPDATE','DELETE')",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "VerifiedUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "CorrelationID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OpenMarker",
+          "type": "tinyint",
+          "nullable": true,
+          "generated": true
+        },
+        {
+          "name": "CapturedRequestID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "LoanID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RepaymentNumber",
+          "type": "int unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OperationID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Amount",
+          "type": "decimal(18,2)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PostedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "HistoryID"
+      ],
+      "unique_keys": [
+        [
+          "LoanID",
+          "RepaymentNumber",
+          "OpenMarker"
+        ]
+      ],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "RequestEvaluation": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "EvaluationID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RequestID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "EvaluationKind",
+          "type": "varchar(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "AttemptNumber",
+          "type": "int unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "EvaluatedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PlatformBurdenCipher",
+          "type": "varbinary(128)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "NoDelinquencyPass",
+          "type": "tinyint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "AffordabilityPass",
+          "type": "tinyint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "CompletedAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "Result",
+          "type": "varchar(4)",
+          "nullable": true,
+          "generated": true
+        },
+        {
+          "name": "AdministratorID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "Decision",
+          "type": "varchar(8)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "Reason",
+          "type": "varchar(1000)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "DecidedAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ContextID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "FinalReviewMarker",
+          "type": "tinyint",
+          "nullable": true,
+          "generated": true
+        }
+      ],
+      "primary_key": [
+        "EvaluationID"
+      ],
+      "unique_keys": [
+        [
+          "RequestID",
+          "EvaluationKind",
+          "AttemptNumber"
+        ],
+        [
+          "RequestID",
+          "FinalReviewMarker"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "AdministratorID"
+          ],
+          "store": "ods",
+          "table": "User",
+          "references": [
+            "UserID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "RequestID"
+          ],
+          "store": "ods",
+          "table": "LoanRequest",
+          "references": [
+            "RequestID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        }
+      ],
+      "reads": []
+    },
+    "RequestEvaluationHistory": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "HistoryID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PriorHistoryID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ValidFrom",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ValidTo",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "HistoryOp",
+          "type": "enum('BASELINE','INSERT','UPDATE','DELETE')",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "VerifiedUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "CorrelationID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OpenMarker",
+          "type": "tinyint",
+          "nullable": true,
+          "generated": true
+        },
+        {
+          "name": "EvaluationID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RequestID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "EvaluationKind",
+          "type": "varchar(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "AttemptNumber",
+          "type": "int unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "EvaluatedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PlatformBurdenCipher",
+          "type": "varbinary(128)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "NoDelinquencyPass",
+          "type": "tinyint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "AffordabilityPass",
+          "type": "tinyint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "CompletedAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "Result",
+          "type": "varchar(4)",
+          "nullable": true,
+          "generated": true
+        },
+        {
+          "name": "AdministratorID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "Decision",
+          "type": "varchar(8)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "Reason",
+          "type": "varchar(1000)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "DecidedAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ContextID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "FinalReviewMarker",
+          "type": "tinyint",
+          "nullable": true,
+          "generated": true
+        }
+      ],
+      "primary_key": [
+        "HistoryID"
+      ],
+      "unique_keys": [
+        [
+          "EvaluationID",
+          "OpenMarker"
+        ]
+      ],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "RequestWorkflowAction": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "ActionCode",
+          "type": "varchar(32)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PermissionCode",
+          "type": "varchar(40)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "SuccessEventType",
+          "type": "varchar(40)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "ActionCode"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "PermissionCode"
+          ],
+          "store": "ods",
+          "table": "Permission",
+          "references": [
+            "PermissionCode"
+          ],
+          "delete": "NO ACTION",
+          "update": "NO ACTION"
+        }
+      ],
+      "reads": []
+    },
+    "RequestWorkflowState": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "StateCode",
+          "type": "varchar(20)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Description",
+          "type": "varchar(255)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "StateCode"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "RequestWorkflowTransition": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "ActionCode",
+          "type": "varchar(32)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "FromState",
+          "type": "varchar(20)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ToState",
+          "type": "varchar(20)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "IsEnabled",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RowVersion",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "ActionCode",
+        "FromState"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "ActionCode"
+          ],
+          "store": "ods",
+          "table": "RequestWorkflowAction",
+          "references": [
+            "ActionCode"
+          ],
+          "delete": "NO ACTION",
+          "update": "NO ACTION"
+        },
+        {
+          "columns": [
+            "FromState"
+          ],
+          "store": "ods",
+          "table": "RequestWorkflowState",
+          "references": [
+            "StateCode"
+          ],
+          "delete": "NO ACTION",
+          "update": "NO ACTION"
+        },
+        {
+          "columns": [
+            "ToState"
+          ],
+          "store": "ods",
+          "table": "RequestWorkflowState",
+          "references": [
+            "StateCode"
+          ],
+          "delete": "NO ACTION",
+          "update": "NO ACTION"
+        }
+      ],
+      "reads": []
+    },
+    "Role": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "RoleCode",
+          "type": "varchar(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Description",
+          "type": "varchar(255)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RoleClass",
+          "type": "varchar(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "IsActive",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RowVersion",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "RoleCode"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "RolePermission": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "RoleCode",
+          "type": "varchar(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PermissionCode",
+          "type": "varchar(40)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ScopeCode",
+          "type": "varchar(16)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "RoleCode",
+        "PermissionCode"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "PermissionCode"
+          ],
+          "store": "ods",
+          "table": "Permission",
+          "references": [
+            "PermissionCode"
+          ],
+          "delete": "NO ACTION",
+          "update": "NO ACTION"
+        },
+        {
+          "columns": [
+            "RoleCode"
+          ],
+          "store": "ods",
+          "table": "Role",
+          "references": [
+            "RoleCode"
+          ],
+          "delete": "NO ACTION",
+          "update": "NO ACTION"
+        }
+      ],
+      "reads": []
+    },
+    "TemporalCoverage": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "Singleton",
+          "type": "tinyint",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "CoverageStart",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "Singleton"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "TemporalReaderBinding": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "UserID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "TechnicalAccount"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "UserID"
+          ],
+          "store": "ods",
+          "table": "User",
+          "references": [
+            "UserID"
+          ],
+          "delete": "NO ACTION",
+          "update": "NO ACTION"
+        }
+      ],
+      "reads": []
+    },
+    "User": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "UserID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "LoginName",
+          "type": "varchar(80)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "DisplayName",
+          "type": "varchar(120)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PublicAlias",
+          "type": "varchar(40)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PrivateEmailCipher",
+          "type": "varbinary(512)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PasswordHash",
+          "type": "varchar(255)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "AccountStatus",
+          "type": "varchar(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "CreatedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RowVersion",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "UserID"
+      ],
+      "unique_keys": [
+        [
+          "LoginName"
+        ],
+        [
+          "PublicAlias"
+        ]
+      ],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "UserRole": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "UserRoleID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "UserID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RoleCode",
+          "type": "varchar(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "GrantedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "GrantedByUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "RevokedAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "RevokedByUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ActiveMarker",
+          "type": "tinyint",
+          "nullable": true,
+          "generated": true
+        }
+      ],
+      "primary_key": [
+        "UserRoleID"
+      ],
+      "unique_keys": [
+        [
+          "UserID",
+          "RoleCode",
+          "ActiveMarker"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "GrantedByUserID"
+          ],
+          "store": "ods",
+          "table": "User",
+          "references": [
+            "UserID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "RevokedByUserID"
+          ],
+          "store": "ods",
+          "table": "User",
+          "references": [
+            "UserID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "RoleCode"
+          ],
+          "store": "ods",
+          "table": "Role",
+          "references": [
+            "RoleCode"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        },
+        {
+          "columns": [
+            "UserID"
+          ],
+          "store": "ods",
+          "table": "User",
+          "references": [
+            "UserID"
+          ],
+          "delete": "RESTRICT",
+          "update": "RESTRICT"
+        }
+      ],
+      "reads": []
+    },
+    "v_borrower_requests": {
+      "kind": "view",
+      "columns": [
+        {
+          "name": "BorrowerID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PublicAlias",
+          "type": "varchar(40)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RequestID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Purpose",
+          "type": "varchar(1000)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Principal",
+          "type": "decimal(18,2)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "InstallmentCount",
+          "type": "smallint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RequestState",
+          "type": "varchar(20)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RowVersion",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "CreatedAt",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "SubmittedAt",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": [
+        "ods.loanrequest",
+        "ods.user"
+      ]
+    },
+    "v_installment_remaining": {
+      "kind": "view",
+      "columns": [
+        {
+          "name": "LoanID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "InstallmentNumber",
+          "type": "smallint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "DueDate",
+          "type": "date",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RemainingPrincipal",
+          "type": "decimal(41,2)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": [
+        "ods.installment",
+        "ods.repaymentallocation"
+      ]
+    },
+    "v_loan_balances": {
+      "kind": "view",
+      "columns": [
+        {
+          "name": "LoanID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RequestID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "BorrowerID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "LoanState",
+          "type": "varchar(8)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ScheduledPrincipal",
+          "type": "decimal(40,2)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "AllocatedPrincipal",
+          "type": "decimal(64,2)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "OutstandingPrincipal",
+          "type": "decimal(63,2)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": [
+        "ods.installment",
+        "ods.loan",
+        "ods.loanrequest",
+        "ods.v_installment_remaining"
+      ]
+    },
+    "v_request_funding_progress": {
+      "kind": "view",
+      "columns": [
+        {
+          "name": "RequestID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "BorrowerID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RequestState",
+          "type": "varchar(20)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "Principal",
+          "type": "decimal(18,2)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "PendingPrincipal",
+          "type": "decimal(40,2)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "AppliedPrincipal",
+          "type": "decimal(40,2)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ReleasedPrincipal",
+          "type": "decimal(40,2)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RemainingToFund",
+          "type": "decimal(42,2)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": [
+        "ods.fundingcommitment",
+        "ods.loanrequest"
+      ]
+    },
+    "v_temporal_changes": {
+      "kind": "view",
+      "columns": [
+        {
+          "name": "RequestID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ProfileUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "SourceTable",
+          "type": "varchar(19)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RecordKey",
+          "type": "varchar(37)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "HistoryID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ValidFrom",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "HistoryOp",
+          "type": "varchar(8)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "VerifiedUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "CorrelationID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "FieldName",
+          "type": "varchar(64)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "OldValue",
+          "type": "text",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "NewValue",
+          "type": "text",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": [
+        "ods.v_temporal_fields"
+      ]
+    },
+    "v_temporal_fields": {
+      "kind": "view",
+      "columns": [
+        {
+          "name": "SourceTable",
+          "type": "varchar(19)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "RecordKey",
+          "type": "varchar(37)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "EventRequestID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "DirectRequestID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ParentLoanID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "ProfileUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "HistoryID",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ValidFrom",
+          "type": "datetime(6)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "ValidTo",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "HistoryOp",
+          "type": "varchar(8)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "TechnicalAccount",
+          "type": "varchar(288)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "VerifiedUserID",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "CorrelationID",
+          "type": "binary(16)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "FieldName",
+          "type": "varchar(64)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "OldValue",
+          "type": "text",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "NewValue",
+          "type": "text",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "IsChanged",
+          "type": "bigint",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": [
+        "ods.borrowerprofilehistory",
+        "ods.fundingcommitmenthistory",
+        "ods.installmenthistory",
+        "ods.loanhistory",
+        "ods.loanrequesthistory",
+        "ods.repaymentallocationhistory",
+        "ods.repaymenthistory",
+        "ods.requestevaluationhistory"
+      ]
+    }
+  },
+  "publication": {
+    "PublishedQuarterly": {
+      "kind": "view",
+      "columns": [
+        {
+          "name": "quarter",
+          "type": "char(7)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "activated_count",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "funded_principal_cents",
+          "type": "decimal(38,0)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "repaid_principal_cents",
+          "type": "decimal(38,0)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "batch_id",
+          "type": "char(36)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "source_cutoff",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": [
+        "publication.quarterlypublication",
+        "publication.quarterlytotals"
+      ]
+    },
+    "QuarterlyPublication": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "singleton",
+          "type": "tinyint",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "batch_id",
+          "type": "char(36)",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "source_cutoff",
+          "type": "datetime(6)",
+          "nullable": true,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "singleton"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "QuarterlyTotals": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "quarter",
+          "type": "char(7)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "activated_count",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "funded_principal_cents",
+          "type": "decimal(38,0)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "repaid_principal_cents",
+          "type": "decimal(38,0)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "quarter"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    }
+  },
+  "warehouse": {
+    "activations": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "loan_id",
+          "type": "UBIGINT",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "event_at",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "principal_cents",
+          "type": "DECIMAL(18,0)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "loan_id"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "attempts": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "attempted_at",
+          "type": "TIMESTAMP",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "batch_id",
+          "type": "VARCHAR",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "stage",
+          "type": "VARCHAR",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "outcome",
+          "type": "VARCHAR",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "detail",
+          "type": "VARCHAR",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "batch_quarters": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "batch_seq",
+          "type": "BIGINT",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "quarter",
+          "type": "VARCHAR",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "activated_count",
+          "type": "BIGINT",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "funded_principal_cents",
+          "type": "DECIMAL(38,0)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "repaid_principal_cents",
+          "type": "DECIMAL(38,0)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "activated_delta",
+          "type": "BIGINT",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "funded_delta",
+          "type": "DECIMAL(38,0)",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "repaid_delta",
+          "type": "DECIMAL(38,0)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "batch_seq",
+        "quarter"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "batches": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "batch_seq",
+          "type": "BIGINT",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "batch_id",
+          "type": "VARCHAR",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "parent_id",
+          "type": "VARCHAR",
+          "nullable": true,
+          "generated": false
+        },
+        {
+          "name": "source_uuid",
+          "type": "VARCHAR",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "source_schema",
+          "type": "VARCHAR",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "source_cutoff",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "quarters",
+          "type": "VARCHAR",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "published",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "change_count",
+          "type": "BIGINT",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "activation_count",
+          "type": "BIGINT",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "repayment_count",
+          "type": "BIGINT",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "batch_seq"
+      ],
+      "unique_keys": [
+        [
+          "batch_id"
+        ]
+      ],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "repayments": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "loan_id",
+          "type": "UBIGINT",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "repayment_number",
+          "type": "UINTEGER",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "event_at",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "principal_cents",
+          "type": "DECIMAL(18,0)",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "loan_id",
+        "repayment_number"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    },
+    "seen_changes": {
+      "kind": "table",
+      "columns": [
+        {
+          "name": "change_id",
+          "type": "UBIGINT",
+          "nullable": false,
+          "generated": false
+        },
+        {
+          "name": "batch_seq",
+          "type": "BIGINT",
+          "nullable": false,
+          "generated": false
+        }
+      ],
+      "primary_key": [
+        "change_id"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "reads": []
+    }
+  }
+}
