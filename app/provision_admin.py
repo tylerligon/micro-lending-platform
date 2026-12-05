@@ -8,13 +8,14 @@ from security import hash_password
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('user_id',type=int,help='Existing fictional dashboard or console account')
-    parser.add_argument('--role', choices=('Administrator','Auditor'), default='Administrator',
+    parser.add_argument('user_id',type=int,help='Existing fictional application account')
+    parser.add_argument('--role', choices=('Administrator','Auditor','Borrower','Lender'), default='Administrator',
                         help='Active membership required for initial password setup')
     args=parser.parse_args()
     role=literal(args.role)
     first=getpass.getpass('New application password: ')
-    if first!=getpass.getpass('Confirm password: '):raise SystemExit('Passwords differ')
+    if not first or first != getpass.getpass('Confirm password: '):
+        raise SystemExit('Passwords are empty or differ')
     db=Database()
     rows=db.query('SELECT u.UserID,u.PasswordHash FROM `User` u JOIN UserRole ur USING(UserID) JOIN `Role` r USING(RoleCode) '
                   "WHERE u.AccountStatus='Active' AND ur.ActiveMarker=1 AND r.IsActive=1 AND r.RoleClass="+role+" "

@@ -6,9 +6,11 @@ A classroom lending database with fictional money, controlled SQL operations, an
 administrator console, configurable entitlements, table-driven request workflows,
 and local observability.
 
-Automatic assessment (FR-08 / AC-04): see [worker setup, tests and integration contract](docs/Assessment.md) and [December 2 evidence](docs/evidence/automatic-assessment.md).
+## Start here for evaluation
 
-[Service setup and live demo](docs/Service_Deployment.md) · [Partner run sheet](docs/Partner_Rehearsal.md)
+1. Use a full Git clone. In the [evaluator guide](docs/Evaluator_Build.md), select the commit, create a private local tag, and build the seeded MySQL ODS, DuckDB warehouse and MySQL reporting schema on an empty instance.
+2. Start Lending, Dashboard and Reporting with the [service runbook](docs/Service_Deployment.md). Provision the fictional users and follow the [partner rehearsal](docs/Partner_Rehearsal.md) for a payment, replay, drill-down and publication.
+3. Run the [release checks](docs/Evaluator_Build.md#run-the-complete-acceptance-suite) to exercise the build, populated upgrades, roles and browser journeys. The [published acceptance records](CS437-acceptance-evidence/README.md) measure `fd56525`. The [testing index](docs/Testing_Index.md) links cases to their evidence.
 
 ## Current review documents
 
@@ -29,8 +31,8 @@ are source/export pairs, not competing specifications.
 
 ## Implemented scope
 
-The installed ODS has **41 base tables, 342 columns, 37 foreign keys, 75 CHECKs,
-123 procedures, 12 functions, eight views and 68 triggers**. It includes eight
+The installed ODS has **42 base tables, 351 columns, 37 foreign keys, 75 CHECKs,
+125 procedures, 13 functions, eight views and 85 triggers**. It includes eight
 typed history mirrors. The original design validator covers 15 lending entities. The [executable data model](docs/Executable_Data_Model.md) covers all three installed stores.
 The separate warehouse uses DuckDB. A second MySQL schema serves the quarterly report.
 [Independent candidate rehearsal](docs/evidence/independent-rehearsal.md) · [Earlier integrated verification](docs/evidence/integrated-wave.md)
@@ -82,10 +84,7 @@ then rerun the check. Use that interpreter for the suites below.
 "$PYTHON_BIN" docs/diagrams/tools/validate_erd.py
 ```
 
-- **Python unit tests.** Seven console helper tests passed in the candidate
-  rehearsal. Two unit tests still mock the former SQL CLI write method and error
-  on the delegated path. The live identity and service suites exercise the
-  current path against MySQL.
+- **Python unit tests.** All nine console helper tests passed at the published acceptance revision. The identity and service suites exercise the delegated path against MySQL.
 - **Design validator.** A passing run includes 57 targeted
   audit-contract cases. It checks the original 15-entity lending model, fixture and
   reference calculations, and diagram export consistency. Its count reflects
@@ -120,7 +119,7 @@ for the upgrade check, so run it from a checkout that includes those commits.
 `ALL EXPANDED INTEGRATION CHECKS PASSED` confirms the full run, including 45 midterm
 and 87 early-workflow checks, entitlement and workflow SQL, migration preservation,
 runtime privileges, authenticated HTTP, concurrent policy edits and observability.
-The combined settlement and report check runs with the reporting dependencies using `python3 tests/reporting/repayment_flow.py`.
+The combined settlement and report check runs with the reporting dependencies using `"$PYTHON_BIN" tests/reporting/repayment_flow.py` in the evaluator environment.
 
 The expanded suite previously passed on **MySQL 26.7.0**. Milestones records the
 **MySQL 8.4.6** results for an earlier implementation. A run that
@@ -139,7 +138,7 @@ bash build/evaluate_release.sh "$RELEASE_TAG" "$EVALUATOR_HOME/run" "$RELEASE_SH
 The output records the resolved commit, input hashes, ODS census, warehouse facts,
 publication and scoped reader checks. See the [scratch-tag run](docs/evidence/integrated-wave.md).
 
-## Fresh build and demonstration
+## Development and historical midterm builds
 
 Use a privately saved MySQL login path; never put passwords in source or commands.
 The small local setup scripts use `/usr/local/mysql/bin/mysql` and login path `cs437`.
@@ -199,7 +198,7 @@ the first run to create. The same command initializes, refreshes or resumes the 
 ```sh
 export ENTITLEMENTS_DATABASE=micro_lending_dev ODS_USER=quarterly_extract REPORT_USER=quarterly_publish
 /tmp/quarterly-venv/bin/python reporting/load_quarterly.py \
-  --warehouse "$WAREHOUSE_PATH" --quarters 2026-Q1 2026-Q2 2026-Q3
+  --warehouse "$WAREHOUSE_PATH" --quarters 2026-Q1 2026-Q2 2026-Q3 2026-Q4
 ```
 
 To query the published batch as an entitled reader, use that reader's own login. Amounts are

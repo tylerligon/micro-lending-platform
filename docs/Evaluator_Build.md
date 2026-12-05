@@ -14,13 +14,22 @@ Use the repository and release tag supplied with the submission. The evaluator c
    test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
    ```
 
+   For a review bundle or a published commit without a release tag, use a private
+   local tag in your clean clone. Check the full SHA against the handback first.
+
+   ```bash
+   RELEASE_SHA=$(git rev-parse HEAD)
+   RELEASE_TAG=scratch-evaluator-$(git rev-parse --short=12 HEAD)
+   git tag "$RELEASE_TAG" "$RELEASE_SHA"
+   ```
+
 2. Prepare a private Python environment and install the pinned direct dependencies from that checkout. The verified native toolchain was Bash, Git, tar, Python 3.12.11, MySQL Community client/server 8.0.46, DuckDB 1.4.3 and PyMySQL 1.1.2. The runner requires Python 3.12 or newer and an Oracle MySQL 8 client/server. Use the verified toolchain when reproducing the recorded run.
 
    ```bash
    EVALUATOR_HOME=$(mktemp -d /tmp/cs437-evaluator.XXXXXX)
    python3.12 -m venv "$EVALUATOR_HOME/venv"
    export PYTHON_BIN="$EVALUATOR_HOME/venv/bin/python"
-   "$PYTHON_BIN" -m pip install -r reporting/requirements.txt
+   "$PYTHON_BIN" -m pip install -r reporting/requirements.txt -r tests/assessment/requirements.txt
    ```
 
 3. Start a fresh MySQL 8 instance with a local Unix socket. Save the installer connection in a private login path using `mysql_config_editor`. The installer needs to inspect the MySQL account catalogue, create schemas/objects and grants, provision the tagged release accounts, and read/write setup and validation data. A dedicated local installer such as the root user of the disposable server has these privileges. The evaluator loader connects to MySQL through the same socket.
@@ -32,6 +41,7 @@ Use the repository and release tag supplied with the submission. The evaluator c
    export MYSQL_BIN="$MYSQL_BASE/bin/mysql"
    export MYSQL_UNIX_SOCKET="$EVALUATOR_HOME/mysql.sock"
    export MYSQL_LOGIN_PATH="cs437_eval_$$"
+   export MYSQL_TEST_LOGIN_FILE="$EVALUATOR_HOME/installer.login"
 
    "$MYSQL_BASE/bin/mysqld" --no-defaults --initialize-insecure \
      --basedir="$MYSQL_BASE" --datadir="$EVALUATOR_HOME/data" \
@@ -101,8 +111,8 @@ wait "$EVALUATOR_MYSQL_PID"
 
 | Account at localhost | Grant scope |
 | --- | --- |
-| `console_operator` | Tagged console grant file. Reads Role, Permission, RolePermission and workflow metadata. Executes the listed scoped session, configuration, failure and dashboard routines. |
-| `repay_gateway` | EXECUTE on the owned-loan repayment procedure. |
+| `console_operator` | Tagged console grant file. Uses scoped routines for authentication, the signed policy matrix, workflow metadata, configuration, failure observation and dashboard/report reads. |
+| `repay_gateway` | EXECUTE on signed repayment and delegation entry points. |
 | `ta_admin`, `ta_auditor` | Bound to fictional users 5 and 6. EXECUTE on the two protected temporal readers. |
 | `quarterly_extract` | SELECT on ODS `QuarterlyActivation`, `QuarterlyRepayment` and `QuarterlyChange`. |
 | `quarterly_publish` | SELECT, INSERT and DELETE on `QuarterlyTotals`. SELECT on `QuarterlyPublication` and UPDATE on its `batch_id` and `source_cutoff` columns. |
@@ -136,3 +146,24 @@ export MYSQL_CLIENT_BIN=/absolute/path/to/mysql/bin/mysql
 The suite pins a pre-integration baseline for its negative cases. For a handoff or submission rehearsal, run the evaluator against the actual candidate tag as a separate check. [Executed coverage and integration gaps](evidence/evaluator-build.md)
 
 Rehearse the exact tagged candidate with the commands in the [operational reports guide](Operational_Reports.md#release-rehearsal).
+
+
+## Run the complete acceptance suite
+
+Use the Python environment above, a full Git history, and a private local tag pointing
+at the revision you intend to test. Several suites launch Node by name. Put Node
+on PATH, install Playwright in the evaluator directory and select a browser.
+
+```bash
+export MYSQLD_BIN="$MYSQL_BASE/bin/mysqld" MYSQL_CLIENT_BIN="$MYSQL_BASE/bin/mysql"
+export NODE_BIN=$(command -v node)
+npm install --prefix "$EVALUATOR_HOME/browser" playwright@1.62.1
+export NODE_PATH="$EVALUATOR_HOME/browser/node_modules"
+# Supply the absolute path to the installed Chrome or Chromium executable.
+export CHROMIUM_BIN=/path/to/chrome
+"$PYTHON_BIN" tests/release/verify_acceptance.py "$RELEASE_TAG" "$RELEASE_SHA" "$EVALUATOR_HOME/acceptance" --jobs 3
+```
+
+The output directory must be new. Check `run.json` for each command and exit
+code. The release harness creates independent test fixtures. Use the partner
+rehearsal to verify the actual evaluator seed and its generated credentials.

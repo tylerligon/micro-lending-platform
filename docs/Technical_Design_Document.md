@@ -88,7 +88,7 @@ the person for the action and target. MySQL records the signed-in person and UTC
 timestamp alongside the change. Preserve the technical account separately and
 distinguish scheduled work from user-initiated work. The instructor accepts a
 private service account and recommends trigger-backed audit as an additional
-guarantee. The local FR-47 pilot also verifies a database-bound delegation proof.
+guarantee. The current protected write paths use database-verifiable delegation. The signed operations and service-session reads are listed in [Delegated Identity](Delegated_Identity.md).
 
 [Application_Design.drawio](diagrams/Application_Design.drawio) has two editable views:
 [architecture and transaction data flow](diagrams/04-application-flow.svg) and
@@ -924,7 +924,7 @@ contributions cannot multiply loan totals. These views alone do not authorize ca
 | RQ-05 | sp_rq05_delinquency: one delinquent loan, authorized totals only; days-past-due descending | Participating Lender / Admin / Auditor |
 | RQ-06 | sp_rq06_monthly: monthly repayment count, distinct loans, sum/average/running total; zero-filled months | Admin / Auditor |
 | RQ-07 | sp_rq07_review_queue: PendingReview or OpenFunding without Pending contributions | Admin / redacted Auditor |
-| RQ-08 | sp_rq08_history: events linked to request, resulting loan and their children; time/event ID order | Admin / redacted Auditor |
+| RQ-08 | sp_delegated_rq08_history: events linked to request, resulting loan and their children; time/event ID order | Admin / redacted Auditor |
 
 FRD §10 remains authoritative for all fields, filters and ordering. Map history through
 validated typed subject keys and immutable relationships; include both request and loan
@@ -1150,7 +1150,7 @@ parameter matches this context when set. A connection without a human context re
 its technical identity only in the temporal version. The private service credential
 is trusted to carry the application identity, consistent with FR-47. [Repayment](evidence/repayment-posting.md) · [Temporal SQL](evidence/temporal-history.md)
 
-**FR-47 pilot, December 2.** The dedicated repayment and role-to-asset wrappers verify a one-use HMAC bound to the MySQL checkout, current action and arguments. The delegated repayment records the verified human on its payment, allocation and loan versions. The dashboard and other writers retain the boundaries documented above. The instructor accepted application authentication and server-side authorization with database audit; the pilot supplies additional verification. [Current split-service proof format, registration and test evidence](Delegated_Identity.md)
+**Historical FR-47 pilot, December 2.** The dedicated repayment and role-to-asset wrappers verify a one-use HMAC bound to the MySQL checkout, current action and arguments. The delegated repayment records the verified human on its payment, allocation and loan versions. The later integrated release extends signed delegation to borrower intake, credit, configuration and audit reads. Some read procedures still receive identity through the private service session. The instructor accepted application authentication and server-side authorization with database audit; the pilot supplies additional verification. [Current split-service proof format, registration and test evidence](Delegated_Identity.md)
 
 ### 8.3 Quarterly extraction and publication
 
@@ -1161,7 +1161,7 @@ captures affected keys inside the business transaction. DuckDB stores one curren
 fact per business key and aggregates in SQL. The reporting database serves
 platform-wide summaries to local Administrator and Auditor BI accounts.
 The console and extractor share the `ENTITLEMENTS_DATABASE` setting. For the
-verified clean build both use `micro_lending_dev` on one MySQL server.
+seeded evaluator build both use `micro_lending_midterm_demo` on one MySQL server. The unseeded development build uses `micro_lending_dev`.
 
 | Grain | Dashboard ODS source and approved extract | DuckDB target and transformation | Reporting output |
 | --- | --- | --- | --- |

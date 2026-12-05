@@ -4,6 +4,8 @@ The [integrated December 1 run][integrated] covers the local scratch tag `scratc
 
 The [FRD 1.3 acceptance matrix](Functional_Requirements_Document.md#12-acceptance-criteria) defines the full pass conditions. The [December 1 review][current-review] covers local HEAD `2d54c0038c4d2c231dab7a4771b35f4fc7502b80` plus the listed working-tree changes. The [November 30 baseline][baseline] and its pinned links refer to `0e5679bf206367e19c4a519204e483129d113948`. IDs marked SEC or C refer to FRD security or course criteria.
 
+The [published workbook and per-case results](../CS437-acceptance-evidence/README.md) cover `fd56525`. AC-20 on this review branch is exercised by `tests/audit_trail/live.py` and its [browser event search](Audit_Trail.md#financing-cycle-events).
+
 ## Integrated candidate checks
 
 | Cases | Reproduce or review |

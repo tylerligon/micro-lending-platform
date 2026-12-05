@@ -66,3 +66,31 @@ The harness uses disposable MySQL and Lending. Signed-in callers create,
 approve, fund and repay a fictional request. Chromium exercises temporal
 searches, paging, role redaction, and a permission revocation between pages.
 See the [executed results](evidence/audit-trail.md).
+
+
+## Financing cycle events
+
+In **Financing cycle events**, enter a request ID or its resulting loan ID.
+Both searches include the request, evaluations, commitments, notes, resulting loan
+and repayments. Search by exact event type or outcome and optional UTC start
+(inclusive) and end (exclusive). **More events** continues in timestamp and event-ID
+order. Each page returns up to 20 events and checks the signed-in person's current
+Administrator or Auditor permissions. The report shows recorded actor, technical
+account, initiating person, operation, financial or decision context and permitted
+field changes. The Auditor projection withholds opaque operation references and
+terminal explanations. Private assessment envelopes are excluded from both roles.
+
+`GET /history` accepts exactly one of `requestID` or `loanID`, plus optional
+`eventType`, `outcome`, `from`, `until` and `after`. For example,
+`/history?loanID=501&eventType=RepaymentPosted` returns posted payment events for
+the seeded loan. Failed attempts appear when their stored target identifies this
+cycle. An older action-only failure can still be looked up by its original correlation
+under **Failed or denied attempt**. The report never assigns those attempts by time.
+
+For a populated December 5 acceptance ODS, stop writers, back up the stores and
+run `bash build/upgrade_cycle_history.sh` with the installer login path and ODS
+settings documented for the audit upgrade. The migration preserves existing
+business and audit rows, adds three field definitions, and installs the signed
+reader and request-target capture. After a partial DDL failure restore the backup
+to a fresh instance before retrying. Older supported migrations install this change
+as their final step.
