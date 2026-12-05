@@ -126,6 +126,40 @@ def before_after(root):
     return capture(ODS),capture(REPORTING)
 
 
+def check_signed_upgrade(directory, prior, candidate, clean_grants):
+    signed = '5b414a31f4a128025605c515095a0746f94bf83f'
+    tag = 'scratch-signed-predecessor'
+    subprocess.run(['git','-C',str(prior),'switch','--quiet','--detach',signed],check=True)
+    subprocess.run(['git','-C',str(prior),'tag',tag,signed],check=True)
+    upgrade = directory/'signed-upgrade'
+    upgrade.mkdir()
+    with server(upgrade) as (sock,_), closing(connect(sock)) as root:
+        env = dict(installer(upgrade,sock), MYSQL_DATABASE=ODS)
+        output = upgrade/'built'
+        evaluate(prior,tag,signed,output,env)
+        original, publication = before_after(root)
+        store = output/'warehouse.duckdb'
+        digest = hashlib.sha256(store.read_bytes()).digest()
+        commands = [['bash',f'build/upgrade_{stage}.sh'] for stage in ('lending_forms','audit_capture')]
+        for command in commands:
+            subprocess.run(command,cwd=candidate,env=env,check=True,timeout=150,stdout=subprocess.DEVNULL)
+        actual, published = before_after(root)
+        for name, snapshot in original.items():
+            assert snapshot <= actual[name], name
+        for name, snapshot in publication.items():
+            assert snapshot == published[name], name
+        assert 'ControlChange' in actual and 'PublicationChange' in published
+        assert service_grants(root,clean_grants) == clean_grants
+        check_models(candidate,sock,store)
+        for command in commands:
+            retry = subprocess.run(command,cwd=candidate,env=env,capture_output=True,text=True)
+            assert retry.returncode and 'Expected' in retry.stderr, (command,retry.stderr)
+            assert (actual,published) == before_after(root)
+            assert service_grants(root,clean_grants) == clean_grants
+        assert hashlib.sha256(store.read_bytes()).digest() == digest
+        print(f'PASS signed predecessor {signed}: {len(original)} populated-source tables compared; both offline upgrades, grants, all prior rows, publication and DuckDB preserved; both reruns refused',flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('tag', help='exact local tag already pointing at the reviewed commit')
@@ -222,6 +256,7 @@ def main():
             assert hashlib.sha256(store.read_bytes()).digest() == warehouse_digest
             print(f'PASS populated upgrade: {len(original)} ODS tables, published rows and DuckDB preserved; rerun rejected',
                   flush=True)
+        check_signed_upgrade(directory, prior, candidate, clean_grants)
         for harness in ('tests/reporting/operational_live.py','tests/borrower_repayment/live.py'):
             subprocess.run([sys.executable,harness],cwd=candidate,check=True,timeout=240)
 
