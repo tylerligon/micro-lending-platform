@@ -64,7 +64,9 @@ def fixtures(port, root):
                  WHERE EventType='RepaymentPosted' AND SubjectKey=%s""", (loan + '/1',))[0][0]
     allocation_at = instant("""SELECT ValidFrom FROM RepaymentAllocationHistory
         WHERE LoanID=%s AND RepaymentNumber=1 AND InstallmentNumber=2""", (loan,))
-    return {'requestId':request_id,'loanId':loan,'editAt':edit_at,'allocationAt':allocation_at,
+    denied_payment = api(port, '/repayments', 'POST', {'loan_id': loan, 'amount':'9999.00',
+                         'reference':'private-rejected-reference'}, borrower, status=400)
+    return {'attemptId': denied_payment['error']['attempt_context_id'], 'requestId':request_id,'loanId':loan,'editAt':edit_at,'allocationAt':allocation_at,
             'rejectedId':rejected_id,'rejectedAt':rejected_at,'reason':reason,'nullableId':fix['RequestID']}
 
 

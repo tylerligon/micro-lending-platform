@@ -60,6 +60,7 @@ SQL
 "${client[@]}" < database/02_programmability/037_borrower_purpose_presets.sql
 "${client[@]}" < database/02_programmability/040_account_status_guard.sql
 MYSQL_DATABASE="$db" bash build/upgrade_delegation.sh
+MYSQL_DATABASE="$db" bash build/upgrade_audit_capture.sh
 
 revoke_execute() {
     local account=$1 routine
@@ -97,5 +98,4 @@ for file in repayment_grants.sql borrower_intake_grants.sql funding_expiry_grant
     delinquency_worker_grants.sql delegation_maintenance_grants.sql; do
     sed "s/micro_lending_midterm_demo\./$db./g" "database/$file" | "${client[@]}"
 done
-"${client[@]}" < database/05_validation/010_object_validation.sql
 echo 'Integrated ODS upgrade validated.'

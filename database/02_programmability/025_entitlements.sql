@@ -19,13 +19,13 @@ END //
 CREATE PROCEDURE sp_record_failure(IN p_Actor BIGINT UNSIGNED, IN p_Action VARCHAR(64),
  IN p_Reason VARCHAR(40), IN p_Context BINARY(16), IN p_Failed BOOLEAN)
 BEGIN
- DECLARE v_User BIGINT UNSIGNED; DECLARE v_Role VARCHAR(16);
+ DECLARE v_User BIGINT UNSIGNED;
  DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
  SELECT UserID INTO v_User FROM `User` WHERE UserID=COALESCE(@ml_signed_in_user,p_Actor);
- SELECT RoleCode INTO v_Role FROM UserRole WHERE UserID=v_User AND ActiveMarker=1 ORDER BY RoleCode LIMIT 1;
+ -- This generic handler has no verified acting role. Specific workflows may supply one.
  START TRANSACTION;
  INSERT INTO AuditEvent(EventType,Outcome,ActorUserID,ActingRoleCode,TechnicalAccount,SubjectType,SubjectKey,ContextID,ReasonCode)
- SELECT IF(p_Failed,'TransactionFailed','AttemptRejected'),IF(p_Failed,'Failed','Denied'),v_User,v_Role,
+ SELECT IF(p_Failed,'TransactionFailed','AttemptRejected'),IF(p_Failed,'Failed','Denied'),v_User,NULL,
  SESSION_USER(),'Attempt',p_Action,p_Context,p_Reason FROM DUAL WHERE NOT EXISTS
  (SELECT 1 FROM AuditEvent WHERE ContextID=p_Context AND Outcome IN ('Denied','Failed'));
  COMMIT;

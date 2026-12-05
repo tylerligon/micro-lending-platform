@@ -148,6 +148,7 @@ def permissions(sock):
 
     for role in ROLES:
         with connect(sock, role) as conn:
+            denied(conn, f'SELECT * FROM {REPORT}.PublicationChange')
             grants = [r[0] for r in rows(conn, 'SHOW GRANTS')]
             print(role, '|', ' | '.join(grants))
             if role in ('quarterly_admin', 'quarterly_auditor'):
@@ -248,25 +249,43 @@ def exercise(sock, path, root):
     print('PASS failed warehouse transaction preserved its prior facts, seen set, batch and reader publication')
     with duckdb.connect(str(path)) as db:
         db.execute('DROP INDEX test_fail_stage')
-    fail_publication()
-    load('induced publication failure')
+    rows(root, f"""CREATE TRIGGER {REPORT}.test_fail_publish BEFORE INSERT ON {REPORT}.PublicationChange
+        FOR EACH ROW BEGIN IF NEW.source_table='QuarterlyPublication' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='induced checkpoint audit failure'; END IF; END""")
+    load('induced checkpoint audit failure')
     facts, seen, pending = warehouse_state(path)
     assert (facts, seen) == incremental_source and pending[2] is False and pending[0] != initial_version[0]
     assert previous == report_state(sock)
+    def publication_changes(batch):
+        return rows(root, f"""SELECT source_table,operation,record_key,technical_account,prior_batch_id
+            FROM {REPORT}.PublicationChange WHERE batch_id=%s ORDER BY change_id""", (batch,))
+
+    assert publication_changes(pending[0]) == ()
     print('PASS failed publication | durable pending', pending, '| reader still sees', previous)
     rows(root, f'DROP TRIGGER {REPORT}.test_fail_publish')
     load()
     ods_runs['incremental'], warehouse_runs['incremental'], inc_version = capture('incremental', incremental_source)
     assert pending[:2] == inc_version
+    writes = publication_changes(inc_version[0])
+    assert len(writes) == 2 * len(QUARTERS) + 1
+    for action in ('INSERT','DELETE'):
+        assert {key for table,op,key,_,_ in writes if table=='QuarterlyTotals' and op==action} == set(QUARTERS)
+    assert writes[-1] == ('QuarterlyPublication','UPDATE','1','quarterly_publish@localhost',initial_version[0])
+    assert {row[3] for row in writes} == {'quarterly_publish@localhost'}
     load()
     ods_runs['replay'], warehouse_runs['replay'], replay_version = capture('replay', incremental_source)
-    assert inc_version == replay_version
+    assert inc_version == replay_version and publication_changes(inc_version[0]) == writes
+    print('PASS publication captured 6 quarter keys and one checkpoint; failed batch and exact replay added zero rows')
     verify_snapshots(ods_runs, expected)
     verify_snapshots(warehouse_runs, expected)
     with duckdb.connect(str(path), read_only=True) as db:
         print('Stored Q2 load deltas:', db.execute("SELECT batch_seq, activated_delta, CAST(funded_delta AS BIGINT), "
                                                   "CAST(repaid_delta AS BIGINT) FROM batch_quarters WHERE quarter='2026-Q2' "
                                                   "ORDER BY batch_seq").fetchall())
+        failure_details = db.execute("SELECT detail FROM attempts WHERE outcome='failed'").fetchall()
+        assert len(failure_details) >= 2
+        assert all(detail.startswith(f'uid={os.geteuid()} ') and detail.split()[-1].isidentifier()
+                   for detail, in failure_details)
         print('Durable attempt outcomes:', db.execute("SELECT stage,outcome,COUNT(*) FROM attempts "
                                                       "GROUP BY stage,outcome ORDER BY 1,2").fetchall())
     print('PASS independent expected.json vs both actual ODS/reader and DuckDB/reader exports, including exact fixture UTC cutoffs')

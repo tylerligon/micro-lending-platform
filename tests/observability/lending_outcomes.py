@@ -222,6 +222,24 @@ def exercise(directory, sock, root, keyring):
         admin = login(port, 'outcomes-administrator')
         assert audit(root, rolled_back) == (('TransactionFailed', 'Failed', 'INTEGRITY_FAILURE', 1),)
         assert audit(root, forbidden) == (('AttemptRejected', 'Denied', 'ROLE_REQUIRED', 70),)
+        def lookup(context, auth, status=200):
+            return api(port, '/audit-trail/attempt?context=' + context, headers=auth, status=status)
+
+        failure, = lookup(rolled_back, admin)['items']
+        assert failure['Outcome'] == 'Failed' and failure['ReasonCode'] == 'INTEGRITY_FAILURE'
+        assert failure['ActorUserID'] == '1' and failure['ActionTarget'] == 'PostRepayment/401'
+        assert failure['ContextID'] == rolled_back and failure['TechnicalAccount'] == 'repay_gateway@localhost'
+        assert failure['EvidenceSource'] == 'MySQL' and failure['OccurredAt'].endswith('Z')
+        hidden, = lookup(forbidden, admin)['items']
+        assert hidden['Outcome'] == 'Denied' and hidden['ActorUserID'] == '70' and hidden['ActingRoleCode'] is None
+        for evidence in (failure, hidden):
+            assert set(evidence) == {'OccurredAt','Outcome','ReasonCode','ActorUserID','ActingRoleCode',
+                                     'ActionTarget','ServiceActor','TechnicalAccount','ContextID','EvidenceSource'}
+        assert lookup(warning, admin)['items'] == []
+        local, = lookup(outage, admin)['items']
+        assert (local['ContextID'], local['EvidenceSource'], local['ActorUserID'], local['TechnicalAccount']) == (
+            outage, 'Lending fallback', 1, None)
+        assert local['ActionTarget'] == '/repayments' and local['Outcome'] == 'Failed'
         assert audit(root, outage) == () and payment_counts(root) == before
         assert rows(root, 'SELECT * FROM Loan WHERE LoanID=401') == loan_before
         borrower = login(port, 'borrower')
@@ -239,6 +257,24 @@ def exercise(directory, sock, root, keyring):
         resolved = [event for event in events(logdir, 'alerts.jsonl') if event['alert'] == AUDIT_ALERT][-1]
         assert (resolved['state'], resolved['context_id'], resolved['recovery_context_id']) == (
             'resolved', outage, recovered)
+        assert lookup(rolled_back, {}, 401)['error']['code'] == 'NOT_AUTHENTICATED'
+        assert lookup(rolled_back, login(port, 'borrower'), 403)['error']['code'] == 'ROLE_REQUIRED'
+        auditor = login(port, 'auditor')
+        assert lookup(rolled_back, auditor) == lookup(rolled_back, admin)
+        assert lookup(outage, auditor)['items'] == [local]
+        def audit_assets(role):
+            return {(entry['PermissionCode'],entry['ScopeCode']) for entry in
+                    api(port, '/role-assets?role='+role, headers=admin) if entry['Asset']=='AuditEvent'}
+
+        assert audit_assets('Borrower') == set()
+        assert audit_assets('Auditor') == {('request.read','ALL'),('loan.read','ALL')}
+        version = rows(root, "SELECT RowVersion FROM `Role` WHERE RoleCode='Auditor'")[0][0]
+        api(port, '/permission', 'POST', {'role':'Auditor','permission':'loan.read','scope':None,
+                                          'version':version}, admin)
+        assert audit_assets('Auditor') == set()
+        assert lookup(outage, auditor, 403)['error']['code'] == 'ROLE_REQUIRED'
+        assert lookup(rolled_back, auditor, 403)['error']['code'] == 'ROLE_REQUIRED'
+        print('PASS protected MySQL and fallback attempt lookup after restart, source attribution, denial and revocation')
         trace = api(port, '/trace?context=' + outage, headers=admin)
         assert any(event['kind'] == 'request' and event['category'] == 'critical' for event in trace)
         assert any(event['kind'] == 'audit_recovered' and event['recovery_context_id'] == recovered for event in trace)

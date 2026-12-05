@@ -1,9 +1,8 @@
 """Validate, scope and page the Lending Audit Trail read."""
-from datetime import datetime
+from datetime import datetime, timezone
 import re
 import secrets
 
-from admin_console import literal
 from page_cursor import open_cursor, seal_cursor, utc
 
 
@@ -61,8 +60,9 @@ def make_audit_reader():
             timestamp, source, history, field = open_cursor(
                 cursor_key, values['after'], *scope, max_encoded=220).split('/')
             boundary = (utc_timestamp(timestamp), source, identifier(history), field)
-        args = ','.join(map(literal, (*params, *boundary)))
-        (metadata,), *pages = database.query(f'CALL sp_audit_trail_page({args});', result_sets=True)
+        args = tuple(value.isoformat(sep=' ', timespec='microseconds') if isinstance(value, datetime)
+                     else value for value in (*params, *boundary))
+        (metadata,), *pages = database.delegated('audit_trail_page', None, *args, result_sets=True)
         rows = pages[0] if pages else []
         after = None
         if len(rows) > 20:
@@ -82,3 +82,30 @@ def make_audit_reader():
                 'tables':list(KEY_WIDTHS), 'items':rows[:20], 'nextAfter':after}
 
     return read
+
+
+def read_attempt(database, filters, telemetry):
+    if set(filters) != {'context'} or len(filters['context']) != 1:
+        raise ValueError('One attempt correlation is required')
+    context, = filters['context']
+    if not re.fullmatch(r'[0-9a-fA-F]{32}', context):
+        raise ValueError('Invalid attempt correlation')
+    context = context.lower()
+    _, attempts = database.delegated('audit_trail_page', bytes.fromhex(context), *([None] * 12),
+                                     result_sets=True)
+    for row in attempts:
+        row['OccurredAt'] = utc(datetime.fromisoformat(row['OccurredAt']))
+        row['EvidenceSource'] = 'MySQL'
+    if not attempts:
+        # Check local evidence only after MySQL authorizes this exact lookup.
+        with telemetry.lock:
+            for event in telemetry.records('audit-fallback.jsonl'):
+                if event.get('attempt_context_id') == context:
+                    attempts.append({'ContextID': context, 'EvidenceSource': 'Lending fallback',
+                                     'OccurredAt': utc(datetime.fromtimestamp(event['time'], timezone.utc)
+                                                       .replace(tzinfo=None)),
+                                     'Outcome': event['outcome'], 'ReasonCode': event['reason'],
+                                     'ActorUserID': event['actor_id'], 'ActingRoleCode': None,
+                                     'ActionTarget': event['action'], 'ServiceActor': None, 'TechnicalAccount': None})
+                    break
+    return {'items': attempts}

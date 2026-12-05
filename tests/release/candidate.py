@@ -9,6 +9,8 @@ import subprocess
 import sys
 import tempfile
 
+import duckdb
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests/reporting'))
 from live_quarterly import connect, denied, rows, server
@@ -85,6 +87,24 @@ def before_after(root):
     return capture(ODS),capture(REPORTING)
 
 
+def verify_audit_inventory(root, warehouse, source):
+    expected = {}
+    for line in source.splitlines():
+        parts = [cell.strip() for cell in line.split('|')]
+        if len(parts) == 6 and parts[1] in ('ODS','Warehouse','Reporting','Registry'):
+            expected.setdefault(parts[1], []).extend(parts[2].split(', '))
+    actual = {}
+    for store,schema in (('ODS',ODS),('Reporting',REPORTING),('Registry','build_admin')):
+        actual[store] = [name for name, in rows(root, """SELECT TABLE_NAME FROM information_schema.TABLES
+            WHERE TABLE_SCHEMA=%s AND TABLE_TYPE='BASE TABLE'""", (schema,))]
+    with duckdb.connect(str(warehouse), read_only=True) as db:
+        actual['Warehouse'] = [name for name, in db.execute('SHOW TABLES').fetchall()]
+    for store, tables in actual.items():
+        # Duplicate entries also fail to match the live census.
+        assert sorted(tables) == sorted(expected[store]), (store, tables, expected[store])
+    print('PASS audit inventory matches installed tables:', {k:len(v) for k,v in actual.items()})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('tag', help='exact local tag already pointing at the reviewed commit')
@@ -104,6 +124,10 @@ def main():
             with closing(connect(sock)) as root:
                 assert rows(root, 'SELECT DISTINCT ReleaseCommit FROM build_admin.StoreVersion') == ((args.commit,),)
                 assert rows(root, 'SELECT COUNT(*) FROM build_admin.StoreVersion') == ((3,),)
+                assert rows(root, """SELECT EnvironmentManifest->>'$.installer_account' = USER()
+                    FROM build_admin.BuildRun""") == ((1,),)
+                verify_audit_inventory(root, output/'warehouse.duckdb',
+                                       git('show', f'{args.commit}:docs/evidence/audit-coverage.md'))
             print('PASS exact-tag build, three registered stores, canonical grant subsets and direct access denials',
                   record['validation']['ods_census'], flush=True)
 
@@ -133,13 +157,14 @@ def main():
             actual, after_publication = before_after(root)
             assert actual.keys()-original.keys()=={
                 'LendingFormField','DelegationSigner','DelegationCheckout','DelegationPhase',
-                'DelegationAsset','DelegationActivity'} and sum(map(len, original.values())) > 0
+                'DelegationAsset','DelegationActivity','ControlChange'} and sum(map(len, original.values())) > 0
             assert rows(root,f'SELECT Revision,MinFractionDigits FROM {ODS}.LendingFormField')==((1,0),)
             for name, snapshot in original.items():
                 if name in ADDITIVE:
                     assert snapshot < actual[name], name
                 else:
                     assert snapshot == actual[name], name
+            assert after_publication.pop('PublicationChange') == set()
             assert after_publication==publication and hashlib.sha256(store.read_bytes()).digest()==warehouse_digest
             assert rows(root,f'SELECT COUNT(*) FROM {ODS}.RepaymentHistory')[0][0] > 0
             assert rows(root,f'SELECT COUNT(*) FROM {ODS}.QuarterlyChange')[0][0] > 0

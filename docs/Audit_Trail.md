@@ -30,9 +30,7 @@ value. **Redacted** marks a field whose values the projection withholds.
 Both roles see permitted values only. The SQL projection withholds financial
 envelopes and free-text evaluation reasons for both roles. It also withholds
 terminal explanations from Auditors in the timeline and as-of detail.
-The screen displays the protected temporal versions. Failed and denied
-operations keep their separate correlated attempt events through the existing
-audit path.
+Enter the response's `attempt_context_id` under **Failed or denied attempt** to look up a rejection or rollback. The result identifies the source, UTC time, recorded actor, outcome and safe reason. A local fallback entry identifies the Lending session. Attempt lookup omits payment references and private field values.
 
 ## Paging and deployment
 
@@ -45,19 +43,15 @@ current page boundary.
 
 The [ODS manifest](../database/manifest.txt) includes the
 [Audit Trail reader](../database/02_programmability/053_audit_trail.sql).
-For an ODS at the borrower repayment revision, apply the SQL fragment as the
-build administrator and run
-[object validation](../database/05_validation/010_object_validation.sql).
-Apply the updated [Lending grants](../database/lending_service_grants.sql)
-to its private runtime account. The web reader obtains the human identity
-from Lending's authenticated server session. The existing named SQL readers
-continue to use their database-login bindings. All three read paths use the
-same typed history and field projections.
+For an existing signed candidate at `5b414a3`, take a snapshot and stop Lending, Reporting and ODS writers. Set the installer login path, socket, ODS database and runtime account as for the original deployment. Run `bash build/upgrade_audit_capture.sh` from the new checkout. It installs the signed reader and capture hooks, replaces the old unsigned grant, upgrades the reporting store if present, and validates the ODS census. Restart using the matching application and loader. MySQL DDL commits individually. After a partial DDL failure, keep callers drained and restore the pre-cutover snapshot before retrying. The integrated predecessor upgrade calls the same script.
+
+Lending obtains the person from its authenticated session and signs every Audit Trail lookup. Named SQL timeline and as-of readers use the existing database-login bindings. All history readers query the same typed mirrors. The [release inventory](evidence/audit-coverage.md) lists the permitted mutations, keys, protection and evidence for every installed table.
 
 | HTTP route | Behavior |
 | --- | --- |
 | GET `/audit-trail` | Displays the sign-in and search screen. |
 | GET `/audit-trail/search` | Returns metadata and a bounded page. Filters are `requestId`, `table`, `recordKey`, `from`, `until`, `at`, `actorId`, `technicalAccount` and the optional `after` cursor. An empty query returns role and coverage metadata. |
+| GET `/audit-trail/attempt` | Looks up one denied, failed or interrupted attempt by its 32-hex `context` parameter. |
 
 ## Browser verification
 

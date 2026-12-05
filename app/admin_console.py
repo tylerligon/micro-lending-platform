@@ -39,6 +39,7 @@ DELINQUENCY_ACCESS = '/admin/delinquency/access'
 DELINQUENCY_ACTION = re.compile(r'/admin/loans/([0-9]{1,20})/evaluate')
 AUDIT_PAGE = '/audit-trail'
 AUDIT_SEARCH = '/audit-trail/search'
+AUDIT_ATTEMPT = '/audit-trail/attempt'
 BORROWER_LOAN_LIST = '/borrower/loans'
 BORROWER_LOAN_DETAIL = re.compile(r'/borrower/loans/([0-9]{1,20})')
 MARKETPLACE_PATHS = {'/fundable-requests', '/lender/contributions'}
@@ -235,7 +236,7 @@ class Database:
         rows = [read_rows(group) for group in root.findall('resultset')] if result_sets else read_rows(root)
         return rows
 
-    def delegated(self, operation, *arguments, service=''):
+    def delegated(self, operation, *arguments, service='', result_sets=False):
         import pymysql
         from pymysql.cursors import DictCursor
 
@@ -247,12 +248,15 @@ class Database:
                         cursor.execute('SET SESSION innodb_lock_wait_timeout=3')
                         DelegatedIdentity(connection, key, self.actor, self.context).execute(
                             cursor, operation, *arguments)
-                        rows = cursor.fetchall() if cursor.description else []
-                        while cursor.nextset():
-                            pass
-                        return [{name: value.decode('utf-8') if isinstance(value, bytes)
-                                 else str(value) if value is not None else None
-                                 for name, value in row.items()} for row in rows]
+                        groups = []
+                        while True:
+                            if cursor.description:
+                                groups.append([{name: value.decode('utf-8') if isinstance(value, bytes)
+                                                else str(value) if value is not None else None
+                                                for name, value in row.items()} for row in cursor.fetchall()])
+                            if not cursor.nextset():
+                                break
+                        return groups if result_sets else next(iter(groups), [])
             except pymysql.MySQLError as error:
                 raise classify(*error.args[:2]) from None
 
@@ -270,6 +274,8 @@ class Database:
                       '/permission':('configure_permission',['role','permission','scope','version']),
                       '/membership':('set_role',['user','role','grant']),
                       '/workflow':('set_request_transition',['action','state','enabled','version'])}[route]
+        if not isinstance(data, dict) or data.keys() != set(keys):
+            raise ValueError('Unexpected or missing configuration field')
         values = [data[k] for k in keys]
         for key,value in zip(keys,values):
             if key in ('version','user') and value is not None and type(value) is not int: raise ValueError('Integer required')
@@ -715,6 +721,11 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                     self.db.query(f"START TRANSACTION; CALL sp_require_permission({literal(self.db.actor)},"
                                   "NULL,'loan.evaluate',NULL,@scope); COMMIT;")
                     self.reply(200, {'canEvaluate': True})
+                elif self.path == AUDIT_ATTEMPT and audit_reader:
+                    from audit_trail import read_attempt
+                    filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True,
+                                       strict_parsing=True, max_num_fields=1)
+                    self.reply(200, read_attempt(self.db, filters, telemetry))
                 elif self.path == AUDIT_SEARCH and audit_reader:
                     filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
                     self.reply(200, audit_reader(self.db, filters))
@@ -808,7 +819,7 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 operation = self.path
             elif delinquency and DELINQUENCY_ACTION.fullmatch(self.path):
                 operation = '/admin/loans/evaluate'
-            if audit_reader and self.path in (AUDIT_PAGE, AUDIT_SEARCH):
+            if audit_reader and self.path in (AUDIT_PAGE, AUDIT_SEARCH, AUDIT_ATTEMPT):
                 operation = self.path
             if loan_reader and self.path in ('/borrower/repayment', BORROWER_LOAN_LIST):
                 operation = self.path
