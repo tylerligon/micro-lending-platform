@@ -111,7 +111,7 @@ function showError(problem) {
 }
 function form(target, fields, values, label, send) {
   const node = el(target);
-  LendingForm.render(node, fields, values, {blank:{installmentCount:'Select an option'}});
+  LendingForm.render(node, fields, values, {blank:{installmentCount:'Select an option',purposePreset:'Select a preset'}});
   const submit = document.createElement('button');
   submit.textContent = label;
   node.append(submit);

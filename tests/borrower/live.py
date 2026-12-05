@@ -126,8 +126,10 @@ def exercise(directory, sock, root, password):
                 send(password)
                 phase('presets-before')
                 publish_preset(root)
+                rows(root, "UPDATE BorrowerFormField SET IsRequired=1 WHERE FormCode='draft' AND FieldCode='purposePreset'")
                 send('preset-published')
                 preset_id = phase('preset-draft')
+                rows(root, "UPDATE BorrowerFormField SET IsRequired=0 WHERE FormCode='draft' AND FieldCode='purposePreset'")
                 before = check_preset_write(directory, sock, root, preset_id)
                 # Remove only the label in this disposable catalogue. The retained D1 term stays valid.
                 rows(root, "DELETE FROM IndicatorValue WHERE IndicatorCode='D1Installments' AND ValueCode='6'")
