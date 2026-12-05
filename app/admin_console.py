@@ -17,6 +17,13 @@ import threading
 import time
 from urllib.parse import urlsplit, parse_qs
 from xml.etree import ElementTree as ET
+import audit_trail
+import borrower_repayments
+import delegated_identity
+import delinquency
+import lending
+import operational_reports
+import oversight_notes
 from security import Sessions, hash_password, verify_password
 from telemetry import Telemetry
 
@@ -27,6 +34,9 @@ DASHBOARD_FINANCIAL_PAGES = {
     '/dashboard/repayments': ('repayments', 'RepaymentRevision', 'RepaymentCount'),
 }
 DASHBOARD_POST_PATHS = {'/dashboard/summary', '/dashboard/requests', *DASHBOARD_FINANCIAL_PAGES}
+ROLE_ASSETS_PATH = '/api/v1/role-assets'
+CONSOLE_PATHS = {'/', '/dashboard', '/login', '/logout', '/session', '/matrix', '/monitoring',
+                 '/metrics', '/trace', '/role', '/permission', '/membership', '/workflow'}
 
 
 def literal(value):
@@ -50,8 +60,19 @@ def classify(number, message):
     if 'version' in message: return ActionError('STALE_VERSION',409,number)
     if 'Owner' in message or 'Owned' in message: return ActionError('OWNER_REQUIRED',403,number)
     if 'Participation' in message: return ActionError('PARTICIPATION_REQUIRED',403,number)
-    if 'Permission' in message: return ActionError('ROLE_REQUIRED',403,number)
+    if 'Permission' in message or (number == 1644 and 'Temporal read permission denied' in message):
+        return ActionError('ROLE_REQUIRED',403,number)
     return ActionError('INVALID_INPUT' if number == 1644 else 'DB_ERROR',400 if number == 1644 else 503,number)
+
+
+def feature_call(function, *args, **kwargs):
+    import pymysql
+
+    try:
+        return function(*args, **kwargs)
+    except pymysql.MySQLError as exc:
+        number, message = exc.args if len(exc.args) == 2 else (2003, 'Database unavailable')
+        raise classify(number, message) from exc
 
 
 class Database:
@@ -63,7 +84,7 @@ class Database:
         self.name = os.environ.get('ENTITLEMENTS_DATABASE','micro_lending_midterm_demo')
         if not re.fullmatch('[A-Za-z0-9_]+',self.name): raise ValueError('Invalid database')
 
-    def query(self, sql):
+    def query(self, sql, *, login_path=None):
         start, started_at = time.monotonic(), time.time()
         acquire_span, database_span = secrets.token_hex(8), secrets.token_hex(8)
         acquired = self.slots.acquire(timeout=3)
@@ -87,7 +108,7 @@ class Database:
         try:
             # CLI round-trip includes connection establishment and SQL execution.
             command = [os.environ.get('MYSQL_BIN','/usr/local/mysql/bin/mysql'),
-                       '--login-path='+os.environ.get('MYSQL_LOGIN_PATH','cs437'),
+                       '--login-path='+(login_path or os.environ.get('MYSQL_LOGIN_PATH','cs437')),
                        '--connect-timeout=3','--xml',self.name]
             prepared = "SET @ml_context=UNHEX('"+self.context+"'); SET SESSION innodb_lock_wait_timeout=3; " + sql
             try:
@@ -201,6 +222,10 @@ def make_server(port=8765, telemetry=None, sessions=None):
     # Used for equal-cost unknown-login verification. Never an account credential.
     dummy_hash = hash_password(secrets.token_urlsafe(24))
     secure = os.environ.get('ENTITLEMENTS_SECURE_COOKIE') == '1'
+    audit_readers = audit_trail.reader_paths(os.environ.get('AUDIT_READER_LOGIN_PATHS', '{}'))
+    registered_paths = (CONSOLE_PATHS | DASHBOARD_POST_PATHS | audit_trail.POST_PATHS |
+                        {audit_trail.PAGE_PATH, ROLE_ASSETS_PATH, oversight_notes.PAGE,
+                         oversight_notes.API, '/loan-delinquency'})
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args): pass
@@ -216,9 +241,9 @@ def make_server(port=8765, telemetry=None, sessions=None):
             if cookie: self.send_header('Set-Cookie',cookie)
             self.end_headers(); self.wfile.write(raw)
 
-        def body(self):
+        def body(self, *, max_bytes=8192):
             size = int(self.headers.get('Content-Length','0'))
-            if not 0<size<=8192: raise ValueError('Invalid size')
+            if not 0<size<=max_bytes: raise ValueError('Invalid size')
             data = json.loads(self.rfile.read(size))
             if not isinstance(data,dict): raise ValueError('Object required')
             return data
@@ -232,7 +257,7 @@ def make_server(port=8765, telemetry=None, sessions=None):
             if not row: raise ActionError('NOT_AUTHENTICATED',401)
             self.db.actor = row['user']
             current = self.db.query('CALL sp_session_user('+literal(row['user'])+');')
-            if not current or current[0]['AccountStatus'] != 'Active':
+            if not current or current[0]['AccountStatus'] not in ('Active', 'Restricted'):
                 sessions.revoke(token)
                 raise ActionError('ACCOUNT_INACTIVE',403)
             return token,row
@@ -255,7 +280,7 @@ def make_server(port=8765, telemetry=None, sessions=None):
                 raise ActionError('NOT_AUTHENTICATED',401)
             rows = self.db.query('CALL sp_auth_lookup('+literal(login)+');')
             valid = verify_password(password,rows[0]['PasswordHash'] if rows else dummy_hash)
-            if not rows or not valid or rows[0]['AccountStatus'] != 'Active':
+            if not rows or not valid or rows[0]['AccountStatus'] not in ('Active', 'Restricted'):
                 raise ActionError('NOT_AUTHENTICATED',401)
             user = int(rows[0]['UserID'])
             # Rotate any previous session in this browser after successful authentication.
@@ -310,6 +335,40 @@ def make_server(port=8765, telemetry=None, sessions=None):
                 result['total_rows'] = detail[count]
             self.reply(200, result)
 
+        def audit_search(self, session):
+            user = session['user']
+            login_path = audit_readers.get(str(user))
+            if login_path is None:
+                raise ActionError('ROLE_REQUIRED', 403)
+            if urlsplit(self.target).query:
+                raise ValueError('Unexpected query parameters')
+            self.reply(200, audit_trail.search(
+                self.path, self.body(), user_id=user,
+                query=lambda sql: self.db.query(sql, login_path=login_path), literal=literal))
+
+        def lending_action(self, session):
+            query = urlsplit(self.target).query
+            if self.command == 'GET':
+                params = parse_qs(query, keep_blank_values=True, strict_parsing=True, max_num_fields=3)
+                if any(len(values) != 1 for values in params.values()):
+                    raise ValueError('Repeated lending filter')
+                data = {name: values[0] for name, values in params.items()}
+            else:
+                if query or len(self.headers.get_all('Idempotency-Key') or ()) > 1:
+                    raise ValueError('Ambiguous lending request')
+                data = self.body()
+            roles = self.headers.get_all(lending.ROLE_HEADER) or ()
+            if len(roles) != 1:
+                raise ActionError('ROLE_REQUIRED', 403)
+            try:
+                status, payload = lending.dispatch_lending(lending.Lending.from_env(), self.command, self.path,
+                    session['user'], roles[0], data, self.headers, context=self.db.context)
+            except lending.LendingError as exc:
+                raise ActionError(exc.code, exc.status, exc.number, exc.number in (2006, 2013)) from exc
+            if self.command == 'POST':
+                telemetry.audit_recovered()
+            self.reply(status, payload)
+
         def handle_action(self):
             if self.path == '/login' and self.command=='POST': self.login(); return
             if self.path=='/' and self.command=='GET':
@@ -317,9 +376,38 @@ def make_server(port=8765, telemetry=None, sessions=None):
             if self.path == '/dashboard' and self.command == 'GET':
                 self.reply(200, Path(__file__).with_name('dashboard.html').read_text(), 'text/html; charset=utf-8')
                 return
+            if self.path == audit_trail.PAGE_PATH and self.command == 'GET':
+                self.reply(200, audit_trail.page(), 'text/html; charset=utf-8')
+                return
+            if self.path == borrower_repayments.PAGE and self.command == 'GET':
+                borrower_repayments.handle(self, error_type=ActionError)
+                return
+            if self.path == lending.PAGE and self.command == 'GET':
+                self.reply(200, lending.page(), 'text/html; charset=utf-8')
+                return
+            if self.command == 'GET' and self.path == '/loan-delinquency':
+                self.reply(200, Path(__file__).with_name('loan_delinquency.html').read_text(encoding='utf-8'),
+                           'text/html; charset=utf-8')
+                return
+            if self.command == 'GET' and self.path == operational_reports.PAGE:
+                operational_reports.handle(self, error_type=ActionError)
+                return
+            if self.command == 'GET' and self.path == oversight_notes.PAGE:
+                oversight_notes.handle(self, None, literal=literal)
+                return
             token,row = self.session()
             if self.command=='GET':
-                if self.path=='/session': self.reply(200,{'csrf':row['csrf'],'user_id':row['user']})
+                if borrower_repayments.matches(self.command, self.path):
+                    borrower_repayments.handle(self, row, error_type=ActionError)
+                elif lending.matches(self.command, self.path):
+                    self.lending_action(row)
+                elif delinquency.operation(self.command, self.path):
+                    delinquency.handle(self, row, error_type=ActionError)
+                elif operational_reports.matches(self.command, self.path):
+                    operational_reports.handle(self, row, error_type=ActionError)
+                elif oversight_notes.matches(self.command, self.path):
+                    oversight_notes.handle(self, row, literal=literal)
+                elif self.path=='/session': self.reply(200,{'csrf':row['csrf'],'user_id':row['user']})
                 elif self.path=='/matrix': self.reply(200,self.db.matrix())
                 elif self.path=='/workflow': self.reply(200,self.db.workflow())
                 elif self.path in ('/monitoring','/metrics','/trace'):
@@ -342,6 +430,31 @@ def make_server(port=8765, telemetry=None, sessions=None):
             if self.path in DASHBOARD_POST_PATHS:
                 self.dashboard(token, row)
                 return
+            if self.path in audit_trail.POST_PATHS:
+                self.audit_search(row)
+                return
+            if borrower_repayments.matches(self.command, self.path):
+                feature_call(borrower_repayments.handle, self, row, error_type=ActionError)
+                telemetry.audit_recovered()
+                return
+            if self.path == ROLE_ASSETS_PATH:
+                data = self.body()
+                if urlsplit(self.target).query or set(data) != {'role'}:
+                    raise ValueError('Expected a role filter')
+                self.reply(200, feature_call(delegated_identity.role_assets, row['user'], data['role'],
+                                             context=self.db.context))
+                return
+            if lending.matches(self.command, self.path):
+                self.lending_action(row)
+                return
+            if delinquency.operation(self.command, self.path):
+                delinquency.handle(self, row, error_type=ActionError)
+                telemetry.audit_recovered()
+                return
+            if oversight_notes.matches(self.command, self.path):
+                oversight_notes.handle(self, row, literal=literal)
+                telemetry.audit_recovered()
+                return
             if self.path=='/logout':
                 sessions.revoke(token)
                 self.reply(200,{},cookie='session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'); return
@@ -356,7 +469,18 @@ def make_server(port=8765, telemetry=None, sessions=None):
             self.db = Database(context=context,telemetry=telemetry,parent_span=span)
             telemetry.gauge('http_requests_in_progress',delta=1)
             telemetry.count('http_requests_total')
-            operation = self.path if self.path in DASHBOARD_POST_PATHS or self.path in ('/','/dashboard','/login','/logout','/session','/matrix','/monitoring','/metrics','/trace','/role','/permission','/membership','/workflow') else '/unknown'
+            operation = self.path if self.path in registered_paths else '/unknown'
+            if delinquency.operation(self.command, self.path):
+                operation = delinquency.operation(self.command, self.path)
+            elif operational_reports.matches(self.command, self.path):
+                operation = operational_reports.operation(self.path)
+            elif borrower_repayments.matches(self.command, self.path):
+                loan_route = borrower_repayments.LOAN_ROUTE.fullmatch(self.path)
+                operation = ('/api/v1/loans/{id}/' + loan_route['action']) if loan_route else self.path
+            elif lending.matches(self.command, self.path):
+                request_route = lending.REQUEST.fullmatch(self.path)
+                operation = ('/requests/{id}/' + request_route[2] if request_route else
+                             '/me/requests/{id}' if lending.OWN.fullmatch(self.path) else self.path)
             try:
                 self.handle_action()
                 telemetry.count('requests_success')

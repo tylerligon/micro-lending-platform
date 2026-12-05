@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request funding</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f5;color:#183437;font:16px/1.5 system-ui,sans-serif}header{background:#163b3d;color:white;padding:1rem max(4vw,calc((100vw - 60rem)/2));display:flex;align-items:center;justify-content:space-between;gap:1rem}header a{color:white}main{width:min(60rem,92%);margin:2rem auto}h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.045em;margin:.5rem 0 1.2rem}h2{font-size:1.2rem;margin:0 0 .8rem}section{padding:1.2rem;background:white;border:1px solid #c9d8d4;border-radius:.6rem;margin:1rem 0}form,.row{display:flex;flex-wrap:wrap;gap:.85rem;align-items:end}label{display:grid;gap:.25rem;font-weight:600}button,select,input{font:inherit;padding:.48rem .65rem;border:1px solid #819b98;border-radius:.3rem}button{background:#165954;color:white;cursor:pointer}button:disabled{opacity:.6}input{width:13rem}#result{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;border-bottom:1px solid #dae5e1;padding:.45rem}h3{font-size:1rem}#status{color:#384e4c}[hidden]{display:none!important}
+</style></head>
+<body><header><strong>Micro-lending platform</strong><a href="/">Console</a></header><main>
+<h1>Request funding</h1>
+<section id="signin" hidden><h2>Sign in</h2><form id="login"><label>Login<input name="login" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button></form></section>
+<div id="work" hidden><div class="row"><label>Acting role<select id="role"><option>Lender</option><option>Administrator</option><option>Borrower</option></select></label><button type="button" id="logout">Sign out</button></div>
+<div data-roles="Lender"><section><h2>Fundable requests</h2><form id="market"><label>Minimum principal ($)<input name="minPrincipal" inputmode="decimal"></label><label>Maximum principal ($)<input name="maxPrincipal" inputmode="decimal"></label><label>Installments<select name="installmentCount"><option value="">Any</option><option>3</option><option>6</option></select></label><button>Find requests</button><button id="statement" type="button">My contributions</button></form></section>
+<section><h2>New contribution</h2><form id="pledge"><label>Request ID<input name="request" inputmode="numeric" required></label><label>Amount ($)<input name="amount" inputmode="decimal" required></label><button>Commit funding</button></form></section></div>
+<section data-roles="Administrator"><h2>Review a request</h2><form id="review"><label>Request ID<input name="request" required></label><label>Current version<input name="expectedVersion" required inputmode="numeric"></label><label>Decision<select name="decision"><option>Approve</option><option>Reject</option></select></label><label>Reason<input name="reason" maxlength="1000" required></label><button>Record decision</button></form></section>
+<section data-roles="Borrower"><h2>My request</h2><form id="own"><label>Request ID<input name="request" required></label><button>View request</button></form></section>
+<section data-roles="Administrator Borrower"><h2>Cancel a request</h2><form id="cancel"><label>Request ID<input name="request" required></label><label>Current version<input name="expectedVersion" required></label><label>Reason<input name="reason" maxlength="1000" required></label><button>Cancel request</button></form></section></div>
+<p id="status" role="status"></p><div id="result"></div></main>
+<script>
+const el=id=>document.getElementById(id);
+const values=form=>Object.fromEntries(new FormData(form));
+let csrf='',user='',pending=null;
+function clear(){el('result').replaceChildren();el('status').textContent=''}
+function roleChanged(){clear();document.querySelectorAll('[data-roles]').forEach(node=>node.hidden=!node.dataset.roles.split(' ').includes(el('role').value))}
+function session(data){csrf=data.csrf||'';user=String(data.user_id||'');el('work').hidden=!csrf;el('signin').hidden=!!csrf;roleChanged()}
+async function api(path,method='GET',data,extra={}){
+ const response=await fetch(path,{method,headers:{'Content-Type':'application/json','X-CSRF-Token':csrf,'X-Acting-Role':el('role').value,...extra},body:data===undefined?undefined:JSON.stringify(data)});
+ const body=await response.json();if(!response.ok)throw Error(body.error?.code||body.code||'Request unavailable');return body
+}
+function table(title,items){
+ const section=document.createElement('section'),h=document.createElement('h2');h.textContent=title;section.append(h);el('result').append(section);
+ if(!items.length){section.append('No records');return}
+ const t=document.createElement('table'),head=t.createTHead().insertRow(),keys=Object.keys(items[0]);
+ for(const k of keys){const cell=document.createElement('th');cell.textContent=k.replace(/([a-z])([A-Z])/g,'$1 $2');head.append(cell)}
+ const b=t.createTBody();for(const item of items){const row=b.insertRow();for(const k of keys)row.insertCell().textContent=item[k]??'—'}section.append(t)
+}
+function bind(id,callback){
+ const form=el(id);form.onsubmit=async event=>{event.preventDefault();const btn=event.submitter;btn.disabled=true;clear();try{await callback(values(form))}catch(e){el('status').textContent=e.message}finally{btn.disabled=false}}
+}
+el('role').onchange=roleChanged;
+bind('login',async data=>{session(await api('/login','POST',data));el('login').reset()});
+el('logout').onclick=async()=>{try{await api('/logout','POST',{});session({});pending=null}catch(e){el('status').textContent=e.message}};
+bind('market',async data=>{const params=new URLSearchParams(Object.entries(data).filter(([,v])=>v));const res=await api('/fundable-requests?'+params);table('Fundable requests',res.items)});
+el('statement').onclick=async()=>{clear();try{const r=await api('/me/contributions');table('My contributions',r.commitments);table('Totals by request',r.totals);table('Participating loans',r.loans)}catch(e){el('status').textContent=e.message}};
+bind('own',async({request})=>{const r=await api('/me/requests/'+encodeURIComponent(request));table('Request',[r.request]);table('Evaluations',r.evaluations);table('Installments',r.schedule)});
+bind('review',async({request,...data})=>table('Decision',[await api('/requests/'+encodeURIComponent(request)+'/review','POST',data)]));
+bind('cancel',async({request,...data})=>table('Cancellation',[await api('/requests/'+encodeURIComponent(request)+'/cancel','POST',data)]));
+bind('pledge',async({request,amount})=>{
+ const fingerprint=JSON.stringify([user,request,amount]);if(!pending||pending.fingerprint!==fingerprint)pending={fingerprint,key:crypto.randomUUID()};
+ const receipt=await api('/requests/'+encodeURIComponent(request)+'/contributions','POST',{amount},{'Idempotency-Key':pending.key});
+ pending=null;el('pledge').reset();table('Contribution receipt',[receipt])
+});
+api('/session').then(session).catch(()=>session({}));
+</script></body></html>

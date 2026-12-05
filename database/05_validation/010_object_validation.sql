@@ -16,7 +16,7 @@ CREATE TEMPORARY TABLE census_check (
 );
 INSERT INTO census_check SELECT
     (table_count,column_count,foreign_key_count,check_count,procedure_count,function_count,view_count,trigger_count)
-    = (33,287,34,67,48,4,8,53)
+    = (38,318,37,74,82,9,9,62)
 FROM integrated_ods_census;
 DROP TEMPORARY TABLE census_check, integrated_ods_census;
 

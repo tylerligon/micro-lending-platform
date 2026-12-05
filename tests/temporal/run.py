@@ -19,7 +19,7 @@ FIXTURE = DB / "04_seed/020_midterm_sample_data.sql"
 FRAGMENTS = [DB / "02_programmability" / f for f in (
     "050_temporal_capture.sql", "051_temporal_attributes.sql", "052_temporal_reads.sql")]
 BASELINE = DB / "migrations/050_temporal_baseline.sql"
-VALIDATE = DB / "05_validation/010_object_validation.sql"
+MANIFEST = DB / "manifest.txt"
 
 
 def equal(actual, expected):
@@ -80,19 +80,18 @@ class Server:
             raise RuntimeError(result.stderr)
         return result.stdout.rstrip("\n")
 
-    def install(self, database, upgrade, repayment):
+    def install(self, database, upgrade):
         self.sql(f"CREATE DATABASE {database} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci", database=None)
-        # Integration may later include the track fragments. Apply each exactly once
-        # around this test's explicit migration/seed boundary.
-        owned = {*FRAGMENTS, BASELINE, VALIDATE, DB/"02_programmability/035_repayments.sql"}
-        for line in (DB / "manifest.txt").read_text().splitlines():
+        # Place the populated seed before the immutable guards, then stop at cutover
+        # so the test can inject schema drift before installing the baseline.
+        for line in MANIFEST.read_text().splitlines():
             path = ROOT / line.strip()
-            if line.startswith("database/") and path.name != "00_create_database.sql" and path not in owned:
+            if path == FRAGMENTS[0]:
+                break
+            if line == f"# {FIXTURE.relative_to(ROOT)}" and upgrade:
+                self.sql(FIXTURE.read_text(), database=database)
+            elif line.startswith("database/") and path.name != "00_create_database.sql":
                 self.sql(path.read_text(), database=database)
-        if upgrade:
-            self.sql(FIXTURE.read_text(), database=database)
-        if repayment:
-            self.sql((DB/"02_programmability/035_repayments.sql").read_text(), database=database)
         return [self.sql(f"SELECT * FROM {t} ORDER BY 1,2", database=database)
                 for t in ["AuditEvent","AuditChange",*KEYS]] if upgrade else []
 
@@ -107,9 +106,9 @@ class Server:
             self.sql(f"GRANT EXECUTE ON PROCEDURE {UPGRADE}.{proc} TO '{name}'@'localhost'")
 
 
-def migration(s, repayment):
+def migration(s):
     for upgrade, database in [(True, UPGRADE), (False, CLEAN)]:
-        before = s.install(database, upgrade, repayment)
+        before = s.install(database, upgrade)
         def q(sql, **kwargs):
             return s.sql(sql, database=database, **kwargs)
         for fragment in FRAGMENTS:
@@ -128,7 +127,10 @@ def migration(s, repayment):
             equal(after, before)
         else:
             q(FIXTURE.read_text())
-        q(VALIDATE.read_text())
+        entries = MANIFEST.read_text().splitlines()
+        for line in entries[entries.index(str(BASELINE.relative_to(ROOT))) + 1:]:
+            if line.startswith("database/"):
+                q((ROOT / line).read_text())
         counts = []
         for table, key in KEYS.items():
             history = table+"History"
@@ -209,26 +211,36 @@ def uncommitted(s):
     writer = subprocess.Popen(args + ["--unbuffered"], env=env, stdin=subprocess.PIPE,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     try:
-        writer.stdin.write("START TRANSACTION; UPDATE FundingCommitment SET Amount=99.99 "
+        writer.stdin.write("START TRANSACTION; UPDATE FundingCommitment SET CommitmentState='Released', "
+                           "ReleasedAt=UTC_TIMESTAMP(6) "
                            "WHERE CommitmentID=205; SELECT CONNECTION_ID();\n")
         writer.stdin.flush()
         if not select.select([writer.stdout], [], [], 10)[0]:
             raise TimeoutError("Private writer did not acquire the fixture row")
-        session = int(writer.stdout.readline())
+        session_line = writer.stdout.readline()
+        if not session_line:
+            raise RuntimeError(f"Private writer stopped before its barrier: {writer.stderr.read()}")
+        session = int(session_line)
         now = s.sql("SELECT UTC_TIMESTAMP(6)")
         visible = s.sql(f"CALL sp_temporal_as_of(103,'FundingCommitment','205','{now}')",user="ta_auditor")
-        equal(next(r.split("\t")[-1] for r in visible.splitlines() if "\tAmount\t" in r), "100.00")
+        equal(next(r.split("\t")[-1] for r in visible.splitlines() if "\tCommitmentState\t" in r), "Pending")
         s.sql(f"KILL CONNECTION {session}")
     finally:
         writer.stdin.close()
         writer.wait(10)
-    equal(s.sql("SELECT COUNT(*),MAX(Amount) FROM FundingCommitmentHistory WHERE CommitmentID=205"), "1\t100.00")
-    equal(s.sql("SELECT Amount FROM FundingCommitment WHERE CommitmentID=205"), "100.00")
+    equal(s.sql("SELECT COUNT(*),MAX(CommitmentState) FROM FundingCommitmentHistory WHERE CommitmentID=205"), "1\tPending")
+    equal(s.sql("SELECT CommitmentState,ReleasedAt FROM FundingCommitment WHERE CommitmentID=205"), "Pending\tNULL")
+    s.sql("UPDATE FundingCommitment SET CommitmentID=8205 WHERE CommitmentID=205", error="Immutable commitment")
     # Privileged fixture correction of an allowed source key.
-    s.sql("UPDATE FundingCommitment SET CommitmentID=8205 WHERE CommitmentID=205")
-    equal(s.sql("""SELECT COUNT(*) FROM FundingCommitmentHistory d JOIN FundingCommitmentHistory i
-                ON i.ValidFrom=d.ValidFrom AND i.CorrelationID=d.CorrelationID WHERE d.CommitmentID=205
-                AND d.HistoryOp='DELETE' AND i.CommitmentID=8205 AND i.HistoryOp='INSERT'"""),"1")
+    s.sql("""INSERT INTO `User` (UserID,LoginName,DisplayName,PublicAlias,PrivateEmailCipher,PasswordHash)
+             VALUES (8,'fixture8','Fixture 8','fixture8',X'01','fixture'),
+                    (9,'fixture9','Fixture 9','fixture9',X'01','fixture');
+             INSERT INTO UserRole(UserID,RoleCode) VALUES (8,'Borrower'),(9,'Borrower');
+             INSERT INTO BorrowerProfile(UserID,MonthlyIncomeCipher,ExternalObligationsCipher) VALUES(8,X'01',X'02');
+             UPDATE BorrowerProfile SET UserID=9 WHERE UserID=8;""")
+    equal(s.sql("""SELECT COUNT(*) FROM BorrowerProfileHistory d JOIN BorrowerProfileHistory i
+                ON i.ValidFrom=d.ValidFrom AND i.CorrelationID=d.CorrelationID WHERE d.UserID=8
+                AND d.HistoryOp='DELETE' AND i.UserID=9 AND i.HistoryOp='INSERT'"""),"1")
     print("PASS open writer invisible to separate Auditor; killed connection restores both tables; permitted key move closes and opens at one instant.")
 
 
@@ -352,7 +364,7 @@ def main():
             subprocess.run(s.args+["--initialize-insecure"], check=True)
             s.start()
             print("Private socket-only MySQL",s.sql("SELECT VERSION()",database=None),flush=True)
-            migration(s,args.with_repayment)
+            migration(s)
             reads(s)
             uncommitted(s)
             changes_and_attempts(s)

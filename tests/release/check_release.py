@@ -1,4 +1,5 @@
 """Exercise the evaluator using scratch Git refs and a socket-only disposable MySQL server."""
+import argparse
 import hashlib
 import json
 import os
@@ -8,6 +9,8 @@ import socket
 import subprocess
 import sys
 import tempfile
+
+import pymysql
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests/reporting"))
@@ -360,9 +363,92 @@ def test_migration(directory, repo, sock, sql, env, client):
           flush=True)
 
 
+def test_current(directory):
+    scratch = directory / 'repo'
+    git(ROOT, 'clone', '--quiet', '--no-local', str(ROOT), str(scratch))
+    areas = ('app/', 'build/', 'database/', 'reporting/')
+    tracked = git(ROOT, 'ls-files', '--cached', '--others', '--exclude-standard', '-z').split('\0')
+    paths = sorted({name for name in tracked if name.startswith(areas)})
+    for name in paths:
+        target = scratch / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if (ROOT / name).is_file():
+            shutil.copy2(ROOT / name, target)
+        elif target.is_file():
+            target.unlink()
+    git(scratch, 'add', '-A', '--', *areas)
+    if git(scratch, 'status', '--porcelain'):
+        git(scratch, 'commit', '--quiet', '-m', 'Snapshot current runtime for disposable release check')
+    tag = 'scratch-assessment-adjacent'
+    git(scratch, 'tag', '-a', tag, '-m', 'Disposable evaluator verification')
+    commit, tree = (git(scratch, 'rev-parse', ref) for ref in ('HEAD', 'HEAD^{tree}'))
+    print(f'Current runtime snapshot commit={commit} tree={tree}', flush=True)
+    output = directory / 'runtime-build'
+    client = Path(os.environ['MYSQL_CLIENT_BIN']).resolve()
+    with server(directory) as (sock, _):
+        env = {**os.environ, 'MYSQL_UNIX_SOCKET': str(sock), 'MYSQL_LOGIN_PATH': 'scratch-current',
+               'MYSQL_TEST_LOGIN_FILE': str(directory / 'current-login.cnf'), 'MYSQL_BIN': str(client),
+               'PYTHON_BIN': sys.executable}
+        subprocess.run([str(client.with_name('mysql_config_editor')), 'set', '--login-path=scratch-current',
+                        '--user=root', f'--socket={sock}'], check=True, env=env)
+        subprocess.run(['bash', str(scratch / EVAL), tag, str(output), commit], check=True, env=env, timeout=150)
+        record = json.loads((output / 'build-record.json').read_text())
+        register = json.loads((output / 'source-register.json').read_text())
+        credentials = json.loads((output / 'private-service-credentials.json').read_text())
+        assert record['outcome'] == 'passed' and record['commit'] == commit and record['tree'] == tree
+        assert register['manifest'] == [line for line in (scratch / 'database/manifest.txt').read_text().splitlines()
+                                        if line and not line.startswith('#')]
+        expected_grants = {
+            'console_operator': ('sp_list_repayment_loans', 'sp_read_repayment_form', 'sp_append_note', 'sp_read_notes'),
+            'repayment_form_admin': ('sp_set_repayment_amount_format',),
+            'identity_gateway': ('sp_delegation_begin', 'sp_delegation_end',
+                                 'sp_delegated_post_repayment', 'sp_delegated_role_assets'),
+            'identity_pruner': ('sp_prune_delegations',),
+            'lending_gateway': ('sp_review_request', 'sp_commit_funding', 'sp_rq01_fundable',
+                                'sp_rq06_monthly', 'sp_rq07_review_queue', 'sp_rq07_review_inputs',
+                                'sp_evaluate_delinquency', 'sp_rq04_worklist', 'sp_rq05_delinquency',
+                                'sp_delinquency_loan'),
+            'lending_expirer': ('sp_expire_request',),
+            'delinquency_worker': ('sp_evaluate_due_delinquency',),
+            'ta_admin': ('sp_temporal_changes', 'sp_temporal_as_of'),
+            'ta_auditor': ('sp_temporal_changes', 'sp_temporal_as_of'),
+        }
+        for name, required in expected_grants.items():
+            with pymysql.connect(unix_socket=str(sock), user=name, password=credentials[name],
+                                 database=ODS, autocommit=True) as conn, conn.cursor() as cursor:
+                cursor.execute('SHOW GRANTS')
+                grants = '\n'.join(row[0] for row in cursor.fetchall())
+                assert all(procedure in grants for procedure in required), name
+                for query in ('SELECT * FROM LoanHistory LIMIT 1', 'UPDATE Loan SET LoanState=LoanState WHERE 1=0'):
+                    try:
+                        cursor.execute(query)
+                    except pymysql.MySQLError as error:
+                        assert error.args[0] == 1142, (name, error.args[0])
+                    else:
+                        raise AssertionError(f'{name} unexpectedly has a raw table privilege')
+        for filename in ('lending_grants.sql', 'repayment_form_grants.sql', 'delegated_identity_grants.sql',
+                         'oversight_notes_grants.sql', 'operational_report_grants.sql',
+                         'delinquency_grants.sql', 'delinquency_schedule.sql'):
+            assert f'database/{filename}' in register['files']
+        with pymysql.connect(unix_socket=str(sock), user='root', database=ODS) as conn, conn.cursor() as cursor:
+            cursor.execute("SELECT DEFINER, TIME_ZONE, STATUS FROM information_schema.EVENTS "
+                           "WHERE EVENT_SCHEMA=DATABASE() AND EVENT_NAME='ev_daily_delinquency'")
+            assert cursor.fetchone() == ('delinquency_worker@localhost', '+00:00', 'ENABLED')
+        for name in ('build.log', 'source-register.json', 'build-record.json'):
+            assert all(password not in (output / name).read_text() for password in credentials.values())
+        print('Current ODS census:', record['validation']['ods_census'])
+        print('PASS current exact scratch snapshot, three stores, scoped new grants and denied direct access')
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--current', action='store_true', help='verify a disposable snapshot of the current runtime')
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="rel-", dir="/tmp") as tmp:
         directory = Path(tmp).resolve()
+        if args.current:
+            test_current(directory)
+            return
         repo, release = scratch_repo(directory)
         with server(directory) as (sock, _):
             sql, env, client = test_build(directory, repo, release, sock)

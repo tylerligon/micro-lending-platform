@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan repayments</title>
+<style>
+:root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #182f32; background: #f5f7f5 }
+* { box-sizing: border-box }
+body { margin: 0 }
+header { padding: .9rem max(5vw, calc((100vw - 54rem)/2)); background: #163b3d; color: white; display: flex; align-items: center; justify-content: space-between; gap: .8rem }
+main { width: min(100% - 2rem, 54rem); margin: 2.2rem auto 4rem }
+h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.045em; line-height: 1.1; margin: 0 0 1.5rem }
+h2 { font-size: 1.25rem; margin: 0 0 .75rem }
+section, .panel { background: white; border: 1px solid #cbd7d3; border-radius: .65rem; padding: clamp(1rem, 3vw, 1.6rem); margin: 1rem 0 }
+label { display: grid; gap: .3rem; font-weight: 600 }
+input, select, button { font: inherit; padding: .55rem .75rem; border: 1px solid #91aaa8; border-radius: .4rem; background: white; color: inherit }
+input { width: 100% }
+button { color: #124848; font-weight: 600; cursor: pointer }
+button:disabled { opacity: .5; cursor: default }
+button.primary { background: #165954; border-color: #165954; color: white }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #12766c; outline-offset: 3px }
+form, .fields { display: grid; gap: .8rem; align-items: start }
+.controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin-top: .85rem }
+#signin { max-width: 30rem }
+#loan { min-width: min(18rem, 70vw) }
+#payment .fields { max-width: 24rem }
+small { display: block; color: #446063 }
+.notice { padding: .7rem .9rem; border-left: .25rem solid #2d7467; background: #e7f1ec }
+dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0 }
+dd { margin: 0; font-weight: 600 }
+table { margin-top: 1rem; width: 100%; border-collapse: collapse }
+th, td { padding: .5rem; text-align: left; border-bottom: 1px solid #d1ded8 }
+[hidden] { display: none !important }
+</style>
+</head>
+<body>
+<header><b>Micro-lending platform</b><button id="logout" type="button" hidden>Sign out</button></header>
+<main>
+<h1>Loan repayments</h1>
+<p id="status" class="notice" role="status" hidden></p>
+<form id="signin" class="panel" hidden>
+  <h2>Sign in</h2>
+  <label>Login<input name="login" autocomplete="username" required></label>
+  <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+  <div><button class="primary">Sign in</button></div>
+</form>
+<section id="workspace" aria-labelledby="your-loans" hidden>
+  <h2 id="your-loans">Your loans</h2>
+  <div class="controls">
+    <label>Loan<select id="loan"></select></label>
+    <button id="more" type="button" hidden>Load more loans</button>
+    <button id="refresh" type="button">Refresh form</button>
+  </div>
+  <p id="balance"></p>
+  <form id="payment" hidden>
+    <div id="fields" class="fields"></div>
+    <div><button id="submit" class="primary">Post repayment</button></div>
+  </form>
+</section>
+<section id="receipt" aria-labelledby="receipt-title" hidden>
+  <h2 id="receipt-title">Repayment posted</h2>
+  <dl id="receipt-details"></dl>
+  <table><thead><tr><th scope="col">Installment</th><th scope="col">Amount applied</th></tr></thead><tbody id="allocations"></tbody></table>
+</section>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const loansPath = '/api/v1/me/repayment-loans';
+const loanPath = (id, action) => '/api/v1/loans/' + encodeURIComponent(id) + '/' + action;
+const messages = {
+  NOT_AUTHENTICATED: 'Sign in to continue.',
+  ACCOUNT_INACTIVE: 'This account cannot access repayments.',
+  ROLE_REQUIRED: 'Your account does not have access to borrower repayments.',
+  OWNER_REQUIRED: 'This loan is unavailable.',
+  STALE_VERSION: 'The form has changed. Refresh the form before trying again.',
+  OVERPAYMENT: 'The amount exceeds the current outstanding principal.',
+  INVALID_STATE: 'This loan is already settled.',
+  OPERATION_CONFLICT: 'This payment reference was already used. Refresh before starting a new payment.',
+  INVALID_INPUT: 'Check the amount format and try again.'
+};
+let csrf = '', user = '', nextCursor = null, form = null, pending = null, busy = false, needsRefresh = false;
+
+function status(text) {
+  el('status').textContent = text;
+  el('status').hidden = !text;
+}
+
+async function api(path, body, reference) {
+  const options = body === undefined ? {} : {
+    method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf},
+    body: JSON.stringify(body)
+  };
+  if (reference) options.headers['Idempotency-Key'] = reference;
+  const response = await fetch(path, options);
+  const data = await response.json();
+  if (!response.ok) {
+    const error = new Error(data.error?.code || 'DB_ERROR');
+    error.status = response.status;
+    error.uncertain = data.error?.outcome_uncertain;
+    throw error;
+  }
+  return data;
+}
+
+function displayError(error) {
+  status(messages[error.message] || 'The repayment service is unavailable. Try again shortly.');
+}
+
+function storageKey() {
+  return 'repayment-intent:' + user;
+}
+
+function savePending(value) {
+  if (value) sessionStorage.setItem(storageKey(), JSON.stringify(value));
+  else sessionStorage.removeItem(storageKey());
+  pending = value;
+}
+
+function controls() {
+  el('loan').disabled = busy || Boolean(pending) || !el('loan').options.length;
+  el('more').hidden = !nextCursor;
+  el('more').disabled = busy || Boolean(pending);
+  el('refresh').disabled = busy || Boolean(pending) || !el('loan').value;
+  el('payment').hidden = !pending && form?.loanState !== 'Active';
+  for (const input of el('fields').querySelectorAll('input')) input.disabled = busy || Boolean(pending) || needsRefresh;
+  el('submit').textContent = pending ? 'Check result / retry same payment' : 'Post repayment';
+  el('submit').disabled = busy || needsRefresh;
+  el('logout').disabled = busy;
+}
+
+function showForm(value) {
+  form = value;
+  needsRefresh = false;
+  el('balance').textContent = value ? 'Outstanding principal $' + value.outstandingPrincipal : 'No loans available.';
+  el('fields').replaceChildren();
+  for (const field of value?.fields || []) {
+    const label = document.createElement('label');
+    label.textContent = field.label;
+    const input = document.createElement('input');
+    input.name = field.name;
+    input.type = field.type;
+    input.inputMode = field.inputMode;
+    input.required = field.required;
+    input.pattern = field.pattern;
+    input.maxLength = field.maxLength;
+    input.autocomplete = 'off';
+    const help = document.createElement('small');
+    help.id = 'help-' + field.name;
+    help.textContent = field.help;
+    input.setAttribute('aria-describedby', help.id);
+    label.append(input);
+    el('fields').append(label, help);
+  }
+}
+
+function addLoan(loan) {
+  const option = document.createElement('option');
+  option.value = loan.loanID;
+  option.textContent = 'Loan ' + option.value + ' · ' + loan.loanState;
+  el('loan').append(option);
+}
+
+async function loadLoans(after) {
+  const result = await api(loansPath + (after ? '?after=' + encodeURIComponent(after) : ''));
+  if (!after) el('loan').replaceChildren();
+  for (const loan of result.loans) addLoan(loan);
+  nextCursor = result.nextCursor;
+  return result.accountID;
+}
+
+async function loadForm() {
+  const id = el('loan').value;
+  showForm(id ? await api(loanPath(id, 'repayment-form')) : null);
+}
+
+function showPending() {
+  el('fields').replaceChildren();
+  el('balance').textContent = 'Loan ' + pending.loan + ' · Repayment $' + pending.amount;
+}
+
+function showReceipt(value) {
+  el('receipt-details').replaceChildren();
+  for (const [label, text] of [
+    ['Loan', value.loanID], ['Repayment', value.repaymentNumber], ['Operation', value.operationID],
+    ['Amount', '$' + value.amount], ['Outstanding after payment', '$' + value.outstandingAfter],
+    ['Loan state', value.loanState]
+  ]) {
+    const term = document.createElement('dt');
+    const detail = document.createElement('dd');
+    term.textContent = label;
+    detail.textContent = text;
+    el('receipt-details').append(term, detail);
+  }
+  el('allocations').replaceChildren();
+  for (const allocation of value.allocations) {
+    const row = el('allocations').insertRow();
+    row.insertCell().textContent = allocation.installmentNumber;
+    row.insertCell().textContent = '$' + allocation.amount;
+  }
+  el('receipt').hidden = false;
+}
+
+async function begin(session) {
+  csrf = session.csrf;
+  el('signin').hidden = true;
+  el('logout').hidden = false;
+  user = await loadLoans();
+  pending = JSON.parse(sessionStorage.getItem(storageKey()) || 'null');
+  el('workspace').hidden = false;
+  if (pending) {
+    if (!Array.from(el('loan').options).some(option => option.value === pending.loan)) {
+      addLoan({loanID: pending.loan, loanState: 'Payment pending'});
+    }
+    el('loan').value = pending.loan;
+    showPending();
+    status('A repayment result is pending. Retry to check the same payment.');
+  } else {
+    await loadForm();
+  }
+  controls();
+}
+
+el('signin').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  try {
+    status('');
+    const session = await api('/login', Object.fromEntries(new FormData(event.target)));
+    event.target.reset();
+    await begin(session);
+  } catch (error) { displayError(error); }
+  finally { button.disabled = false; }
+});
+
+el('logout').addEventListener('click', async () => {
+  try { await api('/logout', {}); location.reload(); }
+  catch (error) { displayError(error); }
+});
+
+async function refresh() {
+  if (busy) return;
+  busy = true;
+  controls();
+  try { await loadForm(); status(''); }
+  catch (error) { needsRefresh = true; displayError(error); }
+  finally { busy = false; controls(); }
+}
+el('refresh').addEventListener('click', refresh);
+el('loan').addEventListener('change', () => { el('receipt').hidden = true; refresh(); });
+
+el('more').addEventListener('click', async () => {
+  if (busy) return;
+  busy = true;
+  controls();
+  try { await loadLoans(nextCursor); }
+  catch (error) { displayError(error); }
+  finally { busy = false; controls(); }
+});
+
+el('payment').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (busy || needsRefresh) return;
+  try {
+    if (!pending) {
+      const fields = Object.fromEntries(new FormData(event.target));
+      savePending({loan: form.loanID, amount: fields.amount, revision: form.formRevision,
+        reference: crypto.randomUUID()});
+    }
+  } catch {
+    status('This browser could not save a retry reference. Enable session storage before posting.');
+    return;
+  }
+
+  busy = true;
+  controls();
+  el('receipt').hidden = true;
+  status('Checking repayment…');
+  const intent = pending;
+  try {
+    const receipt = await api(loanPath(intent.loan, 'repayments'),
+      {amount: intent.amount, formRevision: intent.revision}, intent.reference);
+    savePending(null);
+    showReceipt(receipt);
+    status('');
+    try {
+      await loadForm();
+      const selected = el('loan').selectedOptions[0];
+      if (selected) selected.textContent = 'Loan ' + receipt.loanID + ' · ' + form.loanState;
+    } catch {
+      needsRefresh = true;
+      status('Payment posted. Refresh the form to see the current balance.');
+    }
+  } catch (error) {
+    if (error.uncertain || !error.status || error.status >= 500 || error.status === 401) {
+      showPending();
+      status('The repayment result is unknown. Check the result by retrying the same payment.');
+    } else {
+      savePending(null);
+      needsRefresh = ['STALE_VERSION', 'OPERATION_CONFLICT'].includes(error.message) || !form;
+      displayError(error);
+    }
+  } finally {
+    busy = false;
+    controls();
+  }
+});
+
+(async () => {
+  try { await begin(await api('/session')); }
+  catch (error) {
+    if (error.status === 401) el('signin').hidden = false;
+    else displayError(error);
+  }
+})();
+</script>
+</body>
+</html>

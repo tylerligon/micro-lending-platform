@@ -29,7 +29,14 @@ FIXTURE = "database/04_seed/020_midterm_sample_data.sql"
 CONSOLE_GRANTS = "database/entitlements_console_grants.sql"
 QUARTERLY_GRANTS = "database/quarterly_grants.sql"
 REPAYMENT_GRANTS = "database/repayment_grants.sql"
+REPAYMENT_FORM_GRANTS = "database/repayment_form_grants.sql"
+LENDING_GRANTS = "database/lending_grants.sql"
 TEMPORAL_GRANTS = "database/temporal_reader_grants.sql"
+DELEGATED_GRANTS = "database/delegated_identity_grants.sql"
+NOTES_GRANTS = "database/oversight_notes_grants.sql"
+OPERATIONAL_REPORT_GRANTS = "database/operational_report_grants.sql"
+DELINQUENCY_GRANTS = "database/delinquency_grants.sql"
+DELINQUENCY_SCHEDULE = "database/delinquency_schedule.sql"
 LOADER = "reporting/load_quarterly.py"
 REQUIREMENTS = "reporting/requirements.txt"
 VALIDATION = "database/05_validation/010_object_validation.sql"
@@ -222,12 +229,33 @@ class Release:
         if "database/02_programmability/035_repayments.sql" in install:
             self.additional_grants[REPAYMENT_GRANTS] = "micro_lending_dev"
             self.credentials["repay_gateway"] = secrets.token_urlsafe(30)
+        if "database/02_programmability/036_lending.sql" in install:
+            self.additional_grants[LENDING_GRANTS] = "micro_lending_dev"
+            for account in ("lending_gateway", "lending_expirer"):
+                self.credentials[account] = secrets.token_urlsafe(30)
+        if "database/02_programmability/036_repayment_form.sql" in install:
+            self.additional_grants[REPAYMENT_FORM_GRANTS] = "micro_lending_dev"
+            self.credentials["repayment_form_admin"] = secrets.token_urlsafe(30)
         if "database/02_programmability/052_temporal_reads.sql" in install:
             self.additional_grants[TEMPORAL_GRANTS] = "micro_lending_midterm_test"
             for reader in ("ta_admin", "ta_auditor"):
                 self.credentials[reader] = secrets.token_urlsafe(30)
+        if "database/02_programmability/060_delegated_identity.sql" in install:
+            self.additional_grants[DELEGATED_GRANTS] = "micro_lending_dev"
+            for account in ("identity_gateway", "identity_pruner"):
+                self.credentials[account] = secrets.token_urlsafe(30)
+        if "database/02_programmability/037_oversight_notes.sql" in install:
+            self.additional_grants[NOTES_GRANTS] = "micro_lending_midterm_demo"
+        if "database/02_programmability/037_operational_reports.sql" in install:
+            self.additional_grants[OPERATIONAL_REPORT_GRANTS] = "micro_lending_dev"
+        self.delinquency_enabled = "database/02_programmability/037_delinquency.sql" in install
+        if self.delinquency_enabled:
+            self.additional_grants[DELINQUENCY_GRANTS] = "micro_lending_dev"
+            self.credentials["delinquency_worker"] = secrets.token_urlsafe(30)
         extras = (ENVIRONMENT, REGISTRY, REPORT_SQL, FIXTURE, CONSOLE_GRANTS, QUARTERLY_GRANTS,
                   LOADER, REQUIREMENTS, "build/evaluate_release.sh", "build/release_build.py")
+        if self.delinquency_enabled:
+            extras += (DELINQUENCY_SCHEDULE,)
         for name in (*manifest, *extras, *self.additional_grants):
             self.source(name)
         self.ods_create = Path(CREATE_ODS).read_text().replace(
@@ -437,6 +465,8 @@ class Release:
         self.stage("validate/ods-fixture-and-key-lookup", self.verify_ods)
         self.stage(LOADER, self.load)
         self.stage("validate/warehouse-and-report-readers", self.verify_analytics)
+        if self.delinquency_enabled:
+            self.stage(DELINQUENCY_SCHEDULE, self.apply, DELINQUENCY_SCHEDULE, ODS)
         self.stage("register/verified-store-versions", self.stamp_stores)
 
     def run(self):

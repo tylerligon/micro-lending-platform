@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operational reports</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f5;color:#183437;font:16px/1.5 system-ui,sans-serif}
+header{background:#163b3d;color:white;padding:1rem max(4vw,calc((100vw - 74rem)/2));display:flex;justify-content:space-between}
+header a{color:white}main{width:min(74rem,92%);margin:2rem auto}h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.045em}
+h2{font-size:1.25rem;margin:0 0 .8rem}section{padding:1.2rem;background:white;border:1px solid #c9d8d4;border-radius:.6rem;margin:1rem 0}
+form,.controls{display:flex;flex-wrap:wrap;gap:.85rem;align-items:end}label{display:grid;gap:.25rem;font-weight:600}
+button,select,input{font:inherit;padding:.48rem .65rem;border:1px solid #819b98;border-radius:.3rem}button{background:#165954;color:white;cursor:pointer}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:max-content}th,td{text-align:left;border-bottom:1px solid #dae5e1;padding:.45rem}
+dt{font-weight:600}dd{margin:0 0 .75rem}[hidden]{display:none!important}
+</style>
+</head>
+<body><header><strong>Micro-lending platform</strong><a href="/">Console</a></header><main>
+<h1>Operational reports</h1>
+<section id="signin" hidden>
+<h2>Sign in</h2>
+<form id="login"><label>Login<input name="login" autocomplete="username" required></label>
+<label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button></form>
+</section>
+<div id="reports" hidden>
+<div class="controls"><label>Acting role<select id="role"><option>Administrator</option><option>Auditor</option></select></label>
+<button type="button" id="logout">Sign out</button></div>
+<section>
+<h2>Monthly repayment summary</h2>
+<form id="monthly"><label>From month (UTC)<input type="month" name="monthFrom" required></label>
+<label>Through month (UTC)<input type="month" name="monthTo" required></label><button>View repayments</button></form>
+</section>
+<section>
+<h2>Review and stalled-funding queue</h2>
+<form id="queue"><label>Category<select name="category"><option value="">All</option>
+<option value="PendingReview">Pending review</option><option value="OpenFunding">Unpledged open funding</option></select></label>
+<label>Submitted from (UTC)<input type="date" name="submittedFrom"></label>
+<label>Submitted through (UTC)<input type="date" name="submittedTo"></label><button>View queue</button></form>
+</section>
+<section id="results" hidden aria-labelledby="result-title">
+<h2 id="result-title"></h2><p id="summary"></p><div id="report-table" class="table-wrap"></div>
+<button type="button" id="next" hidden>Next page</button>
+</section>
+<section id="detail" hidden aria-labelledby="detail-title"><h2 id="detail-title">Review inputs</h2><dl id="inputs"></dl></section>
+</div>
+<p id="status" role="status"></p>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const money = value => value === null ? 'Not applicable' : '$' + value;
+const monthlyFields = [
+  ['MonthUTC','Month',value => value.slice(0,7)], ['RepaymentCount','Repayments'], ['DistinctLoans','Loans receiving payments'],
+  ['TotalPrincipal','Principal repaid',money], ['AverageRepayment','Average repayment',money], ['RunningPrincipal','Running total',money]
+];
+const queueFields = [
+  ['RequestID','Request ID'], ['BorrowerID','Borrower ID'], ['Category','Category'], ['Principal','Requested principal',money],
+  ['SubmittedAt','Submitted (UTC)'], ['ApprovedAt','Approved (UTC)'], ['StateEnteredAt','Entered state (UTC)'],
+  ['ElapsedSeconds','Time in state',value => value === null ? '—' : Math.floor(value / 86400) + ' d ' + Math.floor(value % 86400 / 3600) + ' h'],
+  ['AssessmentOutcome','Assessment'], ['FundingDeadlineAt','Funding deadline (UTC)'], ['LatestNoteAt','Latest note (UTC)']
+];
+const detailFields = [
+  ['RequestID','Request ID'], ['Purpose','Purpose'], ['InstallmentCount','Installments'], ['PolicyCode','Policy'],
+  ['SubmittedIncome','Frozen monthly income',money], ['SubmittedObligations','Frozen external obligations',money],
+  ['AssessmentOutcome','Assessment'], ['NoDelinquencyPass','Delinquency check',flag], ['AffordabilityPass','Affordability check',flag]
+];
+let csrf = '', version = 0, next = null;
+function flag(value) { return value === null ? '—' : value ? 'Pass' : 'Fail'; }
+function clear() {
+  version++;
+  next = null;
+  el('results').hidden = true;
+  el('detail').hidden = true;
+  el('inputs').replaceChildren();
+  el('report-table').replaceChildren();
+  el('status').textContent = '';
+}
+function session(data) {
+  csrf = data.csrf || '';
+  el('signin').hidden = Boolean(csrf);
+  el('reports').hidden = !csrf;
+  clear();
+}
+async function api(path, method = 'GET', data, role = el('role').value) {
+  const response = await fetch(path, {method, headers: {
+    'Content-Type':'application/json', 'X-CSRF-Token':csrf, 'X-Acting-Role':role
+  }, body: data === undefined ? undefined : JSON.stringify(data)});
+  const result = await response.json();
+  if (!response.ok) throw Error({
+    ROLE_REQUIRED:'This role does not have access.', UNKNOWN_TARGET:'This request is unavailable.',
+    INVALID_INPUT:'Check the filters and try again.', NOT_AUTHENTICATED:'Sign in to view reports.'
+  }[result.error?.code] || 'The report could not be loaded.');
+  return result;
+}
+function table(items, fields, canReview, role) {
+  if (!items.length) return document.createTextNode('No matching rows.');
+  const table = document.createElement('table');
+  const labels = fields.map(([,label]) => label);
+  if (canReview) labels.push('Review inputs');
+  const heading = table.createTHead().insertRow();
+  for (const label of labels) {
+    const cell = document.createElement('th');
+    cell.scope = 'col';
+    cell.textContent = label;
+    heading.append(cell);
+  }
+  const body = table.createTBody();
+  for (const item of items) {
+    const row = body.insertRow();
+    for (const [key,,format] of fields) row.insertCell().textContent = format ? format(item[key]) : item[key] ?? '—';
+    if (canReview) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'View ' + item.RequestID;
+      button.onclick = () => review(item.RequestID, role);
+      row.insertCell().append(button);
+    }
+  }
+  return table;
+}
+async function review(request, role) {
+  const current = ++version;
+  el('detail').hidden = true;
+  el('inputs').replaceChildren();
+  el('status').textContent = '';
+  try {
+    const {data} = await api('/review-queue/' + encodeURIComponent(request), 'GET', undefined, role);
+    if (current !== version) return;
+    for (const [key,label,format] of detailFields) {
+      const term = document.createElement('dt');
+      const value = document.createElement('dd');
+      term.textContent = label;
+      value.textContent = format ? format(data[key]) : data[key] ?? '—';
+      el('inputs').append(term, value);
+    }
+    el('detail').hidden = false;
+  } catch (error) {
+    if (current === version) el('status').textContent = error.message;
+  }
+}
+function filters(form) {
+  return new URLSearchParams([...new FormData(form)].filter(([,value]) => value));
+}
+async function load(path, params, role) {
+  clear();
+  const current = version;
+  const isMonthly = path === '/reports/monthly';
+  el('status').textContent = 'Loading report…';
+  try {
+    const result = await api(path + '?' + params, 'GET', undefined, role);
+    if (current !== version) return;
+    el('result-title').textContent = isMonthly ? 'Repayments by UTC month' : 'Requests by time in state';
+    const asOf = 'As of ' + result.asOf;
+    el('summary').textContent = isMonthly
+      ? asOf + ' · ' + result.totals.TotalRepaymentCount + ' repayments · Grand total ' + money(result.totals.GrandTotalPrincipal)
+      : asOf + ' · ' + result.totals.TotalRows + ' matching requests';
+    el('report-table').replaceChildren(table(result.items, isMonthly ? monthlyFields : queueFields,
+      !isMonthly && role === 'Administrator', role));
+    if (result.nextCursor) {
+      const following = new URLSearchParams(params);
+      following.set('cursor', result.nextCursor);
+      next = () => load(path, following, role);
+    }
+    el('next').hidden = !next;
+    el('results').hidden = false;
+    el('status').textContent = '';
+  } catch (error) {
+    if (current === version) el('status').textContent = error.message;
+  }
+}
+el('login').onsubmit = async event => {
+  event.preventDefault();
+  try {
+    session(await api('/login','POST',Object.fromEntries(new FormData(event.currentTarget))));
+    el('login').reset();
+  } catch (error) { el('status').textContent = error.message; }
+};
+el('logout').onclick = async () => {
+  try { await api('/logout','POST',{}); session({}); }
+  catch (error) { el('status').textContent = error.message; }
+};
+el('role').onchange = clear;
+el('next').onclick = () => next?.();
+for (const [id,path] of [['monthly','/reports/monthly'],['queue','/review-queue']]) {
+  el(id).onsubmit = event => {
+    event.preventDefault();
+    load(path, filters(event.currentTarget), el('role').value);
+  };
+}
+const currentMonth = new Date().toISOString().slice(0,7);
+el('monthly').elements.monthFrom.value = currentMonth.slice(0,4) + '-01';
+el('monthly').elements.monthTo.value = currentMonth;
+api('/session').then(session).catch(() => session({}));
+</script>
+</body></html>

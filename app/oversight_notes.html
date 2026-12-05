@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oversight notes</title>
+<style>
+body { font: 1rem system-ui, sans-serif; line-height: 1.5; margin: 2rem auto; padding: 0 1rem; max-width: 48rem; }
+form { margin: 1rem 0; }
+button, input, select, textarea { font: inherit; }
+textarea { display: block; width: 100%; box-sizing: border-box; margin-bottom: 1rem; }
+li { margin: 1rem 0; }
+li p { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+<a href="/">Administration console</a>
+<h1>Oversight notes</h1>
+<form id="lookup">
+  <label for="target-type">Target</label>
+  <select id="target-type">
+    <option value="loanID">Loan</option>
+    <option value="requestID">Request</option>
+  </select>
+  <label for="target-id">ID</label>
+  <input id="target-id" inputmode="numeric" pattern="[1-9][0-9]{0,19}" required>
+  <button>Load notes</button>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+<ol id="history"></ol>
+<button id="more" type="button" hidden>Load more notes</button>
+<form id="append" hidden>
+  <h2>Add a follow-up</h2>
+  <label for="reason">Reason</label>
+  <textarea id="reason" rows="4" required></textarea>
+  <label for="correction">Prior note ID to correct (optional)</label>
+  <input id="correction" inputmode="numeric" pattern="[1-9][0-9]{0,19}">
+  <button>Append note</button>
+</form>
+</main>
+<script>
+const lookup = document.querySelector('#lookup');
+const append = document.querySelector('#append');
+const historyList = document.querySelector('#history');
+const statusLine = document.querySelector('#status');
+const more = document.querySelector('#more');
+let target, cursor;
+
+async function request(path, options) {
+  const response = await fetch(path, options);
+  if (!response.ok) {
+    const messages = {
+      400: 'Check the target, reason and correction ID. A correction must refer to a prior note on this target.',
+      401: 'Sign in through the administration console.',
+      403: 'Your account does not have permission for this action.'
+    };
+    throw new Error(messages[response.status] || 'The server could not complete the request.');
+  }
+  return response.json();
+}
+
+async function load(reset) {
+  const query = new URLSearchParams(target);
+  if (!reset && cursor) query.set('after', cursor);
+  const result = await request('/notes?' + query);
+  if (reset) historyList.replaceChildren();
+  for (const note of result.notes) {
+    const item = document.createElement('li');
+    const heading = document.createElement('strong');
+    heading.textContent = 'Note ' + note.noteID + ' · Administrator ' + note.administratorID;
+    const details = document.createElement('div');
+    details.textContent = note.createdAt + (note.correctsNoteID ? ' · Corrects note ' + note.correctsNoteID : '');
+    const reason = document.createElement('p');
+    reason.textContent = note.noteText;
+    item.append(heading, details, reason);
+    historyList.append(item);
+  }
+  cursor = result.nextCursor;
+  more.hidden = !cursor;
+  append.hidden = !result.canAppend;
+  statusLine.textContent = historyList.childElementCount ? '' : 'No notes for this target.';
+}
+
+async function run(action) {
+  const controls = [...document.querySelectorAll('main button, main input, main select, main textarea')];
+  controls.forEach(control => { control.disabled = true; });
+  try {
+    await action();
+  } catch (error) {
+    statusLine.textContent = error.message;
+  } finally {
+    controls.forEach(control => { control.disabled = false; });
+  }
+}
+
+lookup.addEventListener('submit', event => {
+  event.preventDefault();
+  run(async () => {
+    target = {[document.querySelector('#target-type').value]: document.querySelector('#target-id').value};
+    cursor = null;
+    historyList.replaceChildren();
+    more.hidden = true;
+    append.hidden = true;
+    append.reset();
+    await load(true);
+  });
+});
+more.addEventListener('click', () => run(() => load(false)));
+append.addEventListener('submit', event => {
+  event.preventDefault();
+  run(async () => {
+    const session = await request('/session');
+    const body = {...target, noteText: document.querySelector('#reason').value};
+    const correction = document.querySelector('#correction').value;
+    if (correction) body.correctsNoteID = correction;
+    const receipt = await request('/notes', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRF-Token': session.csrf},
+      body: JSON.stringify(body)
+    });
+    append.reset();
+    try {
+      await load(true);
+      statusLine.textContent = 'Appended note ' + receipt.noteID + '.';
+    } catch (error) {
+      statusLine.textContent = 'Appended note ' + receipt.noteID + '. Reload the history to see it.';
+    }
+  });
+});
+</script>
+</body>
+</html>

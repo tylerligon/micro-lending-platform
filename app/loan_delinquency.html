@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installments and overdue loans</title>
+<style>
+body { font: 1rem/1.5 system-ui, sans-serif; color: #183437; background: #f5f7f5; margin: 0; }
+main { width: min(72rem, 92%); margin: 2rem auto; }
+section { background: white; border: 1px solid #c9d8d4; border-radius: .6rem; margin: 1rem 0; padding: 1rem; }
+form, .controls { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; }
+label { display: grid; gap: .2rem; }
+input, select, button { font: inherit; padding: .4rem .6rem; border: 1px solid #819b98; border-radius: .3rem; }
+button { background: #165954; color: white; cursor: pointer; }
+table { width: 100%; text-align: left; border-collapse: collapse; white-space: nowrap; }
+td, th { padding: .45rem; border-bottom: 1px solid #dae5e1; }
+.table { overflow-x: auto; margin: .75rem 0; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body><main>
+<a href="/">Console</a>
+<h1>Installments and overdue loans</h1>
+<section id="signin" hidden>
+  <form id="login">
+    <label>Login<input name="login" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button>Sign in</button>
+  </form>
+</section>
+<section id="reports" hidden>
+  <div class="controls">
+    <label>Acting role<select id="role">
+      <option>Administrator</option><option>Auditor</option><option>Lender</option><option>Borrower</option>
+    </select></label>
+    <button id="logout" type="button">Sign out</button>
+  </div>
+  <h2>Loan reports</h2>
+  <form id="filters">
+    <label>Report<select id="report"><option value="installments">Unpaid installments</option><option value="delinquency">Overdue loans</option></select></label>
+    <label>Borrower ID<input name="borrowerID" inputmode="numeric" pattern="[1-9][0-9]{0,19}"></label>
+    <label>Loan ID<input name="loanID" inputmode="numeric" pattern="[1-9][0-9]{0,19}"></label>
+    <label data-installments>Due from (UTC)<input name="dueFrom" type="date"></label>
+    <label data-installments>Due through (UTC)<input name="dueTo" type="date"></label>
+    <label data-delinquency hidden>Minimum days past due<input name="minDaysPastDue" type="number" min="1"></label>
+    <button>Load report</button>
+  </form>
+  <p id="totals"></p>
+  <div id="results" class="table"></div>
+  <button id="next" type="button" hidden>Next page</button>
+</section>
+<p id="status" role="status"></p>
+<section id="detail" hidden>
+  <h2 id="loan-heading"></h2>
+  <p id="loan-balance"></p>
+  <button id="evaluate" type="button" hidden>Evaluate now</button>
+  <h3>Installment schedule</h3><div id="schedule" class="table"></div>
+  <h3>Posted repayments</h3><div id="repayments" class="table"></div>
+  <h3>Repayment allocations</h3><div id="allocations" class="table"></div>
+</section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const base = '/api/v1';
+const installment = [['installmentNumber', 'Installment'], ['dueDate', 'Due date (UTC)'],
+  ['scheduledPrincipal', 'Scheduled'], ['allocatedPrincipal', 'Paid'], ['remainingPrincipal', 'Remaining']];
+const identity = [['loanID', 'Loan ID'], ['borrowerID', 'Borrower ID']];
+const reportColumns = {
+  installments: [...identity, ...installment, ['dueStatus', 'Status']],
+  delinquency: [...identity, ['outstandingPrincipal', 'Outstanding'], ['overduePrincipal', 'Overdue'],
+    ['overdueInstallmentCount', 'Overdue installments'], ['oldestOverdueDueDate', 'Oldest overdue date (UTC)'],
+    ['daysPastDue', 'Days past due'], ['lastEvaluatedAt', 'Last evaluated (UTC)']],
+};
+let csrf = '', version = 0, next = null, selectedLoan = null;
+
+async function request(path, data) {
+  const response = await fetch(path, {
+    method: data === undefined ? 'GET' : 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf, 'X-Acting-Role': el('role').value},
+    body: data === undefined ? undefined : JSON.stringify(data)
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    throw Error({
+      NOT_AUTHENTICATED: 'Sign in to continue.',
+      ROLE_REQUIRED: 'This role does not have access.',
+      UNKNOWN_TARGET: 'This loan is unavailable.',
+      INVALID_INPUT: 'Check the report filters and try again.'
+    }[result.error?.code] || 'The request could not be completed.');
+  }
+  return result;
+}
+
+function clearResults() {
+  version++;
+  next = null;
+  selectedLoan = null;
+  el('results').replaceChildren();
+  el('totals').textContent = '';
+  el('status').textContent = '';
+  el('detail').hidden = el('next').hidden = true;
+}
+
+function showSession(data) {
+  csrf = data.csrf || '';
+  el('signin').hidden = Boolean(csrf);
+  el('reports').hidden = !csrf;
+  clearResults();
+}
+
+function table(target, rows, columns, linkLoans = false) {
+  const div = el(target);
+  div.replaceChildren();
+  if (!rows.length) { div.textContent = 'No matching rows.'; return; }
+  const grid = document.createElement('table');
+  const header = grid.createTHead().insertRow();
+  for (const [, label] of columns) {
+    const cell = document.createElement('th');
+    cell.scope = 'col';
+    cell.textContent = label;
+    header.append(cell);
+  }
+  const body = grid.createTBody();
+  for (const row of rows) {
+    const line = body.insertRow();
+    for (const [key] of columns) {
+      const cell = line.insertCell();
+      if (linkLoans && key === 'loanID') {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = row[key];
+        button.setAttribute('aria-label', 'View loan ' + row[key]);
+        button.onclick = () => loadLoan(row[key]);
+        cell.append(button);
+      } else {
+        cell.textContent = row[key] ?? '—';
+      }
+    }
+  }
+  div.append(grid);
+}
+
+async function loadLoan(id, message = '') {
+  const current = version;
+  selectedLoan = id;
+  try {
+    const {data, asOf} = await request(base + '/loans/' + id);
+    if (current !== version || selectedLoan !== id) return;
+    const {loan, schedule, repayments, allocations} = data;
+    el('loan-heading').textContent = 'Loan ' + id;
+    el('loan-balance').textContent = loan.loanState + ' · $' + loan.outstandingPrincipal
+      + ' outstanding · $' + loan.overduePrincipal + ' overdue · As of ' + asOf;
+    table('schedule', schedule, installment);
+    table('repayments', repayments, [['repaymentNumber', 'Repayment'], ['postedAt', 'Posted (UTC)'], ['amount', 'Amount']]);
+    table('allocations', allocations, [['repaymentNumber', 'Repayment'], ['installmentNumber', 'Installment'], ['allocatedPrincipal', 'Paid']]);
+    el('evaluate').hidden = el('role').value !== 'Administrator' || loan.loanState !== 'Active';
+    el('detail').hidden = false;
+    el('status').textContent = message;
+  } catch (error) {
+    if (current === version && selectedLoan === id) {
+      el('detail').hidden = true;
+      el('status').textContent = error.message;
+    }
+  }
+}
+
+async function loadReport(kind, filters) {
+  const current = ++version;
+  el('next').hidden = true;
+  el('detail').hidden = true;
+  el('status').textContent = 'Loading report…';
+  try {
+    const result = await request(base + '/' + kind + '?' + filters);
+    if (current !== version) return;
+    const totals = result.totals;
+    el('totals').textContent = kind === 'installments'
+      ? totals.installmentCount + ' unpaid installments · $' + totals.totalRemaining + ' remaining'
+      : totals.loanCount + ' overdue loans · $' + totals.totalOverdue + ' overdue';
+    el('totals').textContent += ' · As of ' + result.asOf;
+    table('results', result.items, reportColumns[kind], true);
+    next = null;
+    if (result.nextCursor) {
+      next = new URLSearchParams(filters);
+      next.set('cursor', result.nextCursor);
+    }
+    el('next').hidden = !next;
+    el('status').textContent = '';
+  } catch (error) {
+    if (current !== version) return;
+    clearResults();
+    el('status').textContent = error.message;
+  }
+}
+
+function updateFilters() {
+  const report = el('report');
+  report.options[1].disabled = el('role').value === 'Borrower';
+  if (report.options[1].disabled) report.value = 'installments';
+  for (const label of document.querySelectorAll('[data-installments],[data-delinquency]')) {
+    label.hidden = !(report.value in label.dataset);
+    label.querySelector('input').disabled = label.hidden;
+  }
+  clearResults();
+}
+
+el('role').onchange = el('report').onchange = updateFilters;
+el('filters').onsubmit = event => {
+  event.preventDefault();
+  const filters = new URLSearchParams();
+  for (const [name, value] of new FormData(event.currentTarget)) if (value) filters.set(name, value);
+  loadReport(el('report').value, filters);
+};
+el('next').onclick = () => { if (next) loadReport(el('report').value, next); };
+el('evaluate').onclick = async () => {
+  const button = el('evaluate'), current = version, id = selectedLoan;
+  button.disabled = true;
+  try {
+    const result = await request(base + '/admin/loans/' + id + '/evaluate', {});
+    if (current === version && selectedLoan === id) await loadLoan(id, 'Evaluation saved: ' + result.condition + '.');
+  } catch (error) {
+    if (current === version && selectedLoan === id) el('status').textContent = error.message;
+  } finally { button.disabled = false; }
+};
+el('login').onsubmit = async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const data = Object.fromEntries(new FormData(form));
+  form.elements.password.value = '';
+  try { showSession(await request('/login', data)); }
+  catch (error) { el('status').textContent = error.message; }
+};
+el('logout').onclick = async () => {
+  try { await request('/logout', {}); showSession({}); }
+  catch (error) { el('status').textContent = error.message; }
+};
+updateFilters();
+request('/session').then(showSession, () => showSession({}));
+</script>
+</body></html>

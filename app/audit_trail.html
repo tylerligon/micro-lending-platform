@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Trail</title>
+<style>
+:root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #182f32; background: #f5f7f5 }
+* { box-sizing: border-box }
+body { margin: 0 }
+header { background: #163b3d; color: white; padding: 1rem clamp(1rem, 4vw, 4rem); display: flex; align-items: center; gap: 1rem; flex-wrap: wrap }
+header a { color: inherit }
+header button { color: #163b3d }
+header nav { flex: 1; display: flex; gap: 1rem }
+main { max-width: 102rem; margin: auto; padding: 1.5rem clamp(1rem, 4vw, 4rem) }
+h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.04em; line-height: 1.1; margin: .5rem 0 1.25rem }
+form { padding: 1rem; border: 1px solid #cbd7d3; border-radius: .5rem; background: white }
+#signin { max-width: 24rem; display: grid; gap: .75rem }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .8rem }
+label { display: grid; align-content: start; gap: .2rem; font-weight: 600 }
+input, select, button { min-width: 0; font: inherit; padding: .45rem .6rem; border: 1px solid #8ba6a2; border-radius: .35rem; background: white; color: inherit }
+button { cursor: pointer; font-weight: 650 }
+button:disabled { cursor: wait; opacity: .6 }
+button[type=submit] { background: #1d5654; border-color: #1d5654; color: white; width: fit-content }
+input:focus-visible, select:focus-visible, button:focus-visible, .scroll:focus-visible { outline: 3px solid #12766c; outline-offset: 2px }
+.hint, .secondary { color: #415b5c; font-size: .875rem }
+.actions { display: flex; gap: 1rem; align-items: center; margin-top: .8rem; flex-wrap: wrap }
+.scroll { overflow-x: auto; border: 1px solid #cbd7d3; border-radius: .45rem }
+table { width: 100%; min-width: 65rem; border-collapse: collapse; background: white; font-size: .875rem }
+th, td { padding: .55rem .65rem; vertical-align: top; text-align: left; border-bottom: 1px solid #d1ded8; overflow-wrap: anywhere }
+th { background: #e3ebe6; white-space: nowrap }
+tbody tr:last-child td { border-bottom: 0 }
+td time { white-space: nowrap }
+.actor { min-width: 10rem }
+td .secondary { display: block; margin-top: .25rem; font-size: .8rem }
+.null { color: #536b69; font-style: italic }
+.key { white-space: nowrap }
+.value { min-width: 7rem; max-width: 22rem }
+.inspect { padding: .15rem .45rem; white-space: nowrap; color: #124848 }
+[hidden] { display: none !important }
+</style>
+</head>
+<body>
+<header>
+  <strong>Micro-lending platform</strong>
+  <nav aria-label="Main navigation"><a href="/">Console</a><a href="/dashboard">Dashboard</a></nav>
+  <button id="logout" type="button" hidden>Sign out</button>
+</header>
+<main>
+  <h1>Audit Trail</h1>
+  <form id="signin" hidden>
+    <label>Login <input name="login" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Sign in</button>
+  </form>
+  <form id="filters" hidden>
+    <div class="fields">
+      <label>Read mode
+        <select name="mode"><option value="changes">Attribute changes</option><option value="as-of">Record values as of</option></select>
+      </label>
+      <label>Request ID <input name="request_id" inputmode="numeric" maxlength="20" aria-describedby="scope"></label>
+      <label>Source table
+        <select name="table">
+          <option value="">All tables</option>
+          <option>BorrowerProfile</option><option>LoanRequest</option><option>RequestEvaluation</option>
+          <option>FundingCommitment</option><option>Loan</option><option>Installment</option>
+          <option>Repayment</option><option>RepaymentAllocation</option>
+        </select>
+      </label>
+      <label>Record key <input name="key" maxlength="62" aria-describedby="scope key-example"></label>
+    </div>
+    <p id="scope" class="hint">Enter a request ID to include linked records, or choose a specific table and key. <span id="key-example"></span></p>
+    <div class="fields" id="change-filters">
+      <label>From (UTC, inclusive) <input name="from" maxlength="27" placeholder="2026-12-02 10:30:00" aria-describedby="timestamp"></label>
+      <label>Until (UTC, exclusive) <input name="until" maxlength="27" placeholder="2026-12-02 11:00:00" aria-describedby="timestamp"></label>
+      <label>Technical account <input name="technical_account" maxlength="288" placeholder="account@host"></label>
+      <label>Verified user ID <input name="verified_user_id" inputmode="numeric" maxlength="20"></label>
+    </div>
+    <div class="fields" id="as-of-filters" hidden>
+      <label>As of (UTC) <input name="at" maxlength="27" placeholder="2026-12-02 10:30:00" aria-describedby="timestamp"></label>
+    </div>
+    <div class="actions">
+      <button id="search" type="submit">Search history</button>
+      <span id="timestamp" class="hint">Use YYYY-MM-DD HH:MM:SS, with up to six decimal places for seconds.</span>
+    </div>
+  </form>
+  <p id="status" role="status"></p>
+  <section id="results" aria-label="Audit results" hidden>
+    <p class="hint">Protected values are withheld. Terminal reasons appear as NULL when withheld for an Auditor.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Audit results table">
+      <table><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+  </section>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const filters = el('filters').elements;
+const keyExamples = {
+  Installment: 'Loan ID / installment number',
+  Repayment: 'Loan ID / repayment number',
+  RepaymentAllocation: 'Loan ID / repayment number / installment number'
+};
+const alwaysWithheld = new Set([
+  'MonthlyIncomeCipher', 'ExternalObligationsCipher', 'SubmittedIncomeCipher',
+  'SubmittedObligationsCipher', 'PlatformBurdenCipher', 'Reason'
+]);
+let csrf = '', busy = false;
+
+async function api(path, body) {
+  const options = body === undefined ? {} : {
+    method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf}, body: JSON.stringify(body)
+  };
+  const response = await fetch(path, options);
+  const data = await response.json();
+  if (!response.ok) throw Object.assign(new Error(data.error.code), {status: response.status});
+  return data;
+}
+function signedIn(token = '') {
+  csrf = token;
+  el('signin').hidden = Boolean(token);
+  el('filters').hidden = el('logout').hidden = !token;
+  if (!token) {
+    el('filters').reset();
+    updateControls();
+    clearResults();
+  }
+}
+function clearResults() {
+  el('results').hidden = true;
+  el('rows').replaceChildren();
+}
+function updateControls() {
+  const history = filters.mode.value === 'changes';
+  el('change-filters').hidden = !history;
+  el('as-of-filters').hidden = history;
+  filters.at.required = !history;
+  el('key-example').textContent = keyExamples[filters.table.value] || '';
+}
+async function run(action) {
+  if (busy) return;
+  busy = true;
+  const buttons = document.querySelectorAll('button');
+  buttons.forEach(button => button.disabled = true);
+  el('status').textContent = '';
+  try {
+    await action();
+  } catch (error) {
+    clearResults();
+    if (error.status === 401) {
+      signedIn();
+      el('status').textContent = 'Sign in to search audit history.';
+    } else if (error.status === 403) {
+      el('status').textContent = 'This account cannot access audit history.';
+    } else if (error.status === 400) {
+      el('status').textContent = 'Check the request or record key and UTC dates. Dates must fall within recorded history.';
+    } else {
+      el('status').textContent = 'Audit history is temporarily unavailable.';
+    }
+  } finally {
+    buttons.forEach(button => button.disabled = false);
+    busy = false;
+  }
+}
+function addText(parent, text, className) {
+  const span = document.createElement('span');
+  span.textContent = text;
+  if (className) span.className = className;
+  parent.append(span);
+}
+function render(result, mode) {
+  const history = mode === 'changes';
+  const labels = ['Version time (UTC)', 'Request', 'Table and key', 'Operation', 'Actor', 'Attribute',
+    ...(history ? ['Old value', 'New value', 'As of'] : ['Value', 'Valid until (UTC)'])];
+  el('columns').replaceChildren(...labels.map(label => {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = label;
+    return th;
+  }));
+  const fragment = document.createDocumentFragment();
+  for (const row of result.rows) {
+    const tr = document.createElement('tr');
+    const cell = () => tr.appendChild(document.createElement('td'));
+    const when = document.createElement('time');
+    when.dateTime = row.ValidFrom.replace(' ', 'T') + 'Z';
+    when.textContent = row.ValidFrom;
+    cell().append(when);
+    cell().textContent = row.RequestID ?? '—';
+    const record = cell();
+    record.textContent = row.SourceTable;
+    addText(record, row.RecordKey, 'secondary key');
+    const operation = cell();
+    operation.textContent = row.HistoryOp;
+    addText(operation, 'Version ' + row.HistoryID, 'secondary');
+    if (row.CorrelationID) addText(operation, row.CorrelationID, 'secondary');
+    const actor = cell();
+    actor.className = 'actor';
+    actor.textContent = row.TechnicalAccount;
+    addText(actor, row.VerifiedUserID ? 'Verified user ' + row.VerifiedUserID : '—', 'secondary');
+    cell().textContent = row.FieldName;
+    for (const value of history ? [row.OldValue, row.NewValue] : [row.FieldValue]) {
+      const target = cell();
+      target.className = 'value';
+      if (alwaysWithheld.has(row.FieldName)) addText(target, 'Withheld', 'null');
+      else if (value === null) addText(target, 'NULL', 'null');
+      else target.textContent = value;
+    }
+    if (history) {
+      const inspect = document.createElement('button');
+      inspect.type = 'button';
+      inspect.className = 'inspect';
+      inspect.textContent = 'View';
+      inspect.setAttribute('aria-label', `View ${row.SourceTable} ${row.RecordKey} as of ${row.ValidFrom} UTC`);
+      inspect.addEventListener('click', () => {
+        if (busy) return;
+        filters.mode.value = 'as-of';
+        filters.request_id.value = row.RequestID ?? '';
+        filters.table.value = row.SourceTable;
+        filters.key.value = row.RecordKey;
+        filters.at.value = row.ValidFrom;
+        updateControls();
+        el('search').focus();
+        el('filters').requestSubmit();
+      });
+      cell().append(inspect);
+    } else {
+      cell().textContent = row.ValidTo ?? 'Open';
+    }
+    fragment.append(tr);
+  }
+  el('rows').replaceChildren(fragment);
+  el('results').hidden = result.rows.length === 0;
+  el('status').textContent = result.truncated
+    ? `Showing the first ${result.limit} rows. Narrow the filters to see other matching rows.`
+    : result.rows.length ? `${result.rows.length} ${result.rows.length === 1 ? 'row' : 'rows'} found.` : 'No matching history.';
+}
+el('signin').addEventListener('submit', event => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(event.target));
+  event.target.elements.password.value = '';
+  run(async () => {
+    const login = await api('/login', data);
+    signedIn(login.csrf);
+    filters.request_id.focus();
+  });
+});
+el('logout').addEventListener('click', () => run(async () => {
+  clearResults();
+  await api('/logout', {});
+  signedIn();
+}));
+for (const select of [filters.mode, filters.table]) select.addEventListener('change', updateControls);
+el('filters').addEventListener('submit', event => {
+  event.preventDefault();
+  run(async () => {
+    clearResults();
+    const mode = filters.mode.value;
+    const fields = ['request_id', 'table', 'key',
+      ...(mode === 'changes' ? ['from', 'until', 'technical_account', 'verified_user_id'] : ['at'])];
+    const body = {};
+    for (const key of fields) {
+      const value = filters.namedItem(key).value.trim();
+      if (value) body[key] = value;
+    }
+    render(await api('/audit/' + mode, body), mode);
+  });
+});
+run(async () => {
+  try {
+    signedIn((await api('/session')).csrf);
+  } catch (error) {
+    signedIn();
+    if (error.status !== 401) throw error;
+  }
+});
+</script>
+</body>
+</html>

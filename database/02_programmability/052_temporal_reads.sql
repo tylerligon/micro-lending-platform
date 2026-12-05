@@ -22,7 +22,9 @@ BEGIN
     JOIN `Role` r ON r.RoleCode=ur.RoleCode AND r.IsActive=1
     JOIN RolePermission rq ON rq.RoleCode=r.RoleCode AND rq.PermissionCode='request.read' AND rq.ScopeCode='ALL'
     JOIN RolePermission ln ON ln.RoleCode=r.RoleCode AND ln.PermissionCode='loan.read' AND ln.ScopeCode='ALL'
-    WHERE b.TechnicalAccount=BINARY USER() AND r.RoleClass IN ('Administrator','Auditor')
+    WHERE b.TechnicalAccount=BINARY USER()
+      AND (@ml_temporal_expected_user IS NULL OR b.UserID=@ml_temporal_expected_user)
+      AND r.RoleClass IN ('Administrator','Auditor')
     ORDER BY r.RoleClass, r.RoleCode LIMIT 1 FOR SHARE;
     IF p_RoleClass IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Temporal read permission denied';
@@ -42,10 +44,15 @@ SQL SECURITY DEFINER
 BEGIN
     DECLARE v_Class VARCHAR(16);
     DECLARE v_Start DATETIME(6);
+    DECLARE v_Limit BIGINT UNSIGNED DEFAULT 18446744073709551615;
     DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
     SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
     START TRANSACTION;
     CALL sp_temporal_scope(v_Class, v_Start);
+    -- The web connection opts into a bounded result. This setting conveys no access.
+    IF @ml_temporal_row_limit BETWEEN 1 AND 201 THEN
+        SET v_Limit=@ml_temporal_row_limit;
+    END IF;
     IF p_Request IS NULL AND (p_Table IS NULL OR p_Key IS NULL) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Request or specific table and key required';
     END IF;
@@ -65,7 +72,8 @@ BEGIN
       AND (p_From IS NULL OR ValidFrom>=p_From) AND (p_Until IS NULL OR ValidFrom<p_Until)
       AND (p_Technical IS NULL OR TechnicalAccount=BINARY p_Technical)
       AND (p_VerifiedUser IS NULL OR VerifiedUserID=p_VerifiedUser)
-    ORDER BY ValidFrom, SourceTable, HistoryID, FieldName, RequestID;
+    ORDER BY ValidFrom, SourceTable, HistoryID, FieldName, RequestID
+    LIMIT v_Limit;
     COMMIT;
 END //
 
@@ -77,10 +85,15 @@ SQL SECURITY DEFINER
 BEGIN
     DECLARE v_Class VARCHAR(16);
     DECLARE v_Start DATETIME(6);
+    DECLARE v_Limit BIGINT UNSIGNED DEFAULT 18446744073709551615;
     DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
     SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
     START TRANSACTION;
     CALL sp_temporal_scope(v_Class, v_Start);
+    -- The web connection opts into a bounded result. This setting conveys no access.
+    IF @ml_temporal_row_limit BETWEEN 1 AND 201 THEN
+        SET v_Limit=@ml_temporal_row_limit;
+    END IF;
     IF p_At IS NULL OR p_At<v_Start THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='As-of time required within temporal coverage';
     END IF;
@@ -100,7 +113,8 @@ BEGIN
       AND (p_Request IS NULL OR p_Request=COALESCE(f.DirectRequestID,l.RequestID,q.RequestID))
       AND (p_Table IS NULL OR f.SourceTable=BINARY p_Table)
       AND (p_Key IS NULL OR f.RecordKey=BINARY p_Key)
-    ORDER BY f.SourceTable, f.RecordKey, f.FieldName, RequestID;
+    ORDER BY f.SourceTable, f.RecordKey, f.FieldName, RequestID
+    LIMIT v_Limit;
     COMMIT;
 END //
 DELIMITER ;

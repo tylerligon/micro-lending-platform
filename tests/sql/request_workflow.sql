@@ -21,7 +21,8 @@ BEGIN
 END //
 DELIMITER ;
 
-CALL wf_assert((SELECT COUNT(*)=4 FROM RequestWorkflowTransition),'Four implemented rules');
+CALL wf_assert((SELECT COUNT(*)=4 FROM RequestWorkflowTransition
+ WHERE ActionCode IN ('CreateDraft','EditDraft','SubmitRequest','CancelDraft')),'Four draft and submission rules');
 CALL wf_reject("INSERT INTO RequestWorkflowAction VALUES('Unknown','nonexistent.permission','RequestSaved')");
 CALL wf_reject("INSERT INTO RequestWorkflowTransition VALUES('EditDraft','Missing','Draft',1,0)");
 CALL wf_reject("INSERT INTO RequestWorkflowTransition VALUES('EditDraft','Submitted','Missing',1,0)");
