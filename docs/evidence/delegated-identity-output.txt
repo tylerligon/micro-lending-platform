@@ -1,0 +1,15 @@
+MySQL 8.0.46, runtime identity_gateway@localhost, wrapper definer root@localhost
+GRANT USAGE ON *.* TO `identity_gateway`@`localhost`
+GRANT EXECUTE ON PROCEDURE `delegated_identity_test`.`sp_delegated_post_repayment` TO `identity_gateway`@`localhost`
+GRANT EXECUTE ON PROCEDURE `delegated_identity_test`.`sp_delegated_role_assets` TO `identity_gateway`@`localhost`
+GRANT EXECUTE ON PROCEDURE `delegated_identity_test`.`sp_delegation_begin` TO `identity_gateway`@`localhost`
+GRANT EXECUTE ON PROCEDURE `delegated_identity_test`.`sp_delegation_end` TO `identity_gateway`@`localhost`
+GRANT USAGE ON *.* TO `identity_pruner`@`localhost`
+GRANT EXECUTE ON PROCEDURE `delegated_identity_test`.`sp_prune_delegations` TO `identity_pruner`@`localhost`
+PASS missing/invalid proof, actor, role filter, context, amount, operation, reference, target, other connection and pooled checkout
+PASS expiry under altered client clock, current permission/membership/account state, owner scope; no payments
+PASS admin role-assets lookup lists repayment.post / Repayment / OWN; borrower denied
+PASS $600.00 settlement, exact receipt replay; borrower 71 on RepaymentPosted, initiating user 71 on LoanCompleted; five history rows carry the runtime and verified person
+PASS role-map read rechecked administrator membership after proof issuance
+PASS configured Borrower-class role for user 72 resolved by MySQL and retained in posting audit
+PASS single use, cleanup after success/denial and technical-only job; pruned one checkout without a person actor

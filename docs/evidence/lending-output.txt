@@ -1,0 +1,13 @@
+MySQL 8.0.46 on private Unix socket, TCP disabled; gateway has EXECUTE only
+PASS AC-05/06 seeded review, deadline exactly 14 days, rejection, unauthorized and out-of-order decisions, scoped fields/filters
+PASS AC-07/08/15 $350 + $100 + $150, one $600 loan, three $200 installments, $450 own total, exact receipt replay
+PASS AC-06 mixed listing exactly [211, 212], inclusive $300/six-term filter [212], participant included, all private fields excluded
+PASS live exposure, $33.33/$33.34 affordability boundary, blocked funding retained, stale Current delinquency, restriction, restricted-owner release, GCM authentication
+PASS AC-09 cancellation/expiry, deadline minus 1 microsecond/exact deadline; Jan 31 leap/nonleap schedules, immutable dates/amounts, six-term remainder
+PASS AC-10 injected failure after Loan + first installment, then after tentative activation audit; both exact snapshots restored, original $350 preserved, retry activated once
+PASS AC-16 distinct simultaneous calls on separate connections -> Funded, one valid terminal result
+PASS AC-16 same simultaneous calls on separate connections -> Funded, one valid terminal result
+PASS AC-16 retry simultaneous calls on separate connections -> Funded, one valid terminal result
+PASS AC-16 cancel simultaneous calls on separate connections -> Funded, one valid terminal result
+PASS AC-16 forced both terminal winners, observed InnoDB lock waits, losing write left no mixed state
+PASS AC-15 distinct equal contributions, shared repayment/funding reference namespace, authorization checked on replay

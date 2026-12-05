@@ -140,6 +140,31 @@ Setup refuses an existing database. Do not rebuild existing development data.
 by functions, permission/workflow definitions, routines, triggers and reference seeds.
 The fictional financial fixture is optional and restricted to dedicated demo/test DBs.
 
+### Review, funding, repayment and Audit Trail
+
+The local console links to `/lending`, `/borrower/repayments`, `/audit`, and the daily dashboard.
+Install the [application dependencies](app/requirements.txt) in the Python environment that runs the console.
+Use the same built ODS for all four pages.
+
+- Apply the scoped [console grants](database/entitlements_console_grants.sql), [lending grants](database/lending_grants.sql), [repayment-form grants](database/repayment_form_grants.sql), [delegation grants](database/delegated_identity_grants.sql), and [named history-reader grants](database/temporal_reader_grants.sql). Use the actual ODS schema in each file and bind the actual readers before starting the console.
+- Put the local lending gateway’s user, password, socket and database in a private `[client]` option file and point `LENDING_MYSQL_CNF` at it. Supply the request-envelope key and key ID to the application with `LENDING_KEY_HEX` and `LENDING_KEY_ID`. With `LENDING_WORKER_MYSQL_CNF` pointing to the separate worker configuration, `python app/lending.py expire-due --limit 100` processes a batch of due requests.
+- Provision the separate signing key and dedicated repayment identity using the [delegation setup](docs/evidence/delegated-identity.md#installation). Register the named audit reader login paths as described in the [Audit Trail setup](docs/evidence/audit-trail.md#installation).
+
+For a populated `f2b85ac` or pre-operations December 2 ODS, select the target with `MYSQL_DATABASE`, `MYSQL_LOGIN_PATH`, and `MYSQL_BIN`. Take a backup and stop callers before running `bash build/upgrade_assessment_adjacent.sh`. The upgrade preserves temporal history and named reader privileges. Apply the operational grants and scheduler below before restarting the application. [Offline upgrade](build/upgrade_assessment_adjacent.sh)
+
+The integration run starts review with a fictional completed assessment and request-bound encrypted inputs.
+Tyler’s automated assessment and the production source of those frozen inputs remain the upstream handoff.
+The historical evaluator sample uses placeholder ciphertext. See the [executed integration and regression commands](docs/evidence/assessment-adjacent.md).
+
+### Installments, oversight notes and operational reports
+
+The console links to `/loan-delinquency`, `/oversight/notes` and `/operational-reports`. The loan worklist and detail enforce current ownership or lender participation where applicable. Administrators can evaluate a loan or append a note and same-target correction. Administrators and Auditors can open the monthly repayment report and review queue. Private review inputs require the Administrator's current review permission.
+
+- Apply the [delinquency grants](database/delinquency_grants.sql) and [operational report grants](database/operational_report_grants.sql) to the existing lending gateway, and the [notes grants](database/oversight_notes_grants.sql) to the existing console account. Use the actual ODS schema in each file.
+- Provision the dedicated `delinquency_worker@localhost` account named in the delinquency grants. An authorized MySQL operator applies [the UTC event](database/delinquency_schedule.sql) to the built ODS and checks that `@@GLOBAL.event_scheduler` is `ON`. The event starts a sweep every 15 minutes. Each sweep processes Active loans whose observation predates the current UTC calendar day. The evaluator provisions the worker and installs the event after validating its baseline fixture.
+
+See the [operational integration results](docs/evidence/operational-integration.md) for the tested browser paths, scheduler and upgrade.
+
 ### Quarterly reporting
 
 From the repository root, install the loader in a Python 3.12 virtual environment.
