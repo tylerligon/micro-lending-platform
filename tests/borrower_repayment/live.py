@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests/services'))
 from live import ODS, api, connect, denied, install, login, process, rows, server, service_ports
 from security import hash_password
+from delegated_identity import DelegatedIdentity
 
 
 def verify_repayment(root, loan_id):
@@ -34,7 +35,7 @@ def verify_repayment(root, loan_id):
          WHERE LoanID=%s AND RepaymentNumber=1""", (loan_id,)) == ((70,'repay_gateway@localhost'),)
 
 
-def browser_flow(root, sock, lending, dashboard, reporting, auth):
+def browser_flow(directory, root, sock, lending, dashboard, reporting, auth):
     command = ['node', str(ROOT / 'tests/borrower_repayment/browser.cjs'), str(lending), str(dashboard)]
     with subprocess.Popen(command, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as browser:
         def send(text):
@@ -67,7 +68,12 @@ def browser_flow(root, sock, lending, dashboard, reporting, auth):
             assert publish() == partial
             with closing(connect(sock,'repayment_form_admin',ODS)) as maintenance:
                 denied(maintenance, 'SELECT * FROM LendingFormField')
-                rows(maintenance, "CALL sp_set_repayment_amount_format(74,'Administrator',2,1)")
+                key = bytes.fromhex(json.loads((directory / 'delegation-env.json').read_text())['LENDING_FORM_DELEGATION_KEY_HEX'])
+                with maintenance.cursor() as cursor:
+                    identity = DelegatedIdentity(maintenance, key, 74, secrets.token_hex(16))
+                    identity.execute(cursor, 'set_repayment_amount_format', 'Administrator', 2, 1)
+                    while cursor.nextset():
+                        pass
             assert rows(root, "SELECT Revision,MinFractionDigits,ConfiguredBy,ActingRoleCode,TechnicalAccount "
                               "FROM LendingFormField ORDER BY Revision")[-1] == (
                 2,2,74,'Administrator','repayment_form_admin@localhost')
@@ -139,7 +145,7 @@ def exercise(directory, sock, root):
         services.enter_context(process(directory,'reporting',reporting,'reporting/service.py',report_env,
                                        '--lending-url',origin,'--warehouse',str(directory/'warehouse.duckdb'),
                                        '--quarters',*sorted({'2026-Q2',quarter})))
-        browser_flow(root,sock,lending,dashboard,reporting,{'Authorization':f'Bearer {run_token}'})
+        browser_flow(directory,root,sock,lending,dashboard,reporting,{'Authorization':f'Bearer {run_token}'})
         verify_history_and_permissions(lending, root)
 
 

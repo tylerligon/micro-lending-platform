@@ -31,7 +31,6 @@ def setup(directory, sock, mysql, root):
                           .replace('micro_lending_midterm_demo', ODS)
                           .replace("'console_operator'", "'credit_gateway'"))
         mysql(grants, ODS)
-    rows(root, f"GRANT EXECUTE ON PROCEDURE {ODS}.sp_set_account_status TO 'console_operator'@'localhost'")
     password = hash_password('Fictional test password')
     rows(root, 'UPDATE `User` SET PasswordHash=%s WHERE UserID IN (301,302)', (password,))
     for actor, name, role in ((70, 'large-pair', 'Borrower'), (71, 'exact-pair', 'Borrower'),
@@ -239,17 +238,15 @@ def overdue_pair(port, root, sock, decrypt, admin, lender, lender2, year):
     blocked_credit('one-overdue')
 
     restricted_draft = draft(port, borrower, '100.00')
-    with closing(connect(sock, 'console_operator', ODS)) as session:
-        rows(session, 'SET @ml_signed_in_user=74')
-        rows(session, "CALL sp_set_account_status(74,73,0,'Restricted','Fixture restriction')")
-        assert repay(port, borrower, two, '200.00', 'overdue-cure-two')['outstandingAfter'] == '400.00'
-        assert [overview(loan)[1] for loan in (one, two)] == ['0.00', '0.00']
-        assert rows(root, 'SELECT AccountStatus FROM `User` WHERE UserID=73') == (('Restricted',),)
-        submit(port, borrower, restricted_draft, status=403)
-        assert review(port, admin, pending, 409)['error']['code'] == 'ACCOUNT_RESTRICTED'
-        assert fund(port, lender, partial, '250.00', 'still-restricted', 409)['error']['code'] == 'ACCOUNT_RESTRICTED'
-        assert commitments() == original_commitments
-        rows(session, "CALL sp_set_account_status(74,73,1,'Active','Fixture reactivation')")
+    rows(root, "CALL sp_set_account_status(74,73,0,'Restricted','Fixture restriction')")
+    assert repay(port, borrower, two, '200.00', 'overdue-cure-two')['outstandingAfter'] == '400.00'
+    assert [overview(loan)[1] for loan in (one, two)] == ['0.00', '0.00']
+    assert rows(root, 'SELECT AccountStatus FROM `User` WHERE UserID=73') == (('Restricted',),)
+    submit(port, borrower, restricted_draft, status=403)
+    assert review(port, admin, pending, 409)['error']['code'] == 'ACCOUNT_RESTRICTED'
+    assert fund(port, lender, partial, '250.00', 'still-restricted', 409)['error']['code'] == 'ACCOUNT_RESTRICTED'
+    assert commitments() == original_commitments
+    rows(root, "CALL sp_set_account_status(74,73,1,'Active','Fixture reactivation')")
     audit = rows(root, """SELECT a.ActorUserID,c.OldValue,c.NewValue FROM AuditEvent a JOIN AuditChange c USING(AuditEventID)
                           WHERE a.EventType='AccountStatusChanged' AND a.SubjectKey='73'
                             AND c.FieldName='AccountStatus' ORDER BY a.AuditEventID""")

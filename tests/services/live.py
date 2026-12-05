@@ -102,7 +102,8 @@ def install(directory, mysql, root):
         mysql(path, ODS)
     delegation = {'LENDING_REPAYMENT_MYSQL_USER': 'repay_gateway'}
     for service, login in (('', 'console_operator'), ('INTAKE_', 'borrower_gateway'),
-                           ('CREDIT_', 'credit_gateway'), ('REPAYMENT_', 'repay_gateway')):
+                           ('CREDIT_', 'credit_gateway'), ('REPAYMENT_', 'repay_gateway'),
+                           ('FORM_', 'repayment_form_admin')):
         key = secrets.token_hex(32)
         rows(root, 'INSERT INTO DelegationSigner VALUES (%s,UNHEX(%s))', (login + '@localhost', key))
         delegation[f'LENDING_{service}DELEGATION_KEY_HEX'] = key

@@ -43,6 +43,9 @@ SERVICE_GRANTS = {
 }
 LENDING_GRANTS = "database/lending_service_grants.sql"
 EXPIRY_GRANTS = "database/funding_expiry_grants.sql"
+DELEGATION_SQL = "database/02_programmability/060_delegated_identity.sql"
+DELEGATION_GRANTS = "database/delegation_maintenance_grants.sql"
+DELEGATION_SIGNERS = ("console_operator", "borrower_gateway", "credit_gateway", "repay_gateway", "repayment_form_admin")
 CREDIT_RUNTIME_GRANTS = {"credit_workflow_grants.sql", "review_queue_grants.sql", "lender_marketplace_grants.sql"}
 
 LOADER = "reporting/load_quarterly.py"
@@ -234,6 +237,10 @@ class Release:
                 "The evaluator fixture marker must follow reference, permission and workflow seeds.")
         before_fixture, after_fixture = install[:seed_after], install[seed_after:]
         self.additional_grants = {}
+        self.delegation = DELEGATION_SQL in install
+        if self.delegation:
+            self.additional_grants[DELEGATION_GRANTS] = ODS
+            self.credentials["identity_pruner"] = secrets.token_urlsafe(30)
         if "database/02_programmability/035_repayments.sql" in install:
             self.additional_grants[REPAYMENT_GRANTS] = "micro_lending_dev"
             self.credentials["repay_gateway"] = secrets.token_urlsafe(30)
@@ -342,6 +349,11 @@ class Release:
                            for account, password in self.credentials.items())
         self.sql(f"CREATE USER {users};")
         self.write_json("private-service-credentials.json", self.credentials)
+        if self.delegation:
+            signing_keys = {account: secrets.token_hex(32) for account in DELEGATION_SIGNERS}
+            signers = ",\n".join(f"('{account}@localhost',UNHEX('{key}'))" for account, key in signing_keys.items())
+            self.sql(f"INSERT INTO DelegationSigner VALUES {signers};", ODS)
+            self.write_json("private-delegation-keys.json", signing_keys)
 
     def load(self):
         load_env = {**os.environ, "ENTITLEMENTS_DATABASE": ODS,

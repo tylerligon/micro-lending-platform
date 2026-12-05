@@ -51,7 +51,7 @@ def publish_preset(root):
     print('PASS root@localhost published EquipmentRepair / Equipment repair / 20 with one INSERT')
 
 
-def check_preset_write(sock, root, request):
+def check_preset_write(directory, sock, root, request):
     assert rows(root, 'SELECT Purpose,InstallmentCount,RequestState,RowVersion FROM LoanRequest WHERE RequestID=%s',
                 (request,)) == (('Course materials', 6, 'Draft', 1),)
     assert rows(root, """SELECT c.OldValue,c.NewValue FROM AuditEvent e JOIN AuditChange c USING(AuditEventID)
@@ -66,19 +66,26 @@ def check_preset_write(sock, root, request):
         rejected(root, (3819, "Check constraint 'LoanRequest_chk_4' is violated."),
                  'UPDATE LoanRequest SET RequestState=%s WHERE RequestID=%s', (state, request))
     request_count = rows(root, 'SELECT COUNT(*) FROM LoanRequest')
-    with closing(connect(sock, 'borrower_gateway', ODS)) as gateway:
-        rows(gateway, 'SET @ml_signed_in_user=70')
+    key = bytes.fromhex(json.loads((directory / 'delegation-env.json').read_text())['LENDING_INTAKE_DELEGATION_KEY_HEX'])
+    with closing(connect(sock, 'borrower_gateway', ODS)) as gateway, gateway.cursor() as cursor:
+        def deny_preset(actor, operation, expected, *arguments):
+            identity = DelegatedIdentity(gateway, key, actor, secrets.token_hex(16))
+            try:
+                identity.execute(cursor, operation, *arguments)
+            except pymysql.MySQLError as error:
+                assert error.args == (1644, expected), error.args
+            else:
+                raise AssertionError(expected)
+
         for code in ('equipmentrepair', 'Unregistered'):
-            rejected(gateway, (1644, 'Purpose preset unavailable or changed'),
-                     'CALL sp_save_draft_with_purpose_preset(70,NULL,NULL,%s,%s,%s,6)',
-                     (code, 'Equipment repair', '600'))
-        rejected(gateway, (1644, 'Purpose preset unavailable or changed'),
-                 "CALL sp_save_draft_with_purpose_preset(70,NULL,NULL,'EquipmentRepair','Altered label','600',6)")
-        rejected(gateway, (1644, 'Installment count must be 3 or 6'),
-                 "CALL sp_save_draft_with_purpose_preset(70,NULL,NULL,'EquipmentRepair','Equipment repair','600',4)")
-        rows(gateway, 'SET @ml_signed_in_user=71')
-        rejected(gateway, (1644, 'Permission denied'),
-                 "CALL sp_update_loan_request(71,%s,1,'Cross-owner edit','600',6)", (request,))
+            deny_preset(70, 'save_draft_with_purpose_preset', 'Purpose preset unavailable or changed',
+                        None, None, code, 'Equipment repair', '600', 6)
+        deny_preset(70, 'save_draft_with_purpose_preset', 'Purpose preset unavailable or changed',
+                    None, None, 'EquipmentRepair', 'Altered label', '600', 6)
+        deny_preset(70, 'save_draft_with_purpose_preset', 'Installment count must be 3 or 6',
+                    None, None, 'EquipmentRepair', 'Equipment repair', '600', 4)
+        deny_preset(71, 'update_loan_request', 'Permission denied', request, 1,
+                    'Cross-owner edit', '600', 6)
         denied(gateway, """INSERT INTO IndicatorValue (IndicatorCode, ValueCode, Label, DisplayOrder)
             VALUES ('RequestPurposePreset','Blocked','Blocked',90)""")
     assert rows(root, 'SELECT COUNT(*) FROM LoanRequest') == request_count
@@ -121,7 +128,7 @@ def exercise(directory, sock, root, password):
                 publish_preset(root)
                 send('preset-published')
                 preset_id = phase('preset-draft')
-                before = check_preset_write(sock, root, preset_id)
+                before = check_preset_write(directory, sock, root, preset_id)
                 # Remove only the label in this disposable catalogue. The retained D1 term stays valid.
                 rows(root, "DELETE FROM IndicatorValue WHERE IndicatorCode='D1Installments' AND ValueCode='6'")
                 send('term-unmapped')
@@ -148,10 +155,14 @@ def exercise(directory, sock, root, password):
                 retry_id = phase('draft')
                 before = request_evidence(root, retry_id)
                 set_submit(False, 0)
-                with closing(connect(sock, 'borrower_gateway', ODS)) as gateway:
-                    rows(gateway, 'SET @ml_signed_in_user=71')
-                    rejected(gateway, (1644, 'Workflow transition unavailable'),
-                             'CALL sp_prepare_submission(71,%s,0)', (retry_id,))
+                with closing(connect(sock, 'borrower_gateway', ODS)) as gateway, gateway.cursor() as cursor:
+                    identity = DelegatedIdentity(gateway, key, 71, secrets.token_hex(16))
+                    try:
+                        identity.execute(cursor, 'prepare_submission', retry_id, 0)
+                    except pymysql.MySQLError as error:
+                        assert error.args == (1644, 'Workflow transition unavailable'), error.args
+                    else:
+                        raise AssertionError('SQL accepted a disabled submission')
                 send('disabled')
                 phase('stale')
                 assert request_evidence(root, retry_id) == before

@@ -20,6 +20,12 @@ preflight=$("${client[@]}" --batch --skip-column-names <<SQL
 SELECT EXISTS (SELECT 1 FROM mysql.user WHERE Host='localhost' AND User='$runtime')
    AND EXISTS (SELECT 1 FROM mysql.user WHERE Host='localhost' AND User='$credit')
    AND EXISTS (SELECT 1 FROM mysql.user WHERE Host='localhost' AND User='$form_admin')
+   AND 5 = (SELECT COUNT(*) FROM mysql.user WHERE Host='localhost'
+       AND User IN ('borrower_gateway','assessment_worker','funding_expiry_worker','delinquency_worker','identity_pruner'))
+   AND EXISTS (SELECT 1 FROM mysql.user WHERE Host='localhost' AND User='repay_gateway')
+   AND EXISTS (SELECT 1 FROM performance_schema.setup_consumers
+       WHERE NAME='events_transactions_current' AND ENABLED='YES')
+   AND EXISTS (SELECT 1 FROM performance_schema.setup_instruments WHERE NAME='transaction' AND ENABLED='YES')
    AND NOT EXISTS (SELECT 1 FROM information_schema.TABLES
        WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='LendingFormField')
    AND EXISTS (SELECT 1 FROM information_schema.ROUTINES
@@ -32,7 +38,7 @@ SELECT EXISTS (SELECT 1 FROM mysql.user WHERE Host='localhost' AND User='$runtim
        ('reports.monthly.read','reports.review_queue.read'));
 SQL
 )
-[[ $preflight == 1 ]] || { echo 'Expected a complete predecessor ODS, existing runtime accounts, and no operational-report migration.' >&2; exit 1; }
+[[ $preflight == 1 ]] || { echo 'Expected a complete predecessor ODS, provisioned runtime accounts, transaction instrumentation, and no prior migration.' >&2; exit 1; }
 
 "${client[@]}" < database/02_programmability/056_operational_reports.sql
 "${client[@]}" < database/02_programmability/057_repayment_form_metadata.sql
@@ -42,11 +48,46 @@ DROP PROCEDURE sp_review_queue_page;
 DROP PROCEDURE sp_review_queue_scope;
 SQL
 "${client[@]}" < database/02_programmability/038_review_queue.sql
-sed "s/micro_lending_midterm_demo\./$db./g; s/'console_operator'/'$runtime'/g" \
-    database/lending_service_grants.sql | "${client[@]}"
-sed "s/micro_lending_midterm_demo\./$db./g; s/'console_operator'/'$credit'/g" \
-    database/review_queue_grants.sql | "${client[@]}"
-sed "s/micro_lending_midterm_demo\./$db./g; s/'repayment_form_admin'/'$form_admin'/g" \
-    database/repayment_form_grants.sql | "${client[@]}"
+# Finish the integrated schema before running its census.
+"${client[@]}" < database/02_programmability/033_assessment_recovery.sql
+"${client[@]}" < database/02_programmability/037_borrower_purpose_presets.sql
+"${client[@]}" < database/02_programmability/040_account_status_guard.sql
+MYSQL_DATABASE="$db" bash build/upgrade_delegation.sh
+
+revoke_execute() {
+    local account=$1 routine
+    shift
+    for routine in "$@"; do
+        echo "REVOKE IF EXISTS EXECUTE ON PROCEDURE $db.$routine FROM '$account'@'localhost';"
+    done
+}
+{
+    revoke_execute "$runtime" sp_configure_role sp_configure_permission sp_set_role sp_set_request_transition \
+        sp_record_failure sp_failure_exists sp_post_repayment sp_evaluate_delinquency sp_append_note
+    revoke_execute "$credit" sp_prepare_credit sp_calculate_credit sp_finish_credit sp_cancel_request
+    revoke_execute repay_gateway sp_post_repayment
+    revoke_execute borrower_gateway sp_borrower_workspace sp_save_profile sp_create_loan_request \
+        sp_update_loan_request sp_prepare_submission sp_submit_request sp_borrower_resume_assessment
+    revoke_execute "$form_admin" sp_set_repayment_amount_format
+    for table in Role Permission RolePermission RequestWorkflowState RequestWorkflowAction RequestWorkflowTransition; do
+        echo "REVOKE IF EXISTS SELECT ON $db.$table FROM '$runtime'@'localhost';"
+    done
+} | "${client[@]}"
+
+apply_grants() {
+    local file=$1 old=$2 account=$3
+    sed "s/micro_lending_midterm_demo\./$db./g; s/'$old'/'$account'/g" "database/$file" | "${client[@]}"
+}
+for file in entitlements_console_grants.sql lending_service_grants.sql; do
+    apply_grants "$file" console_operator "$runtime"
+done
+for file in review_queue_grants.sql credit_workflow_grants.sql lender_marketplace_grants.sql; do
+    apply_grants "$file" console_operator "$credit"
+done
+apply_grants repayment_form_grants.sql repayment_form_admin "$form_admin"
+for file in repayment_grants.sql borrower_intake_grants.sql funding_expiry_grants.sql \
+    delinquency_worker_grants.sql delegation_maintenance_grants.sql; do
+    sed "s/micro_lending_midterm_demo\./$db./g" "database/$file" | "${client[@]}"
+done
 "${client[@]}" < database/05_validation/010_object_validation.sql
-echo 'Operational-report upgrade validated.'
+echo 'Integrated ODS upgrade validated.'

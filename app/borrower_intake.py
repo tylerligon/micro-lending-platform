@@ -141,8 +141,8 @@ def make_borrower_handler(keyring_path):
         while not stop.is_set():
             try:
                 with closing(connect('ASSESSMENT')) as worker, worker.cursor() as cursor:
-                    ((through,),), candidates = call(cursor, 'CALL sp_pending_assessment_requests(%s,%s)',
-                                                     after, through)
+                    cursor.execute('CALL sp_pending_assessment_requests(%s,%s)', (after, through))
+                    ((through,),), candidates = collect(cursor)
             except pymysql.MySQLError as error:
                 logging.error('Assessment recovery scan failed (MySQL %s)', error.args[0])
             else:

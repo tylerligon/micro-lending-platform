@@ -17,16 +17,18 @@ BASELINE = '4280c8d4615005ed6e693dcf0427f1cd82d92f6e'
 ODS = 'micro_lending_midterm_demo'
 REPORTING = 'micro_lending_reporting'
 # New permissions are expected. Keep even the old permission rows byte-for-byte.
-ADDITIVE = {'Permission','RolePermission'}
+ADDITIVE = {'Permission','RolePermission','IndicatorValue','BorrowerFormField'}
 REPORT_GRANTS = {
     'console_operator': {'sp_rq03_participation','sp_rq04_worklist','sp_rq05_delinquency',
                          'sp_rq06_monthly','sp_report_loan_detail','sp_oversight_notes'},
-    'credit_gateway': {'sp_review_queue_page','sp_review_request_detail','sp_marketplace_receipts','sp_finish_credit'},
-    'borrower_gateway': {'sp_borrower_workspace','sp_submit_request'},
-    'assessment_worker': {'sp_assess_request'},
+    'credit_gateway': {'sp_review_queue_page','sp_review_request_detail','sp_marketplace_receipts','sp_delegated_finish_credit'},
+    'borrower_gateway': {'sp_delegated_borrower_workspace','sp_delegated_submit_request'},
+    'assessment_worker': {'sp_assess_request','sp_pending_assessment_requests'},
     'delinquency_worker': {'sp_run_due_delinquency'},
     'funding_expiry_worker': {'sp_expire_request'},
-    'repayment_form_admin': {'sp_set_repayment_amount_format'},
+    'repayment_form_admin': {'sp_delegated_set_repayment_amount_format'},
+    'repay_gateway': {'sp_delegated_post_repayment_form'},
+    'identity_pruner': {'sp_prune_delegations'},
 }
 
 
@@ -69,8 +71,10 @@ def verify_grants(sock, output):
             assert all(procedure in grants for procedure in procedures), account
             denied(connection, 'SELECT * FROM RepaymentHistory LIMIT 1')
             denied(connection, 'UPDATE Loan SET LoanState=LoanState WHERE 1=0')
+    signers = json.loads((output/'private-delegation-keys.json').read_text())
+    assert set(signers) == {'console_operator','credit_gateway','borrower_gateway','repay_gateway','repayment_form_admin'}
     for name in ('build.log','build-record.json','source-register.json'):
-        assert all(password not in (output/name).read_text() for password in passwords.values())
+        assert all(value not in (output/name).read_text() for value in (*passwords.values(), *signers.values()))
 
 
 def before_after(root):
@@ -115,7 +119,11 @@ def main():
             env = installer(upgrade,sock)
             output = upgrade/'built'
             evaluate(prior,'scratch-pre-operational-reports',BASELINE,output,env)
-            rows(root, "CREATE USER 'credit_gateway'@'localhost', 'repayment_form_admin'@'localhost'")
+            accounts = ('credit_gateway','repayment_form_admin','borrower_gateway','assessment_worker',
+                        'funding_expiry_worker','delinquency_worker','identity_pruner')
+            rows(root, 'CREATE USER ' + ', '.join(f"'{name}'@'localhost'" for name in accounts))
+            rows(root, "UPDATE performance_schema.setup_consumers SET ENABLED='YES' WHERE NAME='events_transactions_current'")
+            rows(root, "UPDATE performance_schema.setup_instruments SET ENABLED='YES' WHERE NAME='transaction'")
             original, publication = before_after(root)
             store = output/'warehouse.duckdb'
             warehouse_digest = hashlib.sha256(store.read_bytes()).digest()
@@ -123,7 +131,9 @@ def main():
             command = ['bash','build/upgrade_operational_reports.sh']
             subprocess.run(command, cwd=candidate, env=env, check=True, timeout=150, stdout=subprocess.DEVNULL)
             actual, after_publication = before_after(root)
-            assert actual.keys()-original.keys()=={'LendingFormField'} and sum(map(len, original.values())) > 0
+            assert actual.keys()-original.keys()=={
+                'LendingFormField','DelegationSigner','DelegationCheckout','DelegationPhase',
+                'DelegationAsset','DelegationActivity'} and sum(map(len, original.values())) > 0
             assert rows(root,f'SELECT Revision,MinFractionDigits FROM {ODS}.LendingFormField')==((1,0),)
             for name, snapshot in original.items():
                 if name in ADDITIVE:
@@ -134,6 +144,9 @@ def main():
             assert rows(root,f'SELECT COUNT(*) FROM {ODS}.RepaymentHistory')[0][0] > 0
             assert rows(root,f'SELECT COUNT(*) FROM {ODS}.QuarterlyChange')[0][0] > 0
             with closing(connect(sock,'credit_gateway',ODS)) as gateway:
+                grants = '\n'.join(grant for grant, in rows(gateway, 'SHOW GRANTS'))
+                assert 'sp_prepare_credit' not in grants
+                assert 'sp_delegated_prepare_credit' in grants
                 denied(gateway, 'SELECT * FROM RequestEvaluation LIMIT 1')
                 rows(gateway, 'SET @ml_signed_in_user=6')
                 assert rows(gateway, 'CALL sp_review_queue_page(NULL,NULL,NULL,NULL,NULL)')[0][0] == 0

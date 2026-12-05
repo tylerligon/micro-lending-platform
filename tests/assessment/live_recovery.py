@@ -3,6 +3,8 @@ from contextlib import closing
 from datetime import datetime, timezone
 from http.client import RemoteDisconnected
 from pathlib import Path
+import json
+import secrets
 import tempfile
 import time
 
@@ -11,6 +13,7 @@ import pymysql
 from live_credit import ROOT, ODS, clock, connect, draft, login, process, profile, rows, server, service_ports
 from live_credit import setup, submission, submit
 from assessment import assess_request
+from delegated_identity import DelegatedIdentity
 from financial_envelopes import encrypt_envelope, snapshot_decryptor
 
 
@@ -90,10 +93,15 @@ main()
             assert error.args[0] == 1370
         else:
             raise AssertionError('Intake account can enumerate assessment work')
-        rows(intake, 'SET @ml_signed_in_user=70')
         income = encrypt_envelope('test', key, 'BorrowerProfile', 70, 'MonthlyIncomeCipher', '1.00')
         debt = encrypt_envelope('test', key, 'BorrowerProfile', 70, 'ExternalObligationsCipher', '100.00')
-        rows(intake, 'CALL sp_save_profile(70,0,%s,%s,%s,%s)', ('1.00', '100.00', income, debt))
+        keys = json.loads((directory / 'delegation-env.json').read_text())
+        with intake.cursor() as cursor:
+            identity = DelegatedIdentity(intake, bytes.fromhex(keys['LENDING_INTAKE_DELEGATION_KEY_HEX']),
+                                         70, secrets.token_hex(16))
+            identity.execute(cursor, 'save_profile', 0, '1.00', '100.00', income, debt)
+            while cursor.nextset():
+                pass
 
     with closing(connect(sock, 'assessment_worker', ODS)) as worker:
         assert query_queue(worker) == (int(other_draft['RequestID']), ())
@@ -115,6 +123,7 @@ main()
     another, *_ = service_ports()
     replica_dir = directory / 'replica'
     replica_dir.mkdir()
+    env = {**env, **json.loads((directory/'delegation-env.json').read_text())}
     with process(directory, 'lending', port, 'app/lending_service.py', env):
         await_state(failures, 'Background worker did not attempt assessment')
         assert set(failures()) == {(None, 'Assessment', 'assessment_worker@localhost', 'INTEGRITY_FAILURE')}
