@@ -49,18 +49,14 @@ article p{margin:8px 0}
 <section aria-labelledby="lookup-title">
 <h2 id="lookup-title">Select a request or loan</h2>
 <form id="lookup">
-<div class="field"><label for="target">Record type</label><select id="target" name="type">
-<option value="requestID">Request</option><option value="loanID">Loan</option>
-</select></div>
-<label>Record ID <input name="record" inputmode="numeric" pattern="[1-9][0-9]{0,19}" required></label>
+<div id="lookup-fields" style="display:contents"></div>
 <button>Load notes</button>
 </form>
 </section>
 <section id="compose" hidden aria-labelledby="compose-title">
 <h2 id="compose-title">Add a note</h2>
 <form id="append">
-<label>Note and reason <textarea name="noteText" required></textarea></label>
-<label>Corrects note ID (optional) <input name="correctsNoteID" inputmode="numeric" pattern="[1-9][0-9]{0,19}"></label>
+<div id="append-fields" style="display:contents"></div>
 <button id="save-note">Append note</button>
 </form>
 </section>
@@ -74,6 +70,7 @@ article p{margin:8px 0}
 </div>
 </section>
 </main>
+<script src="/lending-form.js"></script>
 <script>
 const el = id => document.getElementById(id);
 const messages = {
@@ -171,6 +168,9 @@ async function load(record,before = null) {
     el('notes').append(item);
   }
   el('history').hidden = false;
+  if (result.canAppend && !el('append').elements.noteText) {
+    LendingForm.render(el('append-fields'), await LendingForm.load('noteAppend'), {}, {codePointLength:true});
+  }
   el('compose').hidden = !result.canAppend;
   el('empty').hidden = result.items.length > 0;
   el('first').hidden = !before;
@@ -179,7 +179,9 @@ async function load(record,before = null) {
 async function start() {
   el('signin').hidden = true;
   el('logout').hidden = false;
-  await api('/admin/oversight-notes/list');
+  const access = await api('/admin/oversight-notes/list');
+  LendingForm.render(el('lookup-fields'), await LendingForm.load('noteLookup'), {}, {ids:{type:'target'}});
+  if (access.canAppend) LendingForm.render(el('append-fields'), await LendingForm.load('noteAppend'), {}, {codePointLength:true});
   el('workspace').hidden = false;
   const params = new URLSearchParams(location.search);
   const kind = params.has('requestID') ? 'requestID' : 'loanID';

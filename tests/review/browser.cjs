@@ -4,12 +4,17 @@ const {chromium} = require('playwright');
 
 async function main() {
   const reader = readline.createInterface({input:process.stdin});
-  const {value:password} = await reader[Symbol.asyncIterator]().next();
-  reader.close();
+  const input = reader[Symbol.asyncIterator]();
+  const {value:password} = await input.next();
+  const barrier = async (stage, details) => {
+    console.log(stage + ' ' + JSON.stringify(details));
+    assert.equal((await input.next()).value, 'continue');
+  };
   const origin = 'http://127.0.0.1:' + process.argv[2];
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
   try {
-    const page = await browser.newPage();
+    const context = await browser.newContext();
+    const page = await context.newPage();
     page.setDefaultTimeout(10000);
     const roleButton = name => page.getByRole('button',{name,exact:true});
     const status = text => page.locator('#status').filter({hasText:text}).waitFor();
@@ -73,6 +78,16 @@ async function main() {
     await saveProfile('7000.00');
     const approve = await borrowerDraft('Fictional repairs');
     const reject = await borrowerDraft('Fictional training');
+    const withdrawn = await borrowerDraft('Fictional withdrawal');
+    const withdrawnRow = page.getByRole('row').filter({
+      has:page.getByRole('cell',{name:'#' + withdrawn,exact:true})
+    });
+    await withdrawnRow.getByRole('button',{name:'Cancel request',exact:true}).click();
+    await page.getByLabel('Cancellation reason',{exact:true}).fill('Withdraw the request');
+    await roleButton('Confirm cancellation').click();
+    await status('Request #' + withdrawn + ' cancelled.');
+    assert.equal(await withdrawnRow.getByRole('button',{name:'Cancel request',exact:true}).count(),0);
+
     // Additional submitted requests exercise the queue page boundary.
     for (let index = 0; index < 19; index++) {
       const draft = await direct('/borrower/requests',{purpose:'Paging fixture ' + index,principal:'600',installmentCount:'3'});
@@ -86,11 +101,13 @@ async function main() {
     const failed = await borrowerDraft('Automatic failure fixture');
     assert.match(await page.getByRole('status').textContent(),/Rejected/);
     assert.equal((await direct(queue)).status,403);
+    assert.equal((await direct('/lending-form?form=review')).status,403);
     assert.equal((await direct(reviewPath(approve),{decision:'Approve',reason:'Forbidden',expectedVersion:2})).status,403);
     await signOut();
 
     await signIn('/review-queue','auditor');
     assert.equal((await direct(detailPath(approve))).status,403);
+    assert.equal((await direct('/lending-form?form=review')).status,403);
     assert.equal((await direct(reviewPath(approve),{decision:'Approve',reason:'Read only',expectedVersion:2})).status,403);
     assert.equal(await page.getByRole('button',{name:/Review request #/}).count(),0);
     const first = await filter('PendingReview');
@@ -135,6 +152,30 @@ async function main() {
     assert.equal(info.inputs.monthlyIncome,'7000.00');
     assert.equal(info.inputs.platformBurden,'0.00');
     assert.equal((await direct(reviewPath(approve),{decision:'Approve',reason:'No token',expectedVersion:'2'},false)).status,403);
+    const reason = page.getByLabel('Decision reason',{exact:true});
+    assert.equal(await reason.getAttribute('maxlength'),'1000');
+    await reason.fill('This was valid when opened.');
+    await barrier('opened', {request:approve, version:info.request.RowVersion});
+    const [stale] = await Promise.all([page.waitForResponse(r => new URL(r.url()).pathname === reviewPath(approve)),
+      roleButton('Approve request').click()]);
+    assert.equal(stale.status(),422);
+    const denied = await stale.json();
+    assert.equal(denied.error.code,'INVALID_FIELD');
+    assert.equal(denied.field,'reason');
+    const bypass = await direct(reviewPath(approve),{decision:'Approve',reason:'Direct long reason',
+      expectedVersion:info.request.RowVersion});
+    assert.equal(bypass.status,422);
+    assert.equal(bypass.body.field,'reason');
+
+    await page.reload();
+    await open(approve);
+    const refreshed = page.getByLabel('Short review reason',{exact:true});
+    assert.equal(await refreshed.getAttribute('maxlength'),'12');
+    await refreshed.pressSequentially('This reason is too long');
+    assert.equal((await refreshed.inputValue()).length,12);
+    await barrier('refreshed', {contexts:[denied.error.context_id,bypass.body.error.context_id]});
+    await page.reload();
+    await open(approve);
     assert.equal((await direct('/workflow',{action:'ApproveRequest',state:'PendingReview',enabled:false,version:0})).status,200);
     await page.getByLabel('Decision reason',{exact:true}).fill('Tried from a stale screen.');
     await roleButton('Approve request').click();
@@ -175,6 +216,17 @@ async function main() {
     await signIn('/review-queue','review-admin');
     stalled = await filter('OpenFunding');
     assert.deepEqual(stalled.items,[]);
+    const admin = await page.context().newPage();
+    try {
+      await admin.goto(origin + '/');
+      const classes = admin.getByLabel('Role class',{exact:true});
+      await classes.waitFor();
+      assert.deepEqual(await classes.locator('option').allTextContents(), ['Borrower','Lender','Administrator','Auditor']);
+      assert((await admin.getByLabel('Permission from matrix',{exact:true}).locator('option').allTextContents())
+        .includes('request.review'));
+    } finally {
+      await admin.close();
+    }
     const matrix = (await direct('/matrix')).body;
     const adminRole = matrix.find(row => row.RoleCode === 'Administrator');
     assert.equal((await direct('/permission',{role:'Administrator',permission:'request.review',scope:null,
@@ -184,6 +236,7 @@ async function main() {
     assert.equal((await direct(detailPath(first.items[2].RequestID))).status,403);
     console.log(JSON.stringify({Approve:approve,Reject:reject,FailedAssessment:failed}));
   } finally {
+    reader.close();
     await browser.close();
   }
 }

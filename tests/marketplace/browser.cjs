@@ -111,7 +111,8 @@ async function main() {
     const focused = await filter('600','600','3');
     assert.deepEqual(focused.items.map(row => row.RequestID),[id]);
     assert.deepEqual(Object.keys(focused.items[0]).sort(),['ApprovedAt','Deadline','InstallmentCount','LargestInstallment',
-      'PendingTotal','Principal','PublicAlias','Purpose','RemainingAmount','RequestID'].sort());
+      'PendingTotal','Principal','PublicAlias','Purpose','RemainingAmount','RequestID','TermLabel'].sort());
+    assert.equal(focused.items[0].TermLabel,'3 monthly installments');
     assert.equal(focused.items[0].LargestInstallment,'200.00');
     assert.equal(focused.items[0].PublicAlias,'fictional-70');
     assert(![...first.items,...second.items].some(row => row.RequestID === unapproved.RequestID || row.RequestID === '201'));

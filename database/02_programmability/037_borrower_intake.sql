@@ -78,10 +78,12 @@ BEGIN
     SELECT DISTINCT t.ActionCode,t.FromState FROM RequestWorkflowTransition t
     JOIN RequestWorkflowAction a USING(ActionCode) JOIN RolePermission rp USING(PermissionCode)
     JOIN UserRole ur USING(RoleCode) JOIN `Role` r USING(RoleCode)
-    WHERE t.IsEnabled=1 AND v_Status='Active' AND r.RoleClass='Borrower' AND r.IsActive=1
+    JOIN Permission p USING(PermissionCode)
+    WHERE t.IsEnabled=1 AND r.RoleClass='Borrower' AND r.IsActive=1
+      AND (v_Status='Active' OR (v_Status='Restricted' AND p.AllowRestricted=1))
       AND ur.UserID=v_Actor AND ur.ActiveMarker=1
       AND ((t.ActionCode='CreateDraft' AND rp.ScopeCode='SELF')
-        OR (t.ActionCode IN ('EditDraft','SubmitRequest') AND rp.ScopeCode='OWN'));
+        OR (t.ActionCode IN ('EditDraft','SubmitRequest','CancelDraft','CancelRequest') AND rp.ScopeCode='OWN'));
     SELECT v_Profile AS CanSaveProfile, v_Requests AS CanReadRequests,
         b.RowVersion,b.MonthlyIncomeCipher,b.ExternalObligationsCipher,
         v_Requests AND v_Status='Active' AND EXISTS (

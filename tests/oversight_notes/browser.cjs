@@ -49,6 +49,11 @@ async function main() {
 
     await signIn(pagePath + '?requestID=201','notes-admin','Signed in.');
     await heading('Notes for Request #201').waitFor();
+    const note = page.getByLabel('Note and reason',{exact:true});
+    await note.fill('😀'.repeat(4000));
+    assert.equal(await note.evaluate(control => control.validity.valid),true);
+    await note.fill('😀'.repeat(4001));
+    assert.equal(await note.evaluate(control => control.validity.customError),true);
     const first = await append('Verified request documentation.');
     const valid = {loanID:'401',noteText:'Fictional note'};
     assert.equal((await direct(valid,{'X-CSRF-Token':''})).status(),403);

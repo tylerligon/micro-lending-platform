@@ -152,6 +152,10 @@ prepare_credit: BEGIN
         IF v_Amount>v_Principal-v_Pending THEN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Funding capacity exceeded';
         END IF;
+        IF NOT EXISTS (SELECT 1 FROM BorrowerFormField WHERE FormCode='fund'
+            AND FieldCode='amount' AND FieldType='money' AND v_Amount BETWEEN MinAmount AND MaxAmount) THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Contribution fails current form definition';
+        END IF;
         CALL sp_require_request_transition(v_Actor,v_Role,'CommitFunding',p_Request,v_Version,
             v_Role,v_NextState,v_Event);
         IF v_NextState<>'OpenFunding' OR v_Event<>'CommitmentAccepted' THEN
@@ -173,6 +177,9 @@ prepare_credit: BEGIN
         END IF;
         CALL sp_require_request_transition(v_Actor,v_Role,p_Action,p_Request,p_Version,
             v_Role,v_NextState,v_Event);
+        IF NOT fn_lending_text_valid('review','reason',p_Reason) THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Review reason fails current form definition';
+        END IF;
         IF v_State<>'PendingReview' OR
            (p_Action='ApproveRequest' AND (v_NextState<>'OpenFunding' OR v_Event<>'ReviewApproved')) OR
            (p_Action='RejectRequest' AND (v_NextState<>'Rejected' OR v_Event<>'ReviewRejected')) THEN
@@ -451,6 +458,9 @@ BEGIN
         END IF;
         IF v_State='OpenFunding' AND (v_Deadline IS NULL OR v_Time>=v_Deadline) THEN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Funding deadline reached';
+        END IF;
+        IF NOT fn_lending_text_valid('cancel','reason',p_Reason) THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Cancellation reason fails current form definition';
         END IF;
         SET v_Reason=TRIM(p_Reason), v_ReasonCode=IF(v_Actor=v_Owner,'BORROWER_CANCELLED','ADMIN_DECISION');
     ELSE

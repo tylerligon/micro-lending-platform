@@ -33,9 +33,7 @@ th,td{padding:11px 8px;vertical-align:top;border-bottom:1px solid #d6dfe6}th{bac
 <section>
 <h2>Monthly repayment summary</h2>
 <form id="monthly">
-<div><label for="report-role">Acting role</label><select id="report-role" name="role"><option>Administrator</option><option>Auditor</option></select></div>
-<label>From month (UTC)<input type="month" name="monthFrom" required></label>
-<label>Through month (UTC)<input type="month" name="monthTo" required></label><button>View repayments</button>
+<div id="monthly-fields" style="display:contents"></div><button>View repayments</button>
 </form>
 </section>
 <section id="result" hidden aria-labelledby="summary">
@@ -48,6 +46,7 @@ th,td{padding:11px 8px;vertical-align:top;border-bottom:1px solid #d6dfe6}th{bac
 </section>
 </main>
 <p id="status" role="status"></p>
+<script src="/lending-form.js"></script>
 <script>
 const el = id => document.getElementById(id);
 let csrf, filters, cursor, busy = false;
@@ -57,17 +56,28 @@ function clear() {
   el('result').hidden = el('next').hidden = true;
   el('rows').replaceChildren();
 }
-function session(data) {
+async function session(data) {
   csrf = data?.csrf;
   el('signin').hidden = Boolean(csrf);
-  el('logout').hidden = el('content').hidden = !csrf;
+  el('logout').hidden = !csrf;
+  el('content').hidden = true;
   clear();
+  if (csrf) {
+    let fields;
+    try { fields = await LendingForm.load('monthly'); }
+    catch (error) {
+      throw Error(error.error?.code === 'ROLE_REQUIRED' ? 'This role does not have access.' :
+        'The report parameters could not be loaded.');
+    }
+    LendingForm.render(el('monthly-fields'), fields, {}, {ids:{role:'report-role'}});
+    el('content').hidden = false;
+  }
 }
 async function call(path, options) {
   const response = await fetch(path, options);
   const result = await response.json();
   if (!response.ok) {
-    if (response.status === 401) session(null);
+    if (response.status === 401) await session(null);
     throw Error({
       400:'Check the selected months and try again.',
       401:path === '/login' ? 'Sign-in failed.' : 'Sign in to view reports.',
@@ -112,9 +122,9 @@ async function load() {
 el('login').onsubmit = event => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(event.currentTarget));
-  act(async () => { session(await post('/login', data)); el('login').reset(); });
+  act(async () => { await session(await post('/login', data)); el('login').reset(); });
 };
-el('logout').onclick = () => act(async () => { await post('/logout', {}); session(null); });
+el('logout').onclick = () => act(async () => { await post('/logout', {}); await session(null); });
 el('monthly').onsubmit = event => {
   event.preventDefault();
   filters = Object.fromEntries(new FormData(event.currentTarget));
@@ -126,8 +136,8 @@ el('next').onclick = () => act(async () => {
   catch (error) { clear(); throw error; }
 });
 act(async () => {
-  try { session(await call('/session')); }
-  catch (error) { if (el('signin').hidden) throw error; }
+  try { await session(await call('/session')); }
+  catch (error) { if (csrf) throw error; }
 });
 </script>
 </body>

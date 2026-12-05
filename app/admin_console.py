@@ -125,6 +125,10 @@ def classify(number, message):
     )):
         return ActionError('INTEGRITY_FAILURE',503,number)
     if number == 1644:
+        for prefix, field in (('Review reason', 'reason'), ('Cancellation reason', 'reason'),
+                              ('Note', 'noteText'), ('Contribution', 'amount')):
+            if prefix + ' fails current form definition' in message:
+                return ActionError('INVALID_FIELD', 422, number, details={'field': field})
         credit_errors = {
             'Request is unavailable': ('UNKNOWN_TARGET', 404),
             'Workflow transition unavailable': ('INVALID_STATE', 409),
@@ -345,7 +349,7 @@ class ConcurrentServer(HTTPServer):
 
 def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None, extract_snapshot=None, credit_handler=None,
                 borrower_handler=None, review_reader=None, marketplace_reader=None, loan_reader=None, audit_reader=None,
-                delinquency=False, oversight=False, report_reader=None):
+                delinquency=False, oversight=False, report_reader=None, lending_forms=False):
     telemetry = telemetry or Telemetry(os.environ.get('ENTITLEMENTS_LOG_DIR','/tmp/micro-lending-telemetry'))
     sessions = sessions or Sessions()
     telemetry.gauge('db_connection_slots_capacity',4)
@@ -480,20 +484,29 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 result['total_rows'] = detail[count]
             self.reply(200, result)
 
+        def form_fields(self, form):
+            from lending_forms import current_fields
+            return current_fields(self.db, form)
+
         def append_note(self):
             from oversight_notes import append
 
             origin = self.headers.get('Origin')
             if origin and origin != os.environ.get('ENTITLEMENTS_PUBLIC_ORIGIN', 'http://' + self.headers.get('Host', '')):
                 raise ActionError('INVALID_INPUT', 403)
-            self.reply(201, append(self.db, self.body(limit=50000)))
+            self.reply(201, append(self.db, self.body(limit=50000),
+                                   self.form_fields if lending_forms else None))
 
-        def evaluate_delinquency(self, loan_id):
+        def evaluate_delinquency(self, raw_id):
+            loan_id = int(raw_id)
             origin = self.headers.get('Origin')
             if origin and origin != os.environ.get('ENTITLEMENTS_PUBLIC_ORIGIN', 'http://' + self.headers.get('Host', '')):
                 raise ActionError('INVALID_INPUT', 403)
             if not 0 < loan_id < 2**64 or self.body() != {}:
                 raise ValueError('Expected loan ID and empty evaluation body')
+            if lending_forms:
+                from lending_forms import validate
+                validate(self.form_fields('evaluate'), {'loan': raw_id})
             result, = self.db.delegated('evaluate_delinquency', loan_id)
             for field in ('asOf','lastEvaluatedAt'):
                 result[field] = utc(datetime.fromisoformat(result[field]))
@@ -539,10 +552,11 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 raise ValueError('Invalid request ID')
             data = self.body()
             if route == 'cancel':
-                if (set(data) != {'reason','expectedVersion'} or not isinstance(data['reason'],str)
-                        or type(data['expectedVersion']) is not int or not 0 <= data['expectedVersion'] < 2**64):
+                from borrower_intake import unsigned
+                if set(data) != {'reason','expectedVersion'} or not isinstance(data['reason'], str):
                     raise ValueError('Invalid cancellation input')
-                row, = self.db.delegated('cancel_request', request_id, data['expectedVersion'], data['reason'],
+                version = unsigned(data['expectedVersion'])
+                row, = self.db.delegated('cancel_request', request_id, version, data['reason'],
                                          service='CREDIT_')
                 self.reply(200, {'requestID':row['RequestID'],'state':row['RequestState'],
                                  'rowVersion':int(row['RowVersion']),'releasedCount':int(row['ReleasedCount'])})
@@ -608,6 +622,11 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 data = self.body()
             status, result = borrower_handler(self.db.actor, self.db.context, self.command, route,
                                               data, request_id, before)
+            if route == 'workspace' and not os.environ.get('LENDING_CREDIT_MYSQL_USER'):
+                result['transitions'] = [
+                    transition for transition in result['transitions']
+                    if transition['ActionCode'] not in ('CancelDraft', 'CancelRequest')
+                ]
             if route == 'submit' and status == 202:
                 self.response_outcome, self.caller_action = 'committed_warning', 'resume_assessment'
                 result = {**result, 'warning': {
@@ -620,6 +639,10 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             self.reply(status, result)
 
         def handle_action(self):
+            if self.path == '/lending-form.js' and self.command == 'GET':
+                self.reply(200, Path(__file__).with_name('lending_form.js').read_text(encoding='utf-8'),
+                           'text/javascript; charset=utf-8')
+                return
             if self.path == '/healthz' and self.command == 'GET':
                 self.reply(200, {'service': 'lending'})
                 return
@@ -630,6 +653,8 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             if self.path == '/login' and self.command=='POST': self.login(); return
             if self.path=='/' and self.command=='GET':
                 page = Path(__file__).with_name('admin.html').read_text()
+                if lending_forms:
+                    page = page.replace('<nav>', '<body data-lending-forms><nav>', 1)
                 if oversight:
                     page = page.replace('<h1>', '<nav><a href="/admin/oversight-notes">Oversight notes</a></nav><h1>', 1)
                 if report_reader:
@@ -707,6 +732,14 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                     filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True,
                                        strict_parsing=True, max_num_fields=10)
                     self.reply(200, report_reader(self.db, self.path, self.headers.get_all('X-Acting-Role') or (), filters))
+                elif self.path == '/lending-form' and lending_forms:
+                    query = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
+                    if set(query) != {'form'} or len(query['form']) != 1:
+                        raise ValueError('Expected a single form code')
+                    form = query['form'][0]
+                    if not re.fullmatch(r'[A-Za-z]{1,16}', form):
+                        raise ValueError('Invalid form code')
+                    self.reply(200, self.form_fields(form))
                 elif self.path == NOTES_READ and oversight:
                     from oversight_notes import read
                     filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
@@ -778,13 +811,19 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 return
             evaluation = DELINQUENCY_ACTION.fullmatch(self.path) if delinquency else None
             if evaluation:
-                self.evaluate_delinquency(int(evaluation[1]))
+                self.evaluate_delinquency(evaluation[1])
                 return
             if self.path == '/repayments':
                 self.post_repayment()
                 return
             if self.path not in ('/role','/permission','/membership','/workflow'): raise ActionError('INVALID_INPUT',404)
-            result = self.db.action(self.path, self.body())
+            data = self.body()
+            if lending_forms and self.path != '/workflow':
+                from lending_forms import validate
+                form = {key: ('' if value is None else str(value) if type(value) is int else value)
+                        for key, value in data.items()}
+                validate(self.form_fields(self.path[1:]), form)
+            result = self.db.action(self.path, data)
             if self.path in ('/role', '/permission'):
                 # These procedures always insert an audit event before commit.
                 telemetry.audit_recovered(self.db.trace_id)

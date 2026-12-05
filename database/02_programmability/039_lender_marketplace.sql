@@ -52,10 +52,13 @@ BEGIN
             OR (q.FundingDeadlineAt=p_AfterTime AND q.RequestID>p_AfterID))
     )
     SELECT CAST(RequestID AS CHAR) AS RequestID,PublicAlias,Purpose,Principal,InstallmentCount,
+        COALESCE(term.Label,CONCAT('Unmapped term (',InstallmentCount,')')) AS TermLabel,
         CAST(Largest AS DECIMAL(18,2)) AS LargestInstallment,ApprovedAt,Deadline,PendingTotal,
         Principal-PendingTotal AS RemainingAmount,
         SubmittedIncomeCipher,SubmittedObligationsCipher
     FROM candidates
+    LEFT JOIN IndicatorValue term
+        ON term.IndicatorCode='D1Installments' AND term.ValueCode=CAST(InstallmentCount AS CHAR)
     WHERE Principal-PendingTotal>=IF(v_CanActivate,0.01,0.02)
     ORDER BY Deadline,candidates.RequestID LIMIT 50;
 END //

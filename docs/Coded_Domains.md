@@ -1,8 +1,27 @@
 # Coded domains
 
-This inventory describes the current build in the [SQL manifest](../database/manifest.txt). It covers business and audit codes, configuration flags, and the console error codes that can feed the audit log. `CHECK` constrains values on a row. A foreign key (FK) requires a catalogue entry. Command procedures enforce authorization, transitions, and other cross-row rules. The checked-in HTML is an entitlement and workflow administration console. Business records are exposed through SQL routines and reporting views where indicated below.
+The [release form and action matrix](evidence/release-lending-metadata.md)
+lists where current metadata drives rendering and validates commands. The
+[SQL manifest](../database/manifest.txt) orders the domain tables and runtime
+guards. Governing definitions and lifecycle are summarized here.
 
-## Borrower intake
+| Domain | Authority and current behavior |
+| --- | --- |
+| Configurable purpose preset | `IndicatorValue('RequestPurposePreset', ...)`. Exact active code and current label are required by the preset SQL command. Display uses order then code. The resolved text remains on the request after a preset rename or retirement. An empty preset allows custom purpose. |
+| D1 installment count | `IndicatorValue('D1Installments', ...)` and the D1 rule restrict selection to 3 or 6. New or changed terms require an active entry. Retired rows still supply labels. Borrower history and the marketplace flag a missing label for a retained value. |
+| Queue category | The existing `PendingReview` and `OpenFunding` predicates and active `ReviewQueueCategory` rows determine filter choices and membership. The queue preserves existing entries and shows an unmapped label if a lookup row is missing. |
+| Other labelled screen choices | `OversightTarget`, `RoleClass`, `PermissionScope` and `AuditMode` supply labels and order for fixed handler or policy values. Role codes and permission codes come directly from `Role` and `Permission`. Monthly report role options are the caller's active grants. |
+| Request lifecycle, action, outcome event and enabled flag | `RequestWorkflowState`, `RequestWorkflowAction` and `RequestWorkflowTransition` define named, versioned edges for implemented handlers. Stored state and terminal protection are enforced on `LoanRequest`. `NotCreated` is a rule source only. Worker states and handler eligibility remain checked during execution. |
+| Account status, membership, role class and permission grants | `User`, `Role`, `UserRole`, `Permission` and `RolePermission` plus SQL membership checks and authorization ceilings. Status and role codes are canonical. Membership active state is derived from the revocation timestamp. Inactive may transition to Active through the status setter. |
+| Financial policy, evaluation, receipt, commitment, loan and payment condition | Fixed schema constraints and the implementing business routines. Evaluation kind/result and decision are separate domains with NULL for incomplete/inapplicable fields. Receipt actions identify implemented idempotent commands. Commitment and loan transitions are consequences of activation, expiration, cancellation or schedule completion. Delinquency is derived from overdue principal and evaluation time. |
+| Audit and operational codes | `AuditEvent` and `AuditChange` SQL constraints, implemented event emitters and the [audit catalogue](diagrams/audit-catalogue.json). Internal attempt, service-actor, error, checkpoint and batch codes identify executable outcomes. Dashboard and reporting request filters retain bounded service-specific contracts. |
+
+New catalogue rows installed on upgrade are additive. Preserving existing
+code identities and labels retains the expected display for populated stores.
+The following baseline inventory records the original constraints and source
+references before the release form coverage was expanded.
+
+## Baseline borrower intake
 
 The [borrower workspace](Borrower_Intake.md) resolves its editable fields from
 `BorrowerFormField` and its term choices from the `D1Installments` indicator.

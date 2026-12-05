@@ -56,16 +56,14 @@ dd{margin:4px 0 0;overflow-wrap:anywhere}
 <p><a id="oversight-notes" href="/admin/oversight-notes">Oversight notes for this request</a></p>
 <p id="detail-note" hidden></p>
 <form id="decision" hidden>
-<label>Decision reason <textarea name="reason" required maxlength="1000"></textarea></label>
+<div id="decision-fields"></div>
 <div class="actions" id="decision-buttons"></div>
 </form>
 </section>
 <section>
 <h2>Requests</h2>
 <form id="filters">
-<div><label for="category">Category</label><select id="category" name="category"></select></div>
-<label>Submitted from (UTC) <input name="submittedFrom" type="date"></label>
-<label>Submitted through (UTC) <input name="submittedTo" type="date"></label>
+<div id="filter-fields" style="display:contents"></div>
 <button class="secondary">Apply filters</button>
 </form>
 <p id="empty" hidden>No requests match these filters.</p>
@@ -84,6 +82,7 @@ dd{margin:4px 0 0;overflow-wrap:anywhere}
 </div>
 </section>
 </main>
+<script src="/lending-form.js"></script>
 <script>
 const el = id => document.getElementById(id);
 const decisionCodes = {ApproveRequest:'Approve', RejectRequest:'Reject'};
@@ -97,6 +96,7 @@ const messages = {
   DELINQUENCY_PRESENT:'Approval could not proceed. The borrower has outstanding delinquency.',
   ACCOUNT_RESTRICTED:'Approval requires an active borrower account.',
   CIPHER_INVALID:'The submitted assessment inputs could not be verified.',
+  INVALID_FIELD:'The decision reason does not match the current form. Reopen the request to refresh it.',
   INVALID_INPUT:'Check your dates, filter, or decision reason.'
 };
 let csrf, busy = false, filter = {}, nextAfter, lastReviewButton;
@@ -133,6 +133,7 @@ function showSignIn() {
   el('signin').hidden = false;
   csrf = null;
   filter = {};
+  el('filter-fields').replaceChildren();
 }
 function handleError(problem) {
   const code = problem.error?.code;
@@ -193,6 +194,7 @@ async function openReview(id, control) {
   el('detail-note').textContent = inputs ? 'No decision action is currently enabled.' :
     'The frozen financial inputs are unavailable for this request.';
   el('decision').hidden = !actions.length;
+  if (actions.length) LendingForm.render(el('decision-fields'), await LendingForm.load('review'));
   for (const rule of actions) {
     const decision = decisionCodes[rule.ActionCode];
     if (!decision) continue;
@@ -235,10 +237,10 @@ async function load(after = null) {
   const result = await api('/admin/review/queue?' + query);
   closeDetail();
   el('content').hidden = false;
-  const categories = el('filters').elements.category;
-  categories.replaceChildren(new Option('All categories',''));
-  for (const item of result.categories) categories.add(new Option(item.Label,item.ValueCode));
-  categories.value = filter.category || '';
+  if (!el('filters').elements.category) {
+    LendingForm.render(el('filter-fields'), await LendingForm.load('reviewFilters'), filter,
+      {blank:{category:'All categories'}, ids:{category:'category'}});
+  }
   el('rows').replaceChildren();
   for (const item of result.items) {
     const row = document.createElement('tr');
