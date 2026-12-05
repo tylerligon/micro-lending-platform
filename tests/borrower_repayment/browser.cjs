@@ -199,6 +199,21 @@ async function main() {
     const replay = await direct('/repayments',{...lost.intent,amount:'250'});
     assert.equal(replay.status,201);
     assert.deepEqual(replay.body,lost.receipt);
+    await signOut();
+    await signIn('/audit-trail','auditor');
+    await page.getByLabel('Request ID',{exact:true}).fill(String(requestId));
+    await page.getByLabel('Source table',{exact:true}).selectOption('Repayment');
+    await page.getByLabel('Record key',{exact:true}).fill(id + '/1');
+    const [history] = await Promise.all([
+      page.waitForResponse(r => new URL(r.url()).pathname === '/audit-trail/search'),
+      button('Search history').click()
+    ]);
+    assert.equal(history.status(),200);
+    const amount = (await history.json()).items.find(row => row.FieldName === 'Amount');
+    assert.equal(amount.NewValue,'250.00');
+    assert.equal(amount.VerifiedUserID,'70');
+    assert.equal(amount.TechnicalAccount,'repay_gateway@localhost');
+    await page.locator('#rows tr').filter({hasText:'Amount'}).getByText('250.00',{exact:true}).waitFor();
     assert.equal(await monthlyPrincipal() - beforeMonthly,60000);
     await barrier('settled',id);
   } finally {

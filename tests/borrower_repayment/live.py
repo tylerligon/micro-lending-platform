@@ -83,6 +83,9 @@ def browser_flow(directory, root, sock, lending, dashboard, reporting, auth):
             settled = publish()
             assert cents(settled)-cents(before) == 60000
             assert publish() == settled
+            print(f'PASS loan {loan_id}: signed owner 70, three payments and one completion; '
+                  'Auditor matched first $250 in history and dashboard; monthly and quarterly '
+                  'deltas +60000 cents, publication replay unchanged', flush=True)
             browser.stdin.close()
             assert browser.wait(timeout=35) == 0
         finally:

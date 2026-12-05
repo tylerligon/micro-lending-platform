@@ -340,9 +340,12 @@ def correction_fixture(root, runtime, path):
         '04_seed/010_reference_data.sql',
         '04_seed/015_permissions.sql',
         '04_seed/016_request_workflow.sql',
-        'entitlements_console_grants.sql',
     ):
         sql((ROOT / 'database' / name).read_text().replace('micro_lending_midterm_demo', db))
+    # This pre-immutability schema exposes just the reads used by this fixture.
+    for procedure in ('sp_auth_lookup', 'sp_session_user', 'sp_dashboard_summary',
+                      'sp_dashboard_requests', 'sp_dashboard_financial_page'):
+        sql(f"GRANT EXECUTE ON PROCEDURE {db}.{procedure} TO 'console_operator'@'localhost'")
     fixture(sql)
     with DashboardChecks(path, lambda statement, db: execute(root + [db], statement), db, runtime) as screen:
         for user_id in (5, 6):

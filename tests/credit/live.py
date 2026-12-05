@@ -205,6 +205,27 @@ def test_workflow(root, sock, port, key):
     ((race_loan,),) = rows(root, 'SELECT LoanID FROM Loan WHERE RequestID=%s', (race_target,))
     assert rows(root,'SELECT ScheduledPrincipal FROM Installment WHERE LoanID=%s ORDER BY InstallmentNumber',
                 (race_loan,)) == tuple((Decimal(a),) for a in ('33.33','33.33','33.34'))
+    # Compete for the last $250 both across lenders and within one lender's
+    # distinct references. The two prior $175 pledges remain separate receipts.
+    for scenario, competitors in (('distinct', (lender, lender2)), ('same', (lender, lender))):
+        target = submit(root, key, 63)
+        assess(target)
+        review(target)
+        for n in (1, 2):
+            fund(target, '175', f'{scenario}-partial-{n}')
+        gate = Barrier(2, timeout=10)
+
+        def close(index):
+            gate.wait()
+            headers = dict(competitors[index], **{'Idempotency-Key': f'{scenario}-close-{index}'})
+            return http_request(port, f'/requests/{target}/contributions', 'POST', {'amount':'250'}, headers)[0]
+
+        with ThreadPoolExecutor(2) as pool:
+            assert sorted(pool.map(close, range(2))) == [201, 409]
+        assert commitments(target) == ((175,'Applied'),(175,'Applied'),(250,'Applied'))
+        assert rows(root, 'SELECT COUNT(*) FROM Loan WHERE RequestID=%s', (target,)) == ((1,),)
+    print('AC-15/16 two distinct $175 receipts; $250 final-cap races across and within lenders: one loan each', flush=True)
+
     repeat = submit(root,key,63,'100.00')
     assess(repeat)
     review(repeat)

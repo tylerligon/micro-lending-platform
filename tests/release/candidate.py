@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import sys
 import tempfile
 
@@ -77,6 +78,17 @@ def verify_grants(sock, output):
         assert all(value not in (output/name).read_text() for value in (*passwords.values(), *signers.values()))
 
 
+def service_grants(root, accounts):
+    return {name: {line for (line,) in rows(root, f"SHOW GRANTS FOR '{name}'@'localhost'")}
+            for name in accounts}
+
+
+def check_models(directory, sock, warehouse):
+    subprocess.run([sys.executable, str(directory/'docs/diagrams/tools/check_executable_model.py'),
+                    '--socket',str(sock),'--ods',ODS,'--publication',REPORTING,
+                    '--warehouse',str(warehouse)], check=True)
+
+
 def before_after(root):
     def capture(schema):
         tables = rows(root, """SELECT TABLE_NAME FROM information_schema.TABLES
@@ -89,12 +101,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('tag', help='exact local tag already pointing at the reviewed commit')
     parser.add_argument('commit', help='full expected commit SHA')
+    parser.add_argument('--evidence-dir', type=Path, help='new directory for the sanitized exact-tag build record')
     args = parser.parse_args()
+    if args.evidence_dir:
+        args.evidence_dir.mkdir(exist_ok=False)
     ref = f'refs/tags/{args.tag}'
     git('show-ref','--verify',ref)
     assert git('rev-parse',f'{ref}^{{commit}}')==args.commit
     with tempfile.TemporaryDirectory(prefix='relcand-',dir='/tmp') as temp:
         directory = Path(temp)
+        candidate = directory/'candidate'
+        archive(ROOT,ref,candidate)
         clean = directory/'clean'
         clean.mkdir()
         with server(clean) as (sock,_):
@@ -104,6 +121,11 @@ def main():
             with closing(connect(sock)) as root:
                 assert rows(root, 'SELECT DISTINCT ReleaseCommit FROM build_admin.StoreVersion') == ((args.commit,),)
                 assert rows(root, 'SELECT COUNT(*) FROM build_admin.StoreVersion') == ((3,),)
+                clean_grants = service_grants(root, json.loads((output/'private-service-credentials.json').read_text()))
+            check_models(candidate, sock, output/'warehouse.duckdb')
+            if args.evidence_dir:
+                for name in ('build.log','build-record.json','source-register.json'):
+                    shutil.copyfile(output/name, args.evidence_dir/name)
             print('PASS exact-tag build, three registered stores, canonical grant subsets and direct access denials',
                   record['validation']['ods_census'], flush=True)
 
@@ -111,8 +133,6 @@ def main():
         subprocess.run(['git','clone','--quiet','--shared','--no-checkout',str(ROOT),str(prior)],check=True)
         subprocess.run(['git','-C',str(prior),'switch','--detach',BASELINE],check=True)
         subprocess.run(['git','-C',str(prior),'tag','scratch-pre-operational-reports',BASELINE],check=True)
-        candidate = directory/'candidate'
-        archive(ROOT,ref,candidate)
         upgrade = directory/'upgrade'
         upgrade.mkdir()
         with server(upgrade) as (sock,_), closing(connect(sock)) as root:
@@ -124,7 +144,17 @@ def main():
             rows(root, 'CREATE USER ' + ', '.join(f"'{name}'@'localhost'" for name in accounts))
             rows(root, "UPDATE performance_schema.setup_consumers SET ENABLED='YES' WHERE NAME='events_transactions_current'")
             rows(root, "UPDATE performance_schema.setup_instruments SET ENABLED='YES' WHERE NAME='transaction'")
+            # The older evaluator did not provision the independently deployed workers.
+            # Install their documented predecessor grants before comparing the upgrade.
+            for name in ('borrower_intake', 'credit_workflow', 'review_queue', 'lender_marketplace',
+                         'funding_expiry', 'delinquency_worker', 'lending_service'):
+                grants_sql = (prior/'database'/f'{name}_grants.sql').read_text()
+                if name in ('credit_workflow','review_queue','lender_marketplace'):
+                    grants_sql = grants_sql.replace("'console_operator'", "'credit_gateway'")
+                subprocess.run([env['MYSQL_BIN'],'--login-path=candidate-installer',ODS],
+                               input=grants_sql,text=True,env=env,check=True)
             original, publication = before_after(root)
+            assert all(publication.values()), 'Expected populated publication tables'
             store = output/'warehouse.duckdb'
             warehouse_digest = hashlib.sha256(store.read_bytes()).digest()
             env = dict(env, MYSQL_DATABASE=ODS, LENDING_MYSQL_USER='console_operator',LENDING_CREDIT_MYSQL_USER='credit_gateway')
@@ -150,8 +180,16 @@ def main():
                 denied(gateway, 'SELECT * FROM RequestEvaluation LIMIT 1')
                 rows(gateway, 'SET @ml_signed_in_user=6')
                 assert rows(gateway, 'CALL sp_review_queue_page(NULL,NULL,NULL,NULL,NULL)')[0][0] == 0
+            check_models(candidate, sock, store)
+            after_grants = service_grants(root, clean_grants)
+            for name, expected in clean_grants.items():
+                assert after_grants[name] == expected, (name, after_grants[name] ^ expected)
+            print(f'PASS all {len(clean_grants)} runtime grant sets match fresh installation', flush=True)
             retry = subprocess.run(command, cwd=candidate, env=env, capture_output=True, text=True)
             assert retry.returncode != 0 and 'Expected a complete predecessor ODS' in retry.stderr
+            assert before_after(root) == (actual, after_publication)
+            assert service_grants(root, clean_grants) == after_grants
+            assert hashlib.sha256(store.read_bytes()).digest() == warehouse_digest
             print(f'PASS populated upgrade: {len(original)} ODS tables, published rows and DuckDB preserved; rerun rejected',
                   flush=True)
         for harness in ('tests/reporting/operational_live.py','tests/borrower_repayment/live.py'):

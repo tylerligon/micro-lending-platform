@@ -10,6 +10,8 @@ from pathlib import Path
 import secrets
 import sys
 import tempfile
+
+import pymysql
 from threading import Barrier
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -175,6 +177,36 @@ def active_pair(port, root, decrypt, admin, lender):
                      for field in ('OutstandingPrincipal', 'TotalRepaid')) == expected
     print('AC-29 two Active $600/3 loans, six $200 installments, $250 paid to one; '
           '$350/$600 outstanding and $950 aggregate', flush=True)
+
+    # Retain a draft for the restricted submit attempt and an approved request for funding.
+    held = draft(port, borrower, '100.00')
+    review(port, admin, probe)
+    rows(root, "CALL sp_set_account_status(74,72,0,'Restricted','Restricted two-loan fixture')")
+    submit(port, borrower, held, status=403)
+    assert fund(port, lender, probe['RequestID'], '1', 'restricted', 409)['error']['code'] == 'ACCOUNT_RESTRICTED'
+    # Expire the open request so that only the outstanding loans can block deactivation.
+    original_clock = rows(root, 'SELECT CurrentAt FROM TestClock')[0][0]
+    rows(root, 'UPDATE TestClock SET CurrentAt=DATE_ADD(CurrentAt,INTERVAL 15 DAY)')
+    rows(root, 'CALL sp_expire_request(%s)', (probe['RequestID'],))
+    assert rows(root, 'SELECT RequestState FROM LoanRequest WHERE RequestID=%s', (probe['RequestID'],)) == (('Expired',),)
+    for loan, balance, expected_count in ((one, '350.00', 2), (two, '600.00', 1)):
+        assert rows(root, "SELECT COUNT(*) FROM Loan JOIN LoanRequest USING(RequestID) "
+                    "WHERE BorrowerID=72 AND LoanState='Active'") == ((expected_count,),)
+        for command in ("CALL sp_set_account_status(74,72,1,'Inactive','Live loans')",
+                        "CALL sp_set_role(74,72,'Borrower',FALSE)"):
+            try:
+                rows(root, command)
+            except pymysql.MySQLError as error:
+                assert error.args[0] == 1644 and 'Live participation' in str(error), error
+            else:
+                raise AssertionError('Outstanding loan accepted a prohibited account change')
+        assert repay(port, borrower, loan, balance, 'finish-' + loan)['outstandingAfter'] == '0.00'
+    rows(root, "CALL sp_set_account_status(74,72,1,'Inactive','Both loans settled')")
+    assert api(port, '/borrower/loans', headers=borrower, status=403)['error']['code'] == 'ACCOUNT_INACTIVE'
+    api(port, '/login', 'POST', {'login':'active-pair','password':'Fictional test password'}, status=401)
+    rows(root, 'UPDATE TestClock SET CurrentAt=%s', (original_clock,))
+    print('AC-02 two active loans then one blocked both deactivation and membership removal; '
+          'restricted owner settled both, deactivated, session and new login denied', flush=True)
 
 
 def overdue_pair(port, root, sock, decrypt, admin, lender, lender2, year):
