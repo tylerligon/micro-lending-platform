@@ -38,6 +38,9 @@ def fixtures(port, root):
     request_id = target['RequestID']
     edited = api(port, f'/borrower/requests/{request_id}/edit', 'POST',
                  {'expectedVersion':'0','purpose':'<b>Fictional repairs</b>','principal':'600','installmentCount':'3'}, borrower)
+    stale = api(port,f'/borrower/requests/{request_id}/edit','POST',
+                {'expectedVersion':'0','purpose':'Stale edit','principal':'600','installmentCount':'3'},
+                borrower,status=409)
     review(submit(edited), 'Approve', 'Eligible for audit test.')
     funded = api(port, f'/requests/{request_id}/contributions', 'POST',
                  {'amount':'600'}, dict(lender, **{'Idempotency-Key':'audit-funding'}), status=201)
@@ -69,7 +72,7 @@ def fixtures(port, root):
     # Force a real page boundary using append-only notes on this financing cycle.
     for index in range(21):
         api(port, '/notes', 'POST', {'loanID':loan,'noteText':f'History page check {index}'},admin,status=201)
-    return {'attemptId': denied_payment['error']['attempt_context_id'], 'requestId':request_id,'loanId':loan,'editAt':edit_at,'allocationAt':allocation_at,
+    return {'staleId':stale['error']['attempt_context_id'],'attemptId': denied_payment['error']['attempt_context_id'], 'requestId':request_id,'loanId':loan,'editAt':edit_at,'allocationAt':allocation_at,
             'rejectedId':rejected_id,'rejectedAt':rejected_at,'reason':reason,'nullableId':fix['RequestID']}
 
 

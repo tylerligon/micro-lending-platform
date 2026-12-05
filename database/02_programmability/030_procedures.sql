@@ -494,7 +494,7 @@ BEGIN
    WHEN LOWER(v_Message) LIKE '%audit%failure%' THEN 'INTEGRITY_FAILURE' WHEN v_Number=1644 THEN 'INVALID_INPUT' ELSE 'DB_ERROR' END;
   BEGIN
    DECLARE CONTINUE HANDLER FOR SQLEXCEPTION SET @ml_audit_failed=1;
-   CALL sp_record_failure(p_BorrowerID,'sp_update_loan_request',v_Reason,fn_action_context(),v_Number<>1644 OR v_Reason='INTEGRITY_FAILURE');
+   CALL sp_record_failure(p_BorrowerID,CONCAT('EditDraft/',COALESCE(CAST(p_RequestID AS CHAR),'none')),v_Reason,fn_action_context(),v_Number<>1644 OR v_Reason='INTEGRITY_FAILURE');
   END;
   RESIGNAL;
  END;
@@ -570,7 +570,7 @@ BEGIN
    WHEN LOWER(v_Message) LIKE '%audit%failure%' THEN 'INTEGRITY_FAILURE' WHEN v_Number=1644 THEN 'INVALID_INPUT' ELSE 'DB_ERROR' END;
   BEGIN
    DECLARE CONTINUE HANDLER FOR SQLEXCEPTION SET @ml_audit_failed=1;
-   CALL sp_record_failure(p_BorrowerID,'sp_prepare_submission',v_Reason,fn_action_context(),v_Number<>1644 OR v_Reason='INTEGRITY_FAILURE');
+   CALL sp_record_failure(p_BorrowerID,CONCAT('SubmitRequest/',COALESCE(CAST(p_RequestID AS CHAR),'none')),v_Reason,fn_action_context(),v_Number<>1644 OR v_Reason='INTEGRITY_FAILURE');
   END;
   RESIGNAL;
  END;
@@ -636,7 +636,7 @@ BEGIN
    WHEN LOWER(v_Message) LIKE '%audit%failure%' THEN 'INTEGRITY_FAILURE' WHEN v_Number=1644 THEN 'INVALID_INPUT' ELSE 'DB_ERROR' END;
   BEGIN
    DECLARE CONTINUE HANDLER FOR SQLEXCEPTION SET @ml_audit_failed=1;
-   CALL sp_record_failure(p_BorrowerID,'sp_submit_request',v_Reason,fn_action_context(),v_Number<>1644 OR v_Reason='INTEGRITY_FAILURE');
+   CALL sp_record_failure(p_BorrowerID,CONCAT('SubmitRequest/',COALESCE(CAST(p_RequestID AS CHAR),'none')),v_Reason,fn_action_context(),v_Number<>1644 OR v_Reason='INTEGRITY_FAILURE');
   END;
   RESIGNAL;
  END;

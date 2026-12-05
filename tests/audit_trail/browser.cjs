@@ -88,6 +88,8 @@ async function main() {
     assert.deepEqual(events,expectedOrder);
     const denials = await allEvents({...loanRoot,outcome:'Denied'});
     assert.ok(denials.some(e => e.ContextID === fixture.attemptId));
+    assert.ok(denials.some(e => e.ContextID === fixture.staleId && e.SubjectKey === 'EditDraft/' + fixture.requestId));
+    assert.ok(!JSON.stringify(events).includes('Stale edit'));
     assert.deepEqual(await allEvents({...loanRoot,eventType:'RepaymentPosted',from:posting.OccurredAt}),[posting]);
     assert.deepEqual(await allEvents({...loanRoot,eventType:'RepaymentPosted',until:posting.OccurredAt}),[]);
     await history({...requestRoot,...loanRoot},400);

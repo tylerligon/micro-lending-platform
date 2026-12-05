@@ -51,7 +51,7 @@ BEGIN
         UNION ALL SELECT 'OversightNote',CAST(NoteID AS CHAR) FROM OversightNote WHERE RequestID=v_Request OR LoanID=v_Loan
         UNION ALL SELECT 'Repayment',CONCAT(LoanID,'/',RepaymentNumber) FROM Repayment WHERE LoanID=v_Loan
         UNION ALL SELECT 'Attempt',CONCAT(action,'/',v_Request) FROM JSON_TABLE(
-            '["ApproveRequest","RejectRequest","AssessRequest","CommitFunding","CancelRequest","ExpireFunding","Credit","AppendNote/Request"]',
+            '["EditDraft","SubmitRequest","ApproveRequest","RejectRequest","AssessRequest","CommitFunding","CancelRequest","ExpireFunding","Credit","AppendNote/Request"]',
             '$[*]' COLUMNS(action VARCHAR(32) PATH '$')) request_actions
         UNION ALL SELECT 'Attempt',CONCAT(action,'/',v_Loan) FROM JSON_TABLE(
             '["PostRepayment","EvaluateDelinquency","AppendNote/Loan"]',
