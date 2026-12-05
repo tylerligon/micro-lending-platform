@@ -63,6 +63,11 @@ def evaluate(repo, tag, commit, output, env):
     return record
 
 
+def build_evidence(output):
+    names = ('build.log', 'build-record.json', 'source-register.json', 'build-audit.jsonl')
+    return (output/name for name in names if (output/name).is_file())
+
+
 def verify_grants(sock, output):
     import pymysql
 
@@ -81,8 +86,9 @@ def verify_grants(sock, output):
             denied(reader, 'DELETE FROM AuditEvent WHERE 1=0')
     signers = json.loads((output/'private-delegation-keys.json').read_text())
     assert set(signers) == {'console_operator','credit_gateway','borrower_gateway','repay_gateway','repayment_form_admin'}
-    for name in ('build.log','build-record.json','source-register.json'):
-        assert all(value not in (output/name).read_text() for value in (*passwords.values(), *signers.values()))
+    for item in build_evidence(output):
+        contents = item.read_text()
+        assert all(value not in contents for value in (*passwords.values(), *signers.values()))
 
 
 def verify_integrity(root):
@@ -247,8 +253,8 @@ def main():
                 clean_grants = service_grants(root, json.loads((output/'private-service-credentials.json').read_text()))
             check_models(candidate, sock, output/'warehouse.duckdb')
             if args.evidence_dir:
-                for name in ('build.log','build-record.json','source-register.json'):
-                    shutil.copyfile(output/name, args.evidence_dir/name)
+                for item in build_evidence(output):
+                    shutil.copyfile(item, args.evidence_dir/item.name)
             print('PASS exact-tag build, three registered stores, canonical grant subsets and direct access denials',
                   record['validation']['ods_census'], flush=True)
 

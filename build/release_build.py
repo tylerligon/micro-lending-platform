@@ -85,6 +85,9 @@ class BuildInterrupted(BuildError):
 
 
 def interrupt(signum, _frame):
+    # The shell may forward a signal that also reached this process directly.
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
     raise BuildInterrupted(signum)
 
 
@@ -233,6 +236,8 @@ class Release:
         if self.recording:
             try:
                 self.insert_step(entry)
+            except BuildInterrupted:
+                raise
             except (BuildError, subprocess.TimeoutExpired) as exc:
                 self.audit("registry-write-failed", number=number, name=name)
                 self.log(f"FAIL build registry step write for {name}. Inspect the file audit.")
@@ -549,17 +554,15 @@ class Release:
         except (BuildError, subprocess.TimeoutExpired):
             self.log("BUILD FAILED. Repair the reported stage, then retry on fresh targets and a new output path.")
         finally:
-            # Once signalled, let the first interruption record reach both sinks.
-            if stop_signal:
-                signal.signal(signal.SIGINT, signal.SIG_IGN)
-                signal.signal(signal.SIGTERM, signal.SIG_IGN)
             finished = now()
             if self.recording:
                 try:
                     self.sql(f"UPDATE build_admin.BuildRun SET Outcome='{outcome}', FinishedAt={sql_time(finished)} "
                              f"WHERE BuildRunID=0x{self.run_id};")
-                except (BuildError, subprocess.TimeoutExpired):
+                except (BuildError, subprocess.TimeoutExpired) as exc:
                     outcome = "failed"
+                    if isinstance(exc, BuildInterrupted):
+                        stop_signal = exc.signum
                     self.audit("registry-finalization-failed")
                     self.log("FAIL build registry finalization. File evidence is authoritative for this run.")
             self.audit("run-finished", outcome=outcome,
