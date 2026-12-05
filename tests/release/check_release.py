@@ -8,6 +8,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests/reporting"))
@@ -131,6 +132,7 @@ def test_build(directory, repo, release, sock):
         if failure:
             assert result.returncode and failure in log, result.stdout + result.stderr
             assert "BUILD PASSED" not in log
+            assert "bootstrap Finished with exit 1" in log
             print(f"PASS {label}: {next(line for line in log.splitlines() if failure in line)}", flush=True)
         else:
             assert result.returncode == 0, result.stdout + result.stderr
@@ -153,8 +155,14 @@ def test_build(directory, repo, release, sock):
     tag_mutation(repo, release, "scratch-missing-file", GRANTS, None)
     tag_mutation(repo, release, "scratch-bad-order", "database/manifest.txt",
                  lambda text: text.replace("database/00_create_database.sql\n", "", 1))
-    tag_mutation(repo, release, "scratch-failed-sql", "database/02_programmability/010_views.sql",
-                 lambda text: text + f"\nSELECT '{SECRET_MARKER}';\nTHIS_IS_NOT_SQL '{SECRET_MARKER}';\n")
+    views = "database/02_programmability/010_views.sql"
+    partial_marker = "\nCREATE TABLE PartialInstallEvidence (Marker INT);\n"
+    tag_mutation(repo, release, "scratch-failed-sql", views,
+                 lambda text: text + partial_marker + f"SELECT '{SECRET_MARKER}';\nTHIS_IS_NOT_SQL '{SECRET_MARKER}';\n")
+    tag_mutation(repo, release, "scratch-interrupted-sql", views,
+                 lambda text: text + partial_marker + "SELECT SLEEP(60);\n")
+    tag_mutation(repo, release, "scratch-lost-step-registry", views,
+                 lambda text: text + partial_marker + "DROP TABLE build_admin.BuildStep;\nINTENTIONAL_SYNTAX_ERROR;\n")
     tag_mutation(repo, release, "scratch-failed-validation", VALID,
                  lambda text: text + f"\nSELECT 'FAIL: {SECRET_MARKER}';\n")
     seed = "database/04_seed/020_midterm_sample_data.sql"
@@ -220,7 +228,7 @@ def test_build(directory, repo, release, sock):
     assert (output / "warehouse.duckdb").is_file()
     assert (output / "private-service-credentials.json").stat().st_mode & 0o777 == 0o600
     secrets = json.loads((output / "private-service-credentials.json").read_text()).values()
-    for evidence in ("build.log", "source-register.json", "build-record.json"):
+    for evidence in ("build.log", "build-audit.jsonl", "source-register.json", "build-record.json"):
         text = (output / evidence).read_text()
         assert not any(password in text for password in secrets)
     print("PASS exact annotated scratch tag, dirty overlays ignored, scoped grants, three store stamps and complete SQL step log", flush=True)
@@ -237,11 +245,60 @@ def test_build(directory, repo, release, sock):
     print("PASS inline fixture marker: seven users existed before the following install step", flush=True)
     reset()
 
+    def audit(path, outcome):
+        entries = [json.loads(line) for line in (path / "build-audit.jsonl").read_text().splitlines()]
+        record = json.loads((path / "build-record.json").read_text())
+        assert all(event["build_id"] == record["build_id"] for event in entries)
+        assert entries[0]["event"] == "run-started" and entries[-1]["event"] == "run-finished"
+        assert entries[-1]["outcome"] == record["outcome"] == outcome
+        starts = [(entry["number"], entry["name"]) for entry in entries if entry["event"] == "stage-started"]
+        assert starts == [(entry["number"], entry["name"]) for entry in record["steps"]]
+        assert SECRET_MARKER not in json.dumps(entries)
+        return entries
+
     output = run("ddl-failure", tag="scratch-failed-sql", failure="MySQL ERROR 1064")
+    assert audit(output, "failed")[-2]["outcome"] == "failed"
+    assert sql(f"SELECT COUNT(*) FROM {ODS}.PartialInstallEvidence") == "0"
     assert sql("SELECT Outcome FROM build_admin.BuildRun") == "failed"
     assert sql("SELECT Outcome FROM build_admin.BuildStep ORDER BY StepNumber DESC LIMIT 1") == "failed"
     assert sql(f"SELECT COUNT(*) FROM {ODS}.Role") == "0"
     assert not (output / "warehouse.duckdb").exists() and REPORT not in existing()
+    reset()
+
+    output = run("lost-step-registry", tag="scratch-lost-step-registry", failure="MySQL ERROR 1064")
+    entries = audit(output, "failed")
+    assert entries[-2]["event"] == "registry-write-failed"
+    assert "MySQL ERROR 1064" in entries[-3]["error"]
+    assert sql("SELECT Outcome FROM build_admin.BuildRun") == "failed"
+    reset()
+
+    output = directory / "interrupted-ddl"
+    command = ["bash", str(repo / EVAL), "scratch-interrupted-sql", str(output)]
+    with (directory / "interrupted-child.log").open("w") as child_log:
+        with subprocess.Popen(command, stdout=child_log, stderr=subprocess.STDOUT, env=env) as child:
+            try:
+                deadline = time.monotonic() + 20
+                while time.monotonic() < deadline and child.poll() is None:
+                    if sql("SELECT COUNT(*) FROM information_schema.TABLES "
+                           f"WHERE TABLE_SCHEMA='{ODS}' AND TABLE_NAME='PartialInstallEvidence'") == "1":
+                        break
+                    time.sleep(0.05)
+                else:
+                    raise AssertionError("The interruption probe did not reach its committed DDL")
+                child.terminate()
+                assert child.wait(timeout=10) == 143
+            finally:
+                if child.poll() is None:
+                    child.kill()
+    entries = audit(output, "failed")
+    assert entries[-1]["signal"] == "SIGTERM"
+    assert entries[-2]["event"] == "stage-finished" and entries[-2]["name"] == views
+    assert entries[-2]["outcome"] == "failed" and "Interrupted by SIGTERM" in entries[-2]["error"]
+    assert "bootstrap Finished with exit 143" in (output / "build.log").read_text()
+    assert sql("SELECT Outcome FROM build_admin.BuildRun") == "failed"
+    assert sql("SELECT Outcome FROM build_admin.BuildStep ORDER BY StepNumber DESC LIMIT 1") == "failed"
+    assert sql(f"SELECT COUNT(*) FROM {ODS}.PartialInstallEvidence") == "0"
+    print("PASS interrupted installer recorded the signal, stage and terminal state; committed DDL remained", flush=True)
     reset()
 
     output = run("validation-failure", tag="scratch-failed-validation", failure="Tagged SQL validation reported a failure")
