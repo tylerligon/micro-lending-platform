@@ -52,16 +52,13 @@ is a secondary organizational example, not authority for omitted requirements.
 
 ## 2. Architecture and technology
 
-The repository contains three separate Python processes. Lending owns the operational
-MySQL schema and the application session. Dashboard serves the browser interface and
-calls Lending's scoped HTTP endpoints. Reporting calls Lending's private snapshot
-endpoint and owns the separate DuckDB warehouse and reporting MySQL schema. Lending
-and Reporting can use the same MySQL server with separate runtime grants. Dashboard
-has no database account. The [service runbook](Service_Deployment.md) describes the
-entry points, credentials, migration and stop/start demo.
-
-Browser → Dashboard → Lending HTTP API → ODS. Reporting → Lending extract API →
-DuckDB → reporting MySQL schema. The assessment job remains a Lending worker.
+The final deployment has three independently managed processes in one repository.
+Lending owns the operational MySQL data, application sessions and protected commands.
+Dashboard requests scoped metrics and detail from Lending over HTTP. Reporting
+requests a consistent extract through Lending’s private API, loads DuckDB and
+publishes to its own reporting schema. The processes may share a MySQL server.
+Each service uses its own data-access code for the data it owns. Assessment,
+expiration and delinquency are lending operations.
 
 Lending commands commit within the ODS. Quarterly extraction and publication have
 separate durable stores and recovery boundaries (§8.3). No lending transaction
@@ -78,10 +75,20 @@ TLS for DB traffic and HTTPS for the UI. No credentials or private plaintext in 
 
 ### 2.1 Architecture decision and editable views
 
-The December 3 instructor clarification requires separate start, stop and redeploy
-lifecycles, API calls across process boundaries, and clear data ownership. A single
-repository and shared MySQL instance meet the deployment constraints when each
-process uses the interfaces in the service runbook.
+The instructor confirmed the [semester plan](course/Semester_Plan.pdf) requires
+separate process lifecycles and API communication. Verify the release by starting
+all three services, stopping Dashboard, posting a repayment through Lending and
+restarting Dashboard to observe the committed result. A dependent API request
+may fail when its owner is offline; verify the other processes remain running.
+Tyler’s upstream service implementation and runbook are recorded in commit
+`30da79f`. Repeat the demonstration on the combined submission revision.
+
+Before a protected write, the application authenticates the session and authorizes
+the person for the action and target. MySQL records the signed-in person and UTC
+timestamp alongside the change. Preserve the technical account separately and
+distinguish scheduled work from user-initiated work. The instructor accepts a
+private service account and recommends trigger-backed audit as an additional
+guarantee. The local FR-47 pilot also verifies a database-bound delegation proof.
 
 [Application_Design.drawio](diagrams/Application_Design.drawio) has two editable views:
 [architecture and transaction data flow](diagrams/04-application-flow.svg) and
@@ -89,9 +96,7 @@ process uses the interfaces in the service runbook.
 not additional ERDs or implemented screens**. TDD §§2.1–2.3 are their explanation.
 The first shows the earlier single-process design baseline for the
 prepare→decrypt→calculate→write→commit sequence. The second sketches the borrower,
-lender and oversight workspaces. The baseline assumed same-origin HTTPS and one service process
-while the instructor decision was open. The project keeps database access on the
-server, uses fictional money, and performs no external
+lender and oversight workspaces. The diagram depicts the earlier combined process. Retain same-origin HTTPS, no direct browser DB access, fictional money and no external
 credit/payment calls. Workers share the same transaction/encryption implementation and
 use their own restricted DB credentials.
 
@@ -180,8 +185,7 @@ request, including retries. For mutations require matching CSRF header and same-
 Origin validation (including login); no permissive credentialed CORS. Inactive accounts
 cannot sign in; restriction still permits FRD history/profile/cancellation/repayment.
 Authentication throttle: five failed attempts per login+source in 15 minutes, then 429
-until window expiry; no passwords or full credentials in failure logs. If deployables
-or process count change, session ownership must be redesigned under the open decision.
+until window expiry; no passwords or full credentials in failure logs. Lending owns the session; Dashboard forwards authenticated requests to Lending.
 
 ### 2.3 Basic UI scope and study path
 
@@ -236,7 +240,7 @@ This is FR-33 / C-08 / AC-25; it adds no wallet or disbursement behavior.
 | Inkscape | 1.2.2 | Used to inspect these SVG renders |
 | MySQL server/client | 8.4.12, InnoDB | Candidate implementation baseline; not executed |
 | FastAPI | 0.149.0 | Candidate, not integration-tested |
-| Uvicorn | 0.54.0 | Candidate, single process pending architecture approval |
+| Uvicorn | 0.54.0 | Candidate for an individual service |
 | mysql-connector-python | 26.7.0 | Candidate, not integration-tested |
 | cryptography | 50.0.2 | Fixture encryption tool; application boundary still unimplemented |
 | argon2-cffi | 25.1.0 | Fixture password hashing tool; application login still unimplemented |
@@ -929,6 +933,29 @@ are written separately after rollback using captured context; they do not resurr
 business effects. A killed connection cannot guarantee its own failure log. Observe and
 record interrupted outcomes during recovery, and inspect for committed receipts first.
 
+The console serves RQ-04 and RQ-05 at `/loan-delinquency`. Its data routes are
+`/api/v1/installments`, `/api/v1/delinquency` and `/api/v1/loans/{id}`. The
+detail groups the schedule, posted repayments and allocations separately. Report
+totals apply authorization before pagination. Each page uses a new UTC cutoff
+and rechecks grants. `POST /api/v1/admin/loans/{id}/evaluate` computes current
+overdue principal with the database clock, saves the observation time, and audits
+a condition change. A dedicated MySQL event calls the system sweep every 15
+minutes with a technical identity. It processes each Active loan at most once per
+UTC date after a successful observation. Review and new funding use committed
+installment balances directly so a stale observation cannot reopen credit.
+
+The console serves `/notes` behind the Oversight notes page. MySQL provides append
+and cursor-based read routines, requires the same target for a correction, blocks
+update and delete, and commits the note and audit event together. Administrators
+and Auditors can read note history. The free text stays in note history.
+
+The operational reports page uses `/reports/monthly`, `/review-queue` and
+`/review-queue/{id}`. RQ-06 aggregates repayment headers before adding zero-payment
+months and calculating the running principal. RQ-07 returns each eligible request
+once using a Pending commitment existence check and a lookup of its latest note time.
+Administrator drill-down checks current review permission before decrypting
+frozen data under the existing lending gateway trust boundary.
+
 Candidate indexes beyond PK/UNIQUE/FK support: LoanRequest(BorrowerID,RequestState),
 LoanRequest(RequestState,FundingDeadlineAt,RequestID), FundingCommitment(RequestID,
 CommitmentState), Installment(DueDate,LoanID,InstallmentNumber), Repayment(PostedAt,LoanID),
@@ -1122,6 +1149,8 @@ the technical login and database time. The SQL permission gate checks that the a
 parameter matches this context when set. A connection without a human context records
 its technical identity only in the temporal version. The private service credential
 is trusted to carry the application identity, consistent with FR-47. [Repayment](evidence/repayment-posting.md) · [Temporal SQL](evidence/temporal-history.md)
+
+**FR-47 pilot, December 2.** The dedicated repayment and role-to-asset wrappers verify a one-use HMAC bound to the MySQL checkout, current action and arguments. The delegated repayment records the verified human on its payment, allocation and loan versions. The dashboard and other writers retain the boundaries documented above. The instructor accepted application authentication and server-side authorization with database audit; the pilot supplies additional verification. [Proof format, registration, scope and local test evidence](evidence/delegated-identity.md)
 
 ### 8.3 Quarterly extraction and publication
 
@@ -1332,7 +1361,7 @@ writes. Real application tests create new actions under a controlled server test
 
 | Priority | Completion evidence still required after this design revision | FR / rules / acceptance |
 | --- | --- | --- |
-| P0 | Instructor architecture answer; course section; tested dependency lock/digest when implementation begins | C-03/04/08; FR-33; AC-25/26 |
+| P0 | Independent service lifecycle demonstration; course section; tested dependency lock/digest when implementation begins | C-03/04/08; FR-33; AC-25/26 |
 | P1 | Actual 15-table DDL, ordered build, SQL seed load/counts, constraint/role denial tests | FR-01–05/29/32; BR-01–03/19/21/22; SEC-01/06/13/14; AC-01/03/23/24/26 |
 | P2 | Submission→activation routines/API; actual same-loan/multi-loan locks, cap, self-funding, deadlines, retries and rollback | FR-07–16/30/31; BR-04–13/20/23/24; AC-04–10/15/16/29/30 |
 | P3 | Allocation/completion trigger, observation and notes; final-payment once-only and injected/killed-session rollback | FR-17–23/28; BR-14–18/21/23/25; SEC-08/11/12; AC-11–18/20/27 |
@@ -1371,8 +1400,7 @@ The current detailed contract is [Entitlements.md](Entitlements.md); operational
 response steps are in [ops/README.md](../ops/README.md). Sessions are process memory, expire
 on restart, and do not add a table. The scrypt format described there supersedes the
 unimplemented Argon2 proposal for these application logins. No dependency installation or
-FastAPI runtime is required for this administration application; the original full lending
-API/worker remains future design, pending instructor architecture clarification.
+FastAPI runtime is required for this administration application; the final deployment contract and required lifecycle demonstration appear in §2.1.
 
 | EventType | SubjectType | Actor | Allowed AuditChange fields |
 | --- | --- | --- | --- |
