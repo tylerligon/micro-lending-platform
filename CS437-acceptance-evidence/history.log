@@ -1,0 +1,12 @@
+fd565257a60019dbb3f1125f17ebb5edf5fb540e Verify assigned permission coverage and exercise time boundaries on a nonterminal request
+The bundle contains these 2 refs:
+fd565257a60019dbb3f1125f17ebb5edf5fb540e refs/heads/codex/acceptance-verification
+fd565257a60019dbb3f1125f17ebb5edf5fb540e refs/tags/scratch-cs437-acceptance-2
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+fd565257a60019dbb3f1125f17ebb5edf5fb540e
+fd565257a60019dbb3f1125f17ebb5edf5fb540e
+    37	Anuvik Das
+    24	tyler ligon
+     6	CS 437 verification
+     1	CS 437 Release Integration

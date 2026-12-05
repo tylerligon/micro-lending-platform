@@ -1,0 +1,569 @@
+{
+  "seed": 437,
+  "fixture_rows": 420443,
+  "fixture_tables": [
+    "User",
+    "BorrowerProfile",
+    "LoanRequest",
+    "RequestEvaluation",
+    "OperationReceipt",
+    "FundingCommitment",
+    "Loan",
+    "Installment",
+    "Repayment",
+    "RepaymentAllocation"
+  ],
+  "all_table_rows": {
+    "AuditChange": 0,
+    "AuditEvent": 0,
+    "BorrowerFormField": 5,
+    "BorrowerProfile": 24000,
+    "BorrowerProfileHistory": 24000,
+    "DashboardFinancialDay": 0,
+    "DashboardSubmissionDay": 0,
+    "FundingCommitment": 19000,
+    "FundingCommitmentHistory": 19000,
+    "IndicatorValue": 4,
+    "Installment": 71856,
+    "InstallmentHistory": 71856,
+    "Loan": 16000,
+    "LoanHistory": 16000,
+    "LoanRequest": 30000,
+    "LoanRequestHistory": 30000,
+    "OperationReceipt": 66195,
+    "OversightNote": 0,
+    "Permission": 19,
+    "QuarterlyChange": 0,
+    "Repayment": 47195,
+    "RepaymentAllocation": 47195,
+    "RepaymentAllocationHistory": 47195,
+    "RepaymentHistory": 47195,
+    "RequestEvaluation": 75000,
+    "RequestEvaluationHistory": 75000,
+    "RequestWorkflowAction": 12,
+    "RequestWorkflowState": 9,
+    "RequestWorkflowTransition": 14,
+    "Role": 4,
+    "RolePermission": 24,
+    "TemporalCoverage": 1,
+    "TemporalReaderBinding": 0,
+    "User": 24002,
+    "UserRole": 0
+  },
+  "server_settings": {
+    "innodb_buffer_pool_size": "134217728",
+    "innodb_file_per_table": "ON",
+    "innodb_flush_log_at_trx_commit": "1",
+    "innodb_page_size": "16384",
+    "innodb_redo_log_capacity": "104857600",
+    "log_bin": "OFF",
+    "optimizer_switch": "index_merge=on,index_merge_union=on,index_merge_sort_union=on,index_merge_intersection=on,engine_condition_pushdown=on,index_condition_pushdown=on,mrr=on,mrr_cost_based=on,block_nested_loop=on,batched_key_access=off,materialization=on,semijoin=on,loosescan=on,firstmatch=on,duplicateweedout=on,subquery_materialization_cost_based=on,use_index_extensions=on,condition_fanout_filter=on,derived_merge=on,use_invisible_indexes=off,skip_scan=on,hash_join=on,subquery_to_derived=off,prefer_ordering_index=on,hypergraph_optimizer=off,derived_condition_pushdown=on",
+    "time_zone": "SYSTEM",
+    "transaction_isolation": "REPEATABLE-READ",
+    "version": "8.0.46",
+    "version_comment": "MySQL Community Server - GPL",
+    "version_compile_machine": "arm64",
+    "version_compile_os": "macos15"
+  },
+  "host": "macOS-15.6.1-arm64-arm-64bit",
+  "cpu_count": 10,
+  "python": "3.12.11",
+  "pymysql": "1.1.2",
+  "readers": 4,
+  "iterations_per_reader_per_block": 10,
+  "write_transactions_per_block": 6,
+  "rows_per_write": 1000,
+  "parameters": {
+    "funding_first": {
+      "as_of": "2026-11-01 00:00:00",
+      "actor": 24001,
+      "minimum": 250,
+      "maximum": 1750,
+      "term": 3,
+      "after_time": "2026-11-01 00:00:00",
+      "after_id": 0
+    },
+    "funding_seek": {
+      "as_of": "2026-11-01 00:00:00",
+      "actor": 24001,
+      "minimum": 250,
+      "maximum": 1750,
+      "term": 6,
+      "after_time": "2026-11-06 00:00:00",
+      "after_id": 20000
+    },
+    "overdue_30d": {
+      "as_of": "2026-11-01",
+      "min_days": 30
+    },
+    "overdue_90d": {
+      "as_of": "2026-11-01",
+      "min_days": 90
+    },
+    "monthly_narrow": {
+      "first": "2026-08-01",
+      "last": "2026-11-01",
+      "as_of": "2026-11-01 00:00:00"
+    },
+    "monthly_wide": {
+      "first": "2025-08-01",
+      "last": "2026-11-01",
+      "as_of": "2026-11-01 00:00:00"
+    }
+  },
+  "exact_full_result_checks": 1088,
+  "result_signatures": {
+    "funding_first": {
+      "rows": 50,
+      "sha256": "3d1c1d99c5fe6bb18de85271926ecbd43afbf8b0af113431d1e7303de0113d5e"
+    },
+    "funding_seek": {
+      "rows": 50,
+      "sha256": "da10f74114f6423a0554446393839c5886f1d6b71bfadf321dfc117fc16297e4"
+    },
+    "overdue_30d": {
+      "rows": 4058,
+      "sha256": "0daac42f5de968cf39468577733eeea96fcdfdf2c24f5d6803c170c7a1357b9a"
+    },
+    "overdue_90d": {
+      "rows": 3361,
+      "sha256": "1f9224d23d914ce5dd1933591c2ec503afc671ae7ff8d638c5647758ea4e925a"
+    },
+    "monthly_narrow": {
+      "rows": 4,
+      "sha256": "7466a5099788566f6a29539836114c61763f6d54c69fb61fc7d5f642fdf1181e"
+    },
+    "monthly_wide": {
+      "rows": 16,
+      "sha256": "16292b96d324e93745717ab54ee82d0b1022b6ef50c0c70a42598d885f1a376c"
+    }
+  },
+  "blocks": [
+    {
+      "arm": "A",
+      "index_ddl_ms": null,
+      "storage": {
+        "clustered_bytes": 12075008,
+        "secondary_bytes": 3178496,
+        "pages_by_index": {
+          "BorrowerID": 97,
+          "PRIMARY": 737,
+          "ix_dashboard_submitted": 97
+        },
+        "tablespace_file_bytes": 22020096,
+        "tablespace_allocated_bytes": 22020096
+      },
+      "read_wall_ms": 3812.173,
+      "read": {
+        "funding_first": {
+          "n": 40,
+          "min_ms": 44.34,
+          "p50_ms": 47.807,
+          "p95_ms": 59.853,
+          "max_ms": 63.96
+        },
+        "funding_seek": {
+          "n": 40,
+          "min_ms": 37.143,
+          "p50_ms": 40.635,
+          "p95_ms": 47.725,
+          "max_ms": 49.354
+        },
+        "overdue_30d": {
+          "n": 40,
+          "min_ms": 113.053,
+          "p50_ms": 121.424,
+          "p95_ms": 159.345,
+          "max_ms": 197.811
+        },
+        "overdue_90d": {
+          "n": 40,
+          "min_ms": 107.405,
+          "p50_ms": 114.591,
+          "p95_ms": 144.052,
+          "max_ms": 185.642
+        },
+        "monthly_narrow": {
+          "n": 40,
+          "min_ms": 10.899,
+          "p50_ms": 11.438,
+          "p95_ms": 13.584,
+          "max_ms": 14.275
+        },
+        "monthly_wide": {
+          "n": 40,
+          "min_ms": 27.726,
+          "p50_ms": 28.842,
+          "p95_ms": 31.293,
+          "max_ms": 33.442
+        }
+      },
+      "read_status_delta": {
+        "Innodb_buffer_pool_pages_data": -1094,
+        "Innodb_buffer_pool_read_requests": 34394295,
+        "Innodb_buffer_pool_reads": 431,
+        "Innodb_os_log_written": 2048
+      },
+      "write": {
+        "n": 6,
+        "min_ms": 59.792,
+        "p50_ms": 60.847,
+        "p95_ms": 63.254,
+        "max_ms": 63.254
+      },
+      "write_status_delta": {
+        "Innodb_buffer_pool_pages_data": 307,
+        "Innodb_buffer_pool_read_requests": 314821,
+        "Innodb_buffer_pool_reads": 55,
+        "Innodb_os_log_written": 8946176
+      }
+    },
+    {
+      "arm": "B",
+      "index_ddl_ms": 73.154,
+      "storage": {
+        "clustered_bytes": 12075008,
+        "secondary_bytes": 4767744,
+        "pages_by_index": {
+          "BorrowerID": 97,
+          "PRIMARY": 737,
+          "ix_dashboard_submitted": 97,
+          "ix_scale_funding_deadline": 97
+        },
+        "tablespace_file_bytes": 23068672,
+        "tablespace_allocated_bytes": 23068672
+      },
+      "read_wall_ms": 3997.576,
+      "read": {
+        "funding_first": {
+          "n": 40,
+          "min_ms": 23.723,
+          "p50_ms": 29.803,
+          "p95_ms": 44.917,
+          "max_ms": 50.497
+        },
+        "funding_seek": {
+          "n": 40,
+          "min_ms": 15.208,
+          "p50_ms": 19.426,
+          "p95_ms": 28.568,
+          "max_ms": 35.885
+        },
+        "overdue_30d": {
+          "n": 40,
+          "min_ms": 113.159,
+          "p50_ms": 148.167,
+          "p95_ms": 208.553,
+          "max_ms": 211.58
+        },
+        "overdue_90d": {
+          "n": 40,
+          "min_ms": 105.854,
+          "p50_ms": 135.455,
+          "p95_ms": 207.158,
+          "max_ms": 224.842
+        },
+        "monthly_narrow": {
+          "n": 40,
+          "min_ms": 11.107,
+          "p50_ms": 12.136,
+          "p95_ms": 14.499,
+          "max_ms": 16.517
+        },
+        "monthly_wide": {
+          "n": 40,
+          "min_ms": 27.34,
+          "p50_ms": 30.774,
+          "p95_ms": 35.827,
+          "max_ms": 39.072
+        }
+      },
+      "read_status_delta": {
+        "Innodb_buffer_pool_pages_data": -440,
+        "Innodb_buffer_pool_read_requests": 22446987,
+        "Innodb_buffer_pool_reads": 0,
+        "Innodb_os_log_written": 2048
+      },
+      "write": {
+        "n": 6,
+        "min_ms": 62.119,
+        "p50_ms": 62.789,
+        "p95_ms": 63.51,
+        "max_ms": 63.51
+      },
+      "write_status_delta": {
+        "Innodb_buffer_pool_pages_data": 291,
+        "Innodb_buffer_pool_read_requests": 367246,
+        "Innodb_buffer_pool_reads": 16,
+        "Innodb_os_log_written": 9501696
+      }
+    },
+    {
+      "arm": "B",
+      "index_ddl_ms": null,
+      "storage": {
+        "clustered_bytes": 12075008,
+        "secondary_bytes": 4767744,
+        "pages_by_index": {
+          "BorrowerID": 97,
+          "PRIMARY": 737,
+          "ix_dashboard_submitted": 97,
+          "ix_scale_funding_deadline": 97
+        },
+        "tablespace_file_bytes": 25165824,
+        "tablespace_allocated_bytes": 25165824
+      },
+      "read_wall_ms": 3960.328,
+      "read": {
+        "funding_first": {
+          "n": 40,
+          "min_ms": 23.181,
+          "p50_ms": 26.113,
+          "p95_ms": 40.513,
+          "max_ms": 43.017
+        },
+        "funding_seek": {
+          "n": 40,
+          "min_ms": 15.323,
+          "p50_ms": 17.453,
+          "p95_ms": 29.318,
+          "max_ms": 34.969
+        },
+        "overdue_30d": {
+          "n": 40,
+          "min_ms": 112.536,
+          "p50_ms": 149.478,
+          "p95_ms": 220.999,
+          "max_ms": 253.841
+        },
+        "overdue_90d": {
+          "n": 40,
+          "min_ms": 104.705,
+          "p50_ms": 127.439,
+          "p95_ms": 190.477,
+          "max_ms": 223.729
+        },
+        "monthly_narrow": {
+          "n": 40,
+          "min_ms": 11.022,
+          "p50_ms": 11.58,
+          "p95_ms": 14.608,
+          "max_ms": 20.896
+        },
+        "monthly_wide": {
+          "n": 40,
+          "min_ms": 27.201,
+          "p50_ms": 28.49,
+          "p95_ms": 37.142,
+          "max_ms": 50.78
+        }
+      },
+      "read_status_delta": {
+        "Innodb_buffer_pool_pages_data": -509,
+        "Innodb_buffer_pool_read_requests": 22446767,
+        "Innodb_buffer_pool_reads": 0,
+        "Innodb_os_log_written": 1536
+      },
+      "write": {
+        "n": 6,
+        "min_ms": 61.27,
+        "p50_ms": 63.167,
+        "p95_ms": 65.257,
+        "max_ms": 65.257
+      },
+      "write_status_delta": {
+        "Innodb_buffer_pool_pages_data": 289,
+        "Innodb_buffer_pool_read_requests": 369707,
+        "Innodb_buffer_pool_reads": 18,
+        "Innodb_os_log_written": 9788416
+      }
+    },
+    {
+      "arm": "A",
+      "index_ddl_ms": 18.54,
+      "storage": {
+        "clustered_bytes": 12075008,
+        "secondary_bytes": 3178496,
+        "pages_by_index": {
+          "BorrowerID": 97,
+          "PRIMARY": 737,
+          "ix_dashboard_submitted": 97
+        },
+        "tablespace_file_bytes": 25165824,
+        "tablespace_allocated_bytes": 25165824
+      },
+      "read_wall_ms": 3687.901,
+      "read": {
+        "funding_first": {
+          "n": 40,
+          "min_ms": 43.203,
+          "p50_ms": 45.848,
+          "p95_ms": 49.632,
+          "max_ms": 62.262
+        },
+        "funding_seek": {
+          "n": 40,
+          "min_ms": 37.477,
+          "p50_ms": 39.755,
+          "p95_ms": 42.438,
+          "max_ms": 46.751
+        },
+        "overdue_30d": {
+          "n": 40,
+          "min_ms": 109.382,
+          "p50_ms": 122.532,
+          "p95_ms": 143.448,
+          "max_ms": 150.102
+        },
+        "overdue_90d": {
+          "n": 40,
+          "min_ms": 105.994,
+          "p50_ms": 111.817,
+          "p95_ms": 131.638,
+          "max_ms": 147.534
+        },
+        "monthly_narrow": {
+          "n": 40,
+          "min_ms": 10.92,
+          "p50_ms": 11.468,
+          "p95_ms": 12.34,
+          "max_ms": 12.543
+        },
+        "monthly_wide": {
+          "n": 40,
+          "min_ms": 27.391,
+          "p50_ms": 28.542,
+          "p95_ms": 30.787,
+          "max_ms": 32.398
+        }
+      },
+      "read_status_delta": {
+        "Innodb_buffer_pool_pages_data": -727,
+        "Innodb_buffer_pool_read_requests": 34546656,
+        "Innodb_buffer_pool_reads": 0,
+        "Innodb_os_log_written": 2560
+      },
+      "write": {
+        "n": 6,
+        "min_ms": 57.545,
+        "p50_ms": 58.633,
+        "p95_ms": 60.924,
+        "max_ms": 60.924
+      },
+      "write_status_delta": {
+        "Innodb_buffer_pool_pages_data": 239,
+        "Innodb_buffer_pool_read_requests": 325541,
+        "Innodb_buffer_pool_reads": 67,
+        "Innodb_os_log_written": 8832512
+      }
+    }
+  ],
+  "summary": {
+    "A": {
+      "read": {
+        "funding_first": {
+          "n": 80,
+          "min_ms": 43.203,
+          "p50_ms": 46.535,
+          "p95_ms": 53.364,
+          "max_ms": 63.96
+        },
+        "funding_seek": {
+          "n": 80,
+          "min_ms": 37.143,
+          "p50_ms": 40.237,
+          "p95_ms": 46.751,
+          "max_ms": 49.354
+        },
+        "overdue_30d": {
+          "n": 80,
+          "min_ms": 109.382,
+          "p50_ms": 122.532,
+          "p95_ms": 146.479,
+          "max_ms": 197.811
+        },
+        "overdue_90d": {
+          "n": 80,
+          "min_ms": 105.994,
+          "p50_ms": 113.318,
+          "p95_ms": 136.04,
+          "max_ms": 185.642
+        },
+        "monthly_narrow": {
+          "n": 80,
+          "min_ms": 10.899,
+          "p50_ms": 11.454,
+          "p95_ms": 13.46,
+          "max_ms": 14.275
+        },
+        "monthly_wide": {
+          "n": 80,
+          "min_ms": 27.391,
+          "p50_ms": 28.718,
+          "p95_ms": 31.293,
+          "max_ms": 33.442
+        }
+      },
+      "write": {
+        "n": 12,
+        "min_ms": 57.545,
+        "p50_ms": 60.053,
+        "p95_ms": 63.254,
+        "max_ms": 63.254
+      }
+    },
+    "B": {
+      "read": {
+        "funding_first": {
+          "n": 80,
+          "min_ms": 23.181,
+          "p50_ms": 28.085,
+          "p95_ms": 43.002,
+          "max_ms": 50.497
+        },
+        "funding_seek": {
+          "n": 80,
+          "min_ms": 15.208,
+          "p50_ms": 18.167,
+          "p95_ms": 29.318,
+          "max_ms": 35.885
+        },
+        "overdue_30d": {
+          "n": 80,
+          "min_ms": 112.536,
+          "p50_ms": 148.167,
+          "p95_ms": 211.58,
+          "max_ms": 253.841
+        },
+        "overdue_90d": {
+          "n": 80,
+          "min_ms": 104.705,
+          "p50_ms": 131.775,
+          "p95_ms": 190.483,
+          "max_ms": 224.842
+        },
+        "monthly_narrow": {
+          "n": 80,
+          "min_ms": 11.022,
+          "p50_ms": 11.715,
+          "p95_ms": 14.608,
+          "max_ms": 20.896
+        },
+        "monthly_wide": {
+          "n": 80,
+          "min_ms": 27.201,
+          "p50_ms": 29.462,
+          "p95_ms": 37.142,
+          "max_ms": 50.78
+        }
+      },
+      "write": {
+        "n": 12,
+        "min_ms": 61.27,
+        "p50_ms": 62.823,
+        "p95_ms": 65.257,
+        "max_ms": 65.257
+      }
+    }
+  }
+}

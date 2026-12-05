@@ -1,0 +1,3 @@
+PASS: 5079 design assertions; 15 entities / 114 attributes / 27 FKs; 3 ERD + 2 application SVGs source-matched.
+Including 57 targeted audit-contract regression cases.
+Complete fixture/reference calculations only. MySQL load, API, races, rollback, application encryption and native draw.io UI round-trip NOT executed.

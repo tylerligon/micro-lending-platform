@@ -1,0 +1,16 @@
+PASS initial, incremental, and replay snapshots (exact cents, distinct fact keys, one row per quarter)
+Deltas in order of activated count, funded cents, and repaid cents
+initial -> incremental 2026-Q1 +0 +0 +0
+initial -> incremental 2026-Q2 +0 +0 +1768
+initial -> incremental 2026-Q3 +0 +0 +0
+incremental -> replay 2026-Q1 +0 +0 +0
+incremental -> replay 2026-Q2 +0 +0 +0
+incremental -> replay 2026-Q3 +0 +0 +0
+PASS rejected initial activations fields differ from the approved projection
+PASS rejected initial repayments fields differ from the approved projection
+PASS rejected initial quarters fields differ from the approved projection
+PASS rejected initial snapshot fields differ from the approved projection
+PASS rejected initial quarters ('2026-Q1',) activated_count expected 1, got True
+PASS rejected incremental quarters ('2026-Q2',) repaid_principal_cents expected 4113, got 4114
+PASS rejected replay repayments duplicate key (401, 2)
+PASS rejected initial quarters duplicate key ('2026-Q3',)

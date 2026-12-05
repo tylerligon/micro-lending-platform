@@ -1,0 +1,8 @@
+AC-29 concurrent $1200.00/3: [('300.00', 'Pass', 'PendingReview'), ('700.00', 'Fail', 'Rejected')]
+AC-29 concurrent $900.00/3: [('300.00', 'Pass', 'PendingReview'), ('600.00', 'Pass', 'PendingReview')]
+AC-29 two Active $600/3 loans, six $200 installments, $250 paid to one; $350/$600 outstanding and $950 aggregate
+AC-02 two active loans then one blocked both deactivation and membership removal; restricted owner settled both, deactivated, session and new login denied
+AC-30 both overdue with stale Current observations: new request snapshot ('1000.00', 0, 1, 'Fail', 'AFFORDABILITY_PASS; DELINQUENCY_PRESENT', 'Rejected')
+AC-30 one loan cured: new request snapshot ('1000.00', 0, 1, 'Fail', 'AFFORDABILITY_PASS; DELINQUENCY_PRESENT', 'Rejected')
+AC-30 both cured and restriction explicitly lifted: new request snapshot ('1000.00', 1, 1, 'Pass', 'AFFORDABILITY_PASS; NO_DELINQUENCY', 'PendingReview')
+AC-30 approval and first/additional/final commitments denied while overdue; $350 pending preserved; $250 final accepted after reactivation

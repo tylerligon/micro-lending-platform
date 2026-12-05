@@ -1,0 +1,2 @@
+Recovery: process died after commit; one retained evaluation, Submitted, version 1
+Recovery: failed attempt rolled back; no borrower retry; same evaluation, PendingReview/Pass, version 2, one completion event and two history versions

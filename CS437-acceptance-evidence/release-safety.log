@@ -1,0 +1,31 @@
+Scratch committed base 8fb8b54e7c7ae80ee922c5e77c63d0cc2a3b3f0b
+Scratch overlay paths: build/evaluate_release.sh build/release_build.py build/release_registry.sql database/02_programmability/013_quarterly_source.sql database/quarterly_reporting.sql database/quarterly_grants.sql reporting/load_quarterly.py app/ods_snapshot.py reporting/requirements.txt database/manifest.txt (quarterly entry)
+Scratch evaluator tag scratch-release a97bf6a2716b4b57e2a5dbbaaa5de66cf2c4871b
+PASS missing-tag: 2026-12-05T18:40:10Z bootstrap FAILED Exact tag does-not-exist is missing. Fetch refs/tags/does-not-exist from your reviewed remote.
+PASS branch-is-not-a-tag: 2026-12-05T18:40:10Z bootstrap FAILED Exact tag branch-only is missing. Fetch refs/tags/branch-only from your reviewed remote.
+PASS commit-is-not-a-tag: 2026-12-05T18:40:10Z bootstrap FAILED Exact tag a97bf6a2716b4b57e2a5dbbaaa5de66cf2c4871b is missing. Fetch refs/tags/a97bf6a2716b4b57e2a5dbbaaa5de66cf2c4871b from your reviewed remote.
+PASS expected-sha-mismatch: 2026-12-05T18:40:10Z bootstrap FAILED Expected commit does not match resolved commit a97bf6a2716b4b57e2a5dbbaaa5de66cf2c4871b for scratch-release.
+PASS missing-tagged-file: 2026-12-05T18:40:10.905505+00:00 FAIL database/manifest.txt: Missing regular tagged file database/quarterly_grants.sql. Check the release and manifest.
+PASS invalid-manifest-order: 2026-12-05T18:40:11.174328+00:00 FAIL database/manifest.txt: Manifest must begin with the canonical database creation and schema, without duplicate files.
+PASS missing-config: 2026-12-05T18:40:11.442596+00:00 FAIL preflight/tools-and-config: Set an absolute MYSQL_UNIX_SOCKET and a private MYSQL_LOGIN_PATH.
+PASS missing-python: 2026-12-05T18:40:11Z bootstrap FAILED Missing Python. Set PYTHON_BIN to the prepared Python 3.12 interpreter.
+PASS missing-client: 2026-12-05T18:40:11.774227+00:00 FAIL preflight/tools-and-config: Missing mysql client. Set MYSQL_BIN to the MySQL 8 client executable.
+PASS connection-failure: 2026-12-05T18:40:12.052145+00:00 FAIL preflight/mysql-and-empty-targets: MySQL ERROR 2002 (HY000). Check that the dedicated socket is accepting MySQL connections.
+PASS occupied-micro_lending_midterm_demo: 2026-12-05T18:40:12.366470+00:00 FAIL preflight/mysql-and-empty-targets: Existing target schema detected (ODS, reporting, or build_admin). Use a fresh server.
+PASS occupied-micro_lending_reporting: 2026-12-05T18:40:12.711314+00:00 FAIL preflight/mysql-and-empty-targets: Existing target schema detected (ODS, reporting, or build_admin). Use a fresh server.
+PASS occupied-build_admin: 2026-12-05T18:40:13.060793+00:00 FAIL preflight/mysql-and-empty-targets: Existing target schema detected (ODS, reporting, or build_admin). Use a fresh server.
+PASS occupied-service-account: 2026-12-05T18:40:13.415507+00:00 FAIL preflight/mysql-and-empty-targets: Existing release service account detected. Use a fresh server.
+PASS occupied warehouse output preserved
+PASS exact annotated scratch tag, dirty overlays ignored, scoped grants, three store stamps and complete SQL step log
+Version evidence: {"PyMySQL": "1.1.2", "duckdb": "1.4.3", "mysql_client": "8.0.46", "mysql_server": "8.0.46", "python": "3.12.11", "warehouse_engine": "v1.4.3"}
+Validation evidence: {"fixture_rows": {"AuditChange": 208, "AuditEvent": 61, "BorrowerProfile": 3, "FundingCommitment": 5, "Installment": 6, "Loan": 2, "LoanRequest": 6, "OperationReceipt": 9, "OversightNote": 2, "Repayment": 4, "RepaymentAllocation": 5, "RequestEvaluation": 13, "Role": 4, "User": 7, "UserRole": 8}, "ods_census": {"checks": 58, "columns": 141, "foreign_keys": 33, "functions": 2, "procedures": 33, "tables": 22, "triggers": 11, "views": 6}, "publication": {"batch_id": "447ea02b-aaac-413e-ad3f-394d972686db", "quarters": [["2026-Q1", 0, 0, 0], ["2026-Q2", 0, 0, 0], ["2026-Q3", 2, 150000, 30000], ["2026-Q4", 0, 0, 45000]], "source_cutoff_utc": "2026-12-05T18:40:14.493415Z", "verified_readers": ["quarterly_admin", "quarterly_auditor"], "warehouse_facts": [2, 4]}, "repayment_lookup": {"access_type": "const", "key": "PRIMARY"}}
+PASS repeat-on-built-server: 2026-12-05T18:40:14.922138+00:00 FAIL preflight/mysql-and-empty-targets: Existing target schema detected (ODS, reporting, or build_admin). Use a fresh server.
+PASS inline fixture marker: seven users existed before the following install step
+PASS ddl-failure: 2026-12-05T18:40:16.685361+00:00 FAIL database/02_programmability/010_views.sql: MySQL ERROR 1064 (42000), line 15. Check the SQL syntax in the tagged script at the reported line.
+PASS validation-failure: 2026-12-05T18:40:17.636955+00:00 FAIL database/05_validation/010_object_validation.sql: Tagged SQL validation reported a failure. Inspect the tagged validation script.
+PASS analytic-drift: 2026-12-05T18:40:18.773205+00:00 FAIL validate/warehouse-and-report-readers: Warehouse totals differ from the hand-calculated historical fixture.
+PASS ODS migration scratch-ods-v1 189ed0f95dbf34f34d392f87e8ee2d9c33192bf4 -> scratch-ods-v2 b00bbe1547e28e2b39ef41dcede146b47cfd2b35
+Preserved ordered business and audit snapshots. Fixture counts: {"AuditChange": 208, "AuditEvent": 61, "BorrowerProfile": 3, "FundingCommitment": 5, "Installment": 6, "Loan": 2, "LoanRequest": 6, "OperationReceipt": 9, "OversightNote": 2, "Repayment": 4, "RepaymentAllocation": 5, "RequestEvaluation": 13, "User": 7, "UserRole": 8}
+ODS version evidence: {"create_request_definition_sha256": ["65fb4747eb0f033ca453977e694919900ea7be72e6936910c5be053f33ee65d5", "920888050fc4554b38c328cad526e468978c9e8ee03c74bdc9694b16f40d2571"], "migration_sql_sha256": "b3eb6ae73f9218ed76a581db74e2972f013233ede68ba2a9a55ed5d77a6d1c0e", "workflow_tables": [0, 3]}
+PASS partial migration 3d4533dc11e6f41a9c702c4e8f18c37b9f2e7b40: 1064 after one committed CHECK drop; original records preserved; backup restored into a fresh schema and approved migration reapplied
+ALL RELEASE CHECKS PASSED

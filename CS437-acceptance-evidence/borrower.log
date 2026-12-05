@@ -1,0 +1,11 @@
+  SELECT MonthlyIncomeCipher FROM BorrowerProfile -> denied (1142)
+  UPDATE BorrowerFormField SET IsRequired=0 -> denied (1142)
+PASS root@localhost published EquipmentRepair / Equipment repair / 20 with one INSERT
+  INSERT INTO IndicatorValue (IndicatorCode, ValueCode, Label, DisplayOrder)
+            VALUES ('RequestPurposePreset','Blocked','Blocked',90) -> denied (1142)
+PASS draft 223: preset create/edit persisted; SQL rejected case, unknown code, label mismatch, four installments, invalid request states and independent cross-owner edit
+PASS workspace report flagged retained term 6 on draft 223 when its label was missing
+PASS disabled Submit denied by direct SQL and HTTP for draft 225; no state or success audit change
+PASS owner and direct SQL could not reopen terminal request 226
+PASS Inactive -> Restricted denied through the command and direct SQL; reactivation and restriction passed
+PASS browser intake, live metadata and permissions, authenticated snapshot, and assessment recovery

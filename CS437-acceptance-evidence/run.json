@@ -1,0 +1,193 @@
+{
+  "tag": "scratch-cs437-acceptance-2",
+  "commit": "fd565257a60019dbb3f1125f17ebb5edf5fb540e",
+  "suites": {
+    "accounts": {
+      "command": [
+        "tests/entitlements/integration.py"
+      ],
+      "exit": 0,
+      "seconds": 15.71
+    },
+    "units": {
+      "command": [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/entitlements",
+        "-v"
+      ],
+      "exit": 0,
+      "seconds": 0.23
+    },
+    "design": {
+      "command": [
+        "docs/diagrams/tools/validate_erd.py"
+      ],
+      "exit": 0,
+      "seconds": 0.22
+    },
+    "financial": {
+      "command": [
+        "tests/dashboard/live_financial.py"
+      ],
+      "exit": 0,
+      "seconds": 14.65
+    },
+    "repay": {
+      "command": [
+        "tests/repayments/live.py"
+      ],
+      "exit": 0,
+      "seconds": 5.62
+    },
+    "temporal": {
+      "command": [
+        "tests/temporal/run.py",
+        "--mysql-home",
+        "/private/tmp/mysql-8.0.46-macos15-arm64",
+        "--with-repayment"
+      ],
+      "exit": 0,
+      "seconds": 6.96
+    },
+    "quarterly": {
+      "command": [
+        "tests/reporting/live_quarterly.py"
+      ],
+      "exit": 0,
+      "seconds": 6.6
+    },
+    "oracle": {
+      "command": [
+        "tests/reporting/check_quarterly.py"
+      ],
+      "exit": 0,
+      "seconds": 0.02
+    },
+    "release-safety": {
+      "command": [
+        "tests/release/check_release.py"
+      ],
+      "exit": 0,
+      "seconds": 12.78
+    },
+    "services": {
+      "command": [
+        "tests/services/live.py"
+      ],
+      "exit": 0,
+      "seconds": 4.64
+    },
+    "credit": {
+      "command": [
+        "tests/credit/live.py"
+      ],
+      "exit": 0,
+      "seconds": 6.67
+    },
+    "assessment": {
+      "command": [
+        "tests/assessment/disposable.py"
+      ],
+      "exit": 0,
+      "seconds": 4.54
+    },
+    "exposure": {
+      "command": [
+        "tests/assessment/live_credit.py"
+      ],
+      "exit": 0,
+      "seconds": 4.62
+    },
+    "recovery": {
+      "command": [
+        "tests/assessment/live_recovery.py"
+      ],
+      "exit": 0,
+      "seconds": 3.58
+    },
+    "borrower": {
+      "command": [
+        "tests/borrower/live.py"
+      ],
+      "exit": 0,
+      "seconds": 6.64
+    },
+    "review": {
+      "command": [
+        "tests/review/live.py"
+      ],
+      "exit": 0,
+      "seconds": 9.63
+    },
+    "market": {
+      "command": [
+        "tests/marketplace/live.py"
+      ],
+      "exit": 0,
+      "seconds": 9.66
+    },
+    "control-capture": {
+      "command": [
+        "tests/audit_trail/control_capture.py"
+      ],
+      "exit": 0,
+      "seconds": 2.75
+    },
+    "audit": {
+      "command": [
+        "tests/audit_trail/live.py"
+      ],
+      "exit": 0,
+      "seconds": 5.66
+    },
+    "overdue": {
+      "command": [
+        "tests/delinquency/live.py"
+      ],
+      "exit": 0,
+      "seconds": 6.65
+    },
+    "notes": {
+      "command": [
+        "tests/oversight_notes/live.py"
+      ],
+      "exit": 0,
+      "seconds": 6.62
+    },
+    "identity": {
+      "command": [
+        "tests/identity/live.py"
+      ],
+      "exit": 0,
+      "seconds": 3.63
+    },
+    "outcomes": {
+      "command": [
+        "tests/observability/lending_outcomes.py"
+      ],
+      "exit": 0,
+      "seconds": 16.6
+    },
+    "tls": {
+      "command": [
+        "tests/release/protected_connections.py"
+      ],
+      "exit": 0,
+      "seconds": 3.68
+    },
+    "candidate": {
+      "command": [
+        "tests/release/candidate.py",
+        "scratch-cs437-acceptance-2",
+        "fd565257a60019dbb3f1125f17ebb5edf5fb540e",
+        "--evidence-dir",
+        "/private/tmp/cs437-acceptance.B7gKgV/exact2/build"
+      ],
+      "exit": 0,
+      "seconds": 27.2
+    }
+  }
+}

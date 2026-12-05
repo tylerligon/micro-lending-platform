@@ -1,0 +1,14 @@
+test_actor_comes_from_session_not_payload (test_console.ConsoleTests.test_actor_comes_from_session_not_payload) ... ok
+test_alert_requires_sustained_condition_and_has_investigation_links (test_console.ConsoleTests.test_alert_requires_sustained_condition_and_has_investigation_links) ... ok
+test_alerts_fire_recover_and_fallback_failure_stays_visible (test_console.ConsoleTests.test_alerts_fire_recover_and_fallback_failure_stays_visible) ... ok
+test_histogram_gauge_and_prometheus_export (test_console.ConsoleTests.test_histogram_gauge_and_prometheus_export) ... ok
+test_independent_hashed_sessions_and_expiry (test_console.ConsoleTests.test_independent_hashed_sessions_and_expiry) ... ok
+test_literals_never_interpolate_sql (test_console.ConsoleTests.test_literals_never_interpolate_sql) ... ok
+test_passwords_and_placeholder_rejection (test_console.ConsoleTests.test_passwords_and_placeholder_rejection) ... ok
+test_retry_only_explicit_rollback_errors (test_console.ConsoleTests.test_retry_only_explicit_rollback_errors) ... ok
+test_version_type (test_console.ConsoleTests.test_version_type) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.144s
+
+OK

@@ -1,0 +1,3 @@
+  SELECT * FROM Loan -> denied (1142)
+  UPDATE Loan SET ObservedCondition='Current' WHERE LoanID=701 -> denied (1142)
+PASS UTC due dates, scheduler rollback and catch-up, administrator check, and repayment integration

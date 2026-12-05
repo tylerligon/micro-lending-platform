@@ -1,0 +1,8 @@
+  SELECT PlatformBurdenCipher FROM RequestEvaluation -> denied (1142)
+  UPDATE LoanRequest SET RequestState=RequestState -> denied (1142)
+PASS submission, assessment, review, partial funding, rollback, activation, audit and repayment
+PASS manual and automated rejection, current affordability and delinquency rechecks, and deadline
+AC-15/16 two distinct $175 receipts; $250 final-cap races across and within lenders: one loan each
+PASS concurrent final contributions and identical retries, with one $100 loan per request
+PASS cancellation and activation race, cancellation release, and refusal to fund after the deadline
+PASS fixed January 31 activation retained month-end anniversaries

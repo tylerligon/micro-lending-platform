@@ -1,0 +1,8 @@
+MySQL 8.0.46
+PASS clean manifest build
+PASS SQL projections and grains, midnight and inclusive microsecond cutoff, cap, scope and private grants
+PASS canonical-run fixture enforces immutable repayment and activation time
+PASS HTTP Administrator and Auditor boundary/empty days and 20/5 pages for all three metrics; 25 loans, $15000.25 funded, $228.25 repaid; invalid bounds, filters, sorts and contexts denied
+PASS Chromium 158.0.8127.108: all financial tiles, safe columns, 20/5 and 20/6 pages, exact cents, boundary and empty days, metric-specific refresh, visible data cleared on revocation
+PASS HTTP fixed-cutoff rollback, staged and committed late loan and repayment, 409 on all affected pages and 403 after revocation
+PASS separate correction fixture: amount-only and key corrections, moves, deletes and joined principal changes

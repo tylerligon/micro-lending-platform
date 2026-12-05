@@ -1,0 +1,361 @@
+{
+  "tag": "scratch-cs437-acceptance-2",
+  "tag_object": "fd565257a60019dbb3f1125f17ebb5edf5fb540e",
+  "commit": "fd565257a60019dbb3f1125f17ebb5edf5fb540e",
+  "tree": "7b2e2089c254060818276523f1ec8316a826b26a",
+  "launcher_head": "fd565257a60019dbb3f1125f17ebb5edf5fb540e",
+  "manifest": [
+    "database/00_create_database.sql",
+    "database/schema.sql",
+    "database/02_programmability/010_views.sql",
+    "database/02_programmability/011_midterm_reports.sql",
+    "database/02_programmability/020_functions.sql",
+    "database/02_programmability/024_entitlement_tables.sql",
+    "database/02_programmability/025_entitlements.sql",
+    "database/02_programmability/026_request_workflow.sql",
+    "database/02_programmability/030_procedures.sql",
+    "database/02_programmability/031_draft_cancellation.sql",
+    "database/02_programmability/040_triggers.sql",
+    "database/02_programmability/040_account_status_guard.sql",
+    "database/02_programmability/041_request_delete_guard.sql",
+    "database/02_programmability/012_dashboard_submission_storage.sql",
+    "database/02_programmability/012_daily_ods_metrics.sql",
+    "database/02_programmability/013_quarterly_source.sql",
+    "database/04_seed/010_reference_data.sql",
+    "database/04_seed/015_permissions.sql",
+    "database/04_seed/016_request_workflow.sql",
+    "database/02_programmability/035_repayments.sql",
+    "database/02_programmability/032_assessment.sql",
+    "database/02_programmability/033_assessment_recovery.sql",
+    "database/02_programmability/042_assessment_guards.sql",
+    "database/02_programmability/050_temporal_capture.sql",
+    "database/02_programmability/051_temporal_attributes.sql",
+    "database/02_programmability/052_temporal_reads.sql",
+    "database/migrations/050_temporal_baseline.sql",
+    "database/02_programmability/036_credit_workflow.sql",
+    "database/02_programmability/037_borrower_intake.sql",
+    "database/02_programmability/037_borrower_purpose_presets.sql",
+    "database/02_programmability/038_review_queue.sql",
+    "database/02_programmability/039_lender_marketplace.sql",
+    "database/02_programmability/040_borrower_loans.sql",
+    "database/02_programmability/053_audit_trail.sql",
+    "database/02_programmability/054_delinquency.sql",
+    "database/02_programmability/055_oversight_notes.sql",
+    "database/02_programmability/056_operational_reports.sql",
+    "database/02_programmability/057_repayment_form_metadata.sql",
+    "database/02_programmability/060_delegated_identity.sql",
+    "database/02_programmability/061_lending_form_fields.sql",
+    "database/02_programmability/061_control_capture.sql",
+    "database/05_validation/010_object_validation.sql"
+  ],
+  "ods_install": [
+    "database/00_create_database.sql",
+    "database/schema.sql",
+    "database/02_programmability/010_views.sql",
+    "database/02_programmability/011_midterm_reports.sql",
+    "database/02_programmability/020_functions.sql",
+    "database/02_programmability/024_entitlement_tables.sql",
+    "database/02_programmability/025_entitlements.sql",
+    "database/02_programmability/026_request_workflow.sql",
+    "database/02_programmability/030_procedures.sql",
+    "database/02_programmability/031_draft_cancellation.sql",
+    "database/02_programmability/040_triggers.sql",
+    "database/02_programmability/040_account_status_guard.sql",
+    "database/02_programmability/041_request_delete_guard.sql",
+    "database/02_programmability/012_dashboard_submission_storage.sql",
+    "database/02_programmability/012_daily_ods_metrics.sql",
+    "database/02_programmability/013_quarterly_source.sql",
+    "database/04_seed/010_reference_data.sql",
+    "database/04_seed/015_permissions.sql",
+    "database/04_seed/016_request_workflow.sql",
+    "database/04_seed/020_midterm_sample_data.sql",
+    "database/02_programmability/035_repayments.sql",
+    "database/02_programmability/032_assessment.sql",
+    "database/02_programmability/033_assessment_recovery.sql",
+    "database/02_programmability/042_assessment_guards.sql",
+    "database/02_programmability/050_temporal_capture.sql",
+    "database/02_programmability/051_temporal_attributes.sql",
+    "database/02_programmability/052_temporal_reads.sql",
+    "database/migrations/050_temporal_baseline.sql",
+    "database/02_programmability/036_credit_workflow.sql",
+    "database/02_programmability/037_borrower_intake.sql",
+    "database/02_programmability/037_borrower_purpose_presets.sql",
+    "database/02_programmability/038_review_queue.sql",
+    "database/02_programmability/039_lender_marketplace.sql",
+    "database/02_programmability/040_borrower_loans.sql",
+    "database/02_programmability/053_audit_trail.sql",
+    "database/02_programmability/054_delinquency.sql",
+    "database/02_programmability/055_oversight_notes.sql",
+    "database/02_programmability/056_operational_reports.sql",
+    "database/02_programmability/057_repayment_form_metadata.sql",
+    "database/02_programmability/060_delegated_identity.sql",
+    "database/02_programmability/061_lending_form_fields.sql",
+    "database/02_programmability/061_control_capture.sql"
+  ],
+  "files": {
+    "database/manifest.txt": {
+      "git_blob": "0fe61ea69d5221bea43d8bd37140c2ede1a7b91a",
+      "sha256": "75efed04fee93081d0e5639c946f6834bece4fd34848c110ecc85914a3a467fc"
+    },
+    "database/00_create_database.sql": {
+      "git_blob": "f589a14f9e81729888c250220967a91cc62eced0",
+      "sha256": "777c6f7e91fd9d9fe59002962e10aa276f92ec0045b4adc5e1c83f7f1424ce31"
+    },
+    "database/schema.sql": {
+      "git_blob": "79ac46a554d773f928b56fcd6e55a1deaaca1a70",
+      "sha256": "6d477599a983057874769f93f38baa9c0701e618515a9f4d88978caf33208e2d"
+    },
+    "database/02_programmability/010_views.sql": {
+      "git_blob": "7562ac41067088a3df012aadb84c0df4b117dd82",
+      "sha256": "36617d40d5a9d67985bd3274b87ed6f80c9ce0358bf3fa89c7d6f10c84d9a4cd"
+    },
+    "database/02_programmability/011_midterm_reports.sql": {
+      "git_blob": "1e4a34ed270040631bfc18800252be8fbd5c8a86",
+      "sha256": "035db14ddfec20414f5ebbe29bea12a7d1458049987ca37527d0f945ad3f15f1"
+    },
+    "database/02_programmability/020_functions.sql": {
+      "git_blob": "a6d07acfa9be165824e68d364b7780dd4e18c682",
+      "sha256": "d81ab68f562cf50c02863ddc469a19017570a31e34c9f8ec48997284bacf2884"
+    },
+    "database/02_programmability/024_entitlement_tables.sql": {
+      "git_blob": "328c6db04f32262f953e7a0c39ec5e6721fe4b33",
+      "sha256": "2321cc14ee30ada44c6547b306dcaa3145abd1eafacbc3cc34907297869a3baf"
+    },
+    "database/02_programmability/025_entitlements.sql": {
+      "git_blob": "747fbc891e4fee57e3162a9a6711e01adfd21e00",
+      "sha256": "3a142659f2eb6a6221b9fc026ec5ecf7eb2521852deedfee834a3a11d815ef70"
+    },
+    "database/02_programmability/026_request_workflow.sql": {
+      "git_blob": "1adff8285d0df6927f4ce57cbbf808b203a1d578",
+      "sha256": "a141b2dcc74705f22a35ea684fc971e228152c5e0e86911a3ca2dace4b365515"
+    },
+    "database/02_programmability/030_procedures.sql": {
+      "git_blob": "4e7574bc10ab15183a2d7bcf77cdf448e2fbadad",
+      "sha256": "260192310c27e056e70d312df298a7f94ff0148579a12c934901f2f20cacf17c"
+    },
+    "database/02_programmability/031_draft_cancellation.sql": {
+      "git_blob": "9f134d776db585d84c7fabe750844d8d9e19c343",
+      "sha256": "31a901e33b344b3fb771c12b83e6ba429f5a8a5f0f15969d8d57c948da63cc27"
+    },
+    "database/02_programmability/040_triggers.sql": {
+      "git_blob": "fa547849f2f42b66550ba19f86cfefc1476f7a8e",
+      "sha256": "d51bc1a09adba89f6c13dedab5daa5746a6e82bd969a20d5d35fb46b58b6627a"
+    },
+    "database/02_programmability/040_account_status_guard.sql": {
+      "git_blob": "14886c4c0a136ea3800c98577f62271239c6f206",
+      "sha256": "458b7c0490d2ed07634a54aeafa320cdf4e444a535827f95004f87904c5a4520"
+    },
+    "database/02_programmability/041_request_delete_guard.sql": {
+      "git_blob": "16dd2216b694ee6c6c13cff0fff4e8fdea4102eb",
+      "sha256": "ec5a3b6c34497e9956c1829e25551b8bcff75cf23c908ae9cb42ee6109241187"
+    },
+    "database/02_programmability/012_dashboard_submission_storage.sql": {
+      "git_blob": "024240c21ec1591f9070a4502748235dd0a55dbf",
+      "sha256": "7adc0bd7e59c19a88a196a96b3bcb10a46bd2afcfc212d81ed5267be657b7131"
+    },
+    "database/02_programmability/012_daily_ods_metrics.sql": {
+      "git_blob": "b8f95f71da94fdc579210b12c3d02ea14141ade5",
+      "sha256": "81b43627a8035a9d11f60b60d0324d625e6a53da1b18980cae40d53ee3c48d6d"
+    },
+    "database/02_programmability/013_quarterly_source.sql": {
+      "git_blob": "94c10a2f4837ef978eb7ee164ed0920b8ff2b77e",
+      "sha256": "7ecb3f6beac9f97a5f5538545f324b27b268d0f31236362a131effb0f2792163"
+    },
+    "database/04_seed/010_reference_data.sql": {
+      "git_blob": "2e0970bdd720ad8d8d2906869c8bf9616913130a",
+      "sha256": "55190df8c350c73eb81d82f09e4f9c994290a85cb60b03dc34eed6737dd888b9"
+    },
+    "database/04_seed/015_permissions.sql": {
+      "git_blob": "f41b1fc74c7b8cf9a2e7318c90c458a6cafd842d",
+      "sha256": "cd35ee6fa4aa21f9696213989e0e0826a2b37a89db7c47b07334f46f8e683591"
+    },
+    "database/04_seed/016_request_workflow.sql": {
+      "git_blob": "8f9f79ea834b95e5a86f4e174532e3eea735b008",
+      "sha256": "33b2b284234ac84bb327bd673b6cba7c44c547e311c83ff62d95e69abcb65aca"
+    },
+    "database/02_programmability/035_repayments.sql": {
+      "git_blob": "fe56aeb5841be0bcf405d89439de52febc8ab782",
+      "sha256": "24ca93fbd5ba2a977836d40d39bfc0c70c12becd4d943cdf1c4fa2dd2ea57b9f"
+    },
+    "database/02_programmability/032_assessment.sql": {
+      "git_blob": "719ce417b656d3bf50c9ab06064de60fe5cf5791",
+      "sha256": "4b4ef3b992bed330e840f6e435756ba183141e7af32291c33f1b77e257bfb66b"
+    },
+    "database/02_programmability/033_assessment_recovery.sql": {
+      "git_blob": "3da8b9da901a3953fc1eb739c90a74f4ca33afe2",
+      "sha256": "e5c3501303bf3a5222365244dc30e6278466ee2d8bd0c17559e3530826e9e6a0"
+    },
+    "database/02_programmability/042_assessment_guards.sql": {
+      "git_blob": "e6da3766b14532a75ec266ed0b1825f7daea80e6",
+      "sha256": "e9cfe4a049cadf51e3bb66096861093e9a45e685b8276951ac0fd51cf82ef29a"
+    },
+    "database/02_programmability/050_temporal_capture.sql": {
+      "git_blob": "6e57bce06e7996937524237c034a21ba2c8b58c4",
+      "sha256": "07c9b0a4bdbb23bde666078d269e6959b40ca93259ceda2ae9a537ddb40f18b2"
+    },
+    "database/02_programmability/051_temporal_attributes.sql": {
+      "git_blob": "25e2a1be0397747522e6191aa6dc282d3e33cfa2",
+      "sha256": "dd81f8d140cd482cca2db98d0fbcb580760775a277b619370515ba535cb8e167"
+    },
+    "database/02_programmability/052_temporal_reads.sql": {
+      "git_blob": "522a743d507dfccc9526bc4c83a1d667e205cafe",
+      "sha256": "6a827f8c57c75c1d595f7d64037a1c26d619caa3052d9060d8c735b6a22fe9fe"
+    },
+    "database/migrations/050_temporal_baseline.sql": {
+      "git_blob": "c2a99a1c6f924b3f67a865cce21799d246574233",
+      "sha256": "d68211929225533e826b08eeabf4fb2b991a08295a92ea2d3c70a8c6dcc7fffe"
+    },
+    "database/02_programmability/036_credit_workflow.sql": {
+      "git_blob": "b36365b3b28cd2a71b87cc6a83cc973180393bcd",
+      "sha256": "a1497ac04d10ec0841bb0b4df397b3562c4bd8a97b8b1a6a804f442234b63ff0"
+    },
+    "database/02_programmability/037_borrower_intake.sql": {
+      "git_blob": "21cbd5d1d2f44c891e6de9f6fd512a4b1d12a4ce",
+      "sha256": "3e3fcf001d3602e6d2ca4406829146e7379f367adf1b7ecad1e1990aae47d7ae"
+    },
+    "database/02_programmability/037_borrower_purpose_presets.sql": {
+      "git_blob": "2a2032877852d6d04876152e9c3e7d601c5203ff",
+      "sha256": "4fb4d0114630bc45a4daadda1df05c87a71e1258449476718291c876a72786d3"
+    },
+    "database/02_programmability/038_review_queue.sql": {
+      "git_blob": "62ef72c4ad7dcb9afbb63006106ea02f3219c717",
+      "sha256": "eef31d680a493e4cce1b1bf8e8856e8f269207e6dda50abdcceb04f78227eec4"
+    },
+    "database/02_programmability/039_lender_marketplace.sql": {
+      "git_blob": "fd196474167f190229d455bc14ebca799dc98485",
+      "sha256": "b26cc583adcf3f6a3ae4e1d70d72927feabead10144d90dc8c84f7f415c7eeec"
+    },
+    "database/02_programmability/040_borrower_loans.sql": {
+      "git_blob": "cce20d21b196fcc0c4ce8669fc71689beb26e23e",
+      "sha256": "9d41cab880acdfbddc615edd8594f67cda0e42b6b5351d8a270411e57d486f78"
+    },
+    "database/02_programmability/053_audit_trail.sql": {
+      "git_blob": "24e44e0e6dcf1040638a2080c6fdadd6631ab30b",
+      "sha256": "b0632afe4baa25b8638ebe4fa6d563c7a7d919038284bf15897026afa67f2935"
+    },
+    "database/02_programmability/054_delinquency.sql": {
+      "git_blob": "31795331171b33f8f14b587d7fa698d25a292675",
+      "sha256": "95b4156fc5cbf98476cffb37eac353841a06c071d1ba734055c9c24dad7973dd"
+    },
+    "database/02_programmability/055_oversight_notes.sql": {
+      "git_blob": "3c7cc45781d92a3027bcf524482a1a24fac7bb1e",
+      "sha256": "5a835d7561daba3136adf2c185a08ed6dcd317a13c23e5697b9e40aba10365fb"
+    },
+    "database/02_programmability/056_operational_reports.sql": {
+      "git_blob": "087cb551bacf528411686026b29b4aceefad9e4e",
+      "sha256": "df91eced30a9458b871fd4f5d4afc9c01f85600f2acee9431b70234e06f3ac93"
+    },
+    "database/02_programmability/057_repayment_form_metadata.sql": {
+      "git_blob": "493a8acbee14e31204018986900404215f36a764",
+      "sha256": "f9f2c6351240fe3ea772dc9690ce6eff31c3b21970605a4432e8e8b0e68ee09d"
+    },
+    "database/02_programmability/060_delegated_identity.sql": {
+      "git_blob": "7e7241e713901bd5f6e32d0a8ba83c408a66e520",
+      "sha256": "556126377b0a68651b5553fd3e3bf0107ee7cddb50e58a16e3ba95ec00475815"
+    },
+    "database/02_programmability/061_lending_form_fields.sql": {
+      "git_blob": "95f81de80d2d8c14b3eada5ef31b0dc1f04c7da8",
+      "sha256": "9b2b7f24eebdb3de5d53d5541eec39982a993389dcfdcddf9991f5fa751e0fe3"
+    },
+    "database/02_programmability/061_control_capture.sql": {
+      "git_blob": "9794ba4602b79f912c47efeb32a0eba064b461a9",
+      "sha256": "2e39344af2bdbfd5dbeba1dde5dd0e0dbb14675d5e99a2600b6fdbe72ab19941"
+    },
+    "database/05_validation/010_object_validation.sql": {
+      "git_blob": "2606e3cac00d66c267ab4a73fd3a573630219566",
+      "sha256": "03b0499a530442f91e2ff7a6d7f4d80f4cfddb66e8ac9194a66fec3ef73b1f7a"
+    },
+    "tests/sql/environment.sql": {
+      "git_blob": "4c5cb1610c27783a166871981b982d53fd99daab",
+      "sha256": "cc9b266dfdab1b0bae2965265c5a09d6433fac8d64de3cab5fa491015036ceaf"
+    },
+    "build/release_registry.sql": {
+      "git_blob": "2bdd99d9d7b83e13fd813fe502fb84c4758c4181",
+      "sha256": "c275ee646d1f103a3c7254b4e54167b990b24d4ce905d721f1c663f13102c9f9"
+    },
+    "database/quarterly_reporting.sql": {
+      "git_blob": "e4e0fb7113cd3e0b7882e9393ea777c558f42747",
+      "sha256": "fdc59ebc4dafca157480e65e5f4700b2a089dfe7a96517f3a39852c130579681"
+    },
+    "database/04_seed/020_midterm_sample_data.sql": {
+      "git_blob": "661c5ee8811f93dc22a60b0f612931691729a3db",
+      "sha256": "49063327968cbaa55c1d1356b4454c810181dc4bd9fb814b5449336d21f914ff"
+    },
+    "database/entitlements_console_grants.sql": {
+      "git_blob": "7f510548b99bb55bf9a9b34562941607fc86a7f3",
+      "sha256": "a36492612cef7180e368aec1b1a3b8cde4b1cf916ce566a440f35f290b8a92c1"
+    },
+    "database/quarterly_grants.sql": {
+      "git_blob": "ed96927fc07d0b1d98f18cb481cb7bdb80dd49c7",
+      "sha256": "be3a6b8def743880691cf95c22a2eb2312ffe4b8992148799e541435a86b0524"
+    },
+    "reporting/load_quarterly.py": {
+      "git_blob": "92c1751c8244ca95ad2818fb443761a5fff6fc40",
+      "sha256": "eff3b7eb54b2bd02f881f2a6ec59a496122468a7af343528bcdc6d210e37543d"
+    },
+    "app/ods_snapshot.py": {
+      "git_blob": "de0b018082fd2aa40c60fdba3e7fce01b3665318",
+      "sha256": "cf700cb945ec094ef85a6190a79defbeb363f4d20dfbad34165f3265231f1a53"
+    },
+    "reporting/requirements.txt": {
+      "git_blob": "7e257105ec8963ee33c4a1988101167c39fd7f85",
+      "sha256": "22cb8cb4edf317a260f4145fb6cf510b69ffeb809da73425817ee6c0b831d5ec"
+    },
+    "build/evaluate_release.sh": {
+      "git_blob": "acccd94339d1e4c344f337ac8f839168493f92a6",
+      "sha256": "183a5741925d21bcaae8f41bc8e20a79877b78424984da0cd5a7b6be49c0e53a"
+    },
+    "build/release_build.py": {
+      "git_blob": "1fd95eca70b3754b020c3f1975c96d1e3af35483",
+      "sha256": "a92d4908d43aa46a6d4324180d1f37da116b23081e46abd971fbddce802f96b0"
+    },
+    "database/delegation_maintenance_grants.sql": {
+      "git_blob": "5aadb73f3b17accd92ad3e59303d191aee12fd38",
+      "sha256": "45e953e24c12d0ee5fe18187e4c762eddf05f00328b4fca98a279a206e781c93"
+    },
+    "database/repayment_grants.sql": {
+      "git_blob": "48c7c474339b20dcf3812d806c263793eaa1edba",
+      "sha256": "835e8d24180d9bd505d6c8bc9fdabec91aebcccca16831709cf3574da1b792f6"
+    },
+    "database/temporal_reader_grants.sql": {
+      "git_blob": "4dbed09e42e104faeb162e627809674e554ad278",
+      "sha256": "0bc47c350948691b810c9f715788dde237ba8d6cba046140ebb711bf0fa696a3"
+    },
+    "database/assessment_grants.sql": {
+      "git_blob": "a5ce1f5d331255f329cef41a76c3fdd06c43aa64",
+      "sha256": "38661068c3d67878407ae82d26e9fb9f89f2416dc1064c5d104b11e14e76d71e"
+    },
+    "database/credit_workflow_grants.sql": {
+      "git_blob": "8ea41b61ad165e5498b9414423d689685ec79463",
+      "sha256": "ee692832a6182697f10f13cb99a2dcb37bb75bc35d80abb997c6a32a92f0f052"
+    },
+    "database/borrower_intake_grants.sql": {
+      "git_blob": "4ae06553ebd91ae5d6b7b4ee501fe947683199a1",
+      "sha256": "92aad705efe38368249e2743f304a206354009a95d54385ee5b7a84c12d9ffa8"
+    },
+    "database/review_queue_grants.sql": {
+      "git_blob": "f0a4a7b1adf7af9676d1cbd4941ed4c54ecb3e5e",
+      "sha256": "9439ce75a8d631787f4b8be8b25ffff3cefd2a06adb32b4fa83397c8446d90ab"
+    },
+    "database/lender_marketplace_grants.sql": {
+      "git_blob": "d1c869d9c73e637513618204403538a261dacd29",
+      "sha256": "ae2d4e18cf690fe67e80930877e8bdd4bce11d9ab05dd132bd1d3558c7be8c6e"
+    },
+    "database/delinquency_worker_grants.sql": {
+      "git_blob": "29521c0d03e26d5f73d69fca94ad0bc133609720",
+      "sha256": "b697a06112b04115494e4272e840d23346901321c8e6d098574de4c02c8a742f"
+    },
+    "database/repayment_form_grants.sql": {
+      "git_blob": "ffe14f9084671f545dfca0a0b1117a84b8e1797c",
+      "sha256": "b404b101d88db428ada240091c4b26cf44f829cef970ad45b86c17d3a1970f3f"
+    },
+    "database/lending_service_grants.sql": {
+      "git_blob": "df80b039a5a65d21006cf569612d0a94bae13493",
+      "sha256": "115cb30f264481fc7ea4260c3c27d81e565bbfb7810f0d28740f0f1fd86a1661"
+    },
+    "database/funding_expiry_grants.sql": {
+      "git_blob": "eae46bee7be971fddf36bd5490f23538ec1a5ec9",
+      "sha256": "2e1016d94e8411942fa36df7468628beb22edd8dc0414c8782731b03132c6dd7"
+    }
+  }
+}

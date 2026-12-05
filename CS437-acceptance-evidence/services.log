@@ -1,0 +1,3 @@
+  UPDATE Loan SET LoanState=LoanState -> denied (1142)
+  SELECT * FROM RepaymentHistory -> denied (1142)
+PASS process lifecycle, HTTP authorization, temporal attribution and quarterly publication

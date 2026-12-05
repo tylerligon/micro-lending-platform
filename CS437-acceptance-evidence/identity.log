@@ -1,0 +1,4 @@
+PASS signed role mapping, replay, expiry, actor/argument/connection mismatch, signer revocation, runtime grants and pruning
+PASS all eight production mirrors matched business event, person or worker, login, correlation and time
+PASS attributable role, permission, membership, workflow and note keys
+PASS signed HTTP intake, review, funding, activation rollback, repayment, notes, delinquency, policy and cancellation

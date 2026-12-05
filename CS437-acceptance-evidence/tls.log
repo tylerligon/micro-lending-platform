@@ -1,0 +1,10 @@
+  SELECT PrivateEmailCipher FROM `User` -> denied (1142)
+  UPDATE Loan SET LoanState=LoanState WHERE 1=0 -> denied (1142)
+  SELECT PrivateEmailCipher FROM `User` -> denied (1142)
+  UPDATE Loan SET LoanState=LoanState WHERE 1=0 -> denied (1142)
+  SELECT PrivateEmailCipher FROM `User` -> denied (1142)
+  UPDATE Loan SET LoanState=LoanState WHERE 1=0 -> denied (1142)
+  SELECT * FROM BorrowerProfile -> denied (1142)
+  SELECT * FROM QuarterlyActivation -> denied (1142)
+PASS three MySQL roles, three scoped users and three views; temporary evaluator view grant revoked
+PASS TLSv1.3 verified local certificate and secure session; signed profile write, owner read and encrypted MySQL values

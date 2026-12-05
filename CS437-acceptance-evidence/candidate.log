@@ -1,0 +1,449 @@
+2026-12-05T18:40:41Z bootstrap Requested tag scratch-cs437-acceptance-2
+2026-12-05T18:40:41Z bootstrap Resolved tag object fd565257a60019dbb3f1125f17ebb5edf5fb540e commit fd565257a60019dbb3f1125f17ebb5edf5fb540e tree 7b2e2089c254060818276523f1ec8316a826b26a launcher HEAD fd565257a60019dbb3f1125f17ebb5edf5fb540e
+2026-12-05T18:40:41.842711+00:00 START database/manifest.txt
+2026-12-05T18:40:41.844960+00:00 PASS database/manifest.txt
+2026-12-05T18:40:41.844997+00:00 START preflight/tools-and-config
+2026-12-05T18:40:41.851581+00:00 PASS preflight/tools-and-config
+2026-12-05T18:40:41.851684+00:00 START preflight/mysql-and-empty-targets
+2026-12-05T18:40:41.885550+00:00 Ready: MySQL 8.0.46; target schemas and localhost accounts are absent
+2026-12-05T18:40:41.885709+00:00 PASS preflight/mysql-and-empty-targets
+2026-12-05T18:40:41.885750+00:00 START database/00_create_database.sql
+2026-12-05T18:40:41.893917+00:00 PASS database/00_create_database.sql
+2026-12-05T18:40:41.894038+00:00 START build/release_registry.sql
+2026-12-05T18:40:41.907867+00:00 PASS build/release_registry.sql
+2026-12-05T18:40:41.971942+00:00 START tests/sql/environment.sql
+2026-12-05T18:40:41.980520+00:00 PASS tests/sql/environment.sql
+2026-12-05T18:40:41.996569+00:00 START database/schema.sql
+2026-12-05T18:40:42.054798+00:00 PASS database/schema.sql
+2026-12-05T18:40:42.064761+00:00 START database/02_programmability/010_views.sql
+2026-12-05T18:40:42.073996+00:00 PASS database/02_programmability/010_views.sql
+2026-12-05T18:40:42.086762+00:00 START database/02_programmability/011_midterm_reports.sql
+2026-12-05T18:40:42.098986+00:00 PASS database/02_programmability/011_midterm_reports.sql
+2026-12-05T18:40:42.110010+00:00 START database/02_programmability/020_functions.sql
+2026-12-05T18:40:42.120201+00:00 PASS database/02_programmability/020_functions.sql
+2026-12-05T18:40:42.130401+00:00 START database/02_programmability/024_entitlement_tables.sql
+2026-12-05T18:40:42.142007+00:00 PASS database/02_programmability/024_entitlement_tables.sql
+2026-12-05T18:40:42.153752+00:00 START database/02_programmability/025_entitlements.sql
+2026-12-05T18:40:42.164564+00:00 PASS database/02_programmability/025_entitlements.sql
+2026-12-05T18:40:42.174404+00:00 START database/02_programmability/026_request_workflow.sql
+2026-12-05T18:40:42.188422+00:00 PASS database/02_programmability/026_request_workflow.sql
+2026-12-05T18:40:42.198005+00:00 START database/02_programmability/030_procedures.sql
+2026-12-05T18:40:42.211456+00:00 PASS database/02_programmability/030_procedures.sql
+2026-12-05T18:40:42.221359+00:00 START database/02_programmability/031_draft_cancellation.sql
+2026-12-05T18:40:42.228888+00:00 PASS database/02_programmability/031_draft_cancellation.sql
+2026-12-05T18:40:42.238204+00:00 START database/02_programmability/040_triggers.sql
+2026-12-05T18:40:42.246315+00:00 PASS database/02_programmability/040_triggers.sql
+2026-12-05T18:40:42.255627+00:00 START database/02_programmability/040_account_status_guard.sql
+2026-12-05T18:40:42.263627+00:00 PASS database/02_programmability/040_account_status_guard.sql
+2026-12-05T18:40:42.272719+00:00 START database/02_programmability/041_request_delete_guard.sql
+2026-12-05T18:40:42.280948+00:00 PASS database/02_programmability/041_request_delete_guard.sql
+2026-12-05T18:40:42.290240+00:00 START database/02_programmability/012_dashboard_submission_storage.sql
+2026-12-05T18:40:42.304129+00:00 PASS database/02_programmability/012_dashboard_submission_storage.sql
+2026-12-05T18:40:42.313720+00:00 START database/02_programmability/012_daily_ods_metrics.sql
+2026-12-05T18:40:42.336387+00:00 PASS database/02_programmability/012_daily_ods_metrics.sql
+2026-12-05T18:40:42.346285+00:00 START database/02_programmability/013_quarterly_source.sql
+2026-12-05T18:40:42.360553+00:00 PASS database/02_programmability/013_quarterly_source.sql
+2026-12-05T18:40:42.370442+00:00 START database/04_seed/010_reference_data.sql
+2026-12-05T18:40:42.378335+00:00 PASS database/04_seed/010_reference_data.sql
+2026-12-05T18:40:42.387639+00:00 START database/04_seed/015_permissions.sql
+2026-12-05T18:40:42.395848+00:00 PASS database/04_seed/015_permissions.sql
+2026-12-05T18:40:42.404934+00:00 START database/04_seed/016_request_workflow.sql
+2026-12-05T18:40:42.412888+00:00 PASS database/04_seed/016_request_workflow.sql
+2026-12-05T18:40:42.422149+00:00 START database/04_seed/020_midterm_sample_data.sql
+2026-12-05T18:40:42.438204+00:00 PASS database/04_seed/020_midterm_sample_data.sql
+2026-12-05T18:40:42.448274+00:00 START database/02_programmability/035_repayments.sql
+2026-12-05T18:40:42.466149+00:00 PASS database/02_programmability/035_repayments.sql
+2026-12-05T18:40:42.478649+00:00 START database/02_programmability/032_assessment.sql
+2026-12-05T18:40:42.487691+00:00 PASS database/02_programmability/032_assessment.sql
+2026-12-05T18:40:42.496867+00:00 START database/02_programmability/033_assessment_recovery.sql
+2026-12-05T18:40:42.512878+00:00 PASS database/02_programmability/033_assessment_recovery.sql
+2026-12-05T18:40:42.522478+00:00 START database/02_programmability/042_assessment_guards.sql
+2026-12-05T18:40:42.531745+00:00 PASS database/02_programmability/042_assessment_guards.sql
+2026-12-05T18:40:42.540924+00:00 START database/02_programmability/050_temporal_capture.sql
+2026-12-05T18:40:42.591606+00:00 PASS database/02_programmability/050_temporal_capture.sql
+2026-12-05T18:40:42.601924+00:00 START database/02_programmability/051_temporal_attributes.sql
+2026-12-05T18:40:42.613008+00:00 PASS database/02_programmability/051_temporal_attributes.sql
+2026-12-05T18:40:42.622524+00:00 START database/02_programmability/052_temporal_reads.sql
+2026-12-05T18:40:42.632058+00:00 PASS database/02_programmability/052_temporal_reads.sql
+2026-12-05T18:40:42.641768+00:00 START database/migrations/050_temporal_baseline.sql
+2026-12-05T18:40:42.655856+00:00 PASS database/migrations/050_temporal_baseline.sql
+2026-12-05T18:40:42.665683+00:00 START database/02_programmability/036_credit_workflow.sql
+2026-12-05T18:40:42.678482+00:00 PASS database/02_programmability/036_credit_workflow.sql
+2026-12-05T18:40:42.688243+00:00 START database/02_programmability/037_borrower_intake.sql
+2026-12-05T18:40:42.702435+00:00 PASS database/02_programmability/037_borrower_intake.sql
+2026-12-05T18:40:42.712029+00:00 START database/02_programmability/037_borrower_purpose_presets.sql
+2026-12-05T18:40:42.719755+00:00 PASS database/02_programmability/037_borrower_purpose_presets.sql
+2026-12-05T18:40:42.728815+00:00 START database/02_programmability/038_review_queue.sql
+2026-12-05T18:40:42.736849+00:00 PASS database/02_programmability/038_review_queue.sql
+2026-12-05T18:40:42.745923+00:00 START database/02_programmability/039_lender_marketplace.sql
+2026-12-05T18:40:42.754251+00:00 PASS database/02_programmability/039_lender_marketplace.sql
+2026-12-05T18:40:42.763433+00:00 START database/02_programmability/040_borrower_loans.sql
+2026-12-05T18:40:42.771132+00:00 PASS database/02_programmability/040_borrower_loans.sql
+2026-12-05T18:40:42.780015+00:00 START database/02_programmability/053_audit_trail.sql
+2026-12-05T18:40:42.787608+00:00 PASS database/02_programmability/053_audit_trail.sql
+2026-12-05T18:40:42.806468+00:00 START database/02_programmability/054_delinquency.sql
+2026-12-05T18:40:42.815109+00:00 PASS database/02_programmability/054_delinquency.sql
+2026-12-05T18:40:42.824215+00:00 START database/02_programmability/055_oversight_notes.sql
+2026-12-05T18:40:42.833542+00:00 PASS database/02_programmability/055_oversight_notes.sql
+2026-12-05T18:40:42.842807+00:00 START database/02_programmability/056_operational_reports.sql
+2026-12-05T18:40:42.852374+00:00 PASS database/02_programmability/056_operational_reports.sql
+2026-12-05T18:40:42.861680+00:00 START database/02_programmability/057_repayment_form_metadata.sql
+2026-12-05T18:40:42.873000+00:00 PASS database/02_programmability/057_repayment_form_metadata.sql
+2026-12-05T18:40:42.882739+00:00 START database/02_programmability/060_delegated_identity.sql
+2026-12-05T18:40:42.910533+00:00 PASS database/02_programmability/060_delegated_identity.sql
+2026-12-05T18:40:42.920779+00:00 START database/02_programmability/061_lending_form_fields.sql
+2026-12-05T18:40:42.930363+00:00 PASS database/02_programmability/061_lending_form_fields.sql
+2026-12-05T18:40:42.939556+00:00 START database/02_programmability/061_control_capture.sql
+2026-12-05T18:40:42.964350+00:00 PASS database/02_programmability/061_control_capture.sql
+2026-12-05T18:40:42.975235+00:00 START database/quarterly_reporting.sql
+2026-12-05T18:40:42.990743+00:00 PASS database/quarterly_reporting.sql
+2026-12-05T18:40:43.001219+00:00 START provision/local-service-accounts
+2026-12-05T18:40:43.067166+00:00 PASS provision/local-service-accounts
+2026-12-05T18:40:43.077476+00:00 START database/entitlements_console_grants.sql
+2026-12-05T18:40:43.088975+00:00 PASS database/entitlements_console_grants.sql
+2026-12-05T18:40:43.099177+00:00 START database/quarterly_grants.sql
+2026-12-05T18:40:43.107722+00:00 PASS database/quarterly_grants.sql
+2026-12-05T18:40:43.116967+00:00 START database/delegation_maintenance_grants.sql
+2026-12-05T18:40:43.124101+00:00 PASS database/delegation_maintenance_grants.sql
+2026-12-05T18:40:43.133337+00:00 START database/repayment_grants.sql
+2026-12-05T18:40:43.141501+00:00 PASS database/repayment_grants.sql
+2026-12-05T18:40:43.150921+00:00 START database/temporal_reader_grants.sql
+2026-12-05T18:40:43.159466+00:00 PASS database/temporal_reader_grants.sql
+2026-12-05T18:40:43.168925+00:00 START database/assessment_grants.sql
+2026-12-05T18:40:43.177269+00:00 PASS database/assessment_grants.sql
+2026-12-05T18:40:43.186433+00:00 START database/credit_workflow_grants.sql
+2026-12-05T18:40:43.194521+00:00 PASS database/credit_workflow_grants.sql
+2026-12-05T18:40:43.203577+00:00 START database/borrower_intake_grants.sql
+2026-12-05T18:40:43.213399+00:00 PASS database/borrower_intake_grants.sql
+2026-12-05T18:40:43.222827+00:00 START database/review_queue_grants.sql
+2026-12-05T18:40:43.230632+00:00 PASS database/review_queue_grants.sql
+2026-12-05T18:40:43.239777+00:00 START database/lender_marketplace_grants.sql
+2026-12-05T18:40:43.247723+00:00 PASS database/lender_marketplace_grants.sql
+2026-12-05T18:40:43.257037+00:00 START database/delinquency_worker_grants.sql
+2026-12-05T18:40:43.264621+00:00 PASS database/delinquency_worker_grants.sql
+2026-12-05T18:40:43.273773+00:00 START database/repayment_form_grants.sql
+2026-12-05T18:40:43.281545+00:00 PASS database/repayment_form_grants.sql
+2026-12-05T18:40:43.290537+00:00 START database/lending_service_grants.sql
+2026-12-05T18:40:43.300798+00:00 PASS database/lending_service_grants.sql
+2026-12-05T18:40:43.310151+00:00 START database/funding_expiry_grants.sql
+2026-12-05T18:40:43.317292+00:00 PASS database/funding_expiry_grants.sql
+2026-12-05T18:40:43.325992+00:00 START database/05_validation/010_object_validation.sql
+2026-12-05T18:40:43.337884+00:00 PASS database/05_validation/010_object_validation.sql
+2026-12-05T18:40:43.347672+00:00 START validate/ods-fixture-and-key-lookup
+2026-12-05T18:40:43.392461+00:00 PASS validate/ods-fixture-and-key-lookup
+2026-12-05T18:40:43.402039+00:00 START reporting/load_quarterly.py
+2026-12-05T18:40:43.493125+00:00 PASS reporting/load_quarterly.py
+2026-12-05T18:40:43.503592+00:00 START validate/warehouse-and-report-readers
+2026-12-05T18:40:43.515882+00:00 PASS validate/warehouse-and-report-readers
+2026-12-05T18:40:43.525908+00:00 START register/verified-store-versions
+2026-12-05T18:40:43.535840+00:00 PASS register/verified-store-versions
+2026-12-05T18:40:43.555190+00:00 BUILD PASSED scratch-cs437-acceptance-2 fd565257a60019dbb3f1125f17ebb5edf5fb540e (eb98abe0a29b47ddb068fc4178cce39a)
+  SELECT * FROM RepaymentHistory LIMIT 1 -> denied (1142)
+  UPDATE Loan SET LoanState=LoanState WHERE 1=0 -> denied (1142)
+  DELETE FROM IndicatorValue WHERE IndicatorCode='D1Installments' -> denied (1142)
+  SELECT * FROM RepaymentHistory LIMIT 1 -> denied (1142)
+  UPDATE Loan SET LoanState=LoanState WHERE 1=0 -> denied (1142)
+  DELETE FROM IndicatorValue WHERE IndicatorCode='D1Installments' -> denied (1142)
+  SELECT * FROM RepaymentHistory LIMIT 1 -> denied (1142)
+  UPDATE Loan SET LoanState=LoanState WHERE 1=0 -> denied (1142)
+  DELETE FROM IndicatorValue WHERE IndicatorCode='D1Installments' -> denied (1142)
+  SELECT * FROM RepaymentHistory LIMIT 1 -> denied (1142)
+  UPDATE Loan SET LoanState=LoanState WHERE 1=0 -> denied (1142)
+  DELETE FROM IndicatorValue WHERE IndicatorCode='D1Installments' -> denied (1142)
+  SELECT * FROM RepaymentHistory LIMIT 1 -> denied (1142)
+  UPDATE Loan SET LoanState=LoanState WHERE 1=0 -> denied (1142)
+  DELETE FROM IndicatorValue WHERE IndicatorCode='D1Installments' -> denied (1142)
+  SELECT * FROM RepaymentHistory LIMIT 1 -> denied (1142)
+  UPDATE Loan SET LoanState=LoanState WHERE 1=0 -> denied (1142)
+  DELETE FROM IndicatorValue WHERE IndicatorCode='D1Installments' -> denied (1142)
+  SELECT * FROM RepaymentHistory LIMIT 1 -> denied (1142)
+  UPDATE Loan SET LoanState=LoanState WHERE 1=0 -> denied (1142)
+  DELETE FROM IndicatorValue WHERE IndicatorCode='D1Installments' -> denied (1142)
+  SELECT * FROM RepaymentHistory LIMIT 1 -> denied (1142)
+  UPDATE Loan SET LoanState=LoanState WHERE 1=0 -> denied (1142)
+  DELETE FROM IndicatorValue WHERE IndicatorCode='D1Installments' -> denied (1142)
+  SELECT * FROM RepaymentHistory LIMIT 1 -> denied (1142)
+  UPDATE Loan SET LoanState=LoanState WHERE 1=0 -> denied (1142)
+  DELETE FROM IndicatorValue WHERE IndicatorCode='D1Installments' -> denied (1142)
+  UPDATE AuditEvent SET Outcome=Outcome WHERE 1=0 -> denied (1142)
+  DELETE FROM AuditEvent WHERE 1=0 -> denied (1142)
+  UPDATE AuditEvent SET Outcome=Outcome WHERE 1=0 -> denied (1142)
+  DELETE FROM AuditEvent WHERE 1=0 -> denied (1142)
+PASS audit inventory matches installed tables: {'ODS': 42, 'Reporting': 3, 'Registry': 3, 'Warehouse': 6}
+PASS every assigned human permission has a role-to-asset entry
+PASS AC-23 duplicate, foreign key, required field, illegal request state, referenced user and posted payment deletion rejected; all source and history rows preserved
+Wrote 9 editable pages.
+ods: 42 tables, 351 table columns, 37 FKs, 8 views
+publication: 3 tables, 16 table columns, 0 FKs, 1 views
+warehouse: 6 tables, 33 table columns, 0 FKs, 0 views
+Verified analytical keys, fact projections, MySQL view grain and lineage, catalogue, Markdown, draw.io and SVGs.
+PASS exact-tag build, three registered stores, canonical grant subsets and direct access denials {'tables': 42, 'columns': 351, 'foreign_keys': 37, 'checks': 75, 'procedures': 124, 'functions': 13, 'views': 8, 'triggers': 85}
+HEAD is now at 4280c8d Add append-only oversight notes
+2026-12-05T18:40:46Z bootstrap Requested tag scratch-pre-operational-reports
+2026-12-05T18:40:46Z bootstrap Resolved tag object 4280c8d4615005ed6e693dcf0427f1cd82d92f6e commit 4280c8d4615005ed6e693dcf0427f1cd82d92f6e tree d93858ed61c56b62ed7b44b95e3582bc0087fb7c launcher HEAD 4280c8d4615005ed6e693dcf0427f1cd82d92f6e
+2026-12-05T18:40:46.387657+00:00 START database/manifest.txt
+2026-12-05T18:40:46.389455+00:00 PASS database/manifest.txt
+2026-12-05T18:40:46.389497+00:00 START preflight/tools-and-config
+2026-12-05T18:40:46.395672+00:00 PASS preflight/tools-and-config
+2026-12-05T18:40:46.395760+00:00 START preflight/mysql-and-empty-targets
+2026-12-05T18:40:46.424154+00:00 Ready: MySQL 8.0.46; target schemas and localhost accounts are absent
+2026-12-05T18:40:46.424324+00:00 PASS preflight/mysql-and-empty-targets
+2026-12-05T18:40:46.424370+00:00 START database/00_create_database.sql
+2026-12-05T18:40:46.431792+00:00 PASS database/00_create_database.sql
+2026-12-05T18:40:46.431893+00:00 START build/release_registry.sql
+2026-12-05T18:40:46.444048+00:00 PASS build/release_registry.sql
+2026-12-05T18:40:46.501321+00:00 START tests/sql/environment.sql
+2026-12-05T18:40:46.508699+00:00 PASS tests/sql/environment.sql
+2026-12-05T18:40:46.517562+00:00 START database/schema.sql
+2026-12-05T18:40:46.563614+00:00 PASS database/schema.sql
+2026-12-05T18:40:46.573483+00:00 START database/02_programmability/010_views.sql
+2026-12-05T18:40:46.581606+00:00 PASS database/02_programmability/010_views.sql
+2026-12-05T18:40:46.590790+00:00 START database/02_programmability/011_midterm_reports.sql
+2026-12-05T18:40:46.600242+00:00 PASS database/02_programmability/011_midterm_reports.sql
+2026-12-05T18:40:46.609487+00:00 START database/02_programmability/020_functions.sql
+2026-12-05T18:40:46.617574+00:00 PASS database/02_programmability/020_functions.sql
+2026-12-05T18:40:46.626650+00:00 START database/02_programmability/024_entitlement_tables.sql
+2026-12-05T18:40:46.637368+00:00 PASS database/02_programmability/024_entitlement_tables.sql
+2026-12-05T18:40:46.646578+00:00 START database/02_programmability/025_entitlements.sql
+2026-12-05T18:40:46.656137+00:00 PASS database/02_programmability/025_entitlements.sql
+2026-12-05T18:40:46.665331+00:00 START database/02_programmability/026_request_workflow.sql
+2026-12-05T18:40:46.679006+00:00 PASS database/02_programmability/026_request_workflow.sql
+2026-12-05T18:40:46.688620+00:00 START database/02_programmability/030_procedures.sql
+2026-12-05T18:40:46.701642+00:00 PASS database/02_programmability/030_procedures.sql
+2026-12-05T18:40:46.711303+00:00 START database/02_programmability/031_draft_cancellation.sql
+2026-12-05T18:40:46.719506+00:00 PASS database/02_programmability/031_draft_cancellation.sql
+2026-12-05T18:40:46.729373+00:00 START database/02_programmability/040_triggers.sql
+2026-12-05T18:40:46.737399+00:00 PASS database/02_programmability/040_triggers.sql
+2026-12-05T18:40:46.746628+00:00 START database/02_programmability/041_request_delete_guard.sql
+2026-12-05T18:40:46.754930+00:00 PASS database/02_programmability/041_request_delete_guard.sql
+2026-12-05T18:40:46.766699+00:00 START database/02_programmability/012_dashboard_submission_storage.sql
+2026-12-05T18:40:46.783163+00:00 PASS database/02_programmability/012_dashboard_submission_storage.sql
+2026-12-05T18:40:46.792503+00:00 START database/02_programmability/012_daily_ods_metrics.sql
+2026-12-05T18:40:46.813504+00:00 PASS database/02_programmability/012_daily_ods_metrics.sql
+2026-12-05T18:40:46.823126+00:00 START database/02_programmability/013_quarterly_source.sql
+2026-12-05T18:40:46.837628+00:00 PASS database/02_programmability/013_quarterly_source.sql
+2026-12-05T18:40:46.847453+00:00 START database/04_seed/010_reference_data.sql
+2026-12-05T18:40:46.855368+00:00 PASS database/04_seed/010_reference_data.sql
+2026-12-05T18:40:46.864349+00:00 START database/04_seed/015_permissions.sql
+2026-12-05T18:40:46.872435+00:00 PASS database/04_seed/015_permissions.sql
+2026-12-05T18:40:46.882031+00:00 START database/04_seed/016_request_workflow.sql
+2026-12-05T18:40:46.890291+00:00 PASS database/04_seed/016_request_workflow.sql
+2026-12-05T18:40:46.899513+00:00 START database/04_seed/020_midterm_sample_data.sql
+2026-12-05T18:40:46.914994+00:00 PASS database/04_seed/020_midterm_sample_data.sql
+2026-12-05T18:40:46.924684+00:00 START database/02_programmability/035_repayments.sql
+2026-12-05T18:40:46.941510+00:00 PASS database/02_programmability/035_repayments.sql
+2026-12-05T18:40:46.951156+00:00 START database/02_programmability/032_assessment.sql
+2026-12-05T18:40:46.959886+00:00 PASS database/02_programmability/032_assessment.sql
+2026-12-05T18:40:46.968837+00:00 START database/02_programmability/042_assessment_guards.sql
+2026-12-05T18:40:46.977764+00:00 PASS database/02_programmability/042_assessment_guards.sql
+2026-12-05T18:40:46.986782+00:00 START database/02_programmability/050_temporal_capture.sql
+2026-12-05T18:40:47.036337+00:00 PASS database/02_programmability/050_temporal_capture.sql
+2026-12-05T18:40:47.046438+00:00 START database/02_programmability/051_temporal_attributes.sql
+2026-12-05T18:40:47.057815+00:00 PASS database/02_programmability/051_temporal_attributes.sql
+2026-12-05T18:40:47.067231+00:00 START database/02_programmability/052_temporal_reads.sql
+2026-12-05T18:40:47.076517+00:00 PASS database/02_programmability/052_temporal_reads.sql
+2026-12-05T18:40:47.085390+00:00 START database/migrations/050_temporal_baseline.sql
+2026-12-05T18:40:47.099581+00:00 PASS database/migrations/050_temporal_baseline.sql
+2026-12-05T18:40:47.109644+00:00 START database/02_programmability/036_credit_workflow.sql
+2026-12-05T18:40:47.122249+00:00 PASS database/02_programmability/036_credit_workflow.sql
+2026-12-05T18:40:47.132093+00:00 START database/02_programmability/037_borrower_intake.sql
+2026-12-05T18:40:47.145718+00:00 PASS database/02_programmability/037_borrower_intake.sql
+2026-12-05T18:40:47.155362+00:00 START database/02_programmability/038_review_queue.sql
+2026-12-05T18:40:47.163532+00:00 PASS database/02_programmability/038_review_queue.sql
+2026-12-05T18:40:47.172692+00:00 START database/02_programmability/039_lender_marketplace.sql
+2026-12-05T18:40:47.181057+00:00 PASS database/02_programmability/039_lender_marketplace.sql
+2026-12-05T18:40:47.189993+00:00 START database/02_programmability/040_borrower_loans.sql
+2026-12-05T18:40:47.197519+00:00 PASS database/02_programmability/040_borrower_loans.sql
+2026-12-05T18:40:47.206348+00:00 START database/02_programmability/053_audit_trail.sql
+2026-12-05T18:40:47.213813+00:00 PASS database/02_programmability/053_audit_trail.sql
+2026-12-05T18:40:47.222611+00:00 START database/02_programmability/054_delinquency.sql
+2026-12-05T18:40:47.230923+00:00 PASS database/02_programmability/054_delinquency.sql
+2026-12-05T18:40:47.239878+00:00 START database/02_programmability/055_oversight_notes.sql
+2026-12-05T18:40:47.249196+00:00 PASS database/02_programmability/055_oversight_notes.sql
+2026-12-05T18:40:47.258196+00:00 START database/quarterly_reporting.sql
+2026-12-05T18:40:47.268381+00:00 PASS database/quarterly_reporting.sql
+2026-12-05T18:40:47.277531+00:00 START provision/local-service-accounts
+2026-12-05T18:40:47.296123+00:00 PASS provision/local-service-accounts
+2026-12-05T18:40:47.305723+00:00 START database/entitlements_console_grants.sql
+2026-12-05T18:40:47.315991+00:00 PASS database/entitlements_console_grants.sql
+2026-12-05T18:40:47.325249+00:00 START database/quarterly_grants.sql
+2026-12-05T18:40:47.333323+00:00 PASS database/quarterly_grants.sql
+2026-12-05T18:40:47.342801+00:00 START database/repayment_grants.sql
+2026-12-05T18:40:47.350699+00:00 PASS database/repayment_grants.sql
+2026-12-05T18:40:47.359996+00:00 START database/temporal_reader_grants.sql
+2026-12-05T18:40:47.368161+00:00 PASS database/temporal_reader_grants.sql
+2026-12-05T18:40:47.377378+00:00 START database/05_validation/010_object_validation.sql
+2026-12-05T18:40:47.389257+00:00 PASS database/05_validation/010_object_validation.sql
+2026-12-05T18:40:47.398989+00:00 START validate/ods-fixture-and-key-lookup
+2026-12-05T18:40:47.441691+00:00 PASS validate/ods-fixture-and-key-lookup
+2026-12-05T18:40:47.451048+00:00 START reporting/load_quarterly.py
+2026-12-05T18:40:47.537022+00:00 PASS reporting/load_quarterly.py
+2026-12-05T18:40:47.547186+00:00 START validate/warehouse-and-report-readers
+2026-12-05T18:40:47.558772+00:00 PASS validate/warehouse-and-report-readers
+2026-12-05T18:40:47.568813+00:00 START register/verified-store-versions
+2026-12-05T18:40:47.578686+00:00 PASS register/verified-store-versions
+2026-12-05T18:40:47.598093+00:00 BUILD PASSED scratch-pre-operational-reports 4280c8d4615005ed6e693dcf0427f1cd82d92f6e (11e748f3a7e740c4959a36eb223150fe)
+  SELECT * FROM RequestEvaluation LIMIT 1 -> denied (1142)
+Wrote 9 editable pages.
+ods: 42 tables, 351 table columns, 37 FKs, 8 views
+publication: 3 tables, 16 table columns, 0 FKs, 1 views
+warehouse: 6 tables, 33 table columns, 0 FKs, 0 views
+Verified analytical keys, fact projections, MySQL view grain and lineage, catalogue, Markdown, draw.io and SVGs.
+PASS all 15 runtime grant sets match fresh installation
+PASS populated upgrade: 35 ODS tables, published rows and DuckDB preserved; rerun rejected
+2026-12-05T18:40:50Z bootstrap Requested tag scratch-signed-predecessor
+2026-12-05T18:40:50Z bootstrap Resolved tag object 5b414a31f4a128025605c515095a0746f94bf83f commit 5b414a31f4a128025605c515095a0746f94bf83f tree 2b8c37307321e82f9206ab1a9552e1ff95c477a4 launcher HEAD 5b414a31f4a128025605c515095a0746f94bf83f
+2026-12-05T18:40:50.933209+00:00 START database/manifest.txt
+2026-12-05T18:40:50.935294+00:00 PASS database/manifest.txt
+2026-12-05T18:40:50.935331+00:00 START preflight/tools-and-config
+2026-12-05T18:40:50.941861+00:00 PASS preflight/tools-and-config
+2026-12-05T18:40:50.941943+00:00 START preflight/mysql-and-empty-targets
+2026-12-05T18:40:50.970364+00:00 Ready: MySQL 8.0.46; target schemas and localhost accounts are absent
+2026-12-05T18:40:50.970513+00:00 PASS preflight/mysql-and-empty-targets
+2026-12-05T18:40:50.970549+00:00 START database/00_create_database.sql
+2026-12-05T18:40:50.977590+00:00 PASS database/00_create_database.sql
+2026-12-05T18:40:50.977680+00:00 START build/release_registry.sql
+2026-12-05T18:40:50.989953+00:00 PASS build/release_registry.sql
+2026-12-05T18:40:51.046455+00:00 START tests/sql/environment.sql
+2026-12-05T18:40:51.053832+00:00 PASS tests/sql/environment.sql
+2026-12-05T18:40:51.063040+00:00 START database/schema.sql
+2026-12-05T18:40:51.109052+00:00 PASS database/schema.sql
+2026-12-05T18:40:51.118978+00:00 START database/02_programmability/010_views.sql
+2026-12-05T18:40:51.127045+00:00 PASS database/02_programmability/010_views.sql
+2026-12-05T18:40:51.136337+00:00 START database/02_programmability/011_midterm_reports.sql
+2026-12-05T18:40:51.145850+00:00 PASS database/02_programmability/011_midterm_reports.sql
+2026-12-05T18:40:51.155441+00:00 START database/02_programmability/020_functions.sql
+2026-12-05T18:40:51.164091+00:00 PASS database/02_programmability/020_functions.sql
+2026-12-05T18:40:51.173499+00:00 START database/02_programmability/024_entitlement_tables.sql
+2026-12-05T18:40:51.184446+00:00 PASS database/02_programmability/024_entitlement_tables.sql
+2026-12-05T18:40:51.194157+00:00 START database/02_programmability/025_entitlements.sql
+2026-12-05T18:40:51.203793+00:00 PASS database/02_programmability/025_entitlements.sql
+2026-12-05T18:40:51.212735+00:00 START database/02_programmability/026_request_workflow.sql
+2026-12-05T18:40:51.226538+00:00 PASS database/02_programmability/026_request_workflow.sql
+2026-12-05T18:40:51.236361+00:00 START database/02_programmability/030_procedures.sql
+2026-12-05T18:40:51.250155+00:00 PASS database/02_programmability/030_procedures.sql
+2026-12-05T18:40:51.260765+00:00 START database/02_programmability/031_draft_cancellation.sql
+2026-12-05T18:40:51.269127+00:00 PASS database/02_programmability/031_draft_cancellation.sql
+2026-12-05T18:40:51.278973+00:00 START database/02_programmability/040_triggers.sql
+2026-12-05T18:40:51.287333+00:00 PASS database/02_programmability/040_triggers.sql
+2026-12-05T18:40:51.297163+00:00 START database/02_programmability/040_account_status_guard.sql
+2026-12-05T18:40:51.305561+00:00 PASS database/02_programmability/040_account_status_guard.sql
+2026-12-05T18:40:51.315358+00:00 START database/02_programmability/041_request_delete_guard.sql
+2026-12-05T18:40:51.324083+00:00 PASS database/02_programmability/041_request_delete_guard.sql
+2026-12-05T18:40:51.334205+00:00 START database/02_programmability/012_dashboard_submission_storage.sql
+2026-12-05T18:40:51.348870+00:00 PASS database/02_programmability/012_dashboard_submission_storage.sql
+2026-12-05T18:40:51.358944+00:00 START database/02_programmability/012_daily_ods_metrics.sql
+2026-12-05T18:40:51.380545+00:00 PASS database/02_programmability/012_daily_ods_metrics.sql
+2026-12-05T18:40:51.390279+00:00 START database/02_programmability/013_quarterly_source.sql
+2026-12-05T18:40:51.405082+00:00 PASS database/02_programmability/013_quarterly_source.sql
+2026-12-05T18:40:51.414692+00:00 START database/04_seed/010_reference_data.sql
+2026-12-05T18:40:51.422752+00:00 PASS database/04_seed/010_reference_data.sql
+2026-12-05T18:40:51.432077+00:00 START database/04_seed/015_permissions.sql
+2026-12-05T18:40:51.440136+00:00 PASS database/04_seed/015_permissions.sql
+2026-12-05T18:40:51.449327+00:00 START database/04_seed/016_request_workflow.sql
+2026-12-05T18:40:51.457390+00:00 PASS database/04_seed/016_request_workflow.sql
+2026-12-05T18:40:51.466679+00:00 START database/04_seed/020_midterm_sample_data.sql
+2026-12-05T18:40:51.482611+00:00 PASS database/04_seed/020_midterm_sample_data.sql
+2026-12-05T18:40:51.492565+00:00 START database/02_programmability/035_repayments.sql
+2026-12-05T18:40:51.510109+00:00 PASS database/02_programmability/035_repayments.sql
+2026-12-05T18:40:51.520041+00:00 START database/02_programmability/032_assessment.sql
+2026-12-05T18:40:51.528995+00:00 PASS database/02_programmability/032_assessment.sql
+2026-12-05T18:40:51.538226+00:00 START database/02_programmability/033_assessment_recovery.sql
+2026-12-05T18:40:51.553804+00:00 PASS database/02_programmability/033_assessment_recovery.sql
+2026-12-05T18:40:51.563624+00:00 START database/02_programmability/042_assessment_guards.sql
+2026-12-05T18:40:51.572777+00:00 PASS database/02_programmability/042_assessment_guards.sql
+2026-12-05T18:40:51.581935+00:00 START database/02_programmability/050_temporal_capture.sql
+2026-12-05T18:40:51.632635+00:00 PASS database/02_programmability/050_temporal_capture.sql
+2026-12-05T18:40:51.642906+00:00 START database/02_programmability/051_temporal_attributes.sql
+2026-12-05T18:40:51.653992+00:00 PASS database/02_programmability/051_temporal_attributes.sql
+2026-12-05T18:40:51.663275+00:00 START database/02_programmability/052_temporal_reads.sql
+2026-12-05T18:40:51.673013+00:00 PASS database/02_programmability/052_temporal_reads.sql
+2026-12-05T18:40:51.682376+00:00 START database/migrations/050_temporal_baseline.sql
+2026-12-05T18:40:51.694266+00:00 PASS database/migrations/050_temporal_baseline.sql
+2026-12-05T18:40:51.704201+00:00 START database/02_programmability/036_credit_workflow.sql
+2026-12-05T18:40:51.716271+00:00 PASS database/02_programmability/036_credit_workflow.sql
+2026-12-05T18:40:51.726058+00:00 START database/02_programmability/037_borrower_intake.sql
+2026-12-05T18:40:51.739985+00:00 PASS database/02_programmability/037_borrower_intake.sql
+2026-12-05T18:40:51.749606+00:00 START database/02_programmability/037_borrower_purpose_presets.sql
+2026-12-05T18:40:51.757352+00:00 PASS database/02_programmability/037_borrower_purpose_presets.sql
+2026-12-05T18:40:51.766442+00:00 START database/02_programmability/038_review_queue.sql
+2026-12-05T18:40:51.774525+00:00 PASS database/02_programmability/038_review_queue.sql
+2026-12-05T18:40:51.783762+00:00 START database/02_programmability/039_lender_marketplace.sql
+2026-12-05T18:40:51.791875+00:00 PASS database/02_programmability/039_lender_marketplace.sql
+2026-12-05T18:40:51.801236+00:00 START database/02_programmability/040_borrower_loans.sql
+2026-12-05T18:40:51.808993+00:00 PASS database/02_programmability/040_borrower_loans.sql
+2026-12-05T18:40:51.818406+00:00 START database/02_programmability/053_audit_trail.sql
+2026-12-05T18:40:51.826148+00:00 PASS database/02_programmability/053_audit_trail.sql
+2026-12-05T18:40:51.835223+00:00 START database/02_programmability/054_delinquency.sql
+2026-12-05T18:40:51.843603+00:00 PASS database/02_programmability/054_delinquency.sql
+2026-12-05T18:40:51.852919+00:00 START database/02_programmability/055_oversight_notes.sql
+2026-12-05T18:40:51.862567+00:00 PASS database/02_programmability/055_oversight_notes.sql
+2026-12-05T18:40:51.871712+00:00 START database/02_programmability/056_operational_reports.sql
+2026-12-05T18:40:51.880974+00:00 PASS database/02_programmability/056_operational_reports.sql
+2026-12-05T18:40:51.890232+00:00 START database/02_programmability/057_repayment_form_metadata.sql
+2026-12-05T18:40:51.901888+00:00 PASS database/02_programmability/057_repayment_form_metadata.sql
+2026-12-05T18:40:51.911357+00:00 START database/02_programmability/060_delegated_identity.sql
+2026-12-05T18:40:51.938867+00:00 PASS database/02_programmability/060_delegated_identity.sql
+2026-12-05T18:40:51.948723+00:00 START database/quarterly_reporting.sql
+2026-12-05T18:40:51.959393+00:00 PASS database/quarterly_reporting.sql
+2026-12-05T18:40:51.968781+00:00 START provision/local-service-accounts
+2026-12-05T18:40:52.004112+00:00 PASS provision/local-service-accounts
+2026-12-05T18:40:52.013603+00:00 START database/entitlements_console_grants.sql
+2026-12-05T18:40:52.024139+00:00 PASS database/entitlements_console_grants.sql
+2026-12-05T18:40:52.033850+00:00 START database/quarterly_grants.sql
+2026-12-05T18:40:52.042151+00:00 PASS database/quarterly_grants.sql
+2026-12-05T18:40:52.051392+00:00 START database/delegation_maintenance_grants.sql
+2026-12-05T18:40:52.058743+00:00 PASS database/delegation_maintenance_grants.sql
+2026-12-05T18:40:52.067971+00:00 START database/repayment_grants.sql
+2026-12-05T18:40:52.075861+00:00 PASS database/repayment_grants.sql
+2026-12-05T18:40:52.084866+00:00 START database/temporal_reader_grants.sql
+2026-12-05T18:40:52.093063+00:00 PASS database/temporal_reader_grants.sql
+2026-12-05T18:40:52.102471+00:00 START database/assessment_grants.sql
+2026-12-05T18:40:52.118641+00:00 PASS database/assessment_grants.sql
+2026-12-05T18:40:52.129856+00:00 START database/credit_workflow_grants.sql
+2026-12-05T18:40:52.142994+00:00 PASS database/credit_workflow_grants.sql
+2026-12-05T18:40:52.152610+00:00 START database/borrower_intake_grants.sql
+2026-12-05T18:40:52.161866+00:00 PASS database/borrower_intake_grants.sql
+2026-12-05T18:40:52.171078+00:00 START database/review_queue_grants.sql
+2026-12-05T18:40:52.178484+00:00 PASS database/review_queue_grants.sql
+2026-12-05T18:40:52.187597+00:00 START database/lender_marketplace_grants.sql
+2026-12-05T18:40:52.195559+00:00 PASS database/lender_marketplace_grants.sql
+2026-12-05T18:40:52.204853+00:00 START database/delinquency_worker_grants.sql
+2026-12-05T18:40:52.212176+00:00 PASS database/delinquency_worker_grants.sql
+2026-12-05T18:40:52.221204+00:00 START database/repayment_form_grants.sql
+2026-12-05T18:40:52.228611+00:00 PASS database/repayment_form_grants.sql
+2026-12-05T18:40:52.237915+00:00 START database/lending_service_grants.sql
+2026-12-05T18:40:52.247591+00:00 PASS database/lending_service_grants.sql
+2026-12-05T18:40:52.256905+00:00 START database/funding_expiry_grants.sql
+2026-12-05T18:40:52.264178+00:00 PASS database/funding_expiry_grants.sql
+2026-12-05T18:40:52.273144+00:00 START database/05_validation/010_object_validation.sql
+2026-12-05T18:40:52.285500+00:00 PASS database/05_validation/010_object_validation.sql
+2026-12-05T18:40:52.294976+00:00 START validate/ods-fixture-and-key-lookup
+2026-12-05T18:40:52.338777+00:00 PASS validate/ods-fixture-and-key-lookup
+2026-12-05T18:40:52.347977+00:00 START reporting/load_quarterly.py
+2026-12-05T18:40:52.434107+00:00 PASS reporting/load_quarterly.py
+2026-12-05T18:40:52.444755+00:00 START validate/warehouse-and-report-readers
+2026-12-05T18:40:52.456584+00:00 PASS validate/warehouse-and-report-readers
+2026-12-05T18:40:52.466709+00:00 START register/verified-store-versions
+2026-12-05T18:40:52.476518+00:00 PASS register/verified-store-versions
+2026-12-05T18:40:52.496339+00:00 BUILD PASSED scratch-signed-predecessor 5b414a31f4a128025605c515095a0746f94bf83f (3e3f41fd8fdf472f9002c4f18793a8e2)
+Wrote 9 editable pages.
+ods: 42 tables, 351 table columns, 37 FKs, 8 views
+publication: 3 tables, 16 table columns, 0 FKs, 1 views
+warehouse: 6 tables, 33 table columns, 0 FKs, 0 views
+Verified analytical keys, fact projections, MySQL view grain and lineage, catalogue, Markdown, draw.io and SVGs.
+PASS signed predecessor 5b414a31f4a128025605c515095a0746f94bf83f: 41 populated-source tables compared; both offline upgrades, grants, all prior rows, publication and DuckDB preserved; both reruns refused
+  SELECT * FROM Repayment -> denied (1142)
+  SELECT * FROM LoanRequest -> denied (1142)
+  SELECT * FROM RequestEvaluation -> denied (1142)
+  SELECT * FROM OversightNote -> denied (1142)
+  SELECT * FROM v_installment_remaining -> denied (1142)
+PASS RQ-06 January–April 250/150/200/0; cumulative 250/400/600/600; 4 repayments and 8 allocations
+PASS RQ-07 exact IDs 611/612; timeline and filters; Administrator inputs; Auditor redaction and live revocation
+PASS AC-06/21 two Applied receipts, one loan summary, scoped worklist, complete schedule, distinct delinquency and live revocation
+  SELECT * FROM Repayment -> denied (1142)
+  SELECT * FROM RepaymentAllocation -> denied (1142)
+  SELECT * FROM LendingFormField -> denied (1142)
+  SELECT * FROM LendingFormField -> denied (1142)
+PASS loan 402: signed owner 70, three payments and one completion; Auditor matched first $250 in history and dashboard; monthly and quarterly deltas +60000 cents, publication replay unchanged
+PASS browser funding-to-repayment, allocated receipts, safe replay, audited format revision, dashboard, and monthly and quarterly reporting

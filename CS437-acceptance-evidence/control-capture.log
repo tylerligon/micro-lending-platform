@@ -1,0 +1,13 @@
+  SELECT * FROM ControlChange -> denied (1142)
+  DELETE FROM ControlChange WHERE 1=0 -> denied (1142)
+  UPDATE IndicatorValue SET IsActive=0 WHERE 1=0 -> denied (1142)
+  UPDATE BorrowerFormField SET IsRequired=1 WHERE 1=0 -> denied (1142)
+  SELECT * FROM ControlChange -> denied (1142)
+  DELETE FROM ControlChange WHERE 1=0 -> denied (1142)
+  UPDATE IndicatorValue SET IsActive=0 WHERE 1=0 -> denied (1142)
+  UPDATE BorrowerFormField SET IsRequired=1 WHERE 1=0 -> denied (1142)
+  SELECT * FROM ControlChange -> denied (1142)
+  DELETE FROM ControlChange WHERE 1=0 -> denied (1142)
+  UPDATE BorrowerFormField SET MaxLength=500 WHERE FormCode='draft' AND FieldCode='purpose' -> denied (1142)
+PASS 4 committed catalogue mutations, old/new keys, technical login, UTC, correlation, capture rollback,
+     runtime denials, protected reader provisioning, signer-key exclusion and audit non-recursion

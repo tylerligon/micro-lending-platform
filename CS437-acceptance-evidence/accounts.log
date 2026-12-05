@@ -1,0 +1,183 @@
+MySQL server 8.0.46
+server_version	database_name
+8.0.46	micro_lending_dev
+rows_after_rollback
+0
+Amount
+12.34
+table_count	column_count	foreign_key_count	check_count	procedure_count	function_count	view_count	trigger_count
+42	351	37	75	124	13	8	85
+TABLE_NAME	ENGINE
+AuditChange	InnoDB
+AuditEvent	InnoDB
+BorrowerFormField	InnoDB
+BorrowerProfile	InnoDB
+BorrowerProfileHistory	InnoDB
+ControlChange	InnoDB
+DashboardFinancialDay	InnoDB
+DashboardSubmissionDay	InnoDB
+DelegationActivity	InnoDB
+DelegationAsset	InnoDB
+DelegationCheckout	MEMORY
+DelegationPhase	MEMORY
+DelegationSigner	InnoDB
+FundingCommitment	InnoDB
+FundingCommitmentHistory	InnoDB
+IndicatorValue	InnoDB
+Installment	InnoDB
+InstallmentHistory	InnoDB
+LendingFormField	InnoDB
+Loan	InnoDB
+LoanHistory	InnoDB
+LoanRequest	InnoDB
+LoanRequestHistory	InnoDB
+OperationReceipt	InnoDB
+OversightNote	InnoDB
+Permission	InnoDB
+QuarterlyChange	InnoDB
+Repayment	InnoDB
+RepaymentAllocation	InnoDB
+RepaymentAllocationHistory	InnoDB
+RepaymentHistory	InnoDB
+RequestEvaluation	InnoDB
+RequestEvaluationHistory	InnoDB
+RequestWorkflowAction	InnoDB
+RequestWorkflowState	InnoDB
+RequestWorkflowTransition	InnoDB
+Role	InnoDB
+RolePermission	InnoDB
+TemporalCoverage	InnoDB
+TemporalReaderBinding	InnoDB
+User	InnoDB
+UserRole	InnoDB
+TABLE_NAME	COLUMN_NAME	COLLATION_NAME
+Role	RoleCode	utf8mb4_0900_bin
+User	AccountStatus	utf8mb4_0900_bin
+User	LoginName	utf8mb4_0900_ai_ci
+UserRole	RoleCode	utf8mb4_0900_bin
+PASS normal setup_local.sh and build_database.sh on empty disposable MySQL
+PASS FR-34 / AC-31 dashboard SQL: UTC boundaries, exact cents, cutoff, event grain and scope
+DayUTC	CutoffUTC	RequestsSubmitted	LoansActivated	FundedPrincipal	RepaymentsPosted
+2026-09-12	2026-09-12 12:00:00.000000	3	2	1200.02	420.03 (Administrator)
+2026-09-12	2026-09-12 12:00:00.000000	3	2	1200.02	420.03 (Auditor)
+Dashboard denial: Borrower and Auditor after each grant revocation returned 1644 (45000), no rows
+PASS runtime private routines, source/revision table denials and SQL page cap
+Initial application password provisioned with redacted audit. Start with a separate runtime login path.
+Initial application password provisioned with redacted audit. Start with a separate runtime login path.
+PASS HTTP tied requests: page one IDs 201–220 (20); page two IDs 221–225 (5)
+PASS HTTP query/context/actor denials; Auditor page 2 denied after revocation; exact IDs after restoration
+PASS HTTP fixed-noon late commit: 3 to 409 to 4; new keys 103,104,111,109
+PASS Chromium 158.0.8127.108: Administrator/Auditor sign-in, empty day, fixed cutoff, late-commit joint refresh, 20/5 rows, Previous and sign-out
+PASS late-commit diagnostic at fixed cutoff: displayed count 3 with keys 103, 104, 109; fresh SQL detail keys 103, 104, 109, 111; refreshed count 4
+table_count	column_count	foreign_key_count	check_count	procedure_count	function_count	view_count	trigger_count
+42	351	37	75	124	13	8	85
+TABLE_NAME	ENGINE
+AuditChange	InnoDB
+AuditEvent	InnoDB
+BorrowerFormField	InnoDB
+BorrowerProfile	InnoDB
+BorrowerProfileHistory	InnoDB
+ControlChange	InnoDB
+DashboardFinancialDay	InnoDB
+DashboardSubmissionDay	InnoDB
+DelegationActivity	InnoDB
+DelegationAsset	InnoDB
+DelegationCheckout	MEMORY
+DelegationPhase	MEMORY
+DelegationSigner	InnoDB
+FundingCommitment	InnoDB
+FundingCommitmentHistory	InnoDB
+IndicatorValue	InnoDB
+Installment	InnoDB
+InstallmentHistory	InnoDB
+LendingFormField	InnoDB
+Loan	InnoDB
+LoanHistory	InnoDB
+LoanRequest	InnoDB
+LoanRequestHistory	InnoDB
+OperationReceipt	InnoDB
+OversightNote	InnoDB
+Permission	InnoDB
+QuarterlyChange	InnoDB
+Repayment	InnoDB
+RepaymentAllocation	InnoDB
+RepaymentAllocationHistory	InnoDB
+RepaymentHistory	InnoDB
+RequestEvaluation	InnoDB
+RequestEvaluationHistory	InnoDB
+RequestWorkflowAction	InnoDB
+RequestWorkflowState	InnoDB
+RequestWorkflowTransition	InnoDB
+Role	InnoDB
+RolePermission	InnoDB
+TemporalCoverage	InnoDB
+TemporalReaderBinding	InnoDB
+User	InnoDB
+UserRole	InnoDB
+TABLE_NAME	COLUMN_NAME	COLLATION_NAME
+Role	RoleCode	utf8mb4_0900_bin
+User	AccountStatus	utf8mb4_0900_bin
+User	LoginName	utf8mb4_0900_ai_ci
+UserRole	RoleCode	utf8mb4_0900_bin
+table_count	column_count	foreign_key_count	check_count	procedure_count	function_count	view_count	trigger_count
+42	351	37	75	124	13	8	85
+TABLE_NAME	ENGINE
+AuditChange	InnoDB
+AuditEvent	InnoDB
+BorrowerFormField	InnoDB
+BorrowerProfile	InnoDB
+BorrowerProfileHistory	InnoDB
+ControlChange	InnoDB
+DashboardFinancialDay	InnoDB
+DashboardSubmissionDay	InnoDB
+DelegationActivity	InnoDB
+DelegationAsset	InnoDB
+DelegationCheckout	MEMORY
+DelegationPhase	MEMORY
+DelegationSigner	InnoDB
+FundingCommitment	InnoDB
+FundingCommitmentHistory	InnoDB
+IndicatorValue	InnoDB
+Installment	InnoDB
+InstallmentHistory	InnoDB
+LendingFormField	InnoDB
+Loan	InnoDB
+LoanHistory	InnoDB
+LoanRequest	InnoDB
+LoanRequestHistory	InnoDB
+OperationReceipt	InnoDB
+OversightNote	InnoDB
+Permission	InnoDB
+QuarterlyChange	InnoDB
+Repayment	InnoDB
+RepaymentAllocation	InnoDB
+RepaymentAllocationHistory	InnoDB
+RepaymentHistory	InnoDB
+RequestEvaluation	InnoDB
+RequestEvaluationHistory	InnoDB
+RequestWorkflowAction	InnoDB
+RequestWorkflowState	InnoDB
+RequestWorkflowTransition	InnoDB
+Role	InnoDB
+RolePermission	InnoDB
+TemporalCoverage	InnoDB
+TemporalReaderBinding	InnoDB
+User	InnoDB
+UserRole	InnoDB
+TABLE_NAME	COLUMN_NAME	COLLATION_NAME
+Role	RoleCode	utf8mb4_0900_bin
+User	AccountStatus	utf8mb4_0900_bin
+User	LoginName	utf8mb4_0900_ai_ci
+UserRole	RoleCode	utf8mb4_0900_bin
+
+PASS 45 midterm checks, entitlement SQL and table-driven workflow regressions
+PASS 87 early-workflow checks
+PASS upgrade preserves users, requests, memberships and audit history; upgraded commands work
+Initial application password provisioned with redacted audit. Start with a separate runtime login path.
+Initial application password provisioned with redacted audit. Start with a separate runtime login path.
+PASS runtime cannot write base users, read raw audit or execute internal lock helper
+PASS console runtime denied EXECUTE on the private dashboard routine (1370 / 42000)
+PASS real connection failure, local fallback alert, recovery write and protected monitoring
+PASS PDF metrics, trace links and measured remediation: p50 179.11 -> 24.61 ms; p95 180.86 -> 26.79 ms
+PASS two HTTP sessions, independent audit actors, concurrent edits, revocation, last-admin race, logout, denial deduplication, audit fallback and redaction
+ALL EXPANDED INTEGRATION CHECKS PASSED

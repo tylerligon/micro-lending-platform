@@ -1,0 +1,222 @@
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.009s
+
+OK
+table_count	column_count	foreign_key_count	check_count	procedure_count	function_count	view_count	trigger_count
+42	351	37	75	124	13	8	85
+TABLE_NAME	ENGINE
+AuditChange	InnoDB
+AuditEvent	InnoDB
+BorrowerFormField	InnoDB
+BorrowerProfile	InnoDB
+BorrowerProfileHistory	InnoDB
+ControlChange	InnoDB
+DashboardFinancialDay	InnoDB
+DashboardSubmissionDay	InnoDB
+DelegationActivity	InnoDB
+DelegationAsset	InnoDB
+DelegationCheckout	MEMORY
+DelegationPhase	MEMORY
+DelegationSigner	InnoDB
+FundingCommitment	InnoDB
+FundingCommitmentHistory	InnoDB
+IndicatorValue	InnoDB
+Installment	InnoDB
+InstallmentHistory	InnoDB
+LendingFormField	InnoDB
+Loan	InnoDB
+LoanHistory	InnoDB
+LoanRequest	InnoDB
+LoanRequestHistory	InnoDB
+OperationReceipt	InnoDB
+OversightNote	InnoDB
+Permission	InnoDB
+QuarterlyChange	InnoDB
+Repayment	InnoDB
+RepaymentAllocation	InnoDB
+RepaymentAllocationHistory	InnoDB
+RepaymentHistory	InnoDB
+RequestEvaluation	InnoDB
+RequestEvaluationHistory	InnoDB
+RequestWorkflowAction	InnoDB
+RequestWorkflowState	InnoDB
+RequestWorkflowTransition	InnoDB
+Role	InnoDB
+RolePermission	InnoDB
+TemporalCoverage	InnoDB
+TemporalReaderBinding	InnoDB
+User	InnoDB
+UserRole	InnoDB
+TABLE_NAME	COLUMN_NAME	COLLATION_NAME
+Role	RoleCode	utf8mb4_0900_bin
+User	AccountStatus	utf8mb4_0900_bin
+User	LoginName	utf8mb4_0900_ai_ci
+UserRole	RoleCode	utf8mb4_0900_bin
+UserID	AccountStatus	RowVersion
+2	Active	0
+UserRoleID	IsActive
+2	1
+UserID	RowVersion
+2	0
+RequestID	RequestState	RowVersion
+1	Draft	0
+RequestID	RequestVersion	ProfileVersion	ContextHex	SnapshotAt	IncomeCipher	ObligationsCipher	PlatformBurden	NoDelinquencyPass
+1	0	0	50649A46F0DB11F184D2BC79296069EE	2026-12-05 18:40:16.246554			0.00	1
+RequestID	RequestState	RowVersion	EvaluationID
+1	Submitted	1	1
+UserID	RowVersion
+2	1
+SubmittedIncomeCipher	SubmittedObligationsCipher	PlatformBurdenCipher	EvaluationID	CompletedAt	ContextHex
+			1	NULL	50649a46f0db11f184d2bc79296069ee
+SubmittedIncomeCipher	SubmittedObligationsCipher	PlatformBurdenCipher	EvaluationID	CompletedAt	ContextHex
+			1	NULL	50649a46f0db11f184d2bc79296069ee
+SubmittedIncomeCipher	SubmittedObligationsCipher	PlatformBurdenCipher	EvaluationID	CompletedAt	ContextHex
+			1	NULL	50649a46f0db11f184d2bc79296069ee
+SubmittedIncomeCipher	SubmittedObligationsCipher	PlatformBurdenCipher	EvaluationID	CompletedAt	ContextHex
+			1	NULL	50649a46f0db11f184d2bc79296069ee
+EvaluationID	RequestID	Result	AffordabilityPass	NoDelinquencyPass	Reason	CompletedAt
+1	1	Pass	1	1	AFFORDABILITY_PASS; NO_DELINQUENCY	2026-12-05 18:40:16.253363
+SubmittedIncomeCipher	SubmittedObligationsCipher	PlatformBurdenCipher	EvaluationID	CompletedAt	ContextHex
+			1	2026-12-05 18:40:16.253363	50649a46f0db11f184d2bc79296069ee
+EvaluationID	RequestID	Result	AffordabilityPass	NoDelinquencyPass	Reason	CompletedAt
+1	1	Pass	1	1	AFFORDABILITY_PASS; NO_DELINQUENCY	2026-12-05 18:40:16.253363
+SubmittedIncomeCipher	SubmittedObligationsCipher	PlatformBurdenCipher	EvaluationID	CompletedAt	ContextHex
+			1	2026-12-05 18:40:16.253363	50649a46f0db11f184d2bc79296069ee
+EvaluationID	RequestID	Result	AffordabilityPass	NoDelinquencyPass	Reason	CompletedAt
+1	1	Pass	1	1	AFFORDABILITY_PASS; NO_DELINQUENCY	2026-12-05 18:40:16.253363
+UserID	AccountStatus	RowVersion
+3	Active	0
+UserRoleID	IsActive
+3	1
+UserID	RowVersion
+3	0
+RequestID	RequestState	RowVersion
+2	Draft	0
+RequestID	RequestVersion	ProfileVersion	ContextHex	SnapshotAt	IncomeCipher	ObligationsCipher	PlatformBurden	NoDelinquencyPass
+2	0	0	50663388F0DB11F184D2BC79296069EE	2026-12-05 18:40:16.257333			0.00	1
+RequestID	RequestState	RowVersion	EvaluationID
+2	Submitted	1	2
+SubmittedIncomeCipher	SubmittedObligationsCipher	PlatformBurdenCipher	EvaluationID	CompletedAt	ContextHex
+			2	NULL	50663388f0db11f184d2bc79296069ee
+EvaluationID	RequestID	Result	AffordabilityPass	NoDelinquencyPass	Reason	CompletedAt
+2	2	Fail	0	1	AFFORDABILITY_FAIL; NO_DELINQUENCY	2026-12-05 18:40:16.258782
+UserID	AccountStatus	RowVersion
+4	Active	0
+UserRoleID	IsActive
+4	1
+UserID	RowVersion
+4	0
+RequestID	RequestState	RowVersion
+3	Draft	0
+RequestID	RequestVersion	ProfileVersion	ContextHex	SnapshotAt	IncomeCipher	ObligationsCipher	PlatformBurden	NoDelinquencyPass
+3	0	0	5066CA78F0DB11F184D2BC79296069EE	2026-12-05 18:40:16.261196			0.00	1
+RequestID	RequestState	RowVersion	EvaluationID
+3	Submitted	1	3
+SubmittedIncomeCipher	SubmittedObligationsCipher	PlatformBurdenCipher	EvaluationID	CompletedAt	ContextHex
+			3	NULL	5066ca78f0db11f184d2bc79296069ee
+EvaluationID	RequestID	Result	AffordabilityPass	NoDelinquencyPass	Reason	CompletedAt
+3	3	Fail	0	1	AFFORDABILITY_FAIL; NO_DELINQUENCY	2026-12-05 18:40:16.262349
+UserID	AccountStatus	RowVersion
+5	Active	0
+UserRoleID	IsActive
+5	1
+UserID	RowVersion
+5	0
+RequestID	RequestState	RowVersion
+4	Draft	0
+RequestID	RequestVersion	ProfileVersion	ContextHex	SnapshotAt	IncomeCipher	ObligationsCipher	PlatformBurden	NoDelinquencyPass
+4	0	0	50675092F0DB11F184D2BC79296069EE	2026-12-05 18:40:16.264631			0.00	1
+RequestID	RequestState	RowVersion	EvaluationID
+4	Submitted	1	4
+RequestID	RequestState	RowVersion
+5	Draft	0
+RequestID	RequestVersion	ProfileVersion	ContextHex	SnapshotAt	IncomeCipher	ObligationsCipher	PlatformBurden	NoDelinquencyPass
+5	0	0	5067E552F0DB11F184D2BC79296069EE	2026-12-05 18:40:16.268428			200.00	0
+RequestID	RequestState	RowVersion	EvaluationID
+5	Submitted	1	5
+SubmittedIncomeCipher	SubmittedObligationsCipher	PlatformBurdenCipher	EvaluationID	CompletedAt	ContextHex
+			5	NULL	5067e552f0db11f184d2bc79296069ee
+EvaluationID	RequestID	Result	AffordabilityPass	NoDelinquencyPass	Reason	CompletedAt
+5	5	Fail	1	0	AFFORDABILITY_PASS; DELINQUENCY_PRESENT	2026-12-05 18:40:16.269671
+UserID	AccountStatus	RowVersion
+6	Active	0
+UserRoleID	IsActive
+6	1
+UserID	RowVersion
+6	0
+RequestID	RequestState	RowVersion
+6	Draft	0
+RequestID	RequestVersion	ProfileVersion	ContextHex	SnapshotAt	IncomeCipher	ObligationsCipher	PlatformBurden	NoDelinquencyPass
+6	0	0	5068730AF0DB11F184D2BC79296069EE	2026-12-05 18:40:16.272056			0.00	1
+RequestID	RequestState	RowVersion	EvaluationID
+6	Submitted	1	6
+RequestID	RequestState	RowVersion
+7	Draft	0
+RequestID	RequestVersion	ProfileVersion	ContextHex	SnapshotAt	IncomeCipher	ObligationsCipher	PlatformBurden	NoDelinquencyPass
+7	0	0	5068AE24F0DB11F184D2BC79296069EE	2026-12-05 18:40:16.273580			200.00	1
+RequestID	RequestState	RowVersion	EvaluationID
+7	Submitted	1	7
+SubmittedIncomeCipher	SubmittedObligationsCipher	PlatformBurdenCipher	EvaluationID	CompletedAt	ContextHex
+			7	NULL	5068ae24f0db11f184d2bc79296069ee
+EvaluationID	RequestID	Result	AffordabilityPass	NoDelinquencyPass	Reason	CompletedAt
+7	7	Pass	1	1	AFFORDABILITY_PASS; NO_DELINQUENCY	2026-12-05 18:40:16.274767
+UserID	AccountStatus	RowVersion
+7	Active	0
+UserRoleID	IsActive
+7	1
+UserID	RowVersion
+7	0
+RequestID	RequestState	RowVersion
+8	Draft	0
+RequestID	RequestVersion	ProfileVersion	ContextHex	SnapshotAt	IncomeCipher	ObligationsCipher	PlatformBurden	NoDelinquencyPass
+8	0	0	506930F6F0DB11F184D2BC79296069EE	2026-12-05 18:40:16.276959			0.00	1
+RequestID	RequestState	RowVersion	EvaluationID
+8	Submitted	1	8
+RequestID	RequestState	RowVersion
+9	Draft	0
+RequestID	RequestVersion	ProfileVersion	ContextHex	SnapshotAt	IncomeCipher	ObligationsCipher	PlatformBurden	NoDelinquencyPass
+9	0	0	506965EEF0DB11F184D2BC79296069EE	2026-12-05 18:40:16.278324			200.00	1
+RequestID	RequestState	RowVersion	EvaluationID
+9	Submitted	1	9
+SubmittedIncomeCipher	SubmittedObligationsCipher	PlatformBurdenCipher	EvaluationID	CompletedAt	ContextHex
+			9	NULL	506965eef0db11f184d2bc79296069ee
+EvaluationID	RequestID	Result	AffordabilityPass	NoDelinquencyPass	Reason	CompletedAt
+9	9	Fail	0	1	AFFORDABILITY_FAIL; NO_DELINQUENCY	2026-12-05 18:40:16.279335
+UserID	AccountStatus	RowVersion
+8	Active	0
+UserRoleID	IsActive
+8	1
+UserID	RowVersion
+8	0
+RequestID	RequestState	RowVersion
+10	Draft	0
+RequestID	RequestVersion	ProfileVersion	ContextHex	SnapshotAt	IncomeCipher	ObligationsCipher	PlatformBurden	NoDelinquencyPass
+10	0	0	5069E60EF0DB11F184D2BC79296069EE	2026-12-05 18:40:16.281556			0.00	1
+RequestID	RequestState	RowVersion	EvaluationID
+10	Submitted	1	10
+SubmittedIncomeCipher	SubmittedObligationsCipher	PlatformBurdenCipher	EvaluationID	CompletedAt	ContextHex
+			10	NULL	5069e60ef0db11f184d2bc79296069ee
+SubmittedIncomeCipher	SubmittedObligationsCipher	PlatformBurdenCipher	EvaluationID	CompletedAt	ContextHex
+			10	NULL	5069e60ef0db11f184d2bc79296069ee
+SubmittedIncomeCipher	SubmittedObligationsCipher	PlatformBurdenCipher	EvaluationID	CompletedAt	ContextHex
+			10	NULL	5069e60ef0db11f184d2bc79296069ee
+EvaluationID	RequestID	Result	AffordabilityPass	NoDelinquencyPass	Reason	CompletedAt
+10	10	Fail	0	1	AFFORDABILITY_FAIL; NO_DELINQUENCY	2026-12-05 18:40:16.284573
+passed_checks
+32
+RequestID	RequestState	EvaluationID	Result	Reason
+1	OpenFunding	1	Pass	AFFORDABILITY_PASS; NO_DELINQUENCY
+2	Rejected	2	Fail	AFFORDABILITY_FAIL; NO_DELINQUENCY
+3	Rejected	3	Fail	AFFORDABILITY_FAIL; NO_DELINQUENCY
+4	Funded	4	NULL	NULL
+5	Rejected	5	Fail	AFFORDABILITY_PASS; DELINQUENCY_PRESENT
+6	Submitted	6	NULL	NULL
+7	PendingReview	7	Pass	AFFORDABILITY_PASS; NO_DELINQUENCY
+8	Submitted	8	NULL	NULL
+9	Rejected	9	Fail	AFFORDABILITY_FAIL; NO_DELINQUENCY
+10	Rejected	10	Fail	AFFORDABILITY_FAIL; NO_DELINQUENCY
+interruption: Submitted | NULL | 0 | 0 | 1
+pass/retry: PendingReview | Pass | 1 | 1 | 2
+rejection: Rejected | Fail | 1 | 1 | 2
+Authenticated worker, restricted grants, temporal rollback and concurrent retry checks passed

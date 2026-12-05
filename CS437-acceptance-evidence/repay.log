@@ -1,0 +1,19 @@
+MySQL 8.0.46 on a private socket with TCP disabled
+GRANT USAGE ON *.* TO `repayment_runtime`@`localhost`
+GRANT EXECUTE ON PROCEDURE `micro_lending_dev`.`sp_post_repayment` TO `repayment_runtime`@`localhost`
+PASS validation, whole overpayment rejection, owner/missing privacy, selected role and execute-only grants
+PASS $250 -> $200 + $50; independent remainders 0/150/200, paid 250, outstanding 350, completions 0
+PASS byte-identical retry, conflicts by amount/target/action, inactive and revoked-permission replay denied
+PASS child trigger used the posting context; restored absent/supplied context on success, replay and failure
+PASS KILL CONNECTION 53 after uncommitted final allocation, Repaid transition and LoanCompleted; fresh connection matched all before-state rows, prior $400 retained
+PASS failed posting audit rolled back final allocation, trigger audit, loan change, receipt and journal
+PASS integrated temporal capture: final loan, payment, allocation and both success events share one context
+PASS restricted owner posted $150 + $200; paid 600, outstanding 0; 3 posting audits, 1 completion, correct initiator/context/time; exact replay after settlement; immutable loan, schedule, events and receipts
+  observed both posting connections (55, 56) waiting in InnoDB
+  observed both posting connections (57, 58) waiting in InnoDB
+  observed both posting connections (59, 60) waiting in InnoDB
+PASS clearing the only overdue installment leaves $400 future principal, Active/Current
+PASS concurrent exact replay, concurrent conflicting reuse, $300/$300 against $350 -> one post, $50 remaining; caller-scoped keys
+PASS six-installment cent reconciliation, cross-loan FK and excess allocation rejected
+PASS installed on populated historical seed; original receipt replayed verbatim and next cent posted
+PASS repayment command on disposable MySQL
