@@ -105,6 +105,10 @@ def export_page(path,raw,page,filename):
 
 if __name__=='__main__':
     import sys
-    paths=[Path(p) for p in sys.argv[1:]] or sorted(Path(__file__).resolve().parents[1].glob('*.drawio'))
+    diagrams = Path(__file__).resolve().parents[1]
+    paths = [Path(path) for path in sys.argv[1:]] or [
+        diagrams / "Application_Design.drawio",
+        diagrams / "Micro_Lending_ERD.drawio",
+    ]
     for p in paths:
         for out in export(p): print(out.name)

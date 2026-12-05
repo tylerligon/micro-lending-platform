@@ -23,7 +23,7 @@ Use the repository and release tag supplied with the submission. The evaluator c
    "$PYTHON_BIN" -m pip install -r reporting/requirements.txt
    ```
 
-3. Start a fresh MySQL 8 instance with a local Unix socket. Save the installer connection in a private login path using `mysql_config_editor`. The installer needs to inspect the MySQL account catalogue, create schemas/objects and grants, create eight local accounts, and read/write setup and validation data. A dedicated local installer such as the root user of the disposable server has these privileges. The warehouse uses the same socket.
+3. Start a fresh MySQL 8 instance with a local Unix socket. Save the installer connection in a private login path using `mysql_config_editor`. The installer needs to inspect the MySQL account catalogue, create schemas/objects and grants, provision the tagged release accounts, and read/write setup and validation data. A dedicated local installer such as the root user of the disposable server has these privileges. The evaluator loader connects to MySQL through the same socket.
 
    For an unpacked MySQL distribution, the following starts an isolated instance under the current non-root OS user. Set `MYSQL_BASE` to its absolute installation directory. This example uses a passwordless bootstrap root restricted to a socket in the private directory and disables TCP and MySQL X Protocol. For a dedicated instance that already requires an installer password, save it with `mysql_config_editor set --password` so it is prompted privately.
 
@@ -80,7 +80,7 @@ For a direct check as the reporting Auditor, get that account’s generated pass
   -e 'SELECT quarter, activated_count, funded_principal_cents, repaid_principal_cents, batch_id, source_cutoff FROM PublishedQuarterly ORDER BY quarter'
 ```
 
-The current fiction has zero values in 2026-Q1 and Q2. Q3 has two activations, 150000 funded cents and 30000 repaid cents. Q4 has 45000 repaid cents and zero activations or funded cents. The release smoke compares both readers’ rows and publication stamps with DuckDB and the hand-calculated fixture. Application sign-in requires private provisioning because the fictional seed contains placeholder password hashes. See the README’s administration-console instructions if you want to provision one.
+The current fiction has zero values in 2026-Q1 and Q2. Q3 has two activations, 150000 funded cents and 30000 repaid cents. Q4 has 45000 repaid cents and zero activations or funded cents. The release smoke compares both readers’ rows and publication stamps with DuckDB and the hand-calculated fixture. The fictional users start with placeholder password hashes. The [partner run sheet](Partner_Rehearsal.md) covers local sign-in provisioning for the manual rehearsal. Follow the [service runbook](Service_Deployment.md) to apply the evaluator credentials to the three processes.
 
 When finished with a server started for this exercise, shut it down through its private socket and remove the temporary login path. Keep the output directory if you still need the evidence.
 

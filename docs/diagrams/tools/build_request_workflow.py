@@ -10,7 +10,7 @@ boxes=[
  ('RequestWorkflowState',30,380,330,130,['PK StateCode','Description']),
  ('RequestWorkflowTransition',480,350,670,230,['PK/FK ActionCode','PK/FK FromState -> StateCode','FK ToState -> StateCode','IsEnabled (0/1)','RowVersion']),
 ]
-root=E.Element('mxfile');d=E.SubElement(root,'diagram',name='Request workflow rules')
+root=E.Element('mxfile');d=E.SubElement(root,'diagram',id='request-workflow-baseline',name='Request workflow rules')
 g=E.SubElement(d,'mxGraphModel',pageWidth='1200',pageHeight='920');cells=E.SubElement(g,'root')
 E.SubElement(cells,'mxCell',id='0');E.SubElement(cells,'mxCell',id='1',parent='0')
 svg=['<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="920" viewBox="0 0 1200 920"><rect width="1200" height="920" fill="white"/>']
@@ -18,7 +18,7 @@ def label(key,text,x,y,size=18):
  c=E.SubElement(cells,'mxCell',id=key,value=text,vertex='1',parent='1',style=f'text;html=0;align=left;fontSize={size};')
  E.SubElement(c,'mxGeometry',x=str(x),y=str(y-24),width='1120',height='28',attrib={'as':'geometry'})
  svg.append(f'<text x="{x}" y="{y}" font-family="sans-serif" font-size="{size}" fill="#163449">{escape(text)}</text>')
-label('title','Request workflow policy - current build: 20 tables / 136 columns / 33 FKs',30,42,24)
+label('title','Request workflow policy — original 20-table baseline',30,42,24)
 for name,x,y,w,h,lines in boxes:
  c=E.SubElement(cells,'mxCell',id=name,value='\n'.join([name]+lines),vertex='1',parent='1',style='whiteSpace=wrap;html=0;fontSize=18;align=left;spacing=12;fillColor=#eef5fa;')
  E.SubElement(c,'mxGeometry',x=str(x),y=str(y),width=str(w),height=str(h),attrib={'as':'geometry'})
@@ -30,7 +30,12 @@ for name,source,target,path in [
  ('action','RequestWorkflowAction','RequestWorkflowTransition','M810 260 V350'),
  ('source_state','RequestWorkflowState','RequestWorkflowTransition','M360 420 H480'),
  ('destination_state','RequestWorkflowState','RequestWorkflowTransition','M360 470 H480')]:
- c=E.SubElement(cells,'mxCell',id=name,source=source,target=target,value=name.replace('_',' '),edge='1',parent='1',style='endArrow=none;fontSize=14;')
+ style = 'endArrow=none;fontSize=14;'
+ if name == 'source_state':
+  style += 'exitX=1;exitY=0.31;entryX=0;entryY=0.30;'
+ if name == 'destination_state':
+  style += 'exitX=1;exitY=0.69;entryX=0;entryY=0.52;'
+ c=E.SubElement(cells,'mxCell',id=name,source=source,target=target,value=name.replace('_',' '),edge='1',parent='1',style=style)
  E.SubElement(c,'mxGeometry',relative='1',attrib={'as':'geometry'})
  svg.append(f'<path d="{path}" fill="none" stroke="#235983" stroke-width="2"/>')
 label('cardinality','Each transition has exactly one action, source and destination; each parent has 0..N references.',30,625,18)
