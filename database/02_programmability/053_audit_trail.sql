@@ -53,7 +53,7 @@ audit_page: BEGIN
         -- References and arbitrary action text may contain private caller input.
         SELECT OccurredAt,Outcome,ReasonCode,ActorUserID,ActingRoleCode,ServiceActor,TechnicalAccount,
             CASE WHEN REGEXP_LIKE(SubjectKey,
-                '^(PostRepayment|ApproveRequest|RejectRequest|CommitFunding|CancelRequest|ExpireFunding|Credit|AssessRequest|EvaluateDelinquency|AppendNote/(Request|Loan))/([0-9]{1,20}|none)$','c')
+                '^(EditDraft|SubmitRequest|PostRepayment|ApproveRequest|RejectRequest|CommitFunding|CancelRequest|ExpireFunding|Credit|AssessRequest|EvaluateDelinquency|AppendNote/(Request|Loan))/([0-9]{1,20}|none)$','c')
                 OR SubjectKey IN ('/audit-trail/search','/audit-trail/attempt','/repayments','/login','/role',
                     '/permission','/membership','/workflow','sp_configure_role','sp_configure_permission',
                     'sp_save_profile','sp_update_loan_request','sp_create_loan_request','sp_submit_request')
