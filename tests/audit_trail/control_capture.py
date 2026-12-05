@@ -62,9 +62,15 @@ def exercise(sock, root):
         ORDER BY ChangeID DESC LIMIT 1""")[0][0]) == {'TechnicalAccount':'named_auditor@localhost','UserID':5}
     signers = rows(root, "SELECT AfterConfig FROM ControlChange WHERE SourceTable='DelegationSigner'")
     assert len(signers) == 5 and all(set(json.loads(image)) == {'TechnicalAccount'} for image, in signers)
-    assert rows(root, """SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=DATABASE()
-        AND EVENT_OBJECT_TABLE IN ('ControlChange','AuditEvent','AuditChange','DelegationActivity')""") == ((0,),)
+    # Audit ledgers do not publish control changes. Validation triggers may run on those ledgers.
+    assert rows(root, """SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=DATABASE()
+        AND EVENT_OBJECT_TABLE IN ('ControlChange','AuditEvent','AuditChange','DelegationActivity')
+        AND REGEXP_LIKE(TRIGGER_NAME,'^trg_control_','i')""") == ()
     assert rows(root, 'SELECT COUNT(*) FROM AuditEvent WHERE ContextID=UNHEX(%s)', (ctx,)) == ((0,),)
+    before = rows(root, 'SELECT COUNT(*) FROM ControlChange')
+    rows(root, "CALL sp_record_failure(NULL,'test control capture','INVALID_INPUT',UNHEX(%s),FALSE)", (ctx,))
+    assert rows(root, 'SELECT Outcome FROM AuditEvent WHERE ContextID=UNHEX(%s)', (ctx,)) == (('Denied',),)
+    assert rows(root, 'SELECT COUNT(*) FROM ControlChange') == before
     print('PASS 4 committed catalogue mutations, old/new keys, technical login, UTC, correlation, capture rollback,')
     print('     runtime denials, protected reader provisioning, signer-key exclusion and audit non-recursion')
 
