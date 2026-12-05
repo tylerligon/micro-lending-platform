@@ -14,6 +14,10 @@ SET @outcome_check = (SELECT tc.CONSTRAINT_NAME
 CREATE TEMPORARY TABLE stored_domain_preflight (ready BOOLEAN NOT NULL CHECK (ready=1));
 INSERT INTO stored_domain_preflight VALUES (@status_check IS NOT NULL AND @outcome_check IS NOT NULL);
 
+-- Keep published filter values within the persisted audit column width.
+ALTER TABLE IndicatorValue ADD CONSTRAINT chk_audit_outcome_width
+    CHECK (IndicatorCode <> 'AuditOutcome' OR CHAR_LENGTH(ValueCode) BETWEEN 1 AND 12);
+
 -- Preserve labels and retirement decisions if a deployment pre-published an option.
 INSERT INTO IndicatorValue (IndicatorCode, ValueCode, Label, DisplayOrder, IsActive)
 SELECT d.domain_code, d.value_code, d.value_code, d.display_order, 1

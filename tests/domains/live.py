@@ -34,6 +34,8 @@ def verify(conn, sock):
                           WHERE IndicatorCode IN ('AccountStatus','AuditOutcome')""") == ((7,),)
     assert rows(conn, """SELECT COUNT(*) FROM information_schema.CHECK_CONSTRAINTS
                           WHERE CONSTRAINT_SCHEMA=DATABASE() AND CONSTRAINT_NAME='chk_audit_failure_reason'""") == ((1,),)
+    for value in ('', 'ThirteenChars'):
+        rejected(conn, "INSERT INTO IndicatorValue VALUES ('AuditOutcome',%s,'Invalid width',95,1)", (value,), number=3819)
     for bad in ('active', 'Active ', 'Missing'):
         rejected(conn, USER_INSERT, (bad, bad, bad))
     for bad in ('denied', 'Denied ', 'Missing'):

@@ -31,7 +31,7 @@ are source/export pairs, not competing specifications.
 
 ## Implemented scope
 
-The installed ODS has **42 base tables, 351 columns, 37 foreign keys, 73 CHECKs,
+The installed ODS has **42 base tables, 351 columns, 37 foreign keys, 74 CHECKs,
 125 procedures, 13 functions, eight views and 91 triggers**. It includes eight
 typed history mirrors. The original design validator covers 15 lending entities. The [executable data model](docs/Executable_Data_Model.md) covers all three installed stores.
 The separate warehouse uses DuckDB. A second MySQL schema serves the quarterly report.
