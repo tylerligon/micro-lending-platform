@@ -142,11 +142,25 @@ async function main() {
     await status('Contribution confirmed.');
     const stillListed = await filter('600','600','3');
     assert.equal(stillListed.items[0].RemainingAmount,'250.00');
-    const additional = await submitFunding(id,'100');
-    assert.notEqual(additional.reference,lost.reference);
-    assert.equal(additional.receipt.remainingAmount,'150.00');
-    await page.locator('#history').getByText('$350.00',{exact:true}).waitFor();
-    await page.locator('#history').getByText('$100.00',{exact:true}).waitFor();
+    // Hold the listing refresh after the receipt and history are already visible.
+    const listing = url => url.pathname === marketplace;
+    let resumeListing;
+    const holdListing = new Promise(resolve => { resumeListing = resolve; });
+    await page.route(listing, async route => { await holdListing; await route.continue(); }, {times:1});
+    try {
+      const [additional] = await Promise.all([
+        submitFunding(id,'100'), page.waitForRequest(request => listing(new URL(request.url())))
+      ]);
+      assert.notEqual(additional.reference,lost.reference);
+      assert.equal(additional.receipt.remainingAmount,'150.00');
+      await page.locator('#history').getByText('$350.00',{exact:true}).waitFor();
+      await page.locator('#history').getByText('$100.00',{exact:true}).waitFor();
+      for (const name of ['Sign out','Apply filters','Fund request #' + id]) {
+        assert.equal(await button(name).isDisabled(),true,name + ' enabled during refresh');
+      }
+    } finally {
+      resumeListing();
+    }
     await signOut();
 
     await signIn('/marketplace','lender2');
