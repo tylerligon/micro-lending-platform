@@ -98,7 +98,7 @@ def verify_integrity(root):
         ("INSERT INTO `User` SELECT * FROM `User` WHERE UserID=1", 1062),
         ("INSERT INTO BorrowerProfile (UserID,MonthlyIncomeCipher,ExternalObligationsCipher) VALUES (99999,X'01',X'01')", 1452),
         ("INSERT INTO BorrowerProfile (UserID,MonthlyIncomeCipher,ExternalObligationsCipher) VALUES (NULL,X'01',X'01')", 1048),
-        ("UPDATE LoanRequest SET RequestState='Repaid' WHERE RequestID=103 AND RequestState='OpenFunding'", 3819),
+        ("UPDATE LoanRequest SET RequestState='Repaid' WHERE RequestID=103 AND RequestState='OpenFunding'", 1644),
         ("DELETE FROM `User` WHERE UserID=1", 1451),
         ("DELETE FROM Repayment WHERE LoanID=501 AND RepaymentNumber=1", 1644),
     )
