@@ -3,6 +3,7 @@ from datetime import datetime
 import re
 
 from admin_console import literal
+from lending_forms import validate
 from page_cursor import utc
 
 
@@ -25,7 +26,7 @@ def timestamp(row):
     return row
 
 
-def append(database, data):
+def append(database, data, load_fields=None):
     if data.keys() - {'requestID','loanID','noteText','correctsNoteID'}:
         raise ValueError('Unsupported note input')
     request, loan = target(data)
@@ -33,8 +34,10 @@ def append(database, data):
     if not isinstance(text, str) or not text.strip() or len(text) > 4000:
         raise ValueError('Enter a note of 1 to 4000 characters')
     correction = data.get('correctsNoteID')
-    row, = database.delegated('append_note', request, loan, text.strip(),
-                              note_id(correction) if correction is not None else None)
+    correction = note_id(correction) if correction is not None else None
+    if load_fields:
+        validate(load_fields('noteAppend'), {'noteText': text, 'correctsNoteID': str(correction or '')})
+    row, = database.delegated('append_note', request, loan, text.strip(), correction)
     return timestamp(row)
 
 

@@ -47,13 +47,14 @@ BEGIN
 
     WITH queue AS (
         SELECT CAST(q.RequestID AS CHAR) AS RequestID,q.RequestID AS SortID,
-            CAST(q.BorrowerID AS CHAR) AS BorrowerID,q.RequestState AS Category,c.Label AS CategoryLabel,
+            CAST(q.BorrowerID AS CHAR) AS BorrowerID,q.RequestState AS Category,
+            COALESCE(c.Label,CONCAT('Unmapped category (',q.RequestState,')')) AS CategoryLabel,
             q.Principal,q.SubmittedAt,a.Result AS AssessmentResult,
             d.DecidedAt AS ApprovedAt,q.FundingDeadlineAt,
             IF(q.RequestState='PendingReview',a.CompletedAt,d.DecidedAt) AS StateEnteredAt
         FROM LoanRequest q
         JOIN RequestEvaluation a ON a.RequestID=q.RequestID AND a.EvaluationKind='Submission' AND a.AttemptNumber=0
-        JOIN IndicatorValue c ON c.IndicatorCode='ReviewQueueCategory' AND c.ValueCode=q.RequestState
+        LEFT JOIN IndicatorValue c ON c.IndicatorCode='ReviewQueueCategory' AND c.ValueCode=q.RequestState
         LEFT JOIN RequestEvaluation d ON d.RequestID=q.RequestID AND d.FinalReviewMarker=1 AND d.Decision='Approve'
         WHERE (p_Category IS NULL OR q.RequestState=BINARY p_Category)
           AND (p_From IS NULL OR q.SubmittedAt>=p_From)

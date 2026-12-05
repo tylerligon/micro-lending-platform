@@ -52,7 +52,7 @@ def main():
                      borrower_handler=borrower_handler, review_reader=review_reader,
                      marketplace_reader=marketplace_reader, loan_reader=make_borrower_loan_reader(),
                      audit_reader=make_audit_reader(), delinquency=True, oversight=True,
-                     report_reader=make_reader()) as server:
+                     report_reader=make_reader(), lending_forms=True) as server:
         stop = Event()
         if recover_assessments:
             Thread(target=recover_assessments, args=(stop,), name='assessment-recovery', daemon=True).start()

@@ -46,7 +46,7 @@ dd{margin:4px 0 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 <section aria-labelledby="evaluate-title">
 <h2 id="evaluate-title">Evaluate a loan</h2>
 <form id="check">
-<label>Loan ID <input name="loan" inputmode="numeric" pattern="[1-9][0-9]{0,19}" required></label>
+<div id="check-fields"></div>
 <button>Check delinquency</button>
 </form>
 </section>
@@ -56,6 +56,7 @@ dd{margin:4px 0 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 <p><a id="oversight-notes" href="/admin/oversight-notes">Oversight notes for this loan</a></p>
 </section>
 </main>
+<script src="/lending-form.js"></script>
 <script>
 const el = id => document.getElementById(id);
 const messages = {
@@ -109,7 +110,7 @@ async function act(control,task) {
 async function start() {
   el('logout').hidden = false;
   el('signin').hidden = true;
-  await api('/admin/delinquency/access');
+  LendingForm.render(el('check-fields'), await LendingForm.load('evaluate'));
   el('workspace').hidden = false;
 }
 function render(result) {

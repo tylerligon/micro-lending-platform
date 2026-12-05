@@ -34,10 +34,40 @@ def exercise(directory, sock, root):
                LENDING_CREDIT_KEYRING=str(ring), LENDING_CREDIT_MYSQL_USER='credit_gateway',
                ENTITLEMENTS_LOG_DIR=str(directory / 'telemetry'))
     command = ['node', str(ROOT / 'tests/review/browser.cjs'), str(port)]
-    with process(directory, 'lending', port, 'app/lending_service.py', env):
-        result = subprocess.run(command, cwd=ROOT, env=env, input=password + '\n', text=True,
-                                stdout=subprocess.PIPE, check=True, timeout=150)
-    return json.loads(result.stdout)
+    with process(directory, 'lending', port, 'app/lending_service.py', env), subprocess.Popen(
+            command, cwd=ROOT, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as browser:
+        def send(value):
+            print(value, file=browser.stdin, flush=True)
+
+        def phase(name):
+            stage, _, details = browser.stdout.readline().strip().partition(' ')
+            assert stage == name, (stage, details)
+            return json.loads(details)
+
+        try:
+            send(password)
+            opened = phase('opened')
+            request = opened['request']
+            before = rows(root, 'SELECT RequestState,RowVersion FROM LoanRequest WHERE RequestID=%s', (request,))
+            field = "WHERE FormCode='review' AND FieldCode='reason'"
+            rows(root, "UPDATE BorrowerFormField SET Label='Short review reason',MaxLength=12 " + field)
+            send('continue')
+            refreshed = phase('refreshed')
+            assert rows(root, 'SELECT RequestState,RowVersion FROM LoanRequest WHERE RequestID=%s', (request,)) == before
+            assert rows(root, 'SELECT COUNT(*) FROM RequestEvaluation WHERE RequestID=%s AND FinalReviewMarker=1',
+                        (request,)) == ((0,),)
+            for context in refreshed['contexts']:
+                assert rows(root, 'SELECT Outcome,ReasonCode FROM AuditEvent WHERE ContextID=UNHEX(%s)', (context,)) == (
+                    ('Denied', 'INVALID_INPUT'),)
+            rows(root, "UPDATE BorrowerFormField SET Label='Decision reason',MaxLength=1000 " + field)
+            send('continue')
+            output, _ = browser.communicate(timeout=90)
+            assert browser.returncode == 0
+            print('PASS old review form and direct POST rejected against new limit; refresh showed new label and limit')
+            return json.loads(output)
+        finally:
+            if browser.poll() is None:
+                browser.terminate()
 
 
 def verify(root, decisions, sock):

@@ -69,7 +69,7 @@ dd{margin:4px 0 0;overflow-wrap:anywhere}
 <h3 id="pay-title">Make a simulated repayment</h3>
 <p id="pay-info"></p>
 <form id="payment">
-<label for="amount" id="amount-label">Repayment amount</label><input id="amount" name="amount" inputmode="decimal" required>
+<div id="payment-fields" style="display:contents"></div>
 <button id="post">Post repayment</button>
 </form>
 </section>
@@ -94,6 +94,7 @@ dd{margin:4px 0 0;overflow-wrap:anywhere}
 <button id="older-payment" class="secondary" hidden>Older repayments</button></div>
 </section>
 </main>
+<script src="/lending-form.js"></script>
 <script>
 const el = id => document.getElementById(id);
 const moneyPattern = /^(0|[1-9][0-9]{0,15})(\.[0-9]{1,2})?$/;
@@ -180,11 +181,14 @@ function definition(label, value) {
 function renderPayment() {
   const retry = pending?.loan_id === current.loan.LoanID;
   el('pay').hidden = !retry && !current.payment;
+  if (el('pay').hidden) return;
+  const {label, required} = current.payment || {label:'Repayment amount', required:true};
+  LendingForm.render(el('payment-fields'), [{name:'amount',type:'money',label,required}], {},
+    {ids:{amount:'amount'}, nativeMoney:false});
   el('post').disabled = Boolean(pending && !retry);
   el('post').textContent = retry ? 'Retry same repayment' : 'Post repayment';
   el('amount').readOnly = retry || Boolean(pending);
   el('amount').value = retry ? pending.amount : '';
-  el('amount-label').textContent = current.payment?.label || 'Repayment amount';
   el('pay-info').textContent = retry ? 'The last outcome is unconfirmed. Retry uses the original amount and reference.' :
     pending ? 'Confirm your other repayment before posting another.' :
     current.payment ? 'You can repay up to ' + money(current.payment.max) + '.' +

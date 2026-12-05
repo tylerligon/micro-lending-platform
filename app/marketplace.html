@@ -51,7 +51,7 @@ td[data-money]{white-space:nowrap;font-variant-numeric:tabular-nums}
 <h2 id="contribution-title" tabindex="-1">Fund a request</h2>
 <p id="contribution-info"></p>
 <form id="fund">
-<label>Your contribution <input name="amount" inputmode="decimal" required></label>
+<div id="fund-fields"></div>
 <div class="actions">
 <button id="confirm">Submit contribution</button>
 <button id="close" type="button" class="secondary">Close</button>
@@ -65,9 +65,7 @@ td[data-money]{white-space:nowrap;font-variant-numeric:tabular-nums}
 <section aria-labelledby="fundable-title">
 <h2 id="fundable-title">Fundable requests</h2>
 <form id="filters">
-<label>Minimum principal <input name="minPrincipal" inputmode="decimal"></label>
-<label>Maximum principal <input name="maxPrincipal" inputmode="decimal"></label>
-<div class="field"><label for="term">Installment count</label><select id="term" name="installmentCount"></select></div>
+<div id="filter-fields" style="display:contents"></div>
 <button class="secondary">Apply filters</button>
 </form>
 <p id="empty" hidden>No fundable requests match these filters.</p>
@@ -96,6 +94,7 @@ td[data-money]{white-space:nowrap;font-variant-numeric:tabular-nums}
 <button id="older" class="secondary" hidden>Older contributions</button></div>
 </section>
 </main>
+<script src="/lending-form.js"></script>
 <script>
 const el = id => document.getElementById(id);
 const moneyPattern = /^(0|[1-9][0-9]{0,15})(\.[0-9]{1,2})?$/;
@@ -112,7 +111,7 @@ const messages = {
   CIPHER_INVALID:'Funding could not be verified. Try the same contribution again.',
   OPERATION_REFERENCE_CONFLICT:'This reference is already linked to a different operation.'
 };
-let csrf, lenderID, busy = false, filters = {}, nextAfter, nextBefore, pending, selected, lastFundButton;
+let csrf, lenderID, contributionField, busy = false, filters = {}, nextAfter, nextBefore, pending, selected, lastFundButton;
 const money = value => '$' + value;
 const time = value => value ? value.replace('T',' ').replace(/\.\d+Z$|Z$/,'') : '—';
 function cents(value) {
@@ -196,14 +195,11 @@ async function load(after = null) {
   const search = new URLSearchParams(filters);
   if (after) search.set('after',after);
   const result = await api('/fundable-requests?' + search);
-  el('term').replaceChildren(new Option('Any term',''));
-  for (const item of result.terms) el('term').add(new Option(item.Label,item.ValueCode));
-  el('term').value = filters.installmentCount || '';
   el('rows').replaceChildren();
   for (const request of result.items) {
     const row = document.createElement('tr');
     appendCells(row,['#' + request.RequestID,request.PublicAlias,request.Purpose,money(request.Principal),
-      money(request.PendingTotal),money(request.RemainingAmount),request.InstallmentCount,
+      money(request.PendingTotal),money(request.RemainingAmount),request.TermLabel,
       money(request.LargestInstallment),time(request.ApprovedAt),time(request.Deadline)],[3,4,5,7]);
     const cell = document.createElement('td');
     const fund = document.createElement('button');
@@ -245,6 +241,10 @@ async function loadReceipts(before = null) {
   el('older').hidden = !nextBefore;
 }
 async function start() {
+  const fields = await LendingForm.load('fundFilters');
+  LendingForm.render(el('filter-fields'), fields, filters, {blank:{installmentCount:'Any term'}, ids:{installmentCount:'term'}});
+  [contributionField] = await LendingForm.load('fund');
+  LendingForm.render(el('fund-fields'), [contributionField], {}, {nativeMoney:false});
   await loadReceipts();
   pending = JSON.parse(sessionStorage.getItem(storageKey()));
   fundingForm();
@@ -254,8 +254,10 @@ async function start() {
 async function sendContribution() {
   if (!pending) {
     const raw = el('fund').elements.amount.value.trim();
-    if (!moneyPattern.test(raw) || cents(raw) <= 0n || cents(raw) > selected.maximum) {
-      message('Enter a positive amount up to ' + money(decimal(selected.maximum)) + '.', true);
+    const minimum = cents(contributionField.min);
+    const maximum = [cents(contributionField.max), selected.maximum].reduce((a,b) => a < b ? a : b);
+    if (!moneyPattern.test(raw) || cents(raw) < minimum || cents(raw) > maximum) {
+      message('Enter a positive amount from ' + money(decimal(minimum)) + ' to ' + money(decimal(maximum)) + '.', true);
       return;
     }
     const intent = {id:selected.id,amount:decimal(cents(raw)),reference:crypto.randomUUID()};
