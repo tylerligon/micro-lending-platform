@@ -16,12 +16,16 @@ button{border-color:#115259;background:#115259;color:white;cursor:pointer}
 button:disabled{opacity:.55;cursor:wait}a{color:#115259}
 .scroll{overflow-x:auto}table{text-align:left;border-collapse:collapse;width:100%;font-size:.93rem}
 th,td{padding:11px 8px;vertical-align:top;border-bottom:1px solid #d6dfe6}th{background:#eef3f6}
+caption{text-align:left;font-weight:700;padding:14px 0 8px}
+td ul{margin:0;padding-left:1.1rem;min-width:13rem}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
 <h1>Operational reports</h1>
 <nav><a href="/">Administration</a><a href="/review-queue">Review and stalled-funding queue</a>
+<a href="/operational-reports?view=history">Financing history</a>
 <button id="logout" hidden>Sign out</button></nav>
 </header>
 <section id="signin" hidden>
@@ -30,7 +34,7 @@ th,td{padding:11px 8px;vertical-align:top;border-bottom:1px solid #d6dfe6}th{bac
 <label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button></form>
 </section>
 <main id="content" hidden>
-<section>
+<section id="monthly-panel">
 <h2>Monthly repayment summary</h2>
 <form id="monthly">
 <div id="monthly-fields" style="display:contents"></div><button>View repayments</button>
@@ -44,12 +48,47 @@ th,td{padding:11px 8px;vertical-align:top;border-bottom:1px solid #d6dfe6}th{bac
 </tr></thead><tbody id="rows"></tbody></table></div>
 <p><button type="button" id="next" hidden>Next page</button></p>
 </section>
+<section id="report-panel" hidden>
+<nav id="lender-nav" aria-label="Lender reports" hidden>
+<a href="/marketplace">Marketplace</a><a href="?view=funded">Loans I funded</a>
+<a href="?view=installments">Installment worklist</a><a href="?view=delinquency">Delinquency exceptions</a>
+</nav>
+<h2 id="report-title"></h2>
+<form id="history-filters" hidden>
+<label><span id="history-role-label">History role</span><select name="role" aria-labelledby="history-role-label"><option>Administrator</option><option>Auditor</option></select></label>
+<label><span id="history-target-label">Search by</span><select name="target" aria-labelledby="history-target-label"><option value="requestID">Request ID</option><option value="loanID">Loan ID</option></select></label>
+<label>Request or loan ID <input name="id" inputmode="numeric" pattern="[1-9][0-9]{0,19}" required></label>
+<label>From (UTC) <input name="from" placeholder="2026-12-05T10:00:00Z"></label>
+<label>To (UTC) <input name="to" placeholder="2026-12-05T11:00:00Z"></label>
+<label>Event type <input name="eventType" maxlength="40" placeholder="RepaymentPosted"></label>
+<label><span id="history-outcome-label">Outcome</span><select name="outcome" aria-labelledby="history-outcome-label"><option value="">All outcomes</option>
+<option>Success</option><option>Denied</option><option>Failed</option><option>Interrupted</option></select></label>
+<button>Search financing history</button>
+</form>
+<form id="lender-filters" hidden>
+<label>Borrower ID <input name="borrowerID" inputmode="numeric" pattern="[1-9][0-9]{0,19}"></label>
+<label>Loan ID <input name="loanID" inputmode="numeric" pattern="[1-9][0-9]{0,19}"></label>
+<button>Apply filters</button>
+</form>
+<p id="report-summary"></p>
+<div id="report-results"></div>
+</section>
 </main>
 <p id="status" role="status"></p>
 <script src="/lending-form.js"></script>
 <script>
 const el = id => document.getElementById(id);
 let csrf, filters, cursor, busy = false;
+const locationParams = new URLSearchParams(location.search);
+const reportViews = {
+  history: ['Financing history', '/reports/financing-history'],
+  funded: ['Loans I funded', '/lender/participation'],
+  installments: ['Installment worklist', '/reports/installments'],
+  delinquency: ['Delinquency exceptions', '/reports/delinquency'],
+  schedule: ['Loan schedule', null]
+};
+const view = locationParams.get('view');
+const activeReport = Object.hasOwn(reportViews, view) ? reportViews[view] : null;
 const money = value => value === null ? 'Not applicable' : '$' + value;
 function clear() {
   cursor = null;
@@ -62,7 +101,20 @@ async function session(data) {
   el('logout').hidden = !csrf;
   el('content').hidden = true;
   clear();
+  clearReport();
   if (csrf) {
+    if (activeReport) {
+      el('content').hidden = false;
+      el('monthly-panel').hidden = true;
+      el('report-panel').hidden = false;
+      el('lender-nav').hidden = view === 'history';
+      el('lender-filters').hidden = view === 'history' || view === 'schedule';
+      el('history-filters').hidden = view !== 'history';
+      el('report-title').textContent = activeReport[0];
+      if (view === 'schedule') await loadReport({}, 'Lender');
+      if (view === 'funded') await loadReport({}, 'Lender');
+      return;
+    }
     let fields;
     try { fields = await LendingForm.load('monthly'); }
     catch (error) {
@@ -79,9 +131,10 @@ async function call(path, options) {
   if (!response.ok) {
     if (response.status === 401) await session(null);
     throw Error({
-      400:'Check the selected months and try again.',
+      400:activeReport ? 'Check the report filters and try again.' : 'Check the selected months and try again.',
       401:path === '/login' ? 'Sign-in failed.' : 'Sign in to view reports.',
-      403:'This role does not have access.'
+      403:'This role does not have access.',
+      404:'The requested record is unavailable.'
     }[response.status] || 'The request could not be completed.');
   }
   return result;
@@ -98,7 +151,7 @@ async function act(task) {
   el('status').textContent = '';
   try { await task(); }
   catch (error) { el('status').textContent = error.message; }
-  finally { busy = false; controls.forEach(control => control.disabled = false); }
+  finally { busy = false; document.querySelectorAll('button,select,input').forEach(control => control.disabled = false); }
 }
 async function load() {
   const {role, ...months} = filters;
@@ -119,6 +172,160 @@ async function load() {
   el('next').hidden = !cursor;
   el('result').hidden = false;
 }
+
+function clearReport() {
+  el('report-summary').textContent = '';
+  el('report-results').replaceChildren();
+}
+
+function reportTable(title, columns, rows) {
+  const panel = document.createElement('div');
+  panel.className = 'scroll';
+  const table = document.createElement('table');
+  table.createCaption().textContent = title;
+  const heading = table.createTHead().insertRow();
+  for (const [label] of columns) {
+    const cell = document.createElement('th');
+    cell.scope = 'col';
+    cell.textContent = label;
+    heading.append(cell);
+  }
+  const body = table.createTBody();
+  for (const row of rows) {
+    const line = body.insertRow();
+    for (const [,field] of columns) {
+      const cell = line.insertCell();
+      const value = typeof field === 'function' ? field(row) : row[field];
+      if (value instanceof Node) cell.append(value);
+      else cell.textContent = value ?? '—';
+    }
+  }
+  if (!rows.length) {
+    const empty = body.insertRow().insertCell();
+    empty.colSpan = columns.length;
+    empty.textContent = 'No matching records.';
+  }
+  panel.append(table);
+  el('report-results').append(panel);
+}
+
+function reportNext(title, token, loadNext) {
+  if (!token) return;
+  const button = document.createElement('button');
+  button.textContent = title;
+  button.onclick = () => act(loadNext);
+  el('report-results').append(button);
+}
+
+function loanLink(row) {
+  const link = document.createElement('a');
+  link.href = '?' + new URLSearchParams({view:'schedule', loanID:row.LoanID});
+  link.textContent = row.LoanID;
+  return link;
+}
+
+function eventDetails(row) {
+  const list = document.createElement('ul');
+  const values = Object.entries(row.Changes).map(([field, change]) =>
+    field + ': ' + (change.old ?? '—') + ' → ' + (change.new ?? '—'));
+  for (const [installment, amount] of Object.entries(row.Allocations)) {
+    values.push('Installment ' + installment + ': $' + amount);
+  }
+  if (row.EvaluationID) values.push('Evaluation ' + row.EvaluationID +
+    ' · ' + (row.EvaluationResult || 'Pending') + (row.Decision ? ' · ' + row.Decision : ''));
+  if (row.ReasonCode) values.push(row.ReasonCode);
+  for (const value of values) {
+    const item = document.createElement('li');
+    item.textContent = value;
+    list.append(item);
+  }
+  return list.childElementCount ? list : null;
+}
+
+function renderHistory(page) {
+  el('report-summary').textContent = 'Request ' + page.RequestID +
+    (page.LoanID ? ' · Loan ' + page.LoanID : '') + ' · ' + page.RoleClass;
+  reportTable('Financing events', [
+    ['Event ID','AuditEventID'], ['Time (UTC)','OccurredAt'], ['Event','EventType'], ['Outcome','Outcome'],
+    ['Actor / role', row => [row.ActorUserID, row.ActingRoleCode, row.ServiceActor,
+      row.InitiatingUserID && 'Initiated by ' + row.InitiatingUserID, row.TechnicalAccount].filter(Boolean).join(' · ')],
+    ['Affected record', row => row.SubjectType + ' ' + row.SubjectKey],
+    ['Correlation','ContextID'],
+    ['Operation reference', row => row.OperationReference ??
+      (row.ReferenceRedacted ? 'Redacted' + (row.OperationID ? ' · operation ' + row.OperationID : '') : null)],
+    ['Changes and context',eventDetails]
+  ], page.items);
+}
+
+function renderLender(page) {
+  if (view === 'funded') {
+    reportTable('Loans I funded', [
+      ['Loan ID',loanLink], ['Request ID','RequestID'], ['Borrower ID','BorrowerID'], ['State','LoanState'],
+      ['Principal','Principal'], ['Repaid','TotalRepaid'], ['Outstanding','OutstandingPrincipal'], ['Overdue','OverduePrincipal']
+    ], page.loans);
+    reportTable('My commitments', [
+      ['Commitment ID','CommitmentID'], ['Request ID','RequestID'], ['State','CommitmentState'],
+      ['Amount','Amount'], ['My total for this request','OwnRequestAmount'], ['Committed (UTC)','CreatedAt']
+    ], page.items);
+    el('report-summary').textContent = page.totals.CommitmentCount + ' commitments · ' +
+      money(page.totals.AppliedPrincipal) + ' applied';
+  } else if (view === 'installments') {
+    reportTable('Installment worklist', [
+      ['Loan ID',loanLink], ['Borrower ID','BorrowerID'], ['Installment','InstallmentNumber'], ['Due','DueDate'],
+      ['Status','DueStatus'], ['Scheduled','ScheduledPrincipal'], ['Remaining','RemainingPrincipal']
+    ], page.items);
+    el('report-summary').textContent = page.totals.InstallmentCount + ' unpaid installments · ' +
+      money(page.totals.TotalRemaining) + ' remaining';
+  } else if (view === 'delinquency') {
+    reportTable('Delinquency exceptions', [
+      ['Loan ID',loanLink], ['Borrower ID','BorrowerID'], ['Outstanding','OutstandingPrincipal'],
+      ['Overdue','OverduePrincipal'], ['Oldest unpaid due date','OldestOverdueDueDate'], ['Days past due','DaysPastDue']
+    ], page.items);
+    el('report-summary').textContent = page.totals.LoanCount + ' delinquent loans · ' +
+      money(page.totals.TotalOverdue) + ' overdue';
+  } else {
+    el('report-title').textContent = 'Loan ' + page.loan.LoanID;
+    el('report-summary').textContent = money(page.loan.OutstandingPrincipal) + ' outstanding · ' +
+      money(page.loan.OverduePrincipal) + ' overdue';
+    reportTable('Complete schedule', [
+      ['Installment','InstallmentNumber'], ['Due','DueDate'], ['Scheduled','ScheduledPrincipal'],
+      ['Paid','AllocatedPrincipal'], ['Remaining','RemainingPrincipal']
+    ], page.schedule);
+    reportTable('Repayments', [
+      ['Payment','RepaymentNumber'], ['Time (UTC)','PostedAt'], ['Amount','Amount']
+    ], page.repayments);
+    reportTable('Allocations', [
+      ['Payment','RepaymentNumber'], ['Installment','InstallmentNumber'], ['Allocated','AllocatedPrincipal']
+    ], page.allocations);
+  }
+}
+
+async function loadReport(query, role) {
+  clearReport();
+  const loan = locationParams.get('loanID');
+  if (view === 'schedule' && !/^[1-9][0-9]{0,19}$/.test(loan ?? '')) throw Error('Enter a valid loan ID.');
+  const endpoint = view === 'schedule' ? '/loans/' + loan + '/schedule' : activeReport[1];
+  const page = await call(endpoint + '?' + new URLSearchParams(query), {headers:{'X-Acting-Role':role}});
+  if (view === 'history') renderHistory(page);
+  else renderLender(page);
+  reportNext(view === 'funded' ? 'More commitments' : 'Next page', page.nextCursor,
+    () => loadReport({...query, cursor:page.nextCursor}, role));
+  reportNext('More funded loans', page.nextLoanCursor, () => loadReport({...query, loanCursor:page.nextLoanCursor}, role));
+  reportNext('Older repayments', page.nextBeforePayment, () => loadReport({beforePayment:page.nextBeforePayment}, role));
+}
+
+el('history-filters').onsubmit = event => {
+  event.preventDefault();
+  const {role, target, id, ...fields} = Object.fromEntries(new FormData(event.currentTarget));
+  const query = Object.fromEntries(Object.entries(fields).filter(([,value]) => value !== ''));
+  act(() => loadReport({...query, [target]:id}, role));
+};
+el('lender-filters').onsubmit = event => {
+  event.preventDefault();
+  const fields = new FormData(event.currentTarget);
+  act(() => loadReport(Object.fromEntries([...fields].filter(([,value]) => value !== '')), 'Lender'));
+};
+for (const name of ['history-filters', 'lender-filters']) el(name).onchange = clearReport;
 el('login').onsubmit = event => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(event.currentTarget));

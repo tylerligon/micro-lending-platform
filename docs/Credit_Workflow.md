@@ -15,14 +15,13 @@ anniversaries. The existing repayment command can immediately use the new loan.
 
 ## Setup and request contract
 
-The canonical ODS build includes [the workflow install fragment](../database/02_programmability/036_credit_workflow.sql).
-For an already populated ODS with temporal history, apply the service audit upgrade
-first if needed. Then stop lending writers, back up the ODS, and apply the workflow
-fragment once. It adds procedures and metadata. Keep the existing console grants
-and apply [the credit grants](../database/credit_workflow_grants.sql) to the private
-Lending runtime using the actual schema and login names. If using a separate login
-for the three credit procedures, apply the grant script to that login as well.
-Cancellation uses the main Lending login.
+The canonical ODS build installs the credit routines and the signed
+cancellation and expiry additions. For an existing signed ODS, stop Lending,
+take a restorable backup, and run `bash build/upgrade_workflow_actions.sh` with
+the installer login, active schema and MySQL socket. It updates the shared
+cancellation/expiry routine, adds the signed lookup and scheduled expiry
+routines, and installs their grants. Use the broader [candidate upgrade](Operational_Reports.md#upgrade)
+for older checkouts that predate signed cancellation.
 
 Enable review and contributions by setting these in the Lending service environment.
 
@@ -32,7 +31,8 @@ Enable review and contributions by setting these in the Lending service environm
   key encrypts new eligibility burdens.
 - `LENDING_CREDIT_MYSQL_USER` and `LENDING_CREDIT_MYSQL_PASSWORD` identify the private
   MySQL login for the credit procedures. `MYSQL_UNIX_SOCKET` and `ENTITLEMENTS_DATABASE`
-  select the same ODS as the main Lending service.
+  select the same ODS as the main Lending service. The corresponding
+  `LENDING_CREDIT_DELEGATION_KEY_HEX` signs the current actor and command.
 - Install `tests/assessment/requirements.txt` in the Lending environment for PyMySQL
   and AES-GCM support. Follow the [service deployment guide](Service_Deployment.md)
   for the existing session and service setup.
@@ -44,17 +44,30 @@ actor and role come from the authenticated session and current SQL entitlements.
 | --- | --- | --- |
 | POST `/requests/{id}/review` | `decision` as `Approve` or `Reject`, `reason`, and integer `expectedVersion` | 200 with request, evaluation, new state and version, plus deadline if approved |
 | POST `/requests/{id}/contributions` | `amount` as decimal text and `Idempotency-Key` header | 201 with the stored receipt, remaining capacity, and loan ID upon activation |
-| POST `/requests/{id}/cancel` | `reason` and integer `expectedVersion` | 200 with Cancelled state and released commitment count |
+| POST `/requests/{id}/cancel` | `reason` and `expectedVersion` as integer or decimal string | 200 with Cancelled state and released commitment count |
 
 Only the owning Borrower or an Administrator can cancel. OpenFunding cancellation
-must occur before the deadline. A separately provisioned
-[expiry worker login](../database/funding_expiry_grants.sql) can call
-`sp_expire_request(request_id)` at or after the deadline to release pending commitments
-and mark the request Expired. Funding stops at the deadline regardless of when the
-worker runs. Scheduling the expiry worker is separate from this command.
+must occur before the deadline. The [review queue](Review_Queue.md#cancel-a-request)
+offers a signed Administrator lookup for requests with pending commitments.
 
-Use the [review queue](Review_Queue.md) to read pending requests and submit
-decisions through the existing review endpoint.
+## Recurring funding expiry
+
+Configure `LENDING_EXPIRY_MYSQL_USER` and `LENDING_EXPIRY_MYSQL_PASSWORD` on the
+Lending process using the evaluator's `funding_expiry_worker` login. The
+[worker grants](../database/funding_expiry_grants.sql) permit only its expiry
+procedures. On startup, Lending starts a background sweep immediately and
+repeats every 60 seconds by default. Use `--funding-expiry-poll-seconds` to
+change the interval for a deployment or rehearsal.
+
+The sweep reads due request IDs in batches and rechecks each deadline and the
+enabled `ExpireFunding` transition under the same locks as funding. It marks
+the request Expired and releases Pending commitments in one transaction.
+Repeated sweeps or concurrent worker attempts skip requests already closed.
+Stopping Lending pauses the sweep. On restart it catches up on requests still
+open past their deadline. New funding is rejected at the exact database deadline
+even when the worker is paused or the expiry transition is disabled.
+
+## Lender marketplace
 
 Use the [lender marketplace](Lender_Marketplace.md) to find fundable requests,
 submit commitments through the same endpoint, and inspect your own history.
@@ -90,3 +103,7 @@ assessment requirements installed. The harness creates a temporary ODS and
 Lending process. It submits actual requests with authenticated envelopes and
 uses signed-in HTTP calls for review, funding, cancellation and repayment.
 See [the executed evidence](evidence/credit-workflow.md).
+
+Run `python tests/workflow_actions/live.py` with the browser dependencies to
+exercise the review-queue cancellation form and recurring expiry. See the
+[AC-09 execution record](evidence/workflow-actions.md).

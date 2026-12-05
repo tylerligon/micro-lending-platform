@@ -1,0 +1,2175 @@
+{
+  "executedAtUtc": "2026-12-05T20:25:30.364697+00:00",
+  "mysqlVersion": "8.4.9",
+  "requestID": "202",
+  "loanID": "402",
+  "administrator": [
+    {
+      "AuditEventID": "2",
+      "OccurredAt": "2026-12-05T20:25:28.808655Z",
+      "EventType": "RequestSaved",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "borrower_gateway@localhost",
+      "SubjectType": "LoanRequest",
+      "SubjectKey": "202",
+      "ContextID": "e53762317c5ae3c43c8cb2761af708d6",
+      "OperationID": null,
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": null,
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "Principal": {
+          "new": "600.00",
+          "old": null
+        },
+        "RequestState": {
+          "new": "Draft",
+          "old": null
+        },
+        "InstallmentCount": {
+          "new": "3",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "3",
+      "OccurredAt": "2026-12-05T20:25:28.835194Z",
+      "EventType": "RequestSaved",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "borrower_gateway@localhost",
+      "SubjectType": "LoanRequest",
+      "SubjectKey": "202",
+      "ContextID": "0979a03a4635962add197167d36a1c3c",
+      "OperationID": null,
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": null,
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "Principal": {
+          "new": "600.00",
+          "old": "600.00"
+        },
+        "InstallmentCount": {
+          "new": "3",
+          "old": "3"
+        }
+      }
+    },
+    {
+      "AuditEventID": "4",
+      "OccurredAt": "2026-12-05T20:25:28.864615Z",
+      "EventType": "RequestSubmitted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "borrower_gateway@localhost",
+      "SubjectType": "LoanRequest",
+      "SubjectKey": "202",
+      "ContextID": "184a0fe6f6b06ad53f7f1179c6ddeb55",
+      "OperationID": null,
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": null,
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "PolicyCode": {
+          "new": "D1",
+          "old": null
+        },
+        "SubmittedAt": {
+          "new": "2026-12-05 20:25:28.858782",
+          "old": null
+        },
+        "EvaluationID": {
+          "new": "3",
+          "old": null
+        },
+        "RequestState": {
+          "new": "Submitted",
+          "old": "Draft"
+        }
+      }
+    },
+    {
+      "AuditEventID": "5",
+      "OccurredAt": "2026-12-05T20:25:28.869099Z",
+      "EventType": "AssessmentCompleted",
+      "Outcome": "Success",
+      "ActorUserID": null,
+      "ActingRoleCode": null,
+      "ServiceActor": "Assessment",
+      "InitiatingUserID": null,
+      "TechnicalAccount": "assessment_worker@localhost",
+      "SubjectType": "RequestEvaluation",
+      "SubjectKey": "3",
+      "ContextID": "184a0fe6f6b06ad53f7f1179c6ddeb55",
+      "OperationID": null,
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": false,
+      "EvaluationID": "3",
+      "EvaluationResult": "Pass",
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": null,
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "Result": {
+          "new": "Pass",
+          "old": null
+        },
+        "RequestID": {
+          "new": "202",
+          "old": null
+        },
+        "CompletedAt": {
+          "new": "2026-12-05 20:25:28.867346",
+          "old": null
+        },
+        "RequestState": {
+          "new": "PendingReview",
+          "old": "Submitted"
+        },
+        "AffordabilityPass": {
+          "new": "1",
+          "old": null
+        },
+        "NoDelinquencyPass": {
+          "new": "1",
+          "old": "1"
+        }
+      }
+    },
+    {
+      "AuditEventID": "6",
+      "OccurredAt": "2026-12-05T20:25:28.895313Z",
+      "EventType": "ReviewApproved",
+      "Outcome": "Success",
+      "ActorUserID": "74",
+      "ActingRoleCode": "Administrator",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "credit_gateway@localhost",
+      "SubjectType": "RequestEvaluation",
+      "SubjectKey": "4",
+      "ContextID": "5235fde053f7e1b4e0d6d0ee45bf4e45",
+      "OperationID": null,
+      "ReasonCode": "ADMIN_DECISION",
+      "OperationReference": null,
+      "ReferenceRedacted": false,
+      "EvaluationID": "4",
+      "EvaluationResult": "Pass",
+      "Decision": "Approve",
+      "CommitmentID": null,
+      "PrincipalAmount": null,
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "Decision": {
+          "new": "Approve",
+          "old": null
+        },
+        "DecidedAt": {
+          "new": "2026-12-05 20:25:28.895313",
+          "old": null
+        },
+        "RequestID": {
+          "new": "202",
+          "old": null
+        },
+        "RequestState": {
+          "new": "OpenFunding",
+          "old": "PendingReview"
+        },
+        "FundingDeadlineAt": {
+          "new": "2026-12-19 20:25:28.895313",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "7",
+      "OccurredAt": "2026-12-05T20:25:28.924147Z",
+      "EventType": "CommitmentAccepted",
+      "Outcome": "Success",
+      "ActorUserID": "301",
+      "ActingRoleCode": "Lender",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "credit_gateway@localhost",
+      "SubjectType": "FundingCommitment",
+      "SubjectKey": "3",
+      "ContextID": "0a8d211bc44ec8a572a94075edfda460",
+      "OperationID": "4",
+      "ReasonCode": null,
+      "OperationReference": "audit-funding",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": "3",
+      "PrincipalAmount": "600.00",
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "Amount": {
+          "new": "600.00",
+          "old": null
+        },
+        "RequestID": {
+          "new": "202",
+          "old": null
+        },
+        "EvaluationID": {
+          "new": "5",
+          "old": null
+        },
+        "PendingTotal": {
+          "new": "600.00",
+          "old": "0.00"
+        },
+        "CommitmentState": {
+          "new": "Pending",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "8",
+      "OccurredAt": "2026-12-05T20:25:28.924147Z",
+      "EventType": "CommitmentApplied",
+      "Outcome": "Success",
+      "ActorUserID": null,
+      "ActingRoleCode": null,
+      "ServiceActor": "Activation",
+      "InitiatingUserID": "301",
+      "TechnicalAccount": "credit_gateway@localhost",
+      "SubjectType": "FundingCommitment",
+      "SubjectKey": "3",
+      "ContextID": "0a8d211bc44ec8a572a94075edfda460",
+      "OperationID": "4",
+      "ReasonCode": null,
+      "OperationReference": "audit-funding",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": "3",
+      "PrincipalAmount": "600.00",
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "LoanID": {
+          "new": "402",
+          "old": null
+        },
+        "AppliedAt": {
+          "new": "2026-12-05 20:25:28.924147",
+          "old": null
+        },
+        "CommitmentState": {
+          "new": "Applied",
+          "old": "Pending"
+        }
+      }
+    },
+    {
+      "AuditEventID": "9",
+      "OccurredAt": "2026-12-05T20:25:28.924147Z",
+      "EventType": "LoanActivated",
+      "Outcome": "Success",
+      "ActorUserID": null,
+      "ActingRoleCode": null,
+      "ServiceActor": "Activation",
+      "InitiatingUserID": "301",
+      "TechnicalAccount": "credit_gateway@localhost",
+      "SubjectType": "Loan",
+      "SubjectKey": "402",
+      "ContextID": "0a8d211bc44ec8a572a94075edfda460",
+      "OperationID": "4",
+      "ReasonCode": null,
+      "OperationReference": "audit-funding",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": null,
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "LoanState": {
+          "new": "Active",
+          "old": null
+        },
+        "Principal": {
+          "new": "600.00",
+          "old": null
+        },
+        "RequestID": {
+          "new": "202",
+          "old": null
+        },
+        "ActivatedAt": {
+          "new": "2026-12-05 20:25:28.924147",
+          "old": null
+        },
+        "RequestState": {
+          "new": "Funded",
+          "old": "OpenFunding"
+        },
+        "InstallmentCount": {
+          "new": "3",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "10",
+      "OccurredAt": "2026-12-05T20:25:28.955754Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/1",
+      "ContextID": "27ebe7f90db31899945efc2ebbe80d64",
+      "OperationID": "5",
+      "ReasonCode": null,
+      "OperationReference": "audit-repayment",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "250.00",
+      "RepaymentNumber": "1",
+      "Allocations": {
+        "1": "200.00",
+        "2": "50.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "250.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "2",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "350.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "600.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "16",
+      "OccurredAt": "2026-12-05T20:25:29.097721Z",
+      "EventType": "AttemptRejected",
+      "Outcome": "Denied",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Attempt",
+      "SubjectKey": "PostRepayment/402",
+      "ContextID": "7acf67a75de2a48e4187f515cd8b90d6",
+      "OperationID": null,
+      "ReasonCode": "OVERPAYMENT",
+      "OperationReference": "private-rejected-reference",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": null,
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {}
+    },
+    {
+      "AuditEventID": "17",
+      "OccurredAt": "2026-12-05T20:25:29.327382Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/2",
+      "ContextID": "7feeb2c1f3e5a8ce5ed3ab8d2d685205",
+      "OperationID": "6",
+      "ReasonCode": null,
+      "OperationReference": "audit-page-0",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "2",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "349.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "350.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "18",
+      "OccurredAt": "2026-12-05T20:25:29.355857Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/3",
+      "ContextID": "8fdb0f1468497b286d2c156f73777f66",
+      "OperationID": "7",
+      "ReasonCode": null,
+      "OperationReference": "audit-page-1",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "3",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "348.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "349.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "19",
+      "OccurredAt": "2026-12-05T20:25:29.385639Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/4",
+      "ContextID": "ae998f2b37308391c4855a4e065d258a",
+      "OperationID": "8",
+      "ReasonCode": null,
+      "OperationReference": "audit-page-2",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "4",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "347.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "348.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "20",
+      "OccurredAt": "2026-12-05T20:25:29.415551Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/5",
+      "ContextID": "1f665d9afcc3eaed7c4ca25161323cd0",
+      "OperationID": "9",
+      "ReasonCode": null,
+      "OperationReference": "audit-page-3",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "5",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "346.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "347.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "21",
+      "OccurredAt": "2026-12-05T20:25:29.444756Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/6",
+      "ContextID": "bb0886a58c2b1eb1a7c3bafb6f5afdf6",
+      "OperationID": "10",
+      "ReasonCode": null,
+      "OperationReference": "audit-page-4",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "6",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "345.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "346.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "22",
+      "OccurredAt": "2026-12-05T20:25:29.473888Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/7",
+      "ContextID": "ba16f29a0681f06d016f8cf7782f7aa1",
+      "OperationID": "11",
+      "ReasonCode": null,
+      "OperationReference": "audit-page-5",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "7",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "344.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "345.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "23",
+      "OccurredAt": "2026-12-05T20:25:29.505184Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/8",
+      "ContextID": "febf6bd63aa7e512d9a26a1275154edb",
+      "OperationID": "12",
+      "ReasonCode": null,
+      "OperationReference": "audit-page-6",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "8",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "343.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "344.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "24",
+      "OccurredAt": "2026-12-05T20:25:29.538386Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/9",
+      "ContextID": "c87a666d200fd0095aa02b67b2f30722",
+      "OperationID": "13",
+      "ReasonCode": null,
+      "OperationReference": "audit-page-7",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "9",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "342.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "343.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "25",
+      "OccurredAt": "2026-12-05T20:25:29.569367Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/10",
+      "ContextID": "d14d0f72e734595a38c97a9690d95751",
+      "OperationID": "14",
+      "ReasonCode": null,
+      "OperationReference": "audit-page-8",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "10",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "341.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "342.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "26",
+      "OccurredAt": "2026-12-05T20:25:29.594705Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/11",
+      "ContextID": "22f8cbb8b4ded02f712fc5cbfc12b0c6",
+      "OperationID": "15",
+      "ReasonCode": null,
+      "OperationReference": "audit-page-9",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "11",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "340.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "341.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "27",
+      "OccurredAt": "2026-12-05T20:25:29.621450Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/12",
+      "ContextID": "fcfc27c2845d81237c370c2e97275bc4",
+      "OperationID": "16",
+      "ReasonCode": null,
+      "OperationReference": "audit-page-10",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "12",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "339.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "340.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "28",
+      "OccurredAt": "2026-12-05T20:25:29.646875Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/13",
+      "ContextID": "5a7d9c599ad1213a292da8c71474deb2",
+      "OperationID": "17",
+      "ReasonCode": null,
+      "OperationReference": "audit-page-11",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "13",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "338.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "339.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "29",
+      "OccurredAt": "2026-12-05T20:25:29.673108Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/14",
+      "ContextID": "066867e5f701f20d5a2109125148bf8c",
+      "OperationID": "18",
+      "ReasonCode": null,
+      "OperationReference": "audit-page-12",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "14",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "337.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "338.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "30",
+      "OccurredAt": "2026-12-05T20:25:29.698577Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/15",
+      "ContextID": "ab8fe1208b536d47c21504bd579e1ae9",
+      "OperationID": "19",
+      "ReasonCode": null,
+      "OperationReference": "audit-page-13",
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "15",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "336.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "337.00",
+          "old": null
+        }
+      }
+    }
+  ],
+  "auditor": [
+    {
+      "AuditEventID": "2",
+      "OccurredAt": "2026-12-05T20:25:28.808655Z",
+      "EventType": "RequestSaved",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "borrower_gateway@localhost",
+      "SubjectType": "LoanRequest",
+      "SubjectKey": "202",
+      "ContextID": "e53762317c5ae3c43c8cb2761af708d6",
+      "OperationID": null,
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": null,
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "Principal": {
+          "new": "600.00",
+          "old": null
+        },
+        "RequestState": {
+          "new": "Draft",
+          "old": null
+        },
+        "InstallmentCount": {
+          "new": "3",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "3",
+      "OccurredAt": "2026-12-05T20:25:28.835194Z",
+      "EventType": "RequestSaved",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "borrower_gateway@localhost",
+      "SubjectType": "LoanRequest",
+      "SubjectKey": "202",
+      "ContextID": "0979a03a4635962add197167d36a1c3c",
+      "OperationID": null,
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": null,
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "Principal": {
+          "new": "600.00",
+          "old": "600.00"
+        },
+        "InstallmentCount": {
+          "new": "3",
+          "old": "3"
+        }
+      }
+    },
+    {
+      "AuditEventID": "4",
+      "OccurredAt": "2026-12-05T20:25:28.864615Z",
+      "EventType": "RequestSubmitted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "borrower_gateway@localhost",
+      "SubjectType": "LoanRequest",
+      "SubjectKey": "202",
+      "ContextID": "184a0fe6f6b06ad53f7f1179c6ddeb55",
+      "OperationID": null,
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": false,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": null,
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "PolicyCode": {
+          "new": "D1",
+          "old": null
+        },
+        "SubmittedAt": {
+          "new": "2026-12-05 20:25:28.858782",
+          "old": null
+        },
+        "EvaluationID": {
+          "new": "3",
+          "old": null
+        },
+        "RequestState": {
+          "new": "Submitted",
+          "old": "Draft"
+        }
+      }
+    },
+    {
+      "AuditEventID": "5",
+      "OccurredAt": "2026-12-05T20:25:28.869099Z",
+      "EventType": "AssessmentCompleted",
+      "Outcome": "Success",
+      "ActorUserID": null,
+      "ActingRoleCode": null,
+      "ServiceActor": "Assessment",
+      "InitiatingUserID": null,
+      "TechnicalAccount": "assessment_worker@localhost",
+      "SubjectType": "RequestEvaluation",
+      "SubjectKey": "3",
+      "ContextID": "184a0fe6f6b06ad53f7f1179c6ddeb55",
+      "OperationID": null,
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": false,
+      "EvaluationID": "3",
+      "EvaluationResult": "Pass",
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": null,
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "Result": {
+          "new": "Pass",
+          "old": null
+        },
+        "RequestID": {
+          "new": "202",
+          "old": null
+        },
+        "CompletedAt": {
+          "new": "2026-12-05 20:25:28.867346",
+          "old": null
+        },
+        "RequestState": {
+          "new": "PendingReview",
+          "old": "Submitted"
+        },
+        "AffordabilityPass": {
+          "new": "1",
+          "old": null
+        },
+        "NoDelinquencyPass": {
+          "new": "1",
+          "old": "1"
+        }
+      }
+    },
+    {
+      "AuditEventID": "6",
+      "OccurredAt": "2026-12-05T20:25:28.895313Z",
+      "EventType": "ReviewApproved",
+      "Outcome": "Success",
+      "ActorUserID": "74",
+      "ActingRoleCode": "Administrator",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "credit_gateway@localhost",
+      "SubjectType": "RequestEvaluation",
+      "SubjectKey": "4",
+      "ContextID": "5235fde053f7e1b4e0d6d0ee45bf4e45",
+      "OperationID": null,
+      "ReasonCode": "ADMIN_DECISION",
+      "OperationReference": null,
+      "ReferenceRedacted": false,
+      "EvaluationID": "4",
+      "EvaluationResult": "Pass",
+      "Decision": "Approve",
+      "CommitmentID": null,
+      "PrincipalAmount": null,
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "Decision": {
+          "new": "Approve",
+          "old": null
+        },
+        "DecidedAt": {
+          "new": "2026-12-05 20:25:28.895313",
+          "old": null
+        },
+        "RequestID": {
+          "new": "202",
+          "old": null
+        },
+        "RequestState": {
+          "new": "OpenFunding",
+          "old": "PendingReview"
+        },
+        "FundingDeadlineAt": {
+          "new": "2026-12-19 20:25:28.895313",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "7",
+      "OccurredAt": "2026-12-05T20:25:28.924147Z",
+      "EventType": "CommitmentAccepted",
+      "Outcome": "Success",
+      "ActorUserID": "301",
+      "ActingRoleCode": "Lender",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "credit_gateway@localhost",
+      "SubjectType": "FundingCommitment",
+      "SubjectKey": "3",
+      "ContextID": "0a8d211bc44ec8a572a94075edfda460",
+      "OperationID": "4",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": "3",
+      "PrincipalAmount": "600.00",
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "Amount": {
+          "new": "600.00",
+          "old": null
+        },
+        "RequestID": {
+          "new": "202",
+          "old": null
+        },
+        "EvaluationID": {
+          "new": "5",
+          "old": null
+        },
+        "PendingTotal": {
+          "new": "600.00",
+          "old": "0.00"
+        },
+        "CommitmentState": {
+          "new": "Pending",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "8",
+      "OccurredAt": "2026-12-05T20:25:28.924147Z",
+      "EventType": "CommitmentApplied",
+      "Outcome": "Success",
+      "ActorUserID": null,
+      "ActingRoleCode": null,
+      "ServiceActor": "Activation",
+      "InitiatingUserID": "301",
+      "TechnicalAccount": "credit_gateway@localhost",
+      "SubjectType": "FundingCommitment",
+      "SubjectKey": "3",
+      "ContextID": "0a8d211bc44ec8a572a94075edfda460",
+      "OperationID": "4",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": "3",
+      "PrincipalAmount": "600.00",
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "LoanID": {
+          "new": "402",
+          "old": null
+        },
+        "AppliedAt": {
+          "new": "2026-12-05 20:25:28.924147",
+          "old": null
+        },
+        "CommitmentState": {
+          "new": "Applied",
+          "old": "Pending"
+        }
+      }
+    },
+    {
+      "AuditEventID": "9",
+      "OccurredAt": "2026-12-05T20:25:28.924147Z",
+      "EventType": "LoanActivated",
+      "Outcome": "Success",
+      "ActorUserID": null,
+      "ActingRoleCode": null,
+      "ServiceActor": "Activation",
+      "InitiatingUserID": "301",
+      "TechnicalAccount": "credit_gateway@localhost",
+      "SubjectType": "Loan",
+      "SubjectKey": "402",
+      "ContextID": "0a8d211bc44ec8a572a94075edfda460",
+      "OperationID": "4",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": null,
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {
+        "LoanState": {
+          "new": "Active",
+          "old": null
+        },
+        "Principal": {
+          "new": "600.00",
+          "old": null
+        },
+        "RequestID": {
+          "new": "202",
+          "old": null
+        },
+        "ActivatedAt": {
+          "new": "2026-12-05 20:25:28.924147",
+          "old": null
+        },
+        "RequestState": {
+          "new": "Funded",
+          "old": "OpenFunding"
+        },
+        "InstallmentCount": {
+          "new": "3",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "10",
+      "OccurredAt": "2026-12-05T20:25:28.955754Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/1",
+      "ContextID": "27ebe7f90db31899945efc2ebbe80d64",
+      "OperationID": "5",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "250.00",
+      "RepaymentNumber": "1",
+      "Allocations": {
+        "1": "200.00",
+        "2": "50.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "250.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "2",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "350.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "600.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "16",
+      "OccurredAt": "2026-12-05T20:25:29.097721Z",
+      "EventType": "AttemptRejected",
+      "Outcome": "Denied",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Attempt",
+      "SubjectKey": "PostRepayment/402",
+      "ContextID": "7acf67a75de2a48e4187f515cd8b90d6",
+      "OperationID": null,
+      "ReasonCode": "OVERPAYMENT",
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": null,
+      "RepaymentNumber": null,
+      "Allocations": {},
+      "Changes": {}
+    },
+    {
+      "AuditEventID": "17",
+      "OccurredAt": "2026-12-05T20:25:29.327382Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/2",
+      "ContextID": "7feeb2c1f3e5a8ce5ed3ab8d2d685205",
+      "OperationID": "6",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "2",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "349.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "350.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "18",
+      "OccurredAt": "2026-12-05T20:25:29.355857Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/3",
+      "ContextID": "8fdb0f1468497b286d2c156f73777f66",
+      "OperationID": "7",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "3",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "348.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "349.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "19",
+      "OccurredAt": "2026-12-05T20:25:29.385639Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/4",
+      "ContextID": "ae998f2b37308391c4855a4e065d258a",
+      "OperationID": "8",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "4",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "347.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "348.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "20",
+      "OccurredAt": "2026-12-05T20:25:29.415551Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/5",
+      "ContextID": "1f665d9afcc3eaed7c4ca25161323cd0",
+      "OperationID": "9",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "5",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "346.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "347.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "21",
+      "OccurredAt": "2026-12-05T20:25:29.444756Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/6",
+      "ContextID": "bb0886a58c2b1eb1a7c3bafb6f5afdf6",
+      "OperationID": "10",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "6",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "345.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "346.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "22",
+      "OccurredAt": "2026-12-05T20:25:29.473888Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/7",
+      "ContextID": "ba16f29a0681f06d016f8cf7782f7aa1",
+      "OperationID": "11",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "7",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "344.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "345.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "23",
+      "OccurredAt": "2026-12-05T20:25:29.505184Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/8",
+      "ContextID": "febf6bd63aa7e512d9a26a1275154edb",
+      "OperationID": "12",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "8",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "343.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "344.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "24",
+      "OccurredAt": "2026-12-05T20:25:29.538386Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/9",
+      "ContextID": "c87a666d200fd0095aa02b67b2f30722",
+      "OperationID": "13",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "9",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "342.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "343.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "25",
+      "OccurredAt": "2026-12-05T20:25:29.569367Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/10",
+      "ContextID": "d14d0f72e734595a38c97a9690d95751",
+      "OperationID": "14",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "10",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "341.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "342.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "26",
+      "OccurredAt": "2026-12-05T20:25:29.594705Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/11",
+      "ContextID": "22f8cbb8b4ded02f712fc5cbfc12b0c6",
+      "OperationID": "15",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "11",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "340.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "341.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "27",
+      "OccurredAt": "2026-12-05T20:25:29.621450Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/12",
+      "ContextID": "fcfc27c2845d81237c370c2e97275bc4",
+      "OperationID": "16",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "12",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "339.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "340.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "28",
+      "OccurredAt": "2026-12-05T20:25:29.646875Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/13",
+      "ContextID": "5a7d9c599ad1213a292da8c71474deb2",
+      "OperationID": "17",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "13",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "338.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "339.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "29",
+      "OccurredAt": "2026-12-05T20:25:29.673108Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/14",
+      "ContextID": "066867e5f701f20d5a2109125148bf8c",
+      "OperationID": "18",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "14",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "337.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "338.00",
+          "old": null
+        }
+      }
+    },
+    {
+      "AuditEventID": "30",
+      "OccurredAt": "2026-12-05T20:25:29.698577Z",
+      "EventType": "RepaymentPosted",
+      "Outcome": "Success",
+      "ActorUserID": "70",
+      "ActingRoleCode": "Borrower",
+      "ServiceActor": null,
+      "InitiatingUserID": null,
+      "TechnicalAccount": "repay_gateway@localhost",
+      "SubjectType": "Repayment",
+      "SubjectKey": "402/15",
+      "ContextID": "ab8fe1208b536d47c21504bd579e1ae9",
+      "OperationID": "19",
+      "ReasonCode": null,
+      "OperationReference": null,
+      "ReferenceRedacted": true,
+      "EvaluationID": null,
+      "EvaluationResult": null,
+      "Decision": null,
+      "CommitmentID": null,
+      "PrincipalAmount": "1.00",
+      "RepaymentNumber": "15",
+      "Allocations": {
+        "2": "1.00"
+      },
+      "Changes": {
+        "Amount": {
+          "new": "1.00",
+          "old": null
+        },
+        "AllocationCount": {
+          "new": "1",
+          "old": null
+        },
+        "OutstandingAfter": {
+          "new": "336.00",
+          "old": null
+        },
+        "OutstandingBefore": {
+          "new": "337.00",
+          "old": null
+        }
+      }
+    }
+  ],
+  "blockedModifications": {
+    "Administrator": {
+      "http": {
+        "POST": 404,
+        "PUT": 501,
+        "DELETE": 501
+      },
+      "mysql": {
+        "UPDATE": 1142,
+        "DELETE": 1142
+      }
+    },
+    "Auditor": {
+      "http": {
+        "POST": 404,
+        "PUT": 501,
+        "DELETE": 501
+      },
+      "mysql": {
+        "UPDATE": 1142,
+        "DELETE": 1142
+      }
+    }
+  },
+  "browser": {
+    "administrator": {
+      "requestAndLoanMatched": true,
+      "firstPage": 20,
+      "secondPage": 4,
+      "activationEventID": "9",
+      "deniedContext": "7acf67a75de2a48e4187f515cd8b90d6",
+      "blockedWrites": {
+        "POST": 404,
+        "PUT": 501,
+        "DELETE": 501
+      }
+    },
+    "auditor": {
+      "sameEventIDs": true,
+      "operationReferenceRedacted": true,
+      "privateInputsAbsent": true,
+      "exactUtcFilter": true,
+      "blockedWrites": {
+        "POST": 404,
+        "PUT": 501,
+        "DELETE": 501
+      }
+    },
+    "lender": {
+      "marketplaceToFundedLoansToSchedule": true,
+      "installments": 2,
+      "numberedRepaymentVisible": true,
+      "delinquencyPageScoped": true,
+      "unauthorizedHistoryStatus": 403
+    }
+  },
+  "auditorAfterReadRevocation": 403
+}

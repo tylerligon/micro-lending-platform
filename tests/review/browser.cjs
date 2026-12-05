@@ -70,6 +70,7 @@ async function main() {
       const [response] = await Promise.all([page.waitForResponse(r => new URL(r.url()).pathname === queue),
         roleButton('Apply filters').click()]);
       assert.equal(response.status(),200);
+      await page.locator('#filters button:enabled').waitFor();
       return response.json();
     };
 
@@ -145,8 +146,25 @@ async function main() {
     await roleButton('Append note').click();
     await status(/Note #[0-9]+ saved/);
     await page.goBack();
-    const withNote = await filter('PendingReview');
-    assert(withNote.items.find(row => row.RequestID === approve).LatestNoteAt);
+    await page.locator('#filters button:enabled').waitFor();
+    let enterLookup, finishLookup;
+    const lookupStarted = new Promise(resolve => { enterLookup = resolve; });
+    const finishRefresh = new Promise(resolve => { finishLookup = resolve; });
+    await page.route(origin + '/admin/review/cancellation', async route => {
+      enterLookup();
+      await finishRefresh;
+      await route.continue();
+    }, {times:1});
+    const refresh = filter('PendingReview');
+    try {
+      await Promise.race([lookupStarted, refresh]);
+      assert(await roleButton('Review request #' + approve).isDisabled(),
+        'The previous queue rows must wait for the refresh before opening a request');
+    } finally {
+      finishLookup();
+      const withNote = await refresh;
+      assert(withNote.items.find(row => row.RequestID === approve).LatestNoteAt);
+    }
     await open(approve);
     const info = (await direct(detailPath(approve))).body;
     assert.equal(info.inputs.monthlyIncome,'7000.00');

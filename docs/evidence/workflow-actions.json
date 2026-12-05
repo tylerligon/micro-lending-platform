@@ -1,0 +1,67 @@
+{
+  "administratorCancellation": {
+    "requestID": "202",
+    "state": "Cancelled",
+    "released": 2,
+    "loans": 0,
+    "actor": 74,
+    "technicalAccount": "credit_gateway@localhost",
+    "context": "16bfd7c180653cad33a9ed6c01422c49",
+    "occurredAt": "2027-01-25T15:02:00.000000Z"
+  },
+  "staleCancellationStatus": 409,
+  "disabledCancellationStatus": 409,
+  "deniedBrowserMetadataChange": {
+    "status": 422,
+    "field": "reason",
+    "refreshedMaxLength": 12,
+    "context": "8eaa56cc9339ea744a6878445941cfbd"
+  },
+  "deadlineRejection": {
+    "status": 409,
+    "code": "DEADLINE_REACHED"
+  },
+  "disabledPolicyPreservedPending": true,
+  "exactDeadlineExpiry": {
+    "requestID": "203",
+    "state": "Expired",
+    "released": 1,
+    "loans": 0,
+    "actor": null,
+    "technicalAccount": "funding_expiry_worker@localhost",
+    "context": "674a08eef0eb11f1b4d467536b205f7c",
+    "occurredAt": "2027-02-08T15:00:00.000000Z"
+  },
+  "browser": {
+    "administratorSawReleasedCommitments": 2,
+    "administratorSawExpiredState": true,
+    "auditorLookupHidden": true,
+    "auditorDirectLookup": 403
+  },
+  "laterPoll": {
+    "requestID": "204",
+    "state": "Expired",
+    "released": 1,
+    "loans": 0,
+    "actor": null,
+    "technicalAccount": "funding_expiry_worker@localhost",
+    "context": "67e67fdaf0eb11f1b4d467536b205f7c",
+    "occurredAt": "2027-02-08T15:01:00.000000Z"
+  },
+  "restartCatchUp": {
+    "requestID": "205",
+    "state": "Expired",
+    "released": 1,
+    "loans": 0,
+    "actor": null,
+    "technicalAccount": "funding_expiry_worker@localhost",
+    "context": "680ac4daf0eb11f1b4d467536b205f7c",
+    "occurredAt": "2027-02-08T15:03:00.000000Z"
+  },
+  "repeatExpiredRequest": {
+    "expired": false,
+    "released": 0
+  },
+  "executedAtUtc": "2026-12-05T20:35:27.921990+00:00",
+  "mysqlVersion": "8.4.9"
+}

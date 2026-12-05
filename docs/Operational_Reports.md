@@ -3,6 +3,11 @@
 Open **Operational reports** from Lending administration for monthly repayment
 totals. The page links to the existing **Review queue** for pending reviews and
 open requests with no pending commitments. Both use the Lending session.
+Open **Financing history** from Operational reports or Audit Trail to trace a
+request through decision, funding, activation and repayment. Lenders can use
+**Loans I funded** from Marketplace to see their commitments and funded loans,
+then open a loan's full schedule, repayments and allocations. The same page
+links to the installment worklist and delinquency exceptions.
 Dashboard serves the daily dashboard. Reporting owns the quarterly publication
 and reads its source data through Lending's extract API.
 
@@ -14,6 +19,7 @@ and reads its source data through Lending's extract API.
 | `/reports/installments` | Borrower for own loans, Lender for Applied participation, or Administrator/Auditor with all-loan read scope. Optional `borrowerID`, `loanID`, `dueFrom` and `dueTo`. Includes unpaid installments. |
 | `/reports/delinquency` | Lender for Applied participation, or Administrator/Auditor with all-loan read scope. Optional `borrowerID`, `loanID` and `minDaysPastDue`. Includes one row per currently delinquent Active loan, with counts and overdue principal over authorized rows. |
 | `/loans/{id}/schedule` | Uses the same visibility as the installment worklist. Returns the complete schedule including paid installments, summary, and up to 20 repayments with their allocations. Pass `nextBeforePayment` as `beforePayment` for earlier repayments. |
+| `/reports/financing-history` | Administrator or Auditor with current all-request and all-loan read permission. Pass exactly one of `requestID` and `loanID`. Optional `from` and `to` are inclusive ISO UTC timestamps ending in `Z`, with up to six fractional digits. Optional `eventType` and `outcome` are exact, case-sensitive filters. |
 
 Send `X-Acting-Role` with the role code for the new routes. Lending resolves
 the actor from its session. Each report read checks current role membership and
@@ -22,7 +28,29 @@ decimal strings. Date filters use inclusive UTC dates in `YYYY-MM-DD` format.
 The monthly report, participation, worklist and delinquency accept `limit` from
 1 to 100. Each page uses current ODS data and rechecks authorization.
 
+Financing history returns one row per related `AuditEvent`, ordered by UTC
+timestamp then event ID. Its 20-row pages return a `nextCursor` bound to the
+authenticated reader, acting role, target and filters. MySQL verifies the
+signed call and projects an allowlist of `AuditChange` fields, typed record keys,
+actors, correlations, operation IDs, financial amounts and repayment
+allocations. Both roles receive the same event IDs and safe financial context.
+Auditors receive stable operation and correlation IDs in place of user-supplied
+reference strings. Neither role receives raw private assessment values on this
+route. A rejected operation appears as a separate event with its safe reason
+when its recorded target identifies the financing cycle. For an attempt without
+a typed financing link, use Audit Trail's exact-correlation lookup.
+
 ## Upgrade
+
+For an existing signed `main` database, run the report-only installer before
+restarting Lending with the updated app. It adds the routine and its EXECUTE
+grant and can be rerun after an interrupted installation. It uses the same
+`MYSQL_DATABASE`, `MYSQL_LOGIN_PATH`, `MYSQL_UNIX_SOCKET` and
+`LENDING_MYSQL_USER` settings as the signed Audit Trail upgrade.
+
+```bash
+bash build/upgrade_financing_history.sh
+```
 
 For a populated database built at `4280c8d`, stop callers and workers, and
 make a restorable backup. Set `MYSQL_DATABASE`, `MYSQL_LOGIN_PATH`, and

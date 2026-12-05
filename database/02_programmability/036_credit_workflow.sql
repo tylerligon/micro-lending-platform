@@ -401,12 +401,13 @@ finish_credit: BEGIN
     SET @ml_credit_request=NULL, @ml_context=v_PreviousContext;
     SELECT v_Receipt AS ReceiptSnapshot;
 END //
--- Internal routine. The two wrappers expose distinct grants for human and worker calls.
+-- Internal routine. The wrappers expose distinct grants for human and worker calls.
 CREATE PROCEDURE sp_end_credit_request(IN p_Action VARCHAR(32), IN p_Request BIGINT UNSIGNED,
     IN p_Version BIGINT UNSIGNED, IN p_Reason TEXT)
 SQL SECURITY DEFINER
-BEGIN
+end_credit: BEGIN
     DECLARE v_Actor BIGINT UNSIGNED DEFAULT @ml_signed_in_user;
+    DECLARE v_Scheduled BOOLEAN DEFAULT (p_Action='ExpireFundingIfDue');
     DECLARE v_Owner,v_Audit,v_Version BIGINT UNSIGNED;
     DECLARE v_Role VARCHAR(16);
     DECLARE v_State,v_Next VARCHAR(20);
@@ -424,7 +425,7 @@ BEGIN
         GET STACKED DIAGNOSTICS CONDITION 1 v_Error=MYSQL_ERRNO,v_Message=MESSAGE_TEXT;
         IF v_Started THEN
             ROLLBACK;
-            CALL sp_credit_failure(p_Action,p_Request,v_Role,NULL,v_Error,v_Message);
+            CALL sp_credit_failure(IF(v_Scheduled,'ExpireFunding',p_Action),p_Request,v_Role,NULL,v_Error,v_Message);
         END IF;
         RESIGNAL;
     END;
@@ -434,15 +435,15 @@ BEGIN
     SET v_Started=TRUE, v_Context=fn_action_context();
     CALL sp_lock_policy();
     SELECT BorrowerID INTO v_Owner FROM LoanRequest WHERE RequestID=p_Request;
-    IF v_Owner IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Request is unavailable'; END IF;
-    IF v_Actor IS NULL THEN
-        CALL sp_lock_users(v_Owner,v_Owner);
-    ELSE
-        CALL sp_lock_users(v_Actor,v_Owner);
+    IF v_Owner IS NULL AND NOT v_Scheduled THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Request is unavailable';
     END IF;
-    SELECT RequestState, FundingDeadlineAt, RowVersion
-      INTO v_State,v_Deadline,v_Version
-    FROM LoanRequest WHERE RequestID=p_Request FOR UPDATE;
+    IF v_Owner IS NOT NULL THEN
+        CALL sp_lock_users(COALESCE(v_Actor,v_Owner),v_Owner);
+        SELECT RequestState, FundingDeadlineAt, RowVersion
+          INTO v_State,v_Deadline,v_Version
+        FROM LoanRequest WHERE RequestID=p_Request FOR UPDATE;
+    END IF;
     SET v_Time=fn_temporal_utc();
 
     IF p_Action='CancelRequest' THEN
@@ -465,14 +466,21 @@ BEGIN
         SET v_Reason=TRIM(p_Reason), v_ReasonCode=IF(v_Actor=v_Owner,'BORROWER_CANCELLED','ADMIN_DECISION');
     ELSE
         IF v_Actor IS NOT NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Permission denied'; END IF;
-        IF v_State<>'OpenFunding' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Workflow transition unavailable'; END IF;
-        IF v_Deadline IS NULL OR v_Time<v_Deadline THEN
-            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Funding deadline has not arrived';
-        END IF;
         SELECT t.ToState,a.SuccessEventType INTO v_Next,v_Event
         FROM RequestWorkflowTransition t JOIN RequestWorkflowAction a USING(ActionCode)
         WHERE t.ActionCode='ExpireFunding' AND t.FromState=v_State AND t.IsEnabled=1
             AND a.PermissionCode='funding.expire';
+        -- A cancellation, another worker or a policy change can win after discovery.
+        IF v_Scheduled AND (NOT COALESCE(v_State='OpenFunding' AND v_Deadline<=v_Time,FALSE)
+            OR v_Next IS NULL) THEN
+            COMMIT;
+            SELECT FALSE AS Expired,0 AS ReleasedCount;
+            LEAVE end_credit;
+        END IF;
+        IF v_State<>'OpenFunding' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Workflow transition unavailable'; END IF;
+        IF v_Deadline IS NULL OR v_Time<v_Deadline THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Funding deadline has not arrived';
+        END IF;
         IF v_Next IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Workflow transition unavailable'; END IF;
         IF v_Next<>'Expired' OR v_Event<>'RequestExpired' THEN
             SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Credit workflow integrity failure';
@@ -515,7 +523,11 @@ BEGIN
         INSERT INTO AuditChange VALUES (v_Audit,'TerminalReason',NULL,NULL);
     END IF;
     COMMIT;
-    SELECT p_Request AS RequestID,v_Next AS RequestState,v_Version+1 AS RowVersion,v_Releases AS ReleasedCount;
+    IF v_Scheduled THEN
+        SELECT TRUE AS Expired,v_Releases AS ReleasedCount;
+    ELSE
+        SELECT p_Request AS RequestID,v_Next AS RequestState,v_Version+1 AS RowVersion,v_Releases AS ReleasedCount;
+    END IF;
 END //
 
 CREATE PROCEDURE sp_cancel_request(IN p_Request BIGINT UNSIGNED, IN p_Version BIGINT UNSIGNED,

@@ -32,7 +32,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', default=8765, type=int)
     parser.add_argument('--dashboard-url', default='http://127.0.0.1:8766/dashboard')
+    parser.add_argument('--funding-expiry-poll-seconds', default=60, type=int,
+                        help='Polling interval when the private expiry account is configured')
     args = parser.parse_args()
+    if args.funding_expiry_poll_seconds < 1:
+        parser.error('--funding-expiry-poll-seconds must be positive')
     credit_handler = review_reader = marketplace_reader = None
     keyring_path = os.environ.get('LENDING_CREDIT_KEYRING')
     if keyring_path:
@@ -56,6 +60,10 @@ def main():
         stop = Event()
         if recover_assessments:
             Thread(target=recover_assessments, args=(stop,), name='assessment-recovery', daemon=True).start()
+        if os.environ.get('LENDING_EXPIRY_MYSQL_USER'):
+            from funding_expiry_worker import run
+            Thread(target=run, args=(stop, args.funding_expiry_poll_seconds),
+                   name='funding-expiry', daemon=True).start()
         try:
             server.serve_forever()
         finally:

@@ -123,7 +123,8 @@ it never changes ownership or removes the self-funding prohibition.
 | POST `/requests/{id}/submit` | Owning active Borrower; expectedVersion | 200 requestID, Submitted, submissionEvaluationID; sp_submit_request; FR-07, AC-04/29 |
 | POST `/requests/{id}/review` | Administrator; decision Approve/Reject, nonblank reason (<=1000), expectedVersion | 200 requestID, evaluationID, state, deadline if approved; sp_prepare_credit → sp_calculate_credit → sp_finish_credit; FR-09, AC-05/30 |
 | POST `/requests/{id}/contributions` | Active Lender; amount; `Idempotency-Key` header required | 201 stored receipt body: operationID, commitmentID, requestID, own amount/state, pendingTotal, remainingAmount, loanID if activated; sp_prepare_credit → sp_calculate_credit → sp_finish_credit; FR-11–14/30, AC-07–10/15/16 |
-| POST `/requests/{id}/cancel` | Owner or Administrator; reason <=1000, expectedVersion; permitted pre-funding state | 200 requestID, Cancelled, releasedCount; sp_cancel_request; FR-15, AC-09 |
+| GET `/admin/review/cancellation` | Signed Administrator lookup, optional requestID. Current queue read, request read and cancellation grants govern visibility. | Cancellation eligibility, version, reason metadata and pending commitment count. FR-10, AC-09 |
+| POST `/requests/{id}/cancel` | Owner or Administrator; reason from current form metadata, expectedVersion; permitted pre-activation state | 200 requestID, Cancelled, releasedCount; sp_delegated_cancel_request; FR-10, AC-09 |
 | POST `/loans/{id}/repayments` | Owning Borrower (Active or Restricted); amount; `Idempotency-Key` required | 201 stored receipt: operationID, loanID, repaymentNumber, amount, allocations[{installmentNumber, amount}], outstandingAfter, loanState; sp_post_repayment; FR-17–21/30, AC-11–16/27 |
 | GET `/operations/{reference}` | Authenticated caller owns reference; current account permits own history | 200 original receipt/action; 404 if absent; lookup is read-only; FR-30, AC-15 |
 | POST `/admin/users` | Administrator; loginName, displayName, privateEmail, initialPassword, roles array of valid allowed combination | 201 userID; sp_create_user; FR-01/02, AC-01 |
@@ -155,13 +156,14 @@ Reject unknown filters; never accept actor IDs, scope overrides or client AsOf.
 | `/delinquency` | borrowerID, loanID, minDaysPastDue; days desc, loanID | RQ-05; participant/Administrator/Auditor scoped |
 | `/reports/monthly` | monthFrom/monthTo (inclusive); month ascending | RQ-06; Administrator/Auditor |
 | `/review-queue` | category, submittedFrom/submittedTo; oldest state time, requestID | RQ-07; Administrator/Auditor with redaction |
-| `/history` | exactly one requestID/loanID, from/to, eventType, outcome; time, eventID | RQ-08; Administrator/Auditor |
+| `/reports/financing-history` | exactly one requestID/loanID, inclusive UTC from/to, exact eventType and outcome; time, eventID | RQ-08; signed Administrator/Auditor access with current all-request and all-loan read permission |
 
 FRD §10 is the exact field allowlist for each RQ; these references are part of this
 contract. No ORM/base-table dump is a response schema. Private owner/reviewer inputs
 are returned only by authorized detail routes. Unknown or out-of-scope record IDs
 return the same 404 public shape; internal audits distinguish the actual reason.
-Dates/intervals are inclusive as calendar filters; timestamp end bounds are exclusive.
+Calendar filters are inclusive. Financing history also includes its exact UTC
+end timestamp.
 
 Errors: `{error:{code,message,contextID,retryable}}` with no SQL text, private values,
 other lenders, or target existence hints. 401 invalid/missing session; 403 authenticated
@@ -620,6 +622,13 @@ only before funding and before deadline for OpenFunding; expiration releases all
 pledges. Delinquent is a payment condition, not an alternative loan lifecycle state.
 Blocked approval/funding leaves the previous request state and prior commitments intact.
 
+The Lending process polls due funding requests at startup and every 60 seconds
+when configured with the dedicated expiry account. Discovery returns only
+eligible request IDs. The worker command rechecks the UTC deadline and current
+transition under the policy, borrower and request locks before committing
+expiry and pledge release. A second worker or a restart skips a request whose
+terminal state has already committed. The worker's audit actor is technical.
+
 | Action | Atomic unit and enforcement | Lock / failure behavior |
 | --- | --- | --- |
 | Submit | Validate active borrower/profile/D1; freeze request inputs; compute other exposure; insert one uncompleted Submission evaluation; set Submitted; success audit. | Lock borrower User, then target request/profile; later concurrent submissions see the earlier live request. Failure leaves Draft. |
@@ -919,12 +928,12 @@ contributions cannot multiply loan totals. These views alone do not authorize ca
 | --- | --- | --- |
 | RQ-01 | sp_marketplace_candidates and sp_marketplace_eligible + trusted coordinator (§7.1): one eligible OpenFunding request; current check, capacity, deadline; deadline/ID order | Lender; approved public fields only |
 | RQ-02 | sp_rq02_borrower: owned request/loan headers plus separately grouped schedule/payment details | Owning Borrower |
-| RQ-03 | sp_marketplace_receipts: own commitment events. Distinct Applied loan reports remain planned. | Participating Lender |
+| RQ-03 | sp_rq03_participation: own commitment receipts and a separate page of distinct Applied loans. sp_report_loan_detail groups schedules, repayments and allocations. | Participating Lender |
 | RQ-04 | sp_rq04_worklist: unpaid installment grain at T; date/loan filters | Owner / participating Lender / Admin / Auditor |
 | RQ-05 | sp_rq05_delinquency: one delinquent loan, authorized totals only; days-past-due descending | Participating Lender / Admin / Auditor |
 | RQ-06 | sp_rq06_monthly: monthly repayment count, distinct loans, sum/average/running total; zero-filled months | Admin / Auditor |
 | RQ-07 | sp_rq07_review_queue: PendingReview or OpenFunding without Pending contributions | Admin / redacted Auditor |
-| RQ-08 | sp_rq08_history: events linked to request, resulting loan and their children; time/event ID order | Admin / redacted Auditor |
+| RQ-08 | sp_delegated_rq08_history: events linked to request, resulting loan and their children; time/event ID order | Admin / redacted Auditor |
 
 FRD §10 remains authoritative for all fields, filters and ordering. Map history through
 validated typed subject keys and immutable relationships; include both request and loan
@@ -949,12 +958,21 @@ and cursor-based read routines, requires the same target for a correction, block
 update and delete, and commits the note and audit event together. Administrators
 and Auditors can read note history. The free text stays in note history.
 
-The operational reports page uses `/reports/monthly`, `/review-queue` and
-`/review-queue/{id}`. RQ-06 aggregates repayment headers before adding zero-payment
+The operational reports page links the monthly summary and review queue with
+the signed financing-history report. Marketplace links to lender participation,
+loan schedules, installment worklists and delinquency through the same page.
+RQ-06 aggregates repayment headers before adding zero-payment
 months and calculating the running principal. RQ-07 returns each eligible request
 once using a Pending commitment existence check and a lookup of its latest note time.
 Administrator drill-down checks current review permission before decrypting
 frozen data under the existing lending gateway trust boundary.
+
+RQ-08 signs the role, target, filters and page boundary on the Lending database
+connection. MySQL resolves the request/loan pair under the current role grants
+and selects the page before attaching changes and repayment allocations.
+Auditors retain the database operation ID and correlation while the database
+masks caller-supplied operation references. The separate Audit Trail continues
+to show field-grain history and exact-correlation attempt lookup.
 
 Candidate indexes beyond PK/UNIQUE/FK support: LoanRequest(BorrowerID,RequestState),
 LoanRequest(RequestState,FundingDeadlineAt,RequestID), FundingCommitment(RequestID,

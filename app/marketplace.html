@@ -35,7 +35,7 @@ td[data-money]{white-space:nowrap;font-variant-numeric:tabular-nums}
 <body>
 <header>
 <h1>Lender marketplace</h1>
-<div class="actions"><a href="/">Home</a><button id="logout" class="secondary" hidden>Sign out</button></div>
+<div class="actions"><a href="/">Home</a><a href="/operational-reports?view=funded">Loans I funded</a><button id="logout" class="secondary" hidden>Sign out</button></div>
 </header>
 <p role="status" id="status" aria-live="polite"></p>
 <section id="signin" hidden>
@@ -160,13 +160,16 @@ function handleError(problem) {
   }
   message(messages[code] || 'The request could not be completed. Refresh to try again.', true);
 }
-async function act(control, task) {
+function setBusy(value) {
+  busy = value;
+  for (const button of document.querySelectorAll('button')) button.disabled = busy || (Boolean(pending) && el('rows').contains(button));
+}
+async function act(task) {
   if (busy) return;
-  busy = true;
-  control.disabled = true;
+  setBusy(true);
   try { await task(); }
   catch (problem) { handleError(problem); }
-  finally { control.disabled = false; busy = false; }
+  finally { setBusy(false); }
 }
 function appendCells(row, values, moneyColumns = []) {
   for (const [index,value] of values.entries()) {
@@ -189,7 +192,7 @@ function fundingForm() {
   input.value = pending?.amount || '';
   el('confirm').textContent = pending ? 'Retry same contribution' : 'Submit contribution';
   el('close').hidden = Boolean(pending);
-  for (const control of el('rows').querySelectorAll('button')) control.disabled = Boolean(pending);
+  for (const control of el('rows').querySelectorAll('button')) control.disabled = busy || Boolean(pending);
 }
 async function load(after = null) {
   const search = new URLSearchParams(filters);
@@ -300,22 +303,22 @@ async function sendContribution() {
 }
 el('filters').onsubmit = event => {
   event.preventDefault();
-  act(event.submitter, async () => {
+  act(async () => {
     filters = Object.fromEntries(new FormData(el('filters')));
     await load();
     message('');
   });
 };
-el('fund').onsubmit = event => { event.preventDefault(); act(event.submitter,sendContribution); };
+el('fund').onsubmit = event => { event.preventDefault(); act(sendContribution); };
 el('close').onclick = () => { selected = null; fundingForm(); lastFundButton?.focus(); };
-el('first').onclick = () => act(el('first'), () => load());
-el('next').onclick = () => act(el('next'), () => load(nextAfter));
-el('newest').onclick = () => act(el('newest'), () => loadReceipts());
-el('older').onclick = () => act(el('older'), () => loadReceipts(nextBefore));
-el('logout').onclick = () => act(el('logout'), async () => { await api('/logout',{}); showSignIn(); message('Signed out.'); });
+el('first').onclick = () => act(() => load());
+el('next').onclick = () => act(() => load(nextAfter));
+el('newest').onclick = () => act(() => loadReceipts());
+el('older').onclick = () => act(() => loadReceipts(nextBefore));
+el('logout').onclick = () => act(async () => { await api('/logout',{}); showSignIn(); message('Signed out.'); });
 el('login').onsubmit = event => {
   event.preventDefault();
-  act(event.submitter, async () => {
+  act(async () => {
     csrf = (await api('/login',Object.fromEntries(new FormData(el('login'))))).csrf;
     el('login').reset();
     el('filters').reset();
@@ -325,13 +328,17 @@ el('login').onsubmit = event => {
     message('Signed in.');
   });
 };
-api('/session').then(async session => {
+act(async () => {
+  let session;
+  try { session = await api('/session'); }
+  catch (problem) {
+    if (problem.error?.code !== 'NOT_AUTHENTICATED') throw problem;
+    showSignIn();
+    return;
+  }
   csrf = session.csrf;
   el('logout').hidden = false;
   await start();
-}).catch(problem => {
-  if (problem.error?.code === 'NOT_AUTHENTICATED') showSignIn();
-  else handleError(problem);
 });
 </script>
 </body>

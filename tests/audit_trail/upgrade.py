@@ -40,10 +40,22 @@ def main():
             routines = rows(root, """SELECT ROUTINE_NAME FROM information_schema.ROUTINES
                 WHERE ROUTINE_SCHEMA=%s AND ROUTINE_NAME IN ('sp_audit_trail_page','sp_delegated_audit_trail_page')""",(ODS,))
             assert routines == (('sp_delegated_audit_trail_page',),)
-            assert any('sp_delegated_audit_trail_page' in grant for grant, in rows(root,"SHOW GRANTS FOR 'console_operator'@'localhost'"))
+            grants = rows(root,"SHOW GRANTS FOR 'console_operator'@'localhost'")
+            for name in ('sp_delegated_audit_trail_page', 'sp_delegated_rq08_history'):
+                assert any(name in grant for grant, in grants)
+            credit = rows(root,"SHOW GRANTS FOR 'credit_gateway'@'localhost'")
+            assert any('sp_delegated_cancel_request_detail' in grant for grant, in credit)
+            worker = rows(root,"SHOW GRANTS FOR 'funding_expiry_worker'@'localhost'")
+            for name in ('sp_due_funding_requests', 'sp_run_due_funding_request'):
+                assert any(name in grant for grant, in worker)
+            installed = before_after(root)
+            subprocess.run(['bash','build/upgrade_financing_history.sh'], cwd=ROOT, env=env, check=True)
+            subprocess.run(['bash','build/upgrade_workflow_actions.sh'], cwd=ROOT, env=env, check=True)
+            assert before_after(root) == installed
             again = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True)
             assert again.returncode != 0 and 'Expected the signed predecessor' in again.stderr
-            print('PASS populated signed candidate cutover preserved ODS and published rows, retired unsigned reader, refused rerun')
+            print('PASS populated signed candidate cutover preserved ODS and published rows, retired unsigned reader, '
+                  'installed RQ-08, cancellation and scheduled expiry grants, and safely repeated both add-on upgrades')
 
 
 if __name__ == '__main__':

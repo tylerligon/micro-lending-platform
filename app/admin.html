@@ -30,15 +30,16 @@ async function refreshWorkflow(){
 fetch('/session').then(async r=>{if(r.ok){csrf=(await r.json()).csrf;await refresh();}});
 async function refreshForms() {
  if (!document.body.hasAttribute('data-lending-forms')) return;
- for (const code of ['role','permission','membership']) {
+ const codes=['role','permission','membership'];
+ const definitions=await Promise.all(codes.map(code=>LendingForm.load(code)));
+ for (const [index,code] of codes.entries()) {
   const form=document.getElementById(code);
   const values=Object.fromEntries(new FormData(form));
   for (const key of ['active','grant']) if (form.elements[key]) values[key]=form.elements[key].checked;
-  const fields=await LendingForm.load(code);
   const controls=document.createElement('div');
   const blank=code==='permission' ? {role:'Select a role',permission:'Select a permission',scope:'Revoke'} :
     code==='membership' ? {role:'Select a role'} : {};
-  LendingForm.render(controls,fields,values,{blank});
+  LendingForm.render(controls,definitions[index],values,{blank});
   form.querySelectorAll(':scope > :not(h2, button)').forEach(element=>element.remove());
   form.querySelector('button').before(controls);
  }

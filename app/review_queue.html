@@ -60,6 +60,18 @@ dd{margin:4px 0 0;overflow-wrap:anywhere}
 <div class="actions" id="decision-buttons"></div>
 </form>
 </section>
+<section id="cancellation" hidden aria-labelledby="cancellation-title">
+<h2 id="cancellation-title">Cancel a request</h2>
+<form id="cancel-lookup">
+<label>Request ID <input name="requestID" inputmode="numeric" pattern="[1-9][0-9]{0,19}" required></label>
+<button>Look up request</button>
+</form>
+<p id="cancel-summary"></p>
+<form id="cancel-confirm" hidden>
+<div id="cancel-fields"></div>
+<button class="danger">Confirm cancellation</button>
+</form>
+</section>
 <section>
 <h2>Requests</h2>
 <form id="filters">
@@ -92,6 +104,7 @@ const messages = {
   STALE_VERSION:'This request changed. Refresh the queue and reopen the request.',
   UNKNOWN_TARGET:'This request is no longer available for review.',
   INVALID_STATE:'This review action is no longer available. Reopen the request to check its current actions.',
+  DEADLINE_REACHED:'This request has reached its funding deadline. Reload it to check its current state.',
   AFFORDABILITY_FAIL:'Approval could not proceed. The current affordability check failed.',
   DELINQUENCY_PRESENT:'Approval could not proceed. The borrower has outstanding delinquency.',
   ACCOUNT_RESTRICTED:'Approval requires an active borrower account.',
@@ -99,7 +112,7 @@ const messages = {
   INVALID_FIELD:'The decision reason does not match the current form. Reopen the request to refresh it.',
   INVALID_INPUT:'Check your dates, filter, or decision reason.'
 };
-let csrf, busy = false, filter = {}, nextAfter, lastReviewButton;
+let csrf, busy = false, filter = {}, nextAfter, lastReviewButton, cancelTarget;
 const time = value => value ? value.replace('T',' ').replace(/\.\d+Z$|Z$/,'') : '—';
 const dollars = value => value == null ? '—' : '$' + value;
 const elapsed = minutes => minutes < 60 ? minutes + ' min' :
@@ -128,6 +141,8 @@ function closeDetail(restoreFocus = false) {
 }
 function showSignIn() {
   closeDetail();
+  clearCancellation();
+  el('cancellation').hidden = true;
   el('rows').replaceChildren();
   el('content').hidden = el('logout').hidden = true;
   el('signin').hidden = false;
@@ -147,17 +162,21 @@ function handleError(problem) {
   message(problem.error?.outcome_uncertain ? 'The result is uncertain. Check the queue before trying again.' :
     messages[code] || 'The request could not be completed. Check the queue before trying again.', true);
 }
-async function act(control, task) {
+function setBusy(value) {
+  busy = value;
+  for (const button of document.querySelectorAll('button')) button.disabled = busy;
+}
+async function act(task) {
   if (busy) return;
-  busy = true;
-  control.disabled = true;
+  setBusy(true);
   try { await task(); }
   catch (problem) { handleError(problem); }
-  finally { control.disabled = false; busy = false; }
+  finally { setBusy(false); }
 }
 function button(label, style, handler) {
   const result = document.createElement('button');
   result.type = 'button';
+  result.disabled = busy;
   result.className = style;
   result.textContent = label;
   result.onclick = handler;
@@ -200,6 +219,7 @@ async function openReview(id, control) {
     if (!decision) continue;
     const control = document.createElement('button');
     control.type = 'submit';
+    control.disabled = busy;
     control.value = decision;
     control.className = decision === 'Reject' ? 'danger' : '';
     control.textContent = decision + ' request';
@@ -215,7 +235,7 @@ async function openReview(id, control) {
       el('decision').elements.reason.focus();
       return;
     }
-    act(choice, async () => {
+    act(async () => {
       const result = await api('/requests/' + id + '/review', {
         decision:choice.value, reason, expectedVersion:request.RowVersion
       });
@@ -235,7 +255,10 @@ async function load(after = null) {
   const query = new URLSearchParams(filter);
   if (after) query.set('after', after);
   const result = await api('/admin/review/queue?' + query);
+  const cancellation = await api('/admin/review/cancellation');
   closeDetail();
+  clearCancellation();
+  el('cancellation').hidden = !cancellation.canLookup;
   el('content').hidden = false;
   if (!el('filters').elements.category) {
     LendingForm.render(el('filter-fields'), await LendingForm.load('reviewFilters'), filter,
@@ -253,7 +276,7 @@ async function load(after = null) {
     }
     const cell = document.createElement('td');
     if (result.CanReview && item.Category === 'PendingReview') {
-      const control = button('Review', 'secondary', () => act(control, () => openReview(item.RequestID, control)));
+      const control = button('Review', 'secondary', () => act(() => openReview(item.RequestID, control)));
       control.setAttribute('aria-label', 'Review request #' + item.RequestID);
       cell.append(control);
     }
@@ -266,21 +289,69 @@ async function load(after = null) {
   el('first').hidden = !after;
   el('next').hidden = !nextAfter;
 }
+function clearCancellation() {
+  cancelTarget = null;
+  el('cancel-summary').textContent = '';
+  el('cancel-confirm').hidden = true;
+  el('cancel-fields').replaceChildren();
+}
+el('cancel-lookup').oninput = clearCancellation;
+el('cancel-lookup').onsubmit = event => {
+  event.preventDefault();
+  const id = event.currentTarget.elements.requestID.value;
+  act(async () => {
+    clearCancellation();
+    const request = await api('/admin/review/cancellation?' + new URLSearchParams({requestID:id}));
+    cancelTarget = request;
+    el('cancel-summary').textContent = 'Request #' + request.RequestID + ' · ' + request.RequestState +
+      ' · ' + dollars(request.Principal) + ' · ' + request.PendingCount + ' pending commitments' +
+      (request.FundingDeadlineAt ? ' · Funding closes ' + time(request.FundingDeadlineAt) + ' UTC' : '') +
+      (request.CanCancel ? '' : ' · Cancellation unavailable');
+    if (request.CanCancel) LendingForm.render(el('cancel-fields'), request.fields);
+    el('cancel-confirm').hidden = !request.CanCancel;
+    message('');
+  });
+};
+el('cancel-confirm').onsubmit = event => {
+  event.preventDefault();
+  const {RequestID, RowVersion} = cancelTarget;
+  const values = Object.fromEntries(new FormData(event.currentTarget));
+  act(async () => {
+    try {
+      const result = await api('/requests/' + RequestID + '/cancel', {
+        reason:values.reason, expectedVersion:RowVersion
+      });
+      clearCancellation();
+      const confirmation = 'Request #' + RequestID + ' cancelled. Released commitments: ' + result.releasedCount + '.';
+      try { await load(); }
+      catch (problem) { handleError(problem); message(confirmation + ' The queue could not refresh.'); return; }
+      message(confirmation);
+    } catch (problem) {
+      clearCancellation();
+      if (problem.error?.code === 'ROLE_REQUIRED') el('cancellation').hidden = true;
+      if (problem.error?.code === 'INVALID_FIELD') {
+        message('The cancellation reason does not match the current form. Look up the request again.', true);
+      } else {
+        handleError(problem);
+      }
+    }
+  });
+};
 el('filters').onsubmit = event => {
   event.preventDefault();
-  act(event.submitter, async () => {
+  act(async () => {
     filter = Object.fromEntries(new FormData(el('filters')));
     await load();
     message('');
   });
 };
 el('close').onclick = () => closeDetail(true);
-el('first').onclick = () => act(el('first'), () => load());
-el('next').onclick = () => act(el('next'), () => load(nextAfter));
-el('logout').onclick = () => act(el('logout'), async () => { await api('/logout', {}); showSignIn(); message('Signed out.'); });
+el('first').onclick = () => act(() => load());
+el('next').onclick = () => act(() => load(nextAfter));
+el('logout').onclick = () => act(async () => { await api('/logout', {}); showSignIn(); message('Signed out.'); });
 el('login').onsubmit = event => {
   event.preventDefault();
-  act(event.submitter, async () => {
+  act(async () => {
     csrf = (await api('/login', Object.fromEntries(new FormData(el('login'))))).csrf;
     el('login').reset();
     el('filters').reset();
@@ -290,13 +361,17 @@ el('login').onsubmit = event => {
     message('Signed in.');
   });
 };
-api('/session').then(async session => {
+act(async () => {
+  let session;
+  try { session = await api('/session'); }
+  catch (problem) {
+    if (problem.error?.code !== 'NOT_AUTHENTICATED') throw problem;
+    showSignIn();
+    return;
+  }
   csrf = session.csrf;
   el('logout').hidden = false;
   await load();
-}).catch(problem => {
-  if (problem.error?.code === 'NOT_AUTHENTICATED') showSignIn();
-  else handleError(problem);
 });
 </script>
 </body>

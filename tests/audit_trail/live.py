@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests/services'))
 from live import ODS, api, connect, denied, install, login, process, rows, server, service_ports
 from security import hash_password
+from financing_history import exercise_history, save_evidence
 
 
 def fixtures(port, root):
@@ -20,7 +21,7 @@ def fixtures(port, root):
     admin = login(port, 'audit-admin')
     lender = login(port, 'lender1')
     api(port, '/borrower/profile', 'POST',
-        {'monthlyIncome':'1500.00','externalObligations':'0.00','expectedVersion':None}, borrower)
+        {'monthlyIncome':'1500.00','externalObligations':'19.37','expectedVersion':None}, borrower)
 
     def draft(title):
         return api(port, '/borrower/requests', 'POST',
@@ -90,8 +91,18 @@ def exercise(directory, sock, root):
                LENDING_CREDIT_MYSQL_USER='credit_gateway')
     with process(directory, 'lending', port, 'app/lending_service.py', env):
         sample = {**fixtures(port,root),'password':password}
+        evidence = exercise_history(port, sock, root, sample)
+    # Keep the two browser suites within the same per-process login budget used
+    # by production, and prove the repeat read with an already-authorized session.
+    with process(directory, 'lending', port, 'app/lending_service.py', env):
+        auditor = {**login(port, 'auditor'), 'X-Acting-Role': 'Auditor'}
+        history_url = '/reports/financing-history?requestID=' + sample['requestId']
+        api(port, history_url, headers=auditor)
         subprocess.run(['node',str(ROOT / 'tests/audit_trail/browser.cjs'),str(port)], cwd=ROOT,
                        input=json.dumps(sample) + '\n',text=True,check=True,timeout=160)
+        api(port, history_url, headers=auditor, status=403)
+        evidence['auditorAfterReadRevocation'] = 403
+        save_evidence(evidence)
     assert rows(root, """SELECT COUNT(*) FROM AuditEvent
         WHERE ActorUserID=5 AND Outcome='Denied' AND SubjectKey='/audit-trail/search'""")[0][0] >= 1
 

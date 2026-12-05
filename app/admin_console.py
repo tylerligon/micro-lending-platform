@@ -556,6 +556,9 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
         def post_credit(self, request_id, route):
             if not 0 < request_id < 2**64:
                 raise ValueError('Invalid request ID')
+            origin = self.headers.get('Origin')
+            if origin and origin != os.environ.get('ENTITLEMENTS_PUBLIC_ORIGIN', 'http://' + self.headers.get('Host', '')):
+                raise ActionError('INVALID_INPUT', 403)
             data = self.body()
             if route == 'cancel':
                 from borrower_intake import unsigned
@@ -568,9 +571,6 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                                  'rowVersion':int(row['RowVersion']),'releasedCount':int(row['ReleasedCount'])})
                 return
             if route == 'review':
-                origin = self.headers.get('Origin')
-                if origin and origin != os.environ.get('ENTITLEMENTS_PUBLIC_ORIGIN', 'http://' + self.headers.get('Host', '')):
-                    raise ActionError('INVALID_INPUT', 403)
                 version = data.get('expectedVersion')
                 if isinstance(version, str) and re.fullmatch(r'[0-9]{1,20}', version):
                     version = int(version)
@@ -582,9 +582,6 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 action = data['decision'] + 'Request'
                 params = {'version': version, 'reason': data['reason']}
             else:
-                origin = self.headers.get('Origin')
-                if origin and origin != os.environ.get('ENTITLEMENTS_PUBLIC_ORIGIN', 'http://' + self.headers.get('Host', '')):
-                    raise ActionError('INVALID_INPUT', 403)
                 reference = self.headers.get('Idempotency-Key')
                 if set(data) != {'amount'} or not isinstance(data['amount'], str) or not reference:
                     raise ValueError('Invalid contribution input')
@@ -768,6 +765,28 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 elif marketplace_reader and self.path in MARKETPLACE_PATHS:
                     filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
                     self.reply(200, marketplace_reader(self.db.actor, self.path == '/lender/contributions', filters))
+                elif review_reader and self.path == '/admin/review/cancellation':
+                    from borrower_intake import unsigned
+                    query = parse_qs(urlsplit(self.target).query, keep_blank_values=True,
+                                     strict_parsing=True, max_num_fields=1)
+                    if query.keys() - {'requestID'}:
+                        raise ValueError('Expected an optional request ID')
+                    raw, = query.get('requestID', [None])
+                    request_id = unsigned(raw, 1) if raw is not None else None
+                    results, *fields = self.db.delegated('cancel_request_detail', request_id,
+                                                        service='CREDIT_', result_sets=True)
+                    if not results:
+                        raise ActionError('UNKNOWN_TARGET', 404)
+                    result, = results
+                    if request_id is None:
+                        self.reply(200, {'canLookup':result['CanLookup'] == '1'})
+                    else:
+                        from lending_forms import form_fields
+                        deadline = result['FundingDeadlineAt']
+                        self.reply(200, {**result, 'CanCancel':result['CanCancel'] == '1',
+                                         'PendingCount':int(result['PendingCount']),
+                                         'fields':form_fields(fields[0], [])['cancel'],
+                                         'FundingDeadlineAt':utc(datetime.fromisoformat(deadline)) if deadline else None})
                 elif review_reader and (self.path == REVIEW_QUEUE_PATH or review_detail):
                     filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
                     request_id = int(review_detail[1]) if review_detail else None
@@ -869,7 +888,7 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             if report_reader and self.command == 'GET':
                 from operational_reports import route
                 operation = route(self.path) or operation
-            if review_reader and self.path in ('/review-queue', REVIEW_QUEUE_PATH):
+            if review_reader and self.path in ('/review-queue', REVIEW_QUEUE_PATH, '/admin/review/cancellation'):
                 operation = self.path
             elif review_reader and REVIEW_DETAIL.fullmatch(self.path):
                 operation = '/admin/review/requests'

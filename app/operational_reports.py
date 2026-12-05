@@ -5,6 +5,7 @@ import re
 import secrets
 
 from admin_console import ActionError, literal
+from audit_trail import utc_timestamp
 from page_cursor import open_cursor, seal_cursor, utc
 
 PAGE = '/operational-reports'
@@ -12,8 +13,9 @@ MONTHLY = '/reports/monthly'
 PARTICIPATION = '/lender/participation'
 WORKLIST = '/reports/installments'
 DELINQUENCY = '/reports/delinquency'
+HISTORY = '/reports/financing-history'
 DETAIL = re.compile(r'/loans/([1-9][0-9]{0,19})/schedule')
-LISTS = (MONTHLY, PARTICIPATION, WORKLIST, DELINQUENCY)
+LISTS = (MONTHLY, PARTICIPATION, WORKLIST, DELINQUENCY, HISTORY)
 COUNTS = {'TotalRows', 'TotalRepaymentCount', 'RepaymentCount', 'DistinctLoans',
           'InstallmentCount', 'CommitmentCount', 'LoanCount', 'OverdueInstallmentCount',
           'DaysPastDue', 'InstallmentNumber', 'RepaymentNumber'}
@@ -68,6 +70,45 @@ def wire(row):
             for key, value in row.items()}
 
 
+def read_history(database, role, filters, secret):
+    if filters.keys() - {'requestID', 'loanID', 'from', 'to', 'eventType', 'outcome', 'cursor'}:
+        raise ValueError('Unsupported history filter')
+    request, loan = (number(filters.get(name)) for name in ('requestID', 'loanID'))
+    if (request is None) == (loan is None):
+        raise ValueError('Select one financing target')
+    start, end = (utc_timestamp(filters[name]) if name in filters else None for name in ('from', 'to'))
+    if start and end and start > end:
+        raise ValueError('Invalid history interval')
+    event, outcome = filters.get('eventType'), filters.get('outcome')
+    if event is not None and not re.fullmatch(r'[A-Za-z][A-Za-z0-9]{0,39}', event):
+        raise ValueError('Invalid event type')
+    if outcome not in (None, 'Success', 'Denied', 'Failed', 'Interrupted'):
+        raise ValueError('Invalid audit outcome')
+
+    def sql_time(value):
+        return value.isoformat(sep=' ', timespec='microseconds') if value else None
+
+    scope = (HISTORY, database.actor, role, request, loan, sql_time(start), sql_time(end), event, outcome)
+    after_time = after_id = None
+    if 'cursor' in filters:
+        timestamp, event_id = open_cursor(secret, filters['cursor'], *scope, max_encoded=120).split('/')
+        after_time, after_id = sql_time(utc_timestamp(timestamp)), number(event_id)
+    (header,), rows = database.delegated(
+        'rq08_history', role, request, loan, sql_time(start), sql_time(end), event, outcome,
+        after_time, after_id, result_sets=True)
+    items = rows[:20]
+    for row in items:
+        row['OccurredAt'] = utc(database_datetime(row['OccurredAt']))
+        row['ReferenceRedacted'] = row['ReferenceRedacted'] == '1'
+        for field in ('Changes', 'Allocations'):
+            row[field] = json.loads(row[field]) if row[field] is not None else {}
+    cursor = None
+    if len(rows) > len(items):
+        last = items[-1]
+        cursor = seal_cursor(secret, last['OccurredAt'] + '/' + last['AuditEventID'], *scope)
+    return {**wire(header), 'items': items, 'nextCursor': cursor}
+
+
 def make_reader():
     secret = secrets.token_bytes(32)
 
@@ -78,6 +119,8 @@ def make_reader():
             raise ValueError('Duplicate report filter')
         role = roles[0]
         filters = {key: values[0] for key, values in query.items()}
+        if path == HISTORY:
+            return read_history(database, role, filters, secret)
 
         def call(name, *args):
             arguments = ','.join(map(literal, (role, *args)))

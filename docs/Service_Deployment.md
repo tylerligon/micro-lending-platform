@@ -50,6 +50,12 @@ demo instructions and regression tests.
    Reporting. Give Reporting and the operator a separate `REPORTING_RUN_TOKEN`.
    Select quarters covering the seed and the UTC day of the demo. The example uses
    the evaluator's 2026 quarter set.
+
+   Set `LENDING_EXPIRY_MYSQL_USER` and `LENDING_EXPIRY_MYSQL_PASSWORD` from the
+   provisioned `funding_expiry_worker` account. Lending runs expiry at startup
+   and every 60 seconds while configured. On an existing signed ODS, apply the
+   [workflow add-on upgrade](Credit_Workflow.md#setup-and-request-contract)
+   before starting this version.
 4. Start the processes in separate terminals from the repository root using
    the configured Python interpreter.
 
@@ -80,7 +86,7 @@ clears the in-memory sign-in sessions, so sign in again. The [partner run sheet]
 gives expected receipts, attribution and replay checks from a fresh build.
 
 The [credit workflow guide](Credit_Workflow.md) covers the review, contribution,
-activation and cancellation APIs, their private key ring, and the expiry worker grant.
+activation and cancellation APIs, their private key ring, and the recurring expiry schedule.
 
 The [borrower intake guide](Borrower_Intake.md) covers the workspace, its separate
 intake and assessment grants, and the browser acceptance test.

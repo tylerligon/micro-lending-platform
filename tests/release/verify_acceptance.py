@@ -28,6 +28,7 @@ SUITES = {
     'recovery': 'tests/assessment/live_recovery.py',
     'borrower': 'tests/borrower/live.py',
     'review': 'tests/review/live.py',
+    'workflow-actions': 'tests/workflow_actions/live.py',
     'market': 'tests/marketplace/live.py',
     'control-capture': 'tests/audit_trail/control_capture.py',
     'audit': 'tests/audit_trail/live.py',

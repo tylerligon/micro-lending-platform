@@ -24,16 +24,28 @@ has no Pending commitments. That category has no decision action. The queue
 shows when the latest oversight note was added. It omits note text and private
 financial values.
 
+## Cancel a request
+
+An Administrator with current all-request read, review-queue read and
+cancellation permission can use **Cancel a request**. Look up the request ID
+to see its state, principal, deadline and pending commitment count. This lookup
+also finds partially funded requests outside the stalled-funding list. When
+the cancellation transition is enabled, enter the required reason and select
+**Confirm cancellation**. The response confirms how many commitments were
+released. The signed write rechecks the current version, deadline, reason
+metadata and permission. Look up the request again after a stale request or
+form response.
+
 ## Install and run
 
 The [ODS manifest](../database/manifest.txt) installs the queue routines and
 the reports.review_queue.read permission. Follow the
 [operational reports guide](Operational_Reports.md) to upgrade a populated ODS.
-Apply the [two reader grants](../database/review_queue_grants.sql) to the
+Apply the [reader grants](../database/review_queue_grants.sql) to the
 private Lending credit account on new installations.
 
 Start Lending with the existing [credit settings](Credit_Workflow.md).
-The key ring must include the keys used by borrower intake. Both read procedures
+The key ring must include the keys used by borrower intake. The read procedures
 check the signed-in actor's current authorization in the same read snapshot as
 the results. The credit login uses procedure grants for the reads. The queue
 summary is built from an explicit allowlist, and only an Administrator who has
@@ -48,7 +60,9 @@ be decided through this screen.
 | --- | --- |
 | GET `/admin/review/queue` | Optional `category`, `submittedFrom`, `submittedTo` and `after`. Returns up to 20 rows, filter categories, current access and the next cursor when available. |
 | GET `/admin/review/requests/{id}` | Protected detail, frozen inputs and currently enabled decision transitions. IDs and row versions are decimal strings. |
+| GET `/admin/review/cancellation` | Signed lookup. With no query, returns whether the current session can use the lookup. Pass `requestID` for the current state, version, deadline, pending count, cancellation availability and reason metadata. |
 | POST `/requests/{id}/review` | Existing review API. Sends `decision`, `reason` and `expectedVersion` with the session cookie and CSRF token. Decimal version strings and the existing integer form are accepted. |
+| POST `/requests/{id}/cancel` | Sends `reason` and `expectedVersion` with the same session and CSRF token. Returns the committed state and number of commitments released. |
 
 PendingReview is ordered by assessment completion and OpenFunding by final
 approval time. Request ID breaks ties. The server signs the cursor against the
