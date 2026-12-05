@@ -17,9 +17,12 @@ class ConsoleTests(unittest.TestCase):
 
     def test_actor_comes_from_session_not_payload(self):
         db=Database(actor=5)
-        with patch.object(db,'query',return_value=[]) as query:
+        with patch('admin_console.configured_key'), patch('admin_console.service_connection'), \
+                patch('admin_console.DelegatedIdentity') as identity:
             db.action('/permission',dict(actor=1,role='Borrower',permission='request.cancel',scope=None,version=0))
-            self.assertTrue(query.call_args.args[0].startswith('CALL sp_configure_permission(5,'))
+            self.assertEqual(identity.call_args.args[2:], (5, db.context))
+            self.assertEqual(identity.return_value.execute.call_args.args[1:],
+                             ('configure_permission','Borrower','request.cancel',None,0))
 
     def test_version_type(self):
         with self.assertRaises(ValueError):
@@ -47,10 +50,10 @@ class ConsoleTests(unittest.TestCase):
         db=Database(actor=5)
         data=dict(role='Borrower',permission='request.cancel',scope=None,version=0)
         with patch.object(db, 'failure') as failure, patch.object(
-                db, 'query', side_effect=[ActionError('DB_DEADLOCK',503,1213),[]]) as q:
+                db, 'delegated', side_effect=[ActionError('DB_DEADLOCK',503,1213),[]]) as q:
             db.action('/permission',data);self.assertEqual(q.call_count,2)
             failure.assert_called_once()
-        with patch.object(db,'query',side_effect=ActionError('CONNECTION_LOST',503,2013,True)) as q:
+        with patch.object(db,'delegated',side_effect=ActionError('CONNECTION_LOST',503,2013,True)) as q:
             with self.assertRaises(ActionError):db.action('/permission',data)
             self.assertEqual(q.call_count,1)
 

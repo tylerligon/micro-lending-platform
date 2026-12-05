@@ -73,6 +73,10 @@ def verify_grants(sock, output):
             denied(connection, 'SELECT * FROM RepaymentHistory LIMIT 1')
             denied(connection, 'UPDATE Loan SET LoanState=LoanState WHERE 1=0')
             denied(connection, "DELETE FROM IndicatorValue WHERE IndicatorCode='D1Installments'")
+    for name in ('ta_admin','ta_auditor'):
+        with closing(pymysql.connect(unix_socket=str(sock),user=name,password=passwords[name],database=ODS)) as reader:
+            denied(reader, 'UPDATE AuditEvent SET Outcome=Outcome WHERE 1=0')
+            denied(reader, 'DELETE FROM AuditEvent WHERE 1=0')
     signers = json.loads((output/'private-delegation-keys.json').read_text())
     assert set(signers) == {'console_operator','credit_gateway','borrower_gateway','repay_gateway','repayment_form_admin'}
     for name in ('build.log','build-record.json','source-register.json'):
