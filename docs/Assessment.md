@@ -97,6 +97,10 @@ on the prepared connection. It rolls back, then records CIPHER_INVALID. Attempts
 use AssessRequest/<request ID>, a fresh context and the authenticated SQL account.
 A business rejection such as insufficient income is a completed assessment.
 
+These outcomes guide a direct worker caller. Lending also polls for pending
+committed submissions in bounded batches, as described in the
+[Borrower Workspace recovery setup](Borrower_Intake.md#http-and-recovery).
+
 | Outcome or reason | Worker caller action |
 | --- | --- |
 | Completed Pass or Fail | Use the recorded decision. Fail is a normal business outcome. |
@@ -122,9 +126,20 @@ checks prerequisites and refuses an already-installed assessment. DDL is not
 atomic: inspect a partial failure before retrying. No development database was
 upgraded automatically during this task.
 
-The old checkout lacked an application financial reader. This change adds and
-tests the reader, but does not invent production keys, migrate placeholder
-ciphertext or configure a background scheduler. The [borrower workspace](Borrower_Intake.md) creates valid envelopes and calls the
-worker immediately after a successful commit. The deployment supplies keys and
-two dedicated SQL accounts. The browser shows a pending request and offers a
-retry if the worker fails after submission. Placeholder ciphertext is rejected.
+The [borrower workspace](Borrower_Intake.md) creates authenticated envelopes,
+calls assessment immediately after commit and polls for interrupted submissions
+with the same worker. The deployment supplies keys and two dedicated SQL accounts.
+Placeholder ciphertext is rejected.
+
+The endpoint and crash/restart tests use disposable MySQL and Lending:
+
+```sh
+python tests/assessment/live_credit.py
+python tests/assessment/live_recovery.py
+```
+
+The endpoint test exercises AC-29's concurrent exposure pairs and active-loan
+repayment, plus AC-30's stale observations, live delinquency checks and explicit
+reactivation. The recovery test kills the Lending process after the HTTP
+submission commits. The restarted service recovers the original evaluation
+without a borrower retry, after a simulated assessment fault clears.

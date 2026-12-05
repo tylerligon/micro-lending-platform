@@ -13,7 +13,7 @@ The [ODS manifest](../database/manifest.txt) includes the
 [intake fragment](../database/02_programmability/037_borrower_intake.sql).
 For a populated ODS on the previous credit-workflow revision, back up the
 database and quiesce lending writers. Apply the intake fragment once using
-the actual ODS schema, then run
+the actual ODS schema, then apply the recovery fragment described below and run
 [object validation](../database/05_validation/010_object_validation.sql).
 The fragment adds two metadata tables, two procedures and two triggers
 without rewriting existing lending rows. Inspect or restore on partial
@@ -31,7 +31,7 @@ in the Lending process environment.
 | --- | --- |
 | `LENDING_INTAKE_KEYRING` | Private JSON file with the current AES-256 key and the retained keys. It uses the same format as the [credit key ring](Credit_Workflow.md#setup-and-request-contract). Configure intake and credit handling to use compatible rings so review can read the intake's submissions. |
 | `LENDING_INTAKE_MYSQL_USER`, `LENDING_INTAKE_MYSQL_PASSWORD` | Private intake account with execute access to scoped intake procedures. |
-| `LENDING_ASSESSMENT_MYSQL_USER`, `LENDING_ASSESSMENT_MYSQL_PASSWORD` | Distinct worker account with execute access to the three assessment procedures. |
+| `LENDING_ASSESSMENT_MYSQL_USER`, `LENDING_ASSESSMENT_MYSQL_PASSWORD` | Distinct worker account with execute access to the assessment and recovery procedures. |
 | `ENTITLEMENTS_DATABASE`, `MYSQL_UNIX_SOCKET` | The same ODS schema and socket used by the main Lending account. |
 
 Use the same key ring, or keep matching keys and IDs available to both intake
@@ -87,14 +87,29 @@ fresh connection. Submission history identifies the borrower and the intake
 account. Assessment identifies the worker and uses the correlation from the
 submitted snapshot.
 
-If assessment is interrupted, refresh and use **Retry assessment** on the
-owned Submitted request after the failure is cleared. That action checks
-current ownership, permission, state and version. It runs the original
-evaluation against frozen inputs. It never re-submits the draft. A replay
-after the request has moved on produces a conflict and the grid shows the
-committed result on refresh. The demo uses immediate post-commit dispatch
-and this explicit recovery action. A background retry scheduler remains
-future deployment work.
+Lending automatically looks for pending assessments when it starts and continues
+while it runs. The poller processes at most 20 retained Submission/0 evaluations
+per batch and waits five seconds between batches. Eligibility starts 10 seconds
+after the submission snapshot. A sweep uses a fixed upper request ID and tries
+each candidate at most once before starting another sweep. A failed request can
+be retried in a later sweep. Repeated failures require checking the assessment
+audit and the retained keyring. The poller logs request IDs or MySQL error
+numbers without exposing financial inputs.
+
+The poller uses the existing worker account and the same prepare/decrypt/finish
+transaction as immediate dispatch. An interrupted transaction rolls back, and
+concurrent attempts or a lost response can replay the completed evaluation.
+The completion event and history record the assessment account and retained
+submission correlation. The poller needs no borrower session. The workspace's
+**Retry assessment** action is also available for a still-Submitted request
+and checks current ownership, permission and version.
+
+For a populated ODS already on `4280c8d`, quiesce Lending and apply
+[the recovery fragment](../database/02_programmability/033_assessment_recovery.sql)
+once before starting the new process. The fragment adds a request index and
+an IDs-only procedure. Grant the worker `EXECUTE` on
+`sp_pending_assessment_requests` using the last statement in the intake grants
+with the deployed schema and account. Run object validation before restarting.
 
 Use [Loans and repayment](Borrower_Repayment.md) after funding activates a loan.
 

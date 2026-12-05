@@ -5,6 +5,7 @@ from datetime import datetime
 from decimal import Decimal
 import base64
 import json
+import logging
 import os
 from pathlib import Path
 import re
@@ -135,6 +136,27 @@ def make_borrower_handler(keyring_path):
             return False
         return True
 
+    def recover(stop):
+        after, through = 0, None
+        while not stop.is_set():
+            try:
+                with closing(connect('ASSESSMENT')) as worker, worker.cursor() as cursor:
+                    ((through,),), candidates = call(cursor, 'CALL sp_pending_assessment_requests(%s,%s)',
+                                                     after, through)
+            except pymysql.MySQLError as error:
+                logging.error('Assessment recovery scan failed (MySQL %s)', error.args[0])
+            else:
+                for (request_id,) in candidates:
+                    if stop.is_set():
+                        return
+                    if not assess(request_id):
+                        logging.warning('Assessment recovery did not finish request %d', request_id)
+                if candidates:
+                    after = candidates[-1][0]
+                else:
+                    after, through = 0, None
+            stop.wait(5)
+
     def workspace(cursor, request_id=None, before=None):
         fields, options, transitions, (access,), requests = call(
             cursor, 'CALL sp_borrower_workspace(%s,%s)', request_id, before)
@@ -217,4 +239,4 @@ def make_borrower_handler(keyring_path):
         except pymysql.MySQLError as error:
             raise classify(int(error.args[0]), str(error)) from None
 
-    return handle
+    return handle, recover

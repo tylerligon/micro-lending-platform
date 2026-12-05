@@ -3,6 +3,7 @@ import argparse
 import hmac
 import logging
 import os
+from threading import Event, Thread
 
 from admin_console import make_server
 from audit_trail import make_audit_reader
@@ -40,17 +41,23 @@ def main():
         credit_handler = make_credit_handler(keyring_path)
         review_reader = make_review_reader(keyring_path)
         marketplace_reader = make_marketplace_reader(keyring_path)
-    borrower_handler = None
+    borrower_handler = recover_assessments = None
     intake_keyring = os.environ.get('LENDING_INTAKE_KEYRING')
     if intake_keyring:
         from borrower_intake import make_borrower_handler
-        borrower_handler = make_borrower_handler(intake_keyring)
+        borrower_handler, recover_assessments = make_borrower_handler(intake_keyring)
     with make_server(args.port, dashboard_url=args.dashboard_url,
                      extract_snapshot=reporting_snapshot, credit_handler=credit_handler,
                      borrower_handler=borrower_handler, review_reader=review_reader,
                      marketplace_reader=marketplace_reader, loan_reader=make_borrower_loan_reader(),
                      audit_reader=make_audit_reader(), delinquency=True, oversight=True) as server:
-        server.serve_forever()
+        stop = Event()
+        if recover_assessments:
+            Thread(target=recover_assessments, args=(stop,), name='assessment-recovery', daemon=True).start()
+        try:
+            server.serve_forever()
+        finally:
+            stop.set()
 
 
 if __name__ == '__main__':

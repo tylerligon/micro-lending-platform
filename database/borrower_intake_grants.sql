@@ -11,3 +11,4 @@ GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_borrower_resume_assessm
 GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_prepare_assessment TO 'assessment_worker'@'localhost';
 GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_assess_request TO 'assessment_worker'@'localhost';
 GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_abort_assessment_cipher TO 'assessment_worker'@'localhost';
+GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_pending_assessment_requests TO 'assessment_worker'@'localhost';
