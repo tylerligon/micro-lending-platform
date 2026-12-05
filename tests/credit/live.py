@@ -144,6 +144,9 @@ def test_workflow(root, sock, port, key):
     assert rows(root, 'SELECT DueDate FROM Installment WHERE LoanID=%s ORDER BY InstallmentNumber',
                 (loan,)) == tuple(expected_due)
     assert rows(root, 'SELECT COUNT(*) FROM QuarterlyActivation WHERE loan_id=%s', (loan,)) == ((1,),)
+    api(port, f'/requests/{request}/cancel', 'POST',
+        {'expectedVersion':version(request), 'reason':'No cancellation after activation'}, other, status=409)
+    assert rows(root, 'SELECT RequestState FROM LoanRequest WHERE RequestID=%s', (request,)) == (('Funded',),)
     payment = api(port,'/repayments','POST',{'loan_id':loan,'amount':'250.00','reference':'activated-payment'},
                   other,status=201)
     assert payment['outstandingAfter'] == '350.00'

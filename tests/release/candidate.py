@@ -72,10 +72,35 @@ def verify_grants(sock, output):
             assert all(procedure in grants for procedure in procedures), account
             denied(connection, 'SELECT * FROM RepaymentHistory LIMIT 1')
             denied(connection, 'UPDATE Loan SET LoanState=LoanState WHERE 1=0')
+            denied(connection, "DELETE FROM IndicatorValue WHERE IndicatorCode='D1Installments'")
     signers = json.loads((output/'private-delegation-keys.json').read_text())
     assert set(signers) == {'console_operator','credit_gateway','borrower_gateway','repay_gateway','repayment_form_admin'}
     for name in ('build.log','build-record.json','source-register.json'):
         assert all(value not in (output/name).read_text() for value in (*passwords.values(), *signers.values()))
+
+
+def verify_integrity(root):
+    import pymysql
+    root.select_db(ODS)
+    checks = (
+        ("INSERT INTO `User` SELECT * FROM `User` WHERE UserID=1", 1062),
+        ("INSERT INTO BorrowerProfile (UserID,MonthlyIncomeCipher,ExternalObligationsCipher) VALUES (99999,X'01',X'01')", 1452),
+        ("INSERT INTO BorrowerProfile (UserID,MonthlyIncomeCipher,ExternalObligationsCipher) VALUES (NULL,X'01',X'01')", 1048),
+        ("UPDATE LoanRequest SET RequestState='Repaid' WHERE RequestID=103 AND RequestState='OpenFunding'", 3819),
+        ("DELETE FROM `User` WHERE UserID=1", 1451),
+        ("DELETE FROM Repayment WHERE LoanID=501 AND RepaymentNumber=1", 1644),
+    )
+    prior = before_after(root)
+    for sql, expected in checks:
+        try:
+            rows(root,sql)
+        except pymysql.MySQLError as exc:
+            assert exc.args[0] == expected, (sql,exc.args)
+        else:
+            raise AssertionError(f'Expected {expected} for {sql}')
+    assert before_after(root) == prior
+    print('PASS AC-23 duplicate, foreign key, required field, illegal request state, referenced user '
+          'and posted payment deletion rejected; all source and history rows preserved', flush=True)
 
 
 def service_grants(root, accounts):
@@ -121,6 +146,7 @@ def main():
             with closing(connect(sock)) as root:
                 assert rows(root, 'SELECT DISTINCT ReleaseCommit FROM build_admin.StoreVersion') == ((args.commit,),)
                 assert rows(root, 'SELECT COUNT(*) FROM build_admin.StoreVersion') == ((3,),)
+                verify_integrity(root)
                 clean_grants = service_grants(root, json.loads((output/'private-service-credentials.json').read_text()))
             check_models(candidate, sock, output/'warehouse.duckdb')
             if args.evidence_dir:

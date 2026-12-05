@@ -140,6 +140,7 @@ def partial(root, runtime):
     rejected(lambda: post(runtime,'250','pay-1',actor=72),1644,'unavailable')
     rows(root,"UPDATE `User` SET AccountStatus='Inactive' WHERE UserID=71")
     rejected(lambda: post(runtime,'250','pay-1'),1644,'denied')
+    rows(root,"UPDATE `User` SET AccountStatus='Active' WHERE UserID=71")
     rows(root,"UPDATE `User` SET AccountStatus='Restricted' WHERE UserID=71")
     rows(root,"DELETE FROM RolePermission WHERE RoleCode='Borrower' AND PermissionCode='repayment.post'")
     rejected(lambda: post(runtime,'250','pay-1'),1644,'denied')
@@ -241,6 +242,7 @@ def finish(root, runtime, first):
     for sql in ("UPDATE LoanRequest SET Principal=601 WHERE RequestID=101",
                 "UPDATE Loan SET ActivatedAt=UTC_TIMESTAMP() WHERE LoanID=4101",
                 "UPDATE Loan SET CompletedAt=UTC_TIMESTAMP() WHERE LoanID=4101",
+                "UPDATE Loan SET LoanState='Active',CompletedAt=NULL WHERE LoanID=4101",
                 "UPDATE Installment SET DueDate=UTC_DATE() WHERE LoanID=4101 AND InstallmentNumber=1",
                 "DELETE FROM Installment WHERE LoanID=4101", "UPDATE Repayment SET Amount=249 WHERE LoanID=4101",
                 "DELETE FROM Repayment WHERE LoanID=4101", "UPDATE RepaymentAllocation SET AllocatedPrincipal=1 WHERE LoanID=4101",
