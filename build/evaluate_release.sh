@@ -40,6 +40,29 @@ fail() {
     log "FAILED $*"
     exit 1
 }
+source_dir=
+git_tree=
+driver_pid=
+finish() {
+    local status=$?
+    if [[ -n $source_dir ]]; then rm -rf -- "$source_dir"; fi
+    if [[ -n $git_tree ]]; then rm -f -- "$git_tree"; fi
+    log "Finished with exit $status"
+}
+interrupt() {
+    local name=$1 status=$2
+    trap '' INT TERM
+    if [[ -n $driver_pid ]]; then
+        kill -s "$name" "$driver_pid" 2>/dev/null || true
+        wait "$driver_pid" || true
+    fi
+    log "Interrupted by $name. Inspect the outcome record and any partial DDL."
+    exit "$status"
+}
+trap finish EXIT
+trap 'interrupt INT 130' INT
+trap 'interrupt TERM 143' TERM
+log "Started"
 for tool in git tar; do
     command -v "$tool" >/dev/null || fail "Missing tool: $tool. Install it and retry with a new output directory."
 done
@@ -70,8 +93,6 @@ case "$python" in
 esac
 
 source_dir=$(mktemp -d "$output/.tagged-source.XXXXXX") || fail 'Cannot create temporary source directory.'
-git_tree=
-trap 'rm -rf -- "$source_dir"; if [[ -n $git_tree ]]; then rm -f -- "$git_tree"; fi' EXIT
 git_tree=$(mktemp "$output/.git-tree.XXXXXX") || fail 'Cannot create temporary source index.'
 if ! git_tag archive --format=tar "$commit" 2>/dev/null | tar -xf - -C "$source_dir" 2>/dev/null; then
     fail 'Cannot materialize the tagged commit. Check available disk space and Git objects.'
@@ -91,4 +112,6 @@ if ! "$python" -I -c 'import sys; assert sys.version_info >= (3, 12); import duc
     fail 'Use Python 3.12 or newer and install the tagged reporting/requirements.txt in that environment.'
 fi
 cd -- "$source_dir"
-"$python" -I "$driver" "$tag" "$tag_object" "$commit" "$tree" "$launcher_head" "$output" "$git_tree"
+"$python" -I "$driver" "$tag" "$tag_object" "$commit" "$tree" "$launcher_head" "$output" "$git_tree" &
+driver_pid=$!
+wait "$driver_pid"
