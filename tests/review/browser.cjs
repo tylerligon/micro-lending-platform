@@ -13,7 +13,8 @@ async function main() {
   const origin = 'http://127.0.0.1:' + process.argv[2];
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_BIN});
   try {
-    const page = await browser.newPage();
+    const context = await browser.newContext();
+    const page = await context.newPage();
     page.setDefaultTimeout(10000);
     const roleButton = name => page.getByRole('button',{name,exact:true});
     const status = text => page.locator('#status').filter({hasText:text}).waitFor();
@@ -215,6 +216,17 @@ async function main() {
     await signIn('/review-queue','review-admin');
     stalled = await filter('OpenFunding');
     assert.deepEqual(stalled.items,[]);
+    const admin = await page.context().newPage();
+    try {
+      await admin.goto(origin + '/');
+      const classes = admin.getByLabel('Role class',{exact:true});
+      await classes.waitFor();
+      assert.deepEqual(await classes.locator('option').allTextContents(), ['Borrower','Lender','Administrator','Auditor']);
+      assert((await admin.getByLabel('Permission from matrix',{exact:true}).locator('option').allTextContents())
+        .includes('request.review'));
+    } finally {
+      await admin.close();
+    }
     const matrix = (await direct('/matrix')).body;
     const adminRole = matrix.find(row => row.RoleCode === 'Administrator');
     assert.equal((await direct('/permission',{role:'Administrator',permission:'request.review',scope:null,

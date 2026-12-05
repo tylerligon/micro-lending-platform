@@ -5,7 +5,9 @@ const LendingForm = (() => {
     return BigInt(whole + fraction.padEnd(2, '0'));
   }
 
-  function render(container, fields, values = {}, {blank = {}, ids = {}, labelIds = {}, nativeMoney = true} = {}) {
+  function render(container, fields, values = {}, {
+    blank = {}, ids = {}, labelIds = {}, nativeMoney = true, codePointLength = false
+  } = {}) {
     container.replaceChildren();
     for (const field of fields) {
       const label = document.createElement('label');
@@ -16,7 +18,15 @@ const LendingForm = (() => {
       control.setAttribute('aria-label', field.label);
       if (ids[field.name]) control.id = ids[field.name];
       control.required = field.required;
-      if (field.maxLength != null) control.maxLength = field.maxLength;
+      if (field.maxLength != null) {
+        if (codePointLength && field.type === 'text') {
+          control.addEventListener('input', () => control.setCustomValidity(
+            [...control.value.trim()].length <= field.maxLength ? '' : 'Use at most ' + field.maxLength + ' characters.'
+          ));
+        } else {
+          control.maxLength = field.maxLength;
+        }
+      }
       if (field.type === 'select') {
         if (!field.required || blank[field.name]) control.add(new Option(blank[field.name] || 'Select an option', ''));
         for (const option of field.options) control.add(new Option(option.label, option.value));

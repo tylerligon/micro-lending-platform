@@ -169,7 +169,7 @@ async function load(record,before = null) {
   }
   el('history').hidden = false;
   if (result.canAppend && !el('append').elements.noteText) {
-    LendingForm.render(el('append-fields'), await LendingForm.load('noteAppend'));
+    LendingForm.render(el('append-fields'), await LendingForm.load('noteAppend'), {}, {codePointLength:true});
   }
   el('compose').hidden = !result.canAppend;
   el('empty').hidden = result.items.length > 0;
@@ -181,7 +181,7 @@ async function start() {
   el('logout').hidden = false;
   const access = await api('/admin/oversight-notes/list');
   LendingForm.render(el('lookup-fields'), await LendingForm.load('noteLookup'), {}, {ids:{type:'target'}});
-  if (access.canAppend) LendingForm.render(el('append-fields'), await LendingForm.load('noteAppend'));
+  if (access.canAppend) LendingForm.render(el('append-fields'), await LendingForm.load('noteAppend'), {}, {codePointLength:true});
   el('workspace').hidden = false;
   const params = new URLSearchParams(location.search);
   const kind = params.has('requestID') ? 'requestID' : 'loanID';

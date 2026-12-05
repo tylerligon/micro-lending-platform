@@ -58,4 +58,41 @@ publications over a direct local connection have the technical installer
 identity and no delegated human. Capture operation, stable row key and safe
 old/new metadata fields, including retirement through `IsActive`. Capture
 failure must roll back the catalogue change. Preserve existing procedure audit
-and avoid double-counting a workflow toggle. The integrated [control capture](audit-coverage.md) records these catalogue changes and checks rollback if the audit insert fails.
+and avoid double-counting a workflow toggle. A production catalogue publication
+audit remains dependent on the integrated audit owner's capture.
+
+## Recorded acceptance run
+
+MySQL 8.0.46, DuckDB and installed Chrome ran against disposable databases and
+independent HTTP ports on December 5, 2026.
+
+| Acceptance | Observed result |
+| --- | --- |
+| AC-33 | The borrower browser applied a shorter purpose limit and retired a term on refresh. Chrome blocked an invalid principal and the direct POST returned 422. In review, both an open form and a direct POST returned 422 after the installer shortened the reason limit. Reload displayed the revised label and 12-character limit while the same Lending process was running. The request state and version stayed unchanged and both denials were recorded. |
+| AC-34 | One INSERT published `EquipmentRepair` as **Equipment repair** at order 20. The refreshed option appeared between **Home repairs** and **Course materials**. The SQL create and edit persisted the approved display text. Invalid case, unknown code, mismatched label, a four-installment term and invalid request states were rejected. Borrower history flagged the deliberately missing six-installment lookup. The marketplace returned the registered label. Runtime catalogue DML was denied. |
+| AC-35 | The borrower completed submission and cancellation. Review approved and rejected requests with the appropriate role. A borrower and an Auditor could not approve an eligible request. The stale action from a disabled Approve control returned 409, and reopening hid Approve. A terminal request could not be opened for editing or revived by direct SQL. Funding, expiry, assessment, loan completion and replay passed their existing lifecycle regressions. |
+| Fresh build and populated upgrades | The evaluator built and registered the ODS, warehouse and publication stores. The historical reports upgrade preserved its 35 original ODS tables. A second rehearsal started from the supplied integrated candidate and preserved prior rows in all 41 ODS tables, adding values only to the field and option catalogues. Both rehearsals preserved published rows and the DuckDB file and rejected a second upgrade. |
+
+The physical model records the predecessor `BorrowerFormField.FieldType` enum.
+The release model owner must regenerate that definition after integration.
+The release-audit owner must verify capture for committed field and option
+publication. Existing workflow toggles and rejected business attempts were
+verified in this branch.
+
+Run from the disposable checkout with MySQL 8 binaries, Python dependencies
+and Playwright available. `CHROMIUM_BIN` can select a locally installed browser.
+
+```sh
+export MYSQLD_BIN=/path/to/mysqld
+export MYSQL_CLIENT_BIN=/path/to/mysql
+export CHROMIUM_BIN=/path/to/chrome
+
+for suite in borrower review marketplace borrower_repayment oversight_notes delinquency audit_trail services credit identity
+do
+    python -u "tests/$suite/live.py" || exit
+done
+
+# Create a disposable local verification ref in this checkout.
+git tag scratch-lending-metadata "$(git rev-parse HEAD)"
+python -u tests/release/candidate.py scratch-lending-metadata "$(git rev-parse HEAD)"
+```
