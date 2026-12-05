@@ -6,7 +6,6 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, HTTPServer
-import hashlib
 import html
 import json
 import os
@@ -53,18 +52,54 @@ def literal(value):
     return "CONVERT(X'" + str(value).encode().hex() + "' USING utf8mb4)"
 
 
+TRANSACTION_ATTEMPTS = 3
+
+
 class ActionError(Exception):
     def __init__(self, code, status=403, number=1644, uncertain=False, details=None):
         self.code, self.status, self.number, self.uncertain = code, status, number, uncertain
         self.details = details or {}
+        self.retryable = False
         super().__init__(code)
+
+    def audit_reason(self):
+        # The public error taxonomy is wider than AuditEvent's reason constraint.
+        return {
+            'AUDIT_WINDOW_INVALID': 'INVALID_INPUT',
+            'AUDIT_UNAVAILABLE': 'DB_ERROR',
+            'CREDIT_INELIGIBLE': 'AFFORDABILITY_FAIL',
+            'INVALID_FIELD': 'INVALID_INPUT',
+            'LOAN_ALREADY_SETTLED': 'INVALID_STATE',
+            'LOAN_UNAVAILABLE': 'UNKNOWN_TARGET',
+            'MARKETPLACE_UNAVAILABLE': 'DB_ERROR',
+            'NOTE_CORRECTION_INVALID': 'INVALID_INPUT',
+            'OPERATION_REFERENCE_CONFLICT': 'OPERATION_CONFLICT',
+            'PAYMENT_EXCEEDS_BALANCE': 'OVERPAYMENT',
+            'PROFILE_ENVELOPE_INVALID': 'CIPHER_INVALID',
+            'PROFILE_REQUIRED': 'INVALID_STATE',
+            'REFRESH_REQUIRED': 'STALE_VERSION',
+        }.get(self.code, self.code)
+
+    def caller_outcome(self):
+        if self.status >= 500:
+            if self.retryable:
+                return 'retryable', 'retry_once'
+            return 'critical', 'stop_and_contact_support'
+        return {
+            401: ('authentication', 'sign_in'),
+            403: ('forbidden', 'check_access'),
+            404: ('not_found', 'check_target'),
+            409: ('conflict', 'refresh_and_review'),
+            429: ('rate_limited', 'wait_and_try_again'),
+        }.get(self.status, ('validation', 'correct_input'))
 
 
 def classify(number, message):
     if number == 1213: return ActionError('DB_DEADLOCK', 503, number)
     if number == 1205: return ActionError('DB_LOCK_TIMEOUT', 503, number)
     if number in (2002,2003,2006,2013): return ActionError('DB_ERROR',503,number,number in (2006,2013))
-    if 'audit' in message.lower() and 'failure' in message.lower(): return ActionError('INTEGRITY_FAILURE',503,number)
+    if re.search(r'audit.*(?:failure|unavailable)', message, re.IGNORECASE):
+        return ActionError('INTEGRITY_FAILURE', 503, number)
     if number == 1644 and 'Dashboard refresh required' in message: return ActionError('REFRESH_REQUIRED',409)
     if number == 1644 and 'Operation reference conflict' in message:
         return ActionError('OPERATION_REFERENCE_CONFLICT',409,number)
@@ -104,11 +139,11 @@ def classify(number, message):
         for detail, (code, status) in credit_errors.items():
             if detail in message:
                 return ActionError(code, status, number)
-    if 'version' in message: return ActionError('STALE_VERSION',409,number)
+    if number == 1644 and 'version' in message: return ActionError('STALE_VERSION',409,number)
     if number == 1644 and 'Loan unavailable' in message: return ActionError('LOAN_UNAVAILABLE',404,number)
-    if 'Owner' in message or 'Owned' in message: return ActionError('OWNER_REQUIRED',403,number)
-    if 'Participation' in message: return ActionError('PARTICIPATION_REQUIRED',403,number)
-    if 'Permission' in message: return ActionError('ROLE_REQUIRED',403,number)
+    if number == 1644 and ('Owner' in message or 'Owned' in message): return ActionError('OWNER_REQUIRED',403,number)
+    if number == 1644 and 'Participation' in message: return ActionError('PARTICIPATION_REQUIRED',403,number)
+    if number == 1644 and 'Permission' in message: return ActionError('ROLE_REQUIRED',403,number)
     return ActionError('INVALID_INPUT' if number == 1644 else 'DB_ERROR',400 if number == 1644 else 503,number)
 
 
@@ -118,6 +153,7 @@ class Database:
     def __init__(self, actor=None, context=None, telemetry=None, parent_span=None):
         self.actor, self.context, self.telemetry = actor, context or secrets.token_hex(16), telemetry
         self.trace_id, self.parent_span = self.context, parent_span
+        self.attempts = 1
         self.name = os.environ.get('ENTITLEMENTS_DATABASE','micro_lending_midterm_demo')
         if not re.fullmatch('[A-Za-z0-9_]+',self.name): raise ValueError('Invalid database')
 
@@ -169,7 +205,10 @@ class Database:
                 outcome='success'
                 return []
             xml = re.sub(r'<\?xml[^>]*\?>','',result.stdout)
-            root = ET.fromstring('<results>'+xml+'</results>')
+            try:
+                root = ET.fromstring('<results>'+xml+'</results>')
+            except ET.ParseError:
+                raise ActionError('DB_ERROR', 503, uncertain=True) from None
             def read_rows(element):
                 return [{f.attrib['name']:f.text for f in row} for row in element.findall('.//row')]
 
@@ -212,22 +251,40 @@ class Database:
             if key in ('active','grant','enabled') and type(value) is not bool: raise ValueError('Boolean required')
             if isinstance(value,str) and len(value)>255: raise ValueError('Value too long')
         sql = 'CALL '+name+'('+','.join(map(literal,[self.actor]+values))+');'
-        parent = self.context
-        for attempt in range(3):
-            try: return self.query(sql)
+        return self.transaction(route, sql)
+
+    def transaction(self, route, sql):
+        # Use only for a whole procedure call on a fresh connection. A lost
+        # connection or unreadable response does not prove the action rolled back.
+        while True:
+            try:
+                return self.query(sql)
             except ActionError as error:
-                if error.number not in (1213,1205) or attempt == 2: raise
+                if error.uncertain or error.number not in (1213, 1205):
+                    raise
+                if self.attempts == TRANSACTION_ATTEMPTS:
+                    error.retryable = True
+                    raise
+                # Keep evidence for each attempt before changing its context.
+                try:
+                    self.failure(route, error)
+                except ActionError:
+                    raise ActionError('INTEGRITY_FAILURE', 503) from None
+                previous = self.context
+                self.context = secrets.token_hex(16)
+                self.attempts += 1
                 if self.telemetry:
                     self.telemetry.count('transaction_retries')
-                    self.telemetry.log('retry',parent,attempt=attempt+1,reason=error.code,attempt_context=self.context)
-                self.context = hashlib.sha256((parent+':'+str(attempt+1)).encode()).hexdigest()[:32]
-                time.sleep(0.02*(attempt+1))
+                    self.telemetry.log('retry', self.trace_id, attempt=self.attempts,
+                                       reason=error.code, failed_attempt_context_id=previous,
+                                       attempt_context_id=self.context)
+                time.sleep(0.02 * (self.attempts - 1))
 
     def failure(self, action, error):
         # SQL routines may already have recorded this context. Read first, then avoid duplicates.
         existing = self.query("CALL sp_failure_exists(UNHEX('"+self.context+"'));")
         if existing and int(existing[0]['n']): return
-        self.query('CALL sp_record_failure('+','.join(map(literal,[self.actor,action,error.code]))+
+        self.query('CALL sp_record_failure('+','.join(map(literal,[self.actor,action,error.audit_reason()]))+
                    ",UNHEX('"+self.context+"'),"+str(int(error.status>=500))+');')
 
 
@@ -283,11 +340,23 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             self.send_response(status)
             self.send_header('Content-Type',kind)
             self.send_header('Content-Length',str(len(raw)))
+            self.send_header('X-Correlation-ID', self.db.trace_id)
+            self.send_header('X-Attempt-Count', str(self.db.attempts))
+            if status < 400 and not hasattr(self, 'response_outcome'):
+                self.response_outcome, self.caller_action = 'success', 'none'
+            if hasattr(self, 'response_outcome'):
+                self.send_header('X-Outcome', self.response_outcome)
+                self.send_header('X-Caller-Action', self.caller_action)
             self.send_header('Cache-Control','no-store')
             self.send_header('X-Content-Type-Options','nosniff')
             self.send_header('X-Frame-Options','DENY')
             if cookie: self.send_header('Set-Cookie',cookie)
-            self.end_headers(); self.wfile.write(raw)
+            try:
+                self.end_headers()
+                self.wfile.write(raw)
+            except (ConnectionError, TimeoutError):
+                # The client may have gone away after the action committed.
+                telemetry.log('response_delivery', self.db.trace_id, outcome='failed', status=status)
 
         def body(self, limit=8192):
             size = int(self.headers.get('Content-Length','0'))
@@ -422,9 +491,14 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                     or not isinstance(amount, str) or not isinstance(reference, str)):
                 raise ValueError('Invalid repayment data')
             args = ','.join(map(literal, (self.db.actor, None, loan_id, amount, reference)))
-            row, = self.db.query(f'CALL sp_post_repayment({args});')
-            status, receipt = row['ReceiptSnapshot'].split('\n', 1)
-            self.reply(int(status), json.loads(receipt))
+            rows = self.db.transaction('/repayments', f'CALL sp_post_repayment({args});')
+            try:
+                row, = rows
+                status, receipt = row['ReceiptSnapshot'].split('\n', 1)
+                status, receipt = int(status), json.loads(receipt)
+            except (ValueError, KeyError, TypeError, AttributeError):
+                raise ActionError('DB_ERROR', 503, uncertain=True) from None
+            self.reply(status, receipt)
 
         def post_credit(self, request_id, route):
             if not 0 < request_id < 2**64:
@@ -500,6 +574,15 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 data = self.body()
             status, result = borrower_handler(self.db.actor, self.db.context, self.command, route,
                                               data, request_id, before)
+            if route == 'submit' and status == 202:
+                self.response_outcome, self.caller_action = 'committed_warning', 'resume_assessment'
+                result = {**result, 'warning': {
+                    'code': 'ASSESSMENT_PENDING', 'context_id': self.db.trace_id,
+                    'category': self.response_outcome, 'caller_action': self.caller_action,
+                }}
+                telemetry.count('committed_warnings')
+                telemetry.log('warning', self.db.trace_id, outcome='committed_warning',
+                              code='ASSESSMENT_PENDING', caller_action=self.caller_action)
             self.reply(status, result)
 
         def handle_action(self):
@@ -645,7 +728,11 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 self.post_repayment()
                 return
             if self.path not in ('/role','/permission','/membership','/workflow'): raise ActionError('INVALID_INPUT',404)
-            self.reply(200,self.db.action(self.path,self.body()))
+            result = self.db.action(self.path, self.body())
+            if self.path in ('/role', '/permission'):
+                # These procedures always insert an audit event before commit.
+                telemetry.audit_recovered(self.db.trace_id)
+            self.reply(200, result)
 
         def dispatch(self):
             start,started_at,context = time.monotonic(),time.time(),secrets.token_hex(16)
@@ -685,27 +772,40 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             try:
                 self.handle_action()
                 telemetry.count('requests_success')
-                if self.command=='POST' and (credit or borrower_request or self.path in BORROWER_PATHS or self.path in ('/role','/permission','/membership','/workflow','/repayments',NOTES_APPEND)): telemetry.audit_recovered()
-                outcome = 'success'
+                outcome = getattr(self, 'response_outcome', 'success')
             except Exception as exc:
-                error = exc if isinstance(exc,ActionError) else ActionError('INVALID_INPUT',400) if isinstance(exc,(ValueError,KeyError,TypeError)) else ActionError('DB_ERROR',503)
+                error = exc if isinstance(exc, ActionError) else (
+                    ActionError('INVALID_INPUT', 400) if isinstance(exc, (ValueError, KeyError, TypeError))
+                    else ActionError('DB_ERROR', 503, uncertain=self.command == 'POST'))
                 outcome = error.code
-                telemetry.count('database_failures' if error.status>=500 else 'denials')
+                telemetry.count('database_failures' if error.status >= 500 else 'denials')
                 try:
-                    self.db.failure(operation,error)
-                    telemetry.audit_recovered()
+                    self.db.failure(operation, error)
+                    telemetry.audit_recovered(context)
                 except Exception:
-                    telemetry.count('audit_failures')
-                    telemetry.fallback({'time':time.time(),'context_id':context,'action':operation,
-                                        'actor_id':self.db.actor,'reason':error.code,'outcome':'Failed' if error.status>=500 else 'Denied'})
-                self.reply(error.status,{**error.details,'error':{'code':error.code,'context_id':context,'attempt_context_id':self.db.context,
-                           'retryable':error.number in (1213,1205),'outcome_uncertain':error.uncertain}})
+                    error.retryable = False
+                    telemetry.audit_unavailable(context)
+                    telemetry.fallback({
+                        'time': time.time(), 'context_id': context, 'attempt_context_id': self.db.context,
+                        'action': operation, 'actor_id': self.db.actor, 'reason': error.code,
+                        'outcome': 'Failed' if error.status >= 500 else 'Denied',
+                    })
+                self.response_outcome, self.caller_action = error.caller_outcome()
+                self.reply(error.status, {**error.details, 'error': {
+                    'code': error.code, 'context_id': context, 'attempt_context_id': self.db.context,
+                    'attempts': self.db.attempts, 'retryable': error.retryable,
+                    'outcome_uncertain': error.uncertain, 'category': self.response_outcome,
+                    'caller_action': self.caller_action,
+                }})
             finally:
                 elapsed=time.monotonic()-start
                 telemetry.gauge('http_requests_in_progress',delta=-1)
                 telemetry.observe('http_request_duration_seconds',elapsed)
                 telemetry.log('request',context,span_id=span,parent_span_id=None,name=operation,action=operation,component='application',
-                              start_time=started_at,end_time=time.time(),outcome=locals().get('outcome','interrupted'),duration_ms=round(elapsed*1000,2))
+                              start_time=started_at,end_time=time.time(),outcome=locals().get('outcome','interrupted'),
+                              category=getattr(self, 'response_outcome', None),
+                              caller_action=getattr(self, 'caller_action', None),
+                              attempt_context_id=self.db.context, attempts=self.db.attempts, duration_ms=round(elapsed*1000,2))
 
         do_GET = dispatch
         do_POST = dispatch

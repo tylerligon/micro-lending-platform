@@ -111,10 +111,26 @@ context; clients cannot supply it. SQL-only demonstrations generate their own co
 Failure inserts do not contain private payloads. SQL failure logging errors cannot replace
 the original exception. GET STACKED DIAGNOSTICS preserves the initiating SQL error.
 
-Stable external errors distinguish 401 authentication, 403 permission/scope, 409 stale
-version, 400 invalid input and 503 infrastructure failures. Context and uncertainty/retry
-flags are returned without SQL text or private data. Some business validation failures
-share INVALID_INPUT; this is not a full error-per-invariant taxonomy.
+### Lending HTTP caller outcomes
+
+Lending responses send `X-Correlation-ID`. Application outcomes also carry `X-Outcome`,
+`X-Caller-Action` and `X-Attempt-Count` while retaining existing HTTP statuses and
+response fields. Errors include the public `code`, `category`, `caller_action`, request
+and final attempt contexts, attempt count, and retry and uncertainty flags.
+
+| Outcome | Caller action |
+| --- | --- |
+| 202 `committed_warning`, `ASSESSMENT_PENDING` | Resume assessment for the saved request from Borrower Workspace. The submission has committed. |
+| 503 `retryable`, `DB_DEADLOCK` or `DB_LOCK_TIMEOUT` | Retry once with the same input and operation reference on routes that use one. The service has already made at most three attempts, each with its own audit context. |
+| 503 `critical` | Stop and give support the correlation ID. When the outcome is uncertain, check the stored state or receipt before making another attempt. |
+| 400/422 `validation` | Correct the input. |
+| 403 `forbidden` | Check access. |
+| 404 `not_found` | Check the target. Repayment uses `LOAN_UNAVAILABLE` for both absent and out-of-scope loans. |
+| 409 `conflict` | Refresh and review the current state or existing operation reference. |
+
+The service retries explicit MySQL rollback errors on the atomic configuration and
+repayment procedure calls. Each retry links the failed attempt and the next attempt
+to the original request trace. A repayment receipt replay returns the stored receipt.
 
 When database failure evidence cannot be persisted, a protected local fallback record
 and High alert are produced. If fallback also fails, Critical remains latched until a
@@ -140,8 +156,11 @@ and require deliberate cleanup; no time-based retention or off-host archival is 
 
 A background evaluator checks rules every second. Repeated alerts are grouped by rule,
 and firing/resolved transitions are written to the local receiver alerts.jsonl. There
-are no external messages. Audit-unavailable state remains latched until successful
-persistence is observed; evidence-loss state requires successful fallback recovery.
+are no external messages. Lending reloads a firing audit-unavailable alert from the
+protected alert files after a process restart. A confirmed database attempt record or
+an audited role or permission write resolves it. Firing and resolution share the
+original outage correlation, and resolution includes the verifying request correlation.
+Evidence-loss state requires successful fallback recovery.
 Threshold/window details and response actions are in [ops/README.md](../ops/README.md).
 These levels are the team's proposal pending professor confirmation, not a claimed
 verbatim reconstruction of the earlier alerting discussion.

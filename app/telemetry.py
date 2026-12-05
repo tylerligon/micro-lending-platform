@@ -7,6 +7,10 @@ import threading
 import time
 
 
+AUDIT_ALERT = 'audit_database_unavailable'
+FALLBACK_ALERT = 'audit_evidence_lost'
+
+
 class Telemetry:
     def __init__(self, directory, clock=time.time, rules=None):
         self.directory = Path(directory)
@@ -18,6 +22,14 @@ class Telemetry:
         self.rules = rules or json.loads((Path(__file__).parents[1]/'ops/alerts.json').read_text())
         self.fallback_broken = False
         self.audit_broken = False
+        self.audit_context = None
+        # Reconstruct the latched alert from its protected receiver on restart.
+        for event in self.records('alerts.jsonl'):
+            if event.get('alert') == AUDIT_ALERT:
+                self.audit_broken = event.get('state') == 'firing'
+                self.audit_context = event.get('context_id') if self.audit_broken else None
+        if self.audit_broken:
+            self.active.add(AUDIT_ALERT)
 
     def write(self, filename, payload):
         path = self.directory/filename
@@ -35,7 +47,12 @@ class Telemetry:
 
     def log(self, kind, context, **fields):
         # Callers supply only approved technical fields, never bodies/SQL/passwords.
-        record = {'time':self.clock(), 'level':'ERROR' if fields.get('outcome') in ('error','failed') else 'INFO', 'service':'lending-admin', 'kind':kind, 'context_id':context, 'trace_id':fields.pop('trace_id',context), **fields}
+        level = 'INFO'
+        if fields.get('category') == 'critical' or fields.get('outcome') in ('error', 'failed'):
+            level = 'ERROR'
+        elif fields.get('outcome') == 'committed_warning':
+            level = 'WARNING'
+        record = {'time':self.clock(), 'level':level, 'service':'lending-admin', 'kind':kind, 'context_id':context, 'trace_id':fields.pop('trace_id',context), **fields}
         try:
             self.write('operations.jsonl', record)
         except OSError:
@@ -75,16 +92,21 @@ class Telemetry:
                 lines += [f'{name}_bucket{{le="+Inf"}} {h["count"]}',f'{name}_count {h["count"]}',f'{name}_sum {h["sum"]}']
             return '\n'.join(lines)+'\n'
 
+    def records(self, filename):
+        for name in (filename + '.1', filename):
+            path = self.directory / name
+            if path.exists():
+                with path.open() as source:
+                    for line in source:
+                        try:
+                            yield json.loads(line)
+                        except ValueError:
+                            continue
+
     def trace(self, context):
-        records=[]
         with self.lock:
-            for path in [self.directory/'operations.jsonl.1', self.directory/'operations.jsonl']:
-                if not path.exists(): continue
-                for line in path.read_text().splitlines():
-                    try: record=json.loads(line)
-                    except ValueError: continue
-                    if record.get('trace_id')==context: records.append(record)
-        return records[-100:]
+            return list(deque((record for record in self.records('operations.jsonl')
+                               if record.get('trace_id') == context), maxlen=100))
 
     def fallback(self, record):
         try:
@@ -94,14 +116,14 @@ class Telemetry:
             self.fallback_broken = True
             self.count('audit_fallback_failures')
 
-    def evaluate(self):
+    def evaluate(self, recovery_context=None):
         now = self.clock()
         recent = Counter(name for at,name in self.events if now-at < self.rules['window_seconds'])
         for rule in self.rules['rules']:
             firing = recent[rule['metric']] >= rule['threshold']
-            if rule['name'] == 'audit_database_unavailable' and self.audit_broken:
-                firing = True
-            if rule['name'] == 'audit_evidence_lost' and self.fallback_broken:
+            if rule['name'] == AUDIT_ALERT:
+                firing = self.audit_broken
+            if rule['name'] == FALLBACK_ALERT and self.fallback_broken:
                 firing = True
             if firing:
                 since=self.pending.setdefault(rule['name'],now)
@@ -115,6 +137,11 @@ class Telemetry:
                          'condition':f'{rule["metric"]} >= {rule["threshold"]}',
                          'window_seconds':self.rules['window_seconds'],'for_seconds':rule.get('for_seconds',0),
                          'dashboard':'/monitoring','trace_search':'/trace?context=<trace_id>'}
+                if rule['name'] == AUDIT_ALERT and self.audit_context:
+                    event['context_id'] = self.audit_context
+                    event['trace_search'] = '/trace?context=' + self.audit_context
+                    if not firing:
+                        event['recovery_context_id'] = recovery_context
                 try:
                     self.write('alerts.jsonl', event)
                 except OSError:
@@ -123,10 +150,22 @@ class Telemetry:
                 if firing: self.active.add(rule['name'])
                 else: self.active.discard(rule['name'])
 
-    def audit_recovered(self):
+    def audit_unavailable(self, context):
         with self.lock:
+            if not self.audit_broken:
+                self.audit_context = context
+            self.count('audit_failures')
+            self.log('audit_unavailable', context, outcome='failed', outage_context_id=self.audit_context)
+
+    def audit_recovered(self, context=None):
+        with self.lock:
+            if not self.audit_broken:
+                return
             self.audit_broken = False
-            self.evaluate()
+            self.evaluate(recovery_context=context)
+            if self.audit_context:
+                self.log('audit_recovered', self.audit_context, outcome='success', recovery_context_id=context)
+            self.audit_context = None
 
     def snapshot(self):
         with self.lock:

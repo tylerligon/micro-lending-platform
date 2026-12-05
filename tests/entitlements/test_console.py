@@ -46,8 +46,10 @@ class ConsoleTests(unittest.TestCase):
     def test_retry_only_explicit_rollback_errors(self):
         db=Database(actor=5)
         data=dict(role='Borrower',permission='request.cancel',scope=None,version=0)
-        with patch.object(db,'query',side_effect=[ActionError('DB_DEADLOCK',503,1213),[]]) as q:
+        with patch.object(db, 'failure') as failure, patch.object(
+                db, 'query', side_effect=[ActionError('DB_DEADLOCK',503,1213),[]]) as q:
             db.action('/permission',data);self.assertEqual(q.call_count,2)
+            failure.assert_called_once()
         with patch.object(db,'query',side_effect=ActionError('CONNECTION_LOST',503,2013,True)) as q:
             with self.assertRaises(ActionError):db.action('/permission',data)
             self.assertEqual(q.call_count,1)
