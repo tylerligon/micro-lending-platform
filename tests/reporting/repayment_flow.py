@@ -173,7 +173,7 @@ def upgraded_fixture(directory, sock, script, root, existing_journal):
     subprocess.run(cmd, env=env, cwd=ROOT, check=True)
     for table, original in before.items():
         current = set(rows(root, f'SELECT * FROM `{table}`'))
-        if table.lower() in ('permission', 'rolepermission'):
+        if table.lower() in ('permission', 'rolepermission', 'requestworkflowaction', 'requestworkflowtransition'):
             assert original <= current
         else:
             assert current == original, table

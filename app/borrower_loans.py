@@ -42,9 +42,12 @@ def make_borrower_loan_reader():
 
         schedule, history = detail
         loan = normalize_times(result[0])
-        return {**response, 'loan':loan, 'schedule':schedule,
-                'payment': {'label':'Repayment amount', 'min':'0.01', 'max':loan['OutstandingPrincipal']}
-                           if loan.pop('CanPost') == '1' else None,
+        payment = None
+        if loan.pop('CanPost') == '1':
+            terms, = database.query(f'CALL sp_repayment_form_terms({literal(loan_id)},NULL,NULL,NULL);')
+            payment = {'label':terms['Label'], 'min':'0.01', 'max':loan['OutstandingPrincipal'],
+                       'revision':terms['Revision'], 'minFractionDigits':int(terms['MinFractionDigits'])}
+        return {**response, 'loan':loan, 'schedule':schedule, 'payment':payment,
                 'repayments':[normalize_times(row) for row in history[:10]],
                 'nextBeforePayment':history[9]['RepaymentNumber'] if len(history) > 10 else None}
 

@@ -34,7 +34,7 @@ def verify_repayment(root, loan_id):
          WHERE LoanID=%s AND RepaymentNumber=1""", (loan_id,)) == ((70,'console_operator@localhost'),)
 
 
-def browser_flow(root, lending, dashboard, reporting, auth):
+def browser_flow(root, sock, lending, dashboard, reporting, auth):
     command = ['node', str(ROOT / 'tests/borrower_repayment/browser.cjs'), str(lending), str(dashboard)]
     with subprocess.Popen(command, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as browser:
         def send(text):
@@ -65,6 +65,12 @@ def browser_flow(root, lending, dashboard, reporting, auth):
             partial = publish()
             assert cents(partial)-cents(before) == 25000
             assert publish() == partial
+            with closing(connect(sock,'repayment_form_admin',ODS)) as maintenance:
+                denied(maintenance, 'SELECT * FROM LendingFormField')
+                rows(maintenance, "CALL sp_set_repayment_amount_format(74,'Administrator',2,1)")
+            assert rows(root, "SELECT Revision,MinFractionDigits,ConfiguredBy,ActingRoleCode,TechnicalAccount "
+                              "FROM LendingFormField ORDER BY Revision")[-1] == (
+                2,2,74,'Administrator','repayment_form_admin@localhost')
             send('settle')
             assert int(phase('settled')) == loan_id
             verify_repayment(root, loan_id)
@@ -133,7 +139,7 @@ def exercise(directory, sock, root):
         services.enter_context(process(directory,'reporting',reporting,'reporting/service.py',report_env,
                                        '--lending-url',origin,'--warehouse',str(directory/'warehouse.duckdb'),
                                        '--quarters',*sorted({'2026-Q2',quarter})))
-        browser_flow(root,lending,dashboard,reporting,{'Authorization':f'Bearer {run_token}'})
+        browser_flow(root,sock,lending,dashboard,reporting,{'Authorization':f'Bearer {run_token}'})
         verify_history_and_permissions(lending, root)
 
 
@@ -142,10 +148,10 @@ def main():
         directory = Path(temp)
         with server(directory) as (sock,mysql), closing(connect(sock)) as root:
             install(directory,mysql,root)
-            for account in ('borrower_gateway','assessment_worker','credit_gateway'):
+            for account in ('borrower_gateway','assessment_worker','credit_gateway','repayment_form_admin'):
                 rows(root, f"CREATE USER '{account}'@'localhost'")
             for filename in ('borrower_intake_grants.sql','credit_workflow_grants.sql','review_queue_grants.sql',
-                             'lender_marketplace_grants.sql'):
+                             'lender_marketplace_grants.sql','repayment_form_grants.sql'):
                 grants = directory/filename
                 grants.write_text((ROOT/'database'/filename).read_text().replace('micro_lending_midterm_demo',ODS)
                                   .replace("'console_operator'","'credit_gateway'"))
@@ -153,8 +159,10 @@ def main():
             with closing(connect(sock,'console_operator',ODS)) as gateway:
                 denied(gateway,'SELECT * FROM Repayment')
                 denied(gateway,'SELECT * FROM RepaymentAllocation')
+                denied(gateway,'SELECT * FROM LendingFormField')
+                assert all('sp_set_repayment_amount_format' not in grant for grant, in rows(gateway, 'SHOW GRANTS'))
             exercise(directory,sock,root)
-    print('PASS browser funding-to-repayment, allocated receipts, safe replay, audit, dashboard and quarterly reporting')
+    print('PASS browser funding-to-repayment, allocated receipts, safe replay, audited format revision, dashboard, and monthly and quarterly reporting')
 
 
 if __name__ == '__main__':

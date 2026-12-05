@@ -90,6 +90,9 @@ with its own technical account. The same guide covers Administrator checks in Le
 The [oversight notes guide](Oversight_Notes.md) covers the existing ODS upgrade,
 Lending runtime grants, and Administrator and Auditor access.
 
+The [operational reports guide](Operational_Reports.md) covers monthly repayments,
+participation, complete schedules, the installment worklist and current delinquency.
+
 ## Identity, permissions and evidence
 
 Lending resolves the actor from its server-side session. A repayment request sends

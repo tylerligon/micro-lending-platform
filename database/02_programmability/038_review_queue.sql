@@ -1,4 +1,4 @@
-INSERT INTO IndicatorValue (IndicatorCode,ValueCode,Label,DisplayOrder) VALUES
+INSERT IGNORE INTO IndicatorValue (IndicatorCode,ValueCode,Label,DisplayOrder) VALUES
  ('ReviewQueueCategory','PendingReview','Awaiting review',10),
  ('ReviewQueueCategory','OpenFunding','Open funding with no commitments',20);
 
@@ -8,21 +8,23 @@ CREATE PROCEDURE sp_review_queue_scope(OUT p_CanReview BOOLEAN)
 SQL SECURITY DEFINER
 BEGIN
     DECLARE v_CanRead BOOLEAN DEFAULT FALSE;
-    SELECT COALESCE(MAX(p.PermissionCode='request.read'),0),
-           COALESCE(MAX(p.PermissionCode='request.review' AND r.RoleClass='Administrator'),0)
+    SELECT COUNT(*)>0,COALESCE(MAX(review.PermissionCode IS NOT NULL AND r.RoleClass='Administrator'),0)
     INTO v_CanRead,p_CanReview
     FROM `User` u JOIN UserRole ur USING(UserID) JOIN `Role` r USING(RoleCode)
-    JOIN RolePermission p USING(RoleCode)
+    JOIN RolePermission req ON req.RoleCode=r.RoleCode AND req.ScopeCode='ALL' AND req.PermissionCode='request.read'
+    JOIN RolePermission queue ON queue.RoleCode=r.RoleCode AND queue.ScopeCode='ALL'
+         AND queue.PermissionCode='reports.review_queue.read'
+    LEFT JOIN RolePermission review ON review.RoleCode=r.RoleCode AND review.ScopeCode='ALL'
+         AND review.PermissionCode='request.review'
     WHERE u.UserID=@ml_signed_in_user AND u.AccountStatus='Active'
-      AND ur.ActiveMarker=1 AND r.IsActive=1 AND r.RoleClass IN ('Administrator','Auditor')
-      AND p.ScopeCode='ALL' AND p.PermissionCode IN ('request.read','request.review');
+      AND ur.ActiveMarker=1 AND r.IsActive=1 AND r.RoleClass IN ('Administrator','Auditor');
     IF NOT v_CanRead THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Permission denied';
     END IF;
 END //
 
 CREATE PROCEDURE sp_review_queue_page(IN p_Category VARCHAR(20),
-    IN p_From DATE, IN p_To DATE, IN p_AfterTime DATETIME(6), IN p_AfterID BIGINT UNSIGNED)
+    IN p_From DATETIME(6), IN p_To DATETIME(6), IN p_AfterTime DATETIME(6), IN p_AfterID BIGINT UNSIGNED)
 SQL SECURITY DEFINER
 BEGIN
     DECLARE v_CanReview BOOLEAN;
@@ -55,11 +57,13 @@ BEGIN
         LEFT JOIN RequestEvaluation d ON d.RequestID=q.RequestID AND d.FinalReviewMarker=1 AND d.Decision='Approve'
         WHERE (p_Category IS NULL OR q.RequestState=BINARY p_Category)
           AND (p_From IS NULL OR q.SubmittedAt>=p_From)
-          AND (p_To IS NULL OR q.SubmittedAt<=TIMESTAMP(p_To,'23:59:59.999999'))
-          AND ((q.RequestState='PendingReview' AND a.CompletedAt IS NOT NULL)
-            OR (q.RequestState='OpenFunding' AND d.DecidedAt IS NOT NULL AND q.FundingDeadlineAt>v_AsOf
+          AND (p_To IS NULL OR q.SubmittedAt<=p_To)
+          AND ((q.RequestState='PendingReview' AND a.CompletedAt<=v_AsOf)
+            OR (q.RequestState='OpenFunding' AND d.DecidedAt<=v_AsOf AND q.FundingDeadlineAt>v_AsOf
               AND NOT EXISTS (SELECT 1 FROM FundingCommitment f
                    WHERE f.RequestID=q.RequestID AND f.CommitmentState='Pending')))
+    ), totals AS (
+        SELECT COUNT(*) AS TotalRows FROM queue
     ), page AS (
         SELECT * FROM queue
         WHERE p_AfterTime IS NULL OR StateEnteredAt>p_AfterTime
@@ -68,8 +72,9 @@ BEGIN
     )
     SELECT RequestID,BorrowerID,Category,CategoryLabel,Principal,SubmittedAt,AssessmentResult,ApprovedAt,
         FundingDeadlineAt,StateEnteredAt,GREATEST(0,TIMESTAMPDIFF(MINUTE,StateEnteredAt,v_AsOf)) AS MinutesInState,
-        (SELECT MAX(n.CreatedAt) FROM OversightNote n WHERE n.RequestID=page.SortID) AS LatestNoteAt
-    FROM page ORDER BY StateEnteredAt,SortID;
+        GREATEST(0,TIMESTAMPDIFF(SECOND,StateEnteredAt,v_AsOf)) AS ElapsedSeconds,
+        totals.TotalRows,(SELECT MAX(n.CreatedAt) FROM OversightNote n WHERE n.RequestID=page.SortID) AS LatestNoteAt
+    FROM totals LEFT JOIN page ON TRUE ORDER BY StateEnteredAt,SortID;
     COMMIT;
 END //
 

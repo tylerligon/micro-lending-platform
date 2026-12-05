@@ -1,5 +1,5 @@
 """Scoped Lending reads for the review and stalled-funding queue."""
-from datetime import date
+from datetime import date, datetime, time, timedelta
 import re
 import secrets
 
@@ -12,8 +12,8 @@ from financial_envelopes import snapshot_decryptor
 from page_cursor import make_cursor, read_cursor, serialize
 
 
-def cursor_values(filters, secret):
-    if filters.keys() - {'category', 'submittedFrom', 'submittedTo', 'after'}:
+def cursor_values(filters, secret, actor):
+    if filters.keys() - {'category', 'submittedFrom', 'submittedTo', 'after', 'limit'}:
         raise ValueError('Unsupported review queue filter')
     if any(len(values) != 1 for values in filters.values()):
         raise ValueError('Duplicate review queue filter')
@@ -26,11 +26,20 @@ def cursor_values(filters, secret):
         raise ValueError('Invalid review category')
     dates = []
     for name in ('submittedFrom', 'submittedTo'):
-        day = value(name)
-        if day and not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', day):
+        bound = value(name)
+        is_end = name == 'submittedTo'
+        if bound is None:
+            dates.append(None)
+            continue
+        if re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', bound):
+            parsed = datetime.combine(date.fromisoformat(bound), time.max if is_end else time.min)
+        elif re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?Z', bound):
+            parsed = datetime.fromisoformat(bound[:-1])
+            if is_end and parsed.year >= 1000:
+                parsed -= timedelta(microseconds=1)
+        else:
             raise ValueError('Invalid UTC date')
-        parsed = date.fromisoformat(day) if day else None
-        if parsed and parsed.year < 1000:
+        if parsed.year < 1000:
             raise ValueError('Invalid UTC date')
         dates.append(parsed)
     if dates[0] and dates[1] and dates[0] > dates[1]:
@@ -39,7 +48,7 @@ def cursor_values(filters, secret):
     after = value('after')
     if not after:
         return category, *dates, None, None
-    timestamp, request_id = read_cursor(secret, after, category, *dates)
+    timestamp, request_id = read_cursor(secret, after, actor, category, *dates)
     return category, *dates, timestamp, request_id
 
 
@@ -51,7 +60,11 @@ def make_review_reader(keyring_path):
     def read(actor, request_id, filters):
         if request_id is not None and (filters or not 0 < request_id < 2**64):
             raise ValueError('Invalid review detail request')
-        args = (request_id,) if request_id is not None else cursor_values(filters, cursor_key)
+        limit = filters.get('limit', ['20'])[0]
+        if not re.fullmatch(r'[0-9]{1,2}', limit) or not 1 <= int(limit) <= 20:
+            raise ValueError('Invalid page size')
+        limit = int(limit)
+        args = (request_id,) if request_id is not None else cursor_values(filters, cursor_key, actor)
         try:
             with credit_connection() as connection, connection.cursor(DictCursor) as cursor:
                 cursor.execute('SET @ml_signed_in_user=%s', (actor,))
@@ -62,12 +75,15 @@ def make_review_reader(keyring_path):
                     categories = cursor.fetchall()
                     cursor.nextset()
                     page = cursor.fetchall()
+                    totals = {'TotalRows': page[0]['TotalRows']}
+                    items = [serialize({key: value for key, value in row.items() if key != 'TotalRows'})
+                             for row in page[:limit] if row['RequestID'] is not None]
                     next_after = None
-                    if len(page) > 20:
-                        last = page[19]
-                        next_after = make_cursor(cursor_key, last['StateEnteredAt'], last['RequestID'], *args[:3])
-                    return {**serialize(access), 'categories': categories,
-                            'items': [serialize(row) for row in page[:20]], 'nextAfter': next_after}
+                    if len(page) > limit:
+                        last = page[limit-1]
+                        next_after = make_cursor(cursor_key, last['StateEnteredAt'], last['RequestID'], actor, *args[:3])
+                    return {**serialize(access), 'categories': categories, 'items': items,
+                            'totals': totals, 'nextAfter': next_after}
 
                 cursor.execute('CALL sp_review_request_detail(%s)', args)
                 row = cursor.fetchone()

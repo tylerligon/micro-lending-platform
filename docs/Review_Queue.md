@@ -3,7 +3,7 @@
 Open `/review-queue` on Lending or follow **Review queue** from the
 administration console. Sign in as an Administrator to review a request after
 automatic assessment has moved it to PendingReview. An Auditor with current
-project-wide request access can read the same queue summary.
+project-wide request and queue access can read the same queue summary.
 
 ## Review a request
 
@@ -26,14 +26,11 @@ financial values.
 
 ## Install and run
 
-The [ODS manifest](../database/manifest.txt) installs the
-[queue fragment](../database/02_programmability/038_review_queue.sql).
-For a populated ODS with the borrower workspace installed, apply that fragment
-once as the build administrator and run
-[object validation](../database/05_validation/010_object_validation.sql).
-The fragment adds three procedures and seeds two category labels. Apply the
-[two reader grants](../database/review_queue_grants.sql) to the private
-`LENDING_CREDIT_MYSQL_USER`. Use the actual database and login names.
+The [ODS manifest](../database/manifest.txt) installs the queue routines and
+the reports.review_queue.read permission. Follow the
+[operational reports guide](Operational_Reports.md) to upgrade a populated ODS.
+Apply the [two reader grants](../database/review_queue_grants.sql) to the
+private Lending credit account on new installations.
 
 Start Lending with the existing [credit settings](Credit_Workflow.md).
 The key ring must include the keys used by borrower intake. Both read procedures
@@ -55,7 +52,7 @@ be decided through this screen.
 
 PendingReview is ordered by assessment completion and OpenFunding by final
 approval time. Request ID breaks ties. The server signs the cursor against the
-active filters. A new page rechecks access and uses current data. Reopen the first
+signed-in actor and active filters. A new page rechecks access and uses current data. Reopen the first
 page to see requests that moved since the last load.
 
 The decision controls come from the enabled request workflow transitions.

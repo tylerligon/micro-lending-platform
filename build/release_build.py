@@ -30,6 +30,21 @@ CONSOLE_GRANTS = "database/entitlements_console_grants.sql"
 QUARTERLY_GRANTS = "database/quarterly_grants.sql"
 REPAYMENT_GRANTS = "database/repayment_grants.sql"
 TEMPORAL_GRANTS = "database/temporal_reader_grants.sql"
+# Each milestone opts into its own committed grants. The historical evaluator
+# tests also run this driver with a pre-service manifest.
+SERVICE_GRANTS = {
+    "032_assessment.sql": ("assessment_grants.sql", ("assessment_worker",)),
+    "036_credit_workflow.sql": ("credit_workflow_grants.sql", ("credit_gateway",)),
+    "037_borrower_intake.sql": ("borrower_intake_grants.sql", ("borrower_gateway", "assessment_worker")),
+    "038_review_queue.sql": ("review_queue_grants.sql", ("credit_gateway",)),
+    "039_lender_marketplace.sql": ("lender_marketplace_grants.sql", ("credit_gateway",)),
+    "054_delinquency.sql": ("delinquency_worker_grants.sql", ("delinquency_worker",)),
+    "057_repayment_form_metadata.sql": ("repayment_form_grants.sql", ("repayment_form_admin",)),
+}
+LENDING_GRANTS = "database/lending_service_grants.sql"
+EXPIRY_GRANTS = "database/funding_expiry_grants.sql"
+CREDIT_RUNTIME_GRANTS = {"credit_workflow_grants.sql", "review_queue_grants.sql", "lender_marketplace_grants.sql"}
+
 LOADER = "reporting/load_quarterly.py"
 REQUIREMENTS = "reporting/requirements.txt"
 VALIDATION = "database/05_validation/010_object_validation.sql"
@@ -226,6 +241,17 @@ class Release:
             self.additional_grants[TEMPORAL_GRANTS] = "micro_lending_midterm_test"
             for reader in ("ta_admin", "ta_auditor"):
                 self.credentials[reader] = secrets.token_urlsafe(30)
+        for routine, (grants, accounts) in SERVICE_GRANTS.items():
+            if f"database/02_programmability/{routine}" in install:
+                self.additional_grants[f"database/{grants}"] = "micro_lending_dev" if grants == "assessment_grants.sql" else ODS
+                for account in accounts:
+                    if account not in self.credentials:
+                        self.credentials[account] = secrets.token_urlsafe(30)
+        if "database/02_programmability/055_oversight_notes.sql" in install:
+            self.additional_grants[LENDING_GRANTS] = ODS
+        if "database/02_programmability/036_credit_workflow.sql" in install:
+            self.additional_grants[EXPIRY_GRANTS] = ODS
+            self.credentials["funding_expiry_worker"] = secrets.token_urlsafe(30)
         extras = (ENVIRONMENT, REGISTRY, REPORT_SQL, FIXTURE, CONSOLE_GRANTS, QUARTERLY_GRANTS,
                   LOADER, "app/ods_snapshot.py", REQUIREMENTS, "build/evaluate_release.sh", "build/release_build.py")
         for name in (*manifest, *extras, *self.additional_grants):
@@ -431,7 +457,10 @@ class Release:
         quarterly_sql = Path(QUARTERLY_GRANTS).read_text().replace("micro_lending_dev.", ODS + ".")
         self.stage(QUARTERLY_GRANTS, self.sql, quarterly_sql)
         for name, schema in self.additional_grants.items():
-            self.stage(name, self.sql, Path(name).read_text().replace(schema, ODS))
+            grant_sql = Path(name).read_text().replace(schema, ODS)
+            if Path(name).name in CREDIT_RUNTIME_GRANTS:
+                grant_sql = grant_sql.replace("'console_operator'", "'credit_gateway'")
+            self.stage(name, self.sql, grant_sql)
         for name in validation:
             self.stage(name, self.canonical_validation, name)
         self.stage("validate/ods-fixture-and-key-lookup", self.verify_ods)

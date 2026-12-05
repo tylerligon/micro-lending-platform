@@ -320,7 +320,7 @@ class ConcurrentServer(HTTPServer):
 
 def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None, extract_snapshot=None, credit_handler=None,
                 borrower_handler=None, review_reader=None, marketplace_reader=None, loan_reader=None, audit_reader=None,
-                delinquency=False, oversight=False):
+                delinquency=False, oversight=False, report_reader=None):
     telemetry = telemetry or Telemetry(os.environ.get('ENTITLEMENTS_LOG_DIR','/tmp/micro-lending-telemetry'))
     sessions = sessions or Sessions()
     telemetry.gauge('db_connection_slots_capacity',4)
@@ -482,16 +482,25 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             if origin and origin != os.environ.get('ENTITLEMENTS_PUBLIC_ORIGIN', 'http://' + self.headers.get('Host', '')):
                 raise ActionError('INVALID_INPUT', 403)
             data = self.body()
-            if set(data) != {'loan_id', 'amount', 'reference'}:
-                raise ValueError('Expected loan_id, amount and reference')
+            fields = {'loan_id', 'amount', 'reference'}
+            if set(data) - {'formRevision'} != fields or ('formRevision' in data and not loan_reader):
+                raise ValueError('Expected loan_id, amount and reference, with optional formRevision')
             loan_id, amount, reference = (data[key] for key in ('loan_id', 'amount', 'reference'))
             if isinstance(loan_id, str) and re.fullmatch(r'[0-9]{1,20}', loan_id):
                 loan_id = int(loan_id)
             if (type(loan_id) is not int or not 0 < loan_id < 2**64
                     or not isinstance(amount, str) or not isinstance(reference, str)):
                 raise ValueError('Invalid repayment data')
+            validate = ''
+            if loan_reader:
+                revision = data.get('formRevision')
+                if 'formRevision' in data and (not isinstance(revision, str)
+                        or not re.fullmatch(r'[0-9]{1,20}',revision) or not 0 < int(revision) < 2**64):
+                    raise ValueError('Invalid repayment form revision')
+                terms = ','.join(map(literal, (loan_id, reference, amount, int(revision) if revision else None)))
+                validate = f'CALL sp_repayment_form_terms({terms}); '
             args = ','.join(map(literal, (self.db.actor, None, loan_id, amount, reference)))
-            rows = self.db.transaction('/repayments', f'CALL sp_post_repayment({args});')
+            rows = self.db.transaction('/repayments', f'{validate}CALL sp_post_repayment({args});')
             try:
                 row, = rows
                 status, receipt = row['ReceiptSnapshot'].split('\n', 1)
@@ -598,6 +607,8 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 page = Path(__file__).with_name('admin.html').read_text()
                 if oversight:
                     page = page.replace('<h1>', '<nav><a href="/admin/oversight-notes">Oversight notes</a></nav><h1>', 1)
+                if report_reader:
+                    page = page.replace('<h1>', '<nav><a href="/operational-reports">Operational reports</a></nav><h1>', 1)
                 if delinquency:
                     page = page.replace('<h1>', '<nav><a href="/admin/delinquency">Loan delinquency</a></nav><h1>', 1)
                 if audit_reader:
@@ -643,6 +654,14 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 self.reply(200, Path(__file__).with_name('review_queue.html').read_text(encoding='utf-8'),
                            'text/html; charset=utf-8')
                 return
+            report_path = None
+            if report_reader and self.command == 'GET':
+                from operational_reports import PAGE, WORKLIST, route
+                report_path = route(self.path)
+                if report_path == PAGE:
+                    document = Path(__file__).with_name('operational_reports.html').read_text(encoding='utf-8')
+                    self.reply(200, document, 'text/html; charset=utf-8')
+                    return
             if self.path == '/borrower' and self.command == 'GET' and borrower_handler:
                 self.reply(200, Path(__file__).with_name('borrower.html').read_text(encoding='utf-8'),
                            'text/html; charset=utf-8')
@@ -654,11 +673,16 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
             loan_api = loan_reader and (self.path == BORROWER_LOAN_LIST or loan_detail)
             token,row = self.session(allow_restricted=self.path in ('/session','/logout','/repayments')
                                      or bool(loan_api and self.command=='GET')
+                                     or bool(report_path and report_path in (WORKLIST, '/loans/schedule', '/lender/participation', '/reports/delinquency'))
                                      or bool(credit and credit[2]=='cancel')
                                      or bool(borrower_api and self.path in ('/borrower/workspace','/borrower/profile')))
             if self.command=='GET':
                 review_detail = REVIEW_DETAIL.fullmatch(self.path)
-                if self.path == NOTES_READ and oversight:
+                if report_path:
+                    filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True,
+                                       strict_parsing=True, max_num_fields=10)
+                    self.reply(200, report_reader(self.db, self.path, self.headers.get_all('X-Acting-Role') or (), filters))
+                elif self.path == NOTES_READ and oversight:
                     from oversight_notes import read
                     filters = parse_qs(urlsplit(self.target).query, keep_blank_values=True)
                     self.reply(200, read(self.db, filters))
@@ -760,6 +784,9 @@ def make_server(port=8765, telemetry=None, sessions=None, *, dashboard_url=None,
                 operation = BORROWER_LOAN_LIST
             if marketplace_reader and (self.path == '/marketplace' or self.path in MARKETPLACE_PATHS):
                 operation = self.path
+            if report_reader and self.command == 'GET':
+                from operational_reports import route
+                operation = route(self.path) or operation
             if review_reader and self.path in ('/review-queue', REVIEW_QUEUE_PATH):
                 operation = self.path
             elif review_reader and REVIEW_DETAIL.fullmatch(self.path):

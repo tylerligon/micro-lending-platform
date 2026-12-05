@@ -105,6 +105,7 @@ const messages = {
   LOAN_ALREADY_SETTLED:'This loan is already repaid.',
   PAYMENT_EXCEEDS_BALANCE:'This amount exceeds the current outstanding principal.',
   OPERATION_REFERENCE_CONFLICT:'This reference is already linked to a different operation.',
+  STALE_VERSION:'The amount format changed. Review the updated field and submit again.',
   INVALID_INPUT:'Enter a valid repayment amount.'
 };
 let csrf, borrowerID, busy = false, nextBefore, nextPayment, current, pending, receipt;
@@ -186,7 +187,9 @@ function renderPayment() {
   el('amount-label').textContent = current.payment?.label || 'Repayment amount';
   el('pay-info').textContent = retry ? 'The last outcome is unconfirmed. Retry uses the original amount and reference.' :
     pending ? 'Confirm your other repayment before posting another.' :
-    current.payment ? 'You can repay up to ' + money(current.payment.max) + '.' : '';
+    current.payment ? 'You can repay up to ' + money(current.payment.max) + '.' +
+      (current.payment.minFractionDigits === 2 ? ' Enter exactly two decimal places.' :
+       current.payment.minFractionDigits === 1 ? ' Enter one or two decimal places.' : '') : '';
 }
 function renderReceipt() {
   el('receipt').hidden = !receipt || receipt.loanID !== current.loan.LoanID;
@@ -263,7 +266,12 @@ async function postPayment() {
       if (policy) message('Enter an amount from ' + money(policy.min) + ' to ' + money(policy.max) + '.', true);
       return;
     }
-    const intent = {loan_id:id,amount:decimal(cents(raw)),reference:crypto.randomUUID()};
+    const digits = raw.split('.')[1]?.length || 0;
+    if (digits < policy.minFractionDigits) {
+      message(el('pay-info').textContent, true);
+      return;
+    }
+    const intent = {loan_id:id,amount:decimal(cents(raw)),reference:crypto.randomUUID(),formRevision:policy.revision};
     sessionStorage.setItem(storageKey(),JSON.stringify(intent));
     pending = intent;
   }

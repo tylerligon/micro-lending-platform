@@ -54,6 +54,27 @@ async function main() {
       return post('/repayments',() => button('Post repayment').click(),201);
     };
 
+    const month = new Date().toISOString().slice(0,7);
+    const monthlyPrincipal = async () => {
+      const context = await browser.newContext();
+      try {
+        const report = await context.newPage();
+        await report.goto(origin + '/operational-reports');
+        await report.getByLabel('Login',{exact:true}).fill('auditor');
+        await report.getByLabel('Password',{exact:true}).fill(password);
+        await report.getByRole('button',{name:'Sign in',exact:true}).click();
+        await report.getByLabel('Acting role',{exact:true}).selectOption('Auditor');
+        await report.getByLabel('From month (UTC)',{exact:true}).fill(month);
+        await report.getByLabel('Through month (UTC)',{exact:true}).fill(month);
+        await report.getByRole('button',{name:'View repayments',exact:true}).click();
+        const row = report.locator('#rows tr');
+        await row.getByRole('cell',{name:month,exact:true}).waitFor();
+        return Math.round(Number((await row.locator('td').nth(3).textContent()).slice(1))*100);
+      } finally {
+        await context.close();
+      }
+    };
+
     assert.equal((await page.request.get(origin + loanPath)).status(),401);
     await signIn('/borrower','repay-owner');
     await page.getByLabel('Monthly income',{exact:true}).fill('1200');
@@ -87,6 +108,7 @@ async function main() {
     await status('Contribution confirmed.');
     await button('Fund request #' + requestId).waitFor({state:'hidden'});
     await signOut();
+    const beforeMonthly = await monthlyPrincipal();
     await barrier('activated',id,'repay');
 
     await signIn('/borrower/repayment','repay-other');
@@ -126,7 +148,10 @@ async function main() {
     await page.reload();
     await button('Retry same repayment').waitFor();
     assert.equal(await page.getByLabel('Repayment amount',{exact:true}).inputValue(),'250.00');
+    const afterRetry = page.waitForResponse(r => r.url() === origin + loanPath + '/' + id &&
+       r.request().method() === 'GET' && r.ok());
     assert.deepEqual(await post('/repayments',() => button('Retry same repayment').click(),201),lost.receipt);
+    assert.equal((await (await afterRetry).json()).payment.revision,'1');
     await status('Repayment confirmed.');
     await value('Outstanding principal','$350.00');
     await value('Total repaid','$250.00');
@@ -153,9 +178,17 @@ async function main() {
       await auditorContext.close();
     }
 
-    await pay('150');
+    await page.getByLabel('Repayment amount',{exact:true}).fill('150.00');
+    await post('/repayments', () => button('Post repayment').click(), 409);
+    await status('The amount format changed.');
+    await page.getByLabel('Repayment amount',{exact:true}).fill('150');
+    await button('Post repayment').click();
+    await status(/exactly two decimal places/);
+    const directBad = await direct('/repayments',{loan_id:id,amount:'150',reference:'format-invalid'});
+    assert.equal(directBad.status,400);
+    await pay('150.00');
     await value('Outstanding principal','$200.00');
-    const final = await pay('200');
+    const final = await pay('200.00');
     assert.equal(final.loanState,'Repaid');
     assert.equal(final.outstandingAfter,'0.00');
     await value('Outstanding principal','$0.00');
@@ -163,9 +196,10 @@ async function main() {
     await button('Post repayment').waitFor({state:'hidden'});
     assert.deepEqual((await cells('#schedule')).map(row => row.slice(0,3)),originalSchedule.map(row => row.slice(0,3)));
     assert.equal((await direct('/repayments',{loan_id:id,amount:'1.00',reference:'new-after-settlement'})).status,409);
-    const replay = await direct('/repayments',lost.intent);
+    const replay = await direct('/repayments',{...lost.intent,amount:'250'});
     assert.equal(replay.status,201);
     assert.deepEqual(replay.body,lost.receipt);
+    assert.equal(await monthlyPrincipal() - beforeMonthly,60000);
     await barrier('settled',id);
   } finally {
     reader.close();

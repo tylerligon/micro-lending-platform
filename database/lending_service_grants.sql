@@ -6,3 +6,9 @@ GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_audit_trail_page TO 'co
 GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_evaluate_delinquency TO 'console_operator'@'localhost';
 GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_append_note TO 'console_operator'@'localhost';
 GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_oversight_notes TO 'console_operator'@'localhost';
+GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_rq06_monthly TO 'console_operator'@'localhost';
+GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_rq03_participation TO 'console_operator'@'localhost';
+GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_rq04_worklist TO 'console_operator'@'localhost';
+GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_rq05_delinquency TO 'console_operator'@'localhost';
+GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_report_loan_detail TO 'console_operator'@'localhost';
+GRANT EXECUTE ON PROCEDURE micro_lending_midterm_demo.sp_repayment_form_terms TO 'console_operator'@'localhost';

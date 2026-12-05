@@ -71,3 +71,21 @@ The test starts a disposable ODS and the three independent services, funds a
 browser-originated request, and posts repayments through the borrower screen.
 It checks the same posted repayment in the dashboard drill-down and the
 quarterly publication. See the [executed results](evidence/borrower-repayment.md).
+
+## Repayment amount format
+
+The owned-loan response carries the current amount format and revision. The
+browser uses both when it posts a new repayment. A stale revision returns 409
+and refreshes the form. Calls omitting the revision use the current format.
+The existing posting command returns the original receipt for a matching
+reference even after a format change.
+
+A private maintenance account needs the
+[repayment-format grant](../database/repayment_form_grants.sql). Its operator
+uses `sp_set_repayment_amount_format(actor, role, min_fraction_digits, expected_revision)`
+with a currently authorized Administrator. Use 0 for optional decimals, 1 for
+one or two decimals, or 2 for exactly two. The append-only setting records the
+Administrator, role, account, time and correlation. Lending checks the format
+in a read before the posting command rechecks ownership, permissions and the
+financial rules. A configuration change between those two calls applies to
+submissions that have yet to pass the format check.

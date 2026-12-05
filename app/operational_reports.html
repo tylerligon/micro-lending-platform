@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operational reports</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#172b3c;background:#f1f5f7}
+body{max-width:1100px;margin:auto;padding:clamp(16px,3vw,36px)}
+header,form,nav{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+header{justify-content:space-between;border-bottom:1px solid #c6d4df;align-items:center}
+section{background:white;border:1px solid #d6dfe6;border-radius:10px;padding:20px;margin:16px 0}
+label{display:grid;gap:5px;font-weight:600}
+input,select,button{font:inherit;border-radius:6px;padding:8px 10px;border:1px solid #8294a4;color:inherit;background:white}
+button{border-color:#115259;background:#115259;color:white;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}a{color:#115259}
+.scroll{overflow-x:auto}table{text-align:left;border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{padding:11px 8px;vertical-align:top;border-bottom:1px solid #d6dfe6}th{background:#eef3f6}
+</style>
+</head>
+<body>
+<header>
+<h1>Operational reports</h1>
+<nav><a href="/">Administration</a><a href="/review-queue">Review and stalled-funding queue</a>
+<button id="logout" hidden>Sign out</button></nav>
+</header>
+<section id="signin" hidden>
+<h2>Sign in</h2>
+<form id="login"><label>Login<input name="login" autocomplete="username" required></label>
+<label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button></form>
+</section>
+<main id="content" hidden>
+<section>
+<h2>Monthly repayment summary</h2>
+<form id="monthly">
+<div><label for="report-role">Acting role</label><select id="report-role" name="role"><option>Administrator</option><option>Auditor</option></select></div>
+<label>From month (UTC)<input type="month" name="monthFrom" required></label>
+<label>Through month (UTC)<input type="month" name="monthTo" required></label><button>View repayments</button>
+</form>
+</section>
+<section id="result" hidden aria-labelledby="summary">
+<h2 id="summary"></h2><p id="as-of"></p>
+<div class="scroll"><table><thead><tr>
+<th scope="col">Month (UTC)</th><th scope="col">Repayments</th><th scope="col">Loans receiving payments</th>
+<th scope="col">Principal repaid</th><th scope="col">Average repayment</th><th scope="col">Running total</th>
+</tr></thead><tbody id="rows"></tbody></table></div>
+<p><button type="button" id="next" hidden>Next page</button></p>
+</section>
+</main>
+<p id="status" role="status"></p>
+<script>
+const el = id => document.getElementById(id);
+let csrf, filters, cursor, busy = false;
+const money = value => value === null ? 'Not applicable' : '$' + value;
+function clear() {
+  cursor = null;
+  el('result').hidden = el('next').hidden = true;
+  el('rows').replaceChildren();
+}
+function session(data) {
+  csrf = data?.csrf;
+  el('signin').hidden = Boolean(csrf);
+  el('logout').hidden = el('content').hidden = !csrf;
+  clear();
+}
+async function call(path, options) {
+  const response = await fetch(path, options);
+  const result = await response.json();
+  if (!response.ok) {
+    if (response.status === 401) session(null);
+    throw Error({
+      400:'Check the selected months and try again.',
+      401:path === '/login' ? 'Sign-in failed.' : 'Sign in to view reports.',
+      403:'This role does not have access.'
+    }[response.status] || 'The request could not be completed.');
+  }
+  return result;
+}
+function post(path, body) {
+  return call(path, {method:'POST', headers:{'Content-Type':'application/json','X-CSRF-Token':csrf || ''},
+                     body:JSON.stringify(body)});
+}
+async function act(task) {
+  if (busy) return;
+  busy = true;
+  const controls = document.querySelectorAll('button,select,input');
+  controls.forEach(control => control.disabled = true);
+  el('status').textContent = '';
+  try { await task(); }
+  catch (error) { el('status').textContent = error.message; }
+  finally { busy = false; controls.forEach(control => control.disabled = false); }
+}
+async function load() {
+  const {role, ...months} = filters;
+  const search = new URLSearchParams(cursor ? {...months, cursor} : months);
+  const page = await call('/reports/monthly?' + search, {headers:{'X-Acting-Role':role}});
+  el('rows').replaceChildren();
+  for (const row of page.items) {
+    const tr = el('rows').insertRow();
+    for (const value of [row.MonthUTC.slice(0,7), row.RepaymentCount, row.DistinctLoans,
+                         money(row.TotalPrincipal), money(row.AverageRepayment), money(row.RunningPrincipal)]) {
+      tr.insertCell().textContent = value;
+    }
+  }
+  el('summary').textContent = money(page.totals.GrandTotalPrincipal) + ' across ' +
+    page.totals.TotalRepaymentCount + ' repayments';
+  el('as-of').textContent = 'As of ' + page.asOf;
+  cursor = page.nextCursor;
+  el('next').hidden = !cursor;
+  el('result').hidden = false;
+}
+el('login').onsubmit = event => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(event.currentTarget));
+  act(async () => { session(await post('/login', data)); el('login').reset(); });
+};
+el('logout').onclick = () => act(async () => { await post('/logout', {}); session(null); });
+el('monthly').onsubmit = event => {
+  event.preventDefault();
+  filters = Object.fromEntries(new FormData(event.currentTarget));
+  act(async () => { clear(); await load(); });
+};
+el('monthly').onchange = clear;
+el('next').onclick = () => act(async () => {
+  try { await load(); }
+  catch (error) { clear(); throw error; }
+});
+act(async () => {
+  try { session(await call('/session')); }
+  catch (error) { if (el('signin').hidden) throw error; }
+});
+</script>
+</body>
+</html>

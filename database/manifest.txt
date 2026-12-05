@@ -40,4 +40,6 @@ database/02_programmability/040_borrower_loans.sql
 database/02_programmability/053_audit_trail.sql
 database/02_programmability/054_delinquency.sql
 database/02_programmability/055_oversight_notes.sql
+database/02_programmability/056_operational_reports.sql
+database/02_programmability/057_repayment_form_metadata.sql
 database/05_validation/010_object_validation.sql

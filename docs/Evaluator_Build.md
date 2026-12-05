@@ -92,10 +92,10 @@ wait "$EVALUATOR_MYSQL_PID"
 
 ## Install order and grants
 
-1. Verify Git inputs, tools, private configuration and server readiness. Refuse existing `micro_lending_midterm_demo`, `micro_lending_reporting`, `build_admin`, any of the eight release accounts at `localhost`, and any existing output directory. These checks precede schema writes.
+1. Verify Git inputs, tools, private configuration and server readiness. Refuse existing `micro_lending_midterm_demo`, `micro_lending_reporting`, `build_admin`, any selected release account at `localhost`, and any existing output directory. These checks precede schema writes.
 2. Run [the canonical database creation SQL](../database/00_create_database.sql) with the ODS name set to `micro_lending_midterm_demo`. That name is permitted by the existing fictional seed guard. Create [the registry](../build/release_registry.sql) and run [the environment smoke](../tests/sql/environment.sql) against the ODS.
 3. Execute the ODS install entries in [manifest order](../database/manifest.txt). Load [the guarded fictional seed](../database/04_seed/020_midterm_sample_data.sql) at the manifest’s commented fixture marker, after reference, permission and workflow reference data. For the older marker below the validation block, the evaluator loads it before that block. With the marker placed before temporal capture, existing fictional records are available for history baseline initialization. The regular development runner skips the commented fictional seed.
-4. Apply [reporting DDL](../database/quarterly_reporting.sql), provision the eight local accounts, then execute [console grants](../database/entitlements_console_grants.sql) and [quarterly grants](../database/quarterly_grants.sql). The evaluator substitutes its ODS name for `micro_lending_dev` in the quarterly grants. The console grants already name the demo schema. The integrated evaluator also applies the [posting grant](../database/repayment_grants.sql) and [bound history-reader grants](../database/temporal_reader_grants.sql) to the seeded ODS.
+4. Apply [reporting DDL](../database/quarterly_reporting.sql), provision the selected local accounts, then execute [console grants](../database/entitlements_console_grants.sql) and [quarterly grants](../database/quarterly_grants.sql). The evaluator substitutes its ODS name for `micro_lending_dev` in the quarterly grants. The console grants already name the demo schema. The integrated evaluator applies the tagged Lending, credit, review, marketplace, borrower intake and worker grants. It also applies the [posting grant](../database/repayment_grants.sql) and [bound history-reader grants](../database/temporal_reader_grants.sql) to the seeded ODS.
 5. Run the final manifest SQL validation and the ODS fixture/key lookup checks. Run [the quarterly loader](../reporting/load_quarterly.py) for 2026-Q1 through Q4 with the dedicated extractor and publisher. Verify the persisted DuckDB facts and publication against both MySQL readers, confirm selected base-table denials, then stamp the three verified stores.
 
 | Account at localhost | Grant scope |
@@ -120,7 +120,7 @@ The independently verified historical in-place upgrade starts at ODS commit `189
 5. `database/02_programmability/030_procedures.sql`
 6. `database/02_programmability/031_draft_cancellation.sql`
 
-Reapply the target revision’s approved runtime grants after routine replacement. With a partial DDL failure, preserve the failed schema for diagnosis and restore the pre-migration backup to a fresh target before retrying the approved migration. The tested history increment has neither a warehouse nor a reporting schema. Release-to-release migrations and version history for the integrated three-store release still need their own proof. [Scratch migration and recovery evidence](evidence/evaluator-build.md)
+Reapply the target revision’s approved runtime grants after routine replacement. With a partial DDL failure, preserve the failed schema for diagnosis and restore the pre-migration backup to a fresh target before retrying the approved migration. The tested history increment has neither a warehouse nor a reporting schema. The integrated candidate harness also verifies the populated report upgrade and preservation of the warehouse and published data. [Scratch migration and recovery evidence](evidence/evaluator-build.md)
 
 ## Run the Track D release checks
 
@@ -133,3 +133,5 @@ export MYSQL_CLIENT_BIN=/absolute/path/to/mysql/bin/mysql
 ```
 
 The suite pins a pre-integration baseline for its negative cases. For a handoff or submission rehearsal, run the evaluator against the actual candidate tag as a separate check. [Executed coverage and integration gaps](evidence/evaluator-build.md)
+
+Rehearse the exact tagged candidate with the commands in the [operational reports guide](Operational_Reports.md#release-rehearsal).

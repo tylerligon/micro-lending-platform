@@ -1,0 +1,149 @@
+"""Build, upgrade and exercise the combined services from an exact local tag."""
+import argparse
+from contextlib import closing
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tests/reporting'))
+from live_quarterly import connect, denied, rows, server
+
+BASELINE = '4280c8d4615005ed6e693dcf0427f1cd82d92f6e'
+ODS = 'micro_lending_midterm_demo'
+REPORTING = 'micro_lending_reporting'
+# New permissions are expected. Keep even the old permission rows byte-for-byte.
+ADDITIVE = {'Permission','RolePermission'}
+REPORT_GRANTS = {
+    'console_operator': {'sp_rq03_participation','sp_rq04_worklist','sp_rq05_delinquency',
+                         'sp_rq06_monthly','sp_report_loan_detail','sp_oversight_notes'},
+    'credit_gateway': {'sp_review_queue_page','sp_review_request_detail','sp_marketplace_receipts','sp_finish_credit'},
+    'borrower_gateway': {'sp_borrower_workspace','sp_submit_request'},
+    'assessment_worker': {'sp_assess_request'},
+    'delinquency_worker': {'sp_run_due_delinquency'},
+    'funding_expiry_worker': {'sp_expire_request'},
+    'repayment_form_admin': {'sp_set_repayment_amount_format'},
+}
+
+
+def git(*args):
+    return subprocess.run(['git','-C',str(ROOT),*args], text=True, check=True, capture_output=True).stdout.strip()
+
+
+def archive(repo, revision, directory):
+    directory.mkdir()
+    archive_file = directory.parent / (directory.name+'.tar')
+    subprocess.run(['git','-C',str(repo),'archive','--output',str(archive_file),revision], check=True)
+    subprocess.run(['tar','-xf',str(archive_file),'-C',str(directory)], check=True)
+
+
+def installer(directory, sock):
+    client = Path(os.environ['MYSQL_CLIENT_BIN']).resolve()
+    env = dict(os.environ, MYSQL_UNIX_SOCKET=str(sock), MYSQL_LOGIN_PATH='candidate-installer',
+               MYSQL_TEST_LOGIN_FILE=str(directory/'login.cnf'), MYSQL_BIN=str(client), PYTHON_BIN=sys.executable)
+    subprocess.run([str(client.with_name('mysql_config_editor')), 'set', '--login-path=candidate-installer',
+                    '--user=root', f'--socket={sock}'], env=env, check=True)
+    return env
+
+
+def evaluate(repo, tag, commit, output, env):
+    subprocess.run(['bash', str(repo/'build/evaluate_release.sh'),tag,str(output),commit],
+                   env=env, check=True, timeout=150)
+    record = json.loads((output/'build-record.json').read_text())
+    assert record['commit']==commit and record['outcome']=='passed'
+    return record
+
+
+def verify_grants(sock, output):
+    import pymysql
+
+    passwords = json.loads((output/'private-service-credentials.json').read_text())
+    for account, procedures in REPORT_GRANTS.items():
+        connection = pymysql.connect(unix_socket=str(sock), user=account, password=passwords[account], database=ODS)
+        with closing(connection):
+            grants = '\n'.join(row[0] for row in rows(connection, 'SHOW GRANTS'))
+            assert all(procedure in grants for procedure in procedures), account
+            denied(connection, 'SELECT * FROM RepaymentHistory LIMIT 1')
+            denied(connection, 'UPDATE Loan SET LoanState=LoanState WHERE 1=0')
+    for name in ('build.log','build-record.json','source-register.json'):
+        assert all(password not in (output/name).read_text() for password in passwords.values())
+
+
+def before_after(root):
+    def capture(schema):
+        tables = rows(root, """SELECT TABLE_NAME FROM information_schema.TABLES
+                        WHERE TABLE_SCHEMA=%s AND TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME""", (schema,))
+        return {name: set(rows(root, f'SELECT * FROM `{schema}`.`{name}`')) for (name,) in tables}
+    return capture(ODS),capture(REPORTING)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('tag', help='exact local tag already pointing at the reviewed commit')
+    parser.add_argument('commit', help='full expected commit SHA')
+    args = parser.parse_args()
+    ref = f'refs/tags/{args.tag}'
+    git('show-ref','--verify',ref)
+    assert git('rev-parse',f'{ref}^{{commit}}')==args.commit
+    with tempfile.TemporaryDirectory(prefix='relcand-',dir='/tmp') as temp:
+        directory = Path(temp)
+        clean = directory/'clean'
+        clean.mkdir()
+        with server(clean) as (sock,_):
+            output = clean/'built'
+            record = evaluate(ROOT,args.tag,args.commit,output,installer(clean,sock))
+            verify_grants(sock,output)
+            with closing(connect(sock)) as root:
+                assert rows(root, 'SELECT DISTINCT ReleaseCommit FROM build_admin.StoreVersion') == ((args.commit,),)
+                assert rows(root, 'SELECT COUNT(*) FROM build_admin.StoreVersion') == ((3,),)
+            print('PASS exact-tag build, three registered stores, canonical grant subsets and direct access denials',
+                  record['validation']['ods_census'], flush=True)
+
+        prior = directory/'prior'
+        subprocess.run(['git','clone','--quiet','--shared','--no-checkout',str(ROOT),str(prior)],check=True)
+        subprocess.run(['git','-C',str(prior),'switch','--detach',BASELINE],check=True)
+        subprocess.run(['git','-C',str(prior),'tag','scratch-pre-operational-reports',BASELINE],check=True)
+        candidate = directory/'candidate'
+        archive(ROOT,ref,candidate)
+        upgrade = directory/'upgrade'
+        upgrade.mkdir()
+        with server(upgrade) as (sock,_), closing(connect(sock)) as root:
+            env = installer(upgrade,sock)
+            output = upgrade/'built'
+            evaluate(prior,'scratch-pre-operational-reports',BASELINE,output,env)
+            rows(root, "CREATE USER 'credit_gateway'@'localhost', 'repayment_form_admin'@'localhost'")
+            original, publication = before_after(root)
+            store = output/'warehouse.duckdb'
+            warehouse_digest = hashlib.sha256(store.read_bytes()).digest()
+            env = dict(env, MYSQL_DATABASE=ODS, LENDING_MYSQL_USER='console_operator',LENDING_CREDIT_MYSQL_USER='credit_gateway')
+            command = ['bash','build/upgrade_operational_reports.sh']
+            subprocess.run(command, cwd=candidate, env=env, check=True, timeout=150, stdout=subprocess.DEVNULL)
+            actual, after_publication = before_after(root)
+            assert actual.keys()-original.keys()=={'LendingFormField'} and sum(map(len, original.values())) > 0
+            assert rows(root,f'SELECT Revision,MinFractionDigits FROM {ODS}.LendingFormField')==((1,0),)
+            for name, snapshot in original.items():
+                if name in ADDITIVE:
+                    assert snapshot < actual[name], name
+                else:
+                    assert snapshot == actual[name], name
+            assert after_publication==publication and hashlib.sha256(store.read_bytes()).digest()==warehouse_digest
+            assert rows(root,f'SELECT COUNT(*) FROM {ODS}.RepaymentHistory')[0][0] > 0
+            assert rows(root,f'SELECT COUNT(*) FROM {ODS}.QuarterlyChange')[0][0] > 0
+            with closing(connect(sock,'credit_gateway',ODS)) as gateway:
+                denied(gateway, 'SELECT * FROM RequestEvaluation LIMIT 1')
+                rows(gateway, 'SET @ml_signed_in_user=6')
+                assert rows(gateway, 'CALL sp_review_queue_page(NULL,NULL,NULL,NULL,NULL)')[0][0] == 0
+            retry = subprocess.run(command, cwd=candidate, env=env, capture_output=True, text=True)
+            assert retry.returncode != 0 and 'Expected a complete predecessor ODS' in retry.stderr
+            print(f'PASS populated upgrade: {len(original)} ODS tables, published rows and DuckDB preserved; rerun rejected',
+                  flush=True)
+        for harness in ('tests/reporting/operational_live.py','tests/borrower_repayment/live.py'):
+            subprocess.run([sys.executable,harness],cwd=candidate,check=True,timeout=240)
+
+
+if __name__=='__main__':
+    main()
