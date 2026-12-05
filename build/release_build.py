@@ -24,6 +24,8 @@ CREATE_ODS = "database/00_create_database.sql"
 SCHEMA = "database/schema.sql"
 ENVIRONMENT = "tests/sql/environment.sql"
 REGISTRY = "build/release_registry.sql"
+OBJECT_REGISTRY = "build/object_version_registry.sql"
+OBJECT_VERSIONS = "build/object_versions.py"
 REPORT_SQL = "database/quarterly_reporting.sql"
 QUARTERLY_SOURCE = "database/02_programmability/013_quarterly_source.sql"
 FIXTURE = "database/04_seed/020_midterm_sample_data.sql"
@@ -298,7 +300,8 @@ class Release:
             self.additional_grants[EXPIRY_GRANTS] = ODS
             self.credentials["funding_expiry_worker"] = secrets.token_urlsafe(30)
         extras = (ENVIRONMENT, REGISTRY, REPORT_SQL, FIXTURE, CONSOLE_GRANTS, QUARTERLY_GRANTS,
-                  LOADER, "app/ods_snapshot.py", REQUIREMENTS, "build/evaluate_release.sh", "build/release_build.py")
+                  LOADER, "app/ods_snapshot.py", REQUIREMENTS, "build/evaluate_release.sh",
+                  "build/release_build.py", OBJECT_REGISTRY, OBJECT_VERSIONS)
         for name in (*manifest, *extras, *self.additional_grants):
             self.source(name)
         self.ods_create = Path(CREATE_ODS).read_text().replace(
@@ -493,6 +496,15 @@ class Release:
                           for store, version in stores)
         self.sql(f"INSERT INTO build_admin.StoreVersion VALUES {values};")
 
+    def stamp_objects(self):
+        snapshot = self.output / "object-versions.json"
+        result = subprocess.run(
+            [sys.executable, "-I", OBJECT_VERSIONS, self.run_id, self.provenance["commit"],
+             str(self.warehouse), str(snapshot)],
+            capture_output=True, text=True, timeout=60)
+        require(result.returncode == 0, "Installed object definitions could not be verified and registered.")
+        self.evidence["object_versions"] = len(json.loads(snapshot.read_text())["objects"])
+
     def build(self):
         before_fixture, after_fixture, validation = self.stage(MANIFEST, self.preflight_sources)
         self.stage("preflight/tools-and-config", self.preflight_tools)
@@ -521,6 +533,7 @@ class Release:
         self.stage("validate/ods-fixture-and-key-lookup", self.verify_ods)
         self.stage(LOADER, self.load)
         self.stage("validate/warehouse-and-report-readers", self.verify_analytics)
+        self.stage("register/verified-object-versions", self.stamp_objects)
         self.stage("register/verified-store-versions", self.stamp_stores)
 
     def run(self):

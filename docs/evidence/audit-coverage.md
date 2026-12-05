@@ -34,7 +34,7 @@ The inventory covers the executable ODS, Reporting's DuckDB and MySQL stores, an
 | Warehouse | attempts | Append stage/outcome by batch UUID and UTC attempt time | Reporting records its effective OS user ID. Failure evidence stores the exception class and stage after rollback. Access follows ownership of the private warehouse directory. |
 | Reporting | QuarterlyTotals, QuarterlyPublication | Replace quarter rows and advance singleton checkpoint | Each INSERT/DELETE and checkpoint update appends PublicationChange in the same transaction. The batch joins to verified quarter values and source range in DuckDB. BI grants expose PublishedQuarterly. |
 | Reporting | PublicationChange | Append by change_id | Database triggers record quarter key or singleton key, batch, actual publisher login and time. The checkpoint also records predecessor and cutoff. No publisher or BI table access. |
-| Registry | BuildRun, BuildStep, StoreVersion | Start/finalize run by BuildRunID, append by run/step or run/store | Isolated evaluator installer records tag, resolved SHA, environment, UTC times, script digests, outcomes and verified store versions. Application services have no build_admin access. |
+| Registry | BuildRun, BuildStep, StoreVersion, BuildObjectVersion | Start/finalize run by BuildRunID, append by run/step, run/store or run/object | Isolated evaluator installer records tag, resolved SHA, environment, UTC times, script digests, outcomes, store versions and individual definition hashes. Application services have no build_admin access. |
 
 ## Lookup and cutover
 
