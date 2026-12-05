@@ -84,7 +84,7 @@ def connect(database, service):
 
 def log_attempt(wh, batch_id, stage, outcome, detail):
     wh.execute("INSERT INTO attempts(batch_id, stage, outcome, detail) VALUES (?, ?, ?, ?)",
-               [batch_id, stage, outcome, detail])
+               [batch_id, stage, outcome, f"uid={os.geteuid()} {detail}"])
 
 
 def latest_batch(wh):
@@ -245,6 +245,7 @@ def publish(wh, batch):
         else:
             if batch.published or current != batch.parent_id:
                 raise ValueError("Reporting publication has a different predecessor from this warehouse")
+            report.execute("SET @ml_publication_batch=%s", (batch.id,))
             report.execute("DELETE FROM QuarterlyTotals")
             report.executemany(f"INSERT INTO QuarterlyTotals(quarter,{MEASURES}) VALUES (%s,%s,%s,%s)", expected)
             report.execute("UPDATE QuarterlyPublication SET batch_id=%s, source_cutoff=%s WHERE singleton=1",
@@ -281,7 +282,7 @@ def load(path, quarters, *, get_snapshot=None):
                 wh.execute("COMMIT")
             except Exception as error:
                 wh.execute("ROLLBACK")
-                log_attempt(wh, candidate, "warehouse", "failed", str(error))
+                log_attempt(wh, candidate, "warehouse", "failed", type(error).__name__)
                 raise
         elif batch.quarters != ",".join(quarters):
             raise ValueError(f"Pending batch {batch.id} requires --quarters {batch.quarters.replace(',', ' ')}")
@@ -290,7 +291,7 @@ def load(path, quarters, *, get_snapshot=None):
         try:
             publish(wh, batch)
         except Exception as error:
-            log_attempt(wh, batch.id, "publication", "failed", str(error))
+            log_attempt(wh, batch.id, "publication", "failed", type(error).__name__)
             raise
 
         # If interrupted here, the next run verifies the already committed report by batch ID.

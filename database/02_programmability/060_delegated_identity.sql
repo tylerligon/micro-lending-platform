@@ -635,6 +635,11 @@ BEGIN
     FROM RolePermission rp JOIN DelegationAsset a USING(PermissionCode)
     JOIN `Role` r USING(RoleCode)
     WHERE (p_Filter IS NULL OR rp.RoleCode=BINARY p_Filter) AND r.IsActive=1
+      AND (a.Asset NOT IN ('AuditEvent','v_temporal_fields') OR
+        (r.RoleClass IN ('Administrator','Auditor') AND rp.ScopeCode='ALL'
+         AND EXISTS (SELECT 1 FROM RolePermission paired WHERE paired.RoleCode=rp.RoleCode
+            AND paired.PermissionCode=IF(rp.PermissionCode='request.read','loan.read','request.read')
+            AND paired.ScopeCode='ALL')))
     ORDER BY rp.RoleCode,rp.PermissionCode,a.Asset,a.Operation;
     COMMIT;
     CALL sp_delegation_clear();

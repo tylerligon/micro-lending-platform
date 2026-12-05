@@ -118,6 +118,12 @@ async function main() {
 
     await signIn('auditor');
     await text('#coverage','Auditor access');
+    await label('Attempt correlation ID').fill(fixture.attemptId);
+    await button('Find attempt').click();
+    await text('#attempt-result','OVERPAYMENT');
+    const attempt = await page.locator('#attempt-result').innerText();
+    assert(attempt.includes('PostRepayment/' + fixture.loanId) && attempt.includes('repay_gateway@localhost'));
+    assert(!attempt.includes('private-rejected-reference'));
     await label('Request ID').fill(fixture.rejectedId);
     await label('Source table').selectOption('LoanRequest');
     await label('Record key').fill(fixture.rejectedId);
@@ -161,6 +167,7 @@ async function main() {
     await text('#status','Your account does not have Audit Trail access.');
     await page.locator('#workspace').waitFor({state:'hidden'});
     assert.equal(await page.locator('#rows tr').count(),0);
+    assert.equal(await page.locator('#attempt-result').innerText(),'');
     await direct({requestId:fixture.rejectedId,at:fixture.rejectedAt},403);
   } finally {
     await browser.close();

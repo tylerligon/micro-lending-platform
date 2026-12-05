@@ -12,7 +12,7 @@ The [FRD 1.3 acceptance matrix](Functional_Requirements_Document.md#12-acceptanc
 | AC-06, AC-21, AC-22 | `tests/reporting/operational_live.py` and [operational reports](Operational_Reports.md). |
 | AC-28, AC-47 | [Scale fixture, plans and measurements](evidence/scale-ac28-ac47.md). |
 | AC-33–35 | `tests/borrower/live.py`, `tests/review/live.py` and the [prior coded-domain evidence](evidence/coded-domains-workflow.md) and the [release form inventory and acceptance run](evidence/release-lending-metadata.md). |
-| AC-41, AC-43–45 covered paths | `tests/identity/live.py` and `tests/observability/lending_outcomes.py`. |
+| AC-40–45 | [Mutation inventory and run evidence](evidence/audit-coverage.md), including signed Audit Trail, production history capture, deployment changes and correlated failures. |
 | AC-25, AC-26, AC-46 | [Exact-tag check](Operational_Reports.md#release-rehearsal), [physical model verification](ERD.md#verify-the-executable-model) and `tests/borrower_repayment/live.py`. |
 
 Run the live Python harnesses from the repository root with the documented

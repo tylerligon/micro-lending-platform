@@ -132,12 +132,17 @@ def verify_proof_and_grants(sock, root, keys):
                     "CALL sp_record_failure(63,'manual','INVALID_INPUT',UUID_TO_BIN(UUID()),0)",
                     'SELECT fn_delegation_actor(NULL)'):
             denied(console, sql)
+        ((session_login,),) = call(console, 'SELECT USER()')
+        ((definer,),) = rows(root, """SELECT DEFINER FROM information_schema.ROUTINES
+            WHERE ROUTINE_SCHEMA=DATABASE() AND ROUTINE_NAME='sp_delegated_role_assets'""")
+        assert session_login == 'console_operator@localhost' and session_login != definer
         valid = proof(console, keys[''], 63, context, read, binding)
         rejected(lambda: call(other, query, (63, bytes.fromhex(context), valid, *binding)))
         # User variables cannot provide or replace the verified actor.
         rows(console, 'SET @ml_signed_in_user=62, @@session.timestamp=1')
         mapped = call(console, query, (63, bytes.fromhex(context), valid, *binding))
         assert ('Borrower', 'repayment.post', 'Repayment', 'post repayment', 'OWN') in mapped
+        assert ('Borrower', 'repayment.post', 'OperationReceipt', 'record repayment receipt', 'OWN') in mapped
         rejected(lambda: call(console, query, (63, bytes.fromhex(context), valid, *binding)))
         for actor, supplied_context, role in ((62, context, 'Borrower'), (63, '00' * 16, 'Borrower'),
                                                (63, context, 'Administrator')):
@@ -278,6 +283,11 @@ def exercise(directory, sock, root, keys):
         assert post('/repayments',payment,owner,status=201) == paid
         assert rows(root, """SELECT VerifiedUserID,TechnicalAccount,ABS(TIMESTAMPDIFF(SECOND,ValidFrom,fn_temporal_utc()))<30
             FROM RepaymentHistory WHERE LoanID=%s""", (loan,)) == ((61,'repay_gateway@localhost',1),)
+        control = rows(root, """SELECT c.SourceTable,c.VerifiedUserID,c.TechnicalAccount,c.AfterConfig FROM ControlChange c
+            JOIN RepaymentHistory h ON h.CorrelationID=c.ContextID WHERE h.LoanID=%s ORDER BY c.SourceTable""", (loan,))
+        assert [r[:3] for r in control] == [(t,61,'repay_gateway@localhost') for t in
+                                             ('DashboardFinancialDay','QuarterlyChange')]
+        assert json.loads(control[1][3])['loan_id'] == loan
         with closing(connect(sock, ACCOUNTS['REPAYMENT_'])) as repayment:
             args = (loan,'1.00','revoked')
             context = secrets.token_hex(16)
@@ -295,8 +305,41 @@ def exercise(directory, sock, root, keys):
         api(port, '/role-assets?role=Borrower', headers=owner, status=403)
         post('/role',{'code':'ProofLender','category':'Lender','description':'Test','active':True,'version':None},admin)
         post('/permission',{'role':'ProofLender','permission':'funding.commit','scope':'ALL','version':0},admin)
+        assert post('/membership',{'user':64,'role':'ProofLender','grant':True,'actor':61},admin,
+                    status=400)['error']['code'] == 'INVALID_INPUT'
+        assert rows(root,"SELECT COUNT(*) FROM UserRole WHERE UserID=64 AND RoleCode='ProofLender'") == ((0,),)
         post('/membership',{'user':64,'role':'ProofLender','grant':True},admin)
         post('/workflow',{'action':'CreateDraft','state':'NotCreated','enabled':True,'version':0},admin)
+        episode, = rows(root,"SELECT UserRoleID FROM UserRole WHERE UserID=64 AND RoleCode='ProofLender'")
+        for event, subject, key in (
+            ('RoleConfigured','Role','ProofLender'),
+            ('PermissionConfigured','RolePermission','ProofLender/funding.commit'),
+            ('RoleGranted','UserRole',str(episode[0])),
+            ('WorkflowConfigured','WorkflowTransition','CreateDraft/NotCreated'),
+            ('NoteAppended','OversightNote',str(note['noteID'])),
+        ):
+            assert rows(root, """SELECT ActorUserID,TechnicalAccount,OCTET_LENGTH(ContextID),
+                ABS(TIMESTAMPDIFF(SECOND,OccurredAt,fn_temporal_utc()))<30 FROM AuditEvent
+                WHERE EventType=%s AND SubjectType=%s AND SubjectKey=%s AND Outcome='Success'""",
+                (event,subject,key)) == ((63,'console_operator@localhost',16,1),), event
+        for table, event, person, login_name in (
+            ('BorrowerProfile','ProfileSaved',61,'borrower_gateway'),
+            ('LoanRequest','RequestSubmitted',61,'borrower_gateway'),
+            ('RequestEvaluation','AssessmentCompleted',None,'assessment_worker'),
+            ('FundingCommitment','CommitmentAccepted',64,'credit_gateway'),
+            ('Loan','LoanActivated',64,'credit_gateway'),
+            ('Installment','LoanActivated',64,'credit_gateway'),
+            ('Repayment','RepaymentPosted',61,'repay_gateway'),
+            ('RepaymentAllocation','RepaymentPosted',61,'repay_gateway'),
+        ):
+            assert rows(root, f"""SELECT COUNT(*) FROM {table}History h JOIN AuditEvent a ON a.ContextID=h.CorrelationID
+                WHERE a.EventType=%s AND a.Outcome='Success' AND h.VerifiedUserID <=> %s
+                AND COALESCE(a.ActorUserID,a.InitiatingUserID) <=> h.VerifiedUserID
+                AND a.TechnicalAccount=h.TechnicalAccount AND h.TechnicalAccount=%s
+                AND ABS(TIMESTAMPDIFF(SECOND,h.ValidFrom,a.OccurredAt))<5""",
+                (event,person,login_name+'@localhost'))[0][0] > 0, table
+        print('PASS all eight production mirrors matched business event, person or worker, login, correlation and time')
+        print('PASS attributable role, permission, membership, workflow and note keys')
         # Cancel a draft under the credit login while the borrower still owns it.
         second = int(post('/borrower/requests',payload,owner,status=201)['RequestID'])
         post(f'/requests/{second}/cancel',{'expectedVersion':0,'reason':'Fictional cancellation'},owner)

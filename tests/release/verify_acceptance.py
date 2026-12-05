@@ -29,6 +29,7 @@ SUITES = {
     'borrower': 'tests/borrower/live.py',
     'review': 'tests/review/live.py',
     'market': 'tests/marketplace/live.py',
+    'control-capture': 'tests/audit_trail/control_capture.py',
     'audit': 'tests/audit_trail/live.py',
     'overdue': 'tests/delinquency/live.py',
     'notes': 'tests/oversight_notes/live.py',

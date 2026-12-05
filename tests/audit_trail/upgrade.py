@@ -1,0 +1,41 @@
+"""Verify the audit-only cutover on the populated, exact signed predecessor."""
+from contextlib import closing
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tests/release'))
+from candidate import ODS, before_after, connect, evaluate, installer, rows, server
+
+BASE = '5b414a31f4a128025605c515095a0746f94bf83f'
+
+
+def main():
+    with tempfile.TemporaryDirectory(prefix='audit-cutover-', dir='/tmp') as temp:
+        directory = Path(temp)
+        with server(directory) as (sock, _), closing(connect(sock)) as root:
+            env = installer(directory,sock)
+            output = directory/'prior-build'
+            evaluate(ROOT,'cs437-private-verified-candidate',BASE,output,env)
+            ods, report = before_after(root)
+            assert ods['LoanRequestHistory'] and report['QuarterlyTotals']
+            env.update(MYSQL_DATABASE=ODS, LENDING_MYSQL_USER='console_operator')
+            command = ['bash','build/upgrade_audit_capture.sh']
+            subprocess.run(command, cwd=ROOT, env=env, check=True, stdout=subprocess.DEVNULL)
+            new_ods, new_report = before_after(root)
+            assert new_ods.pop('ControlChange') == set() and new_report.pop('PublicationChange') == set()
+            assert ods.pop('DelegationAsset') < new_ods.pop('DelegationAsset')
+            assert ods == new_ods and report == new_report
+            routines = rows(root, """SELECT ROUTINE_NAME FROM information_schema.ROUTINES
+                WHERE ROUTINE_SCHEMA=%s AND ROUTINE_NAME IN ('sp_audit_trail_page','sp_delegated_audit_trail_page')""",(ODS,))
+            assert routines == (('sp_delegated_audit_trail_page',),)
+            assert any('sp_delegated_audit_trail_page' in grant for grant, in rows(root,"SHOW GRANTS FOR 'console_operator'@'localhost'"))
+            again = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True)
+            assert again.returncode != 0 and 'Expected the signed predecessor' in again.stderr
+            print('PASS populated signed candidate cutover preserved ODS and published rows, retired unsigned reader, refused rerun')
+
+
+if __name__ == '__main__':
+    main()

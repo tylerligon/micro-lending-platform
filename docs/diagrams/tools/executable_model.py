@@ -62,6 +62,10 @@ ANALYTICS = {
         ("batch_id and source_cutoff identify the current warehouse batch and cutoff.",
          "Both are NULL until the first publication."),
     ),
+    "publication.PublicationChange": (
+        ("change_id",), "One committed publication mutation per change ID.",
+        ("batch_id links the technical publisher, UTC time and changed quarter or control row.",),
+    ),
     "publication.QuarterlyTotals": (
         ("quarter",), "One row per selected UTC quarter in the current published batch.",
         ("The publisher replaces this set from batch_quarters and updates QuarterlyPublication in one transaction.",
@@ -75,6 +79,7 @@ ANALYTICS = {
 }
 
 ODS_NOTES = {
+    "ControlChange": ("One entry per captured control-table mutation, with the row key, safe change images, technical account, correlation and UTC time.",),
     "BorrowerFormField": ("One form field per (FormCode, FieldCode). IndicatorCode selects a coded domain in application logic.",),
     "IndicatorValue": ("One configured choice per (IndicatorCode, ValueCode). Active codes gate new installment selections.",),
     "DashboardFinancialDay": ("One UTC day with activation and repayment revision counters.",),

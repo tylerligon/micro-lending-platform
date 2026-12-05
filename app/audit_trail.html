@@ -63,6 +63,12 @@ td[data-id]{font-variant-numeric:tabular-nums;min-width:7rem}
 <button>Search history</button>
 </form>
 </section>
+<section aria-labelledby="attempt-title">
+<h2 id="attempt-title">Failed or denied attempt</h2>
+<form id="attempt"><label>Attempt correlation ID <input name="context" pattern="[0-9a-fA-F]{32}" maxlength="32" required></label>
+<button>Find attempt</button></form>
+<div id="attempt-result" aria-live="polite"></div>
+</section>
 <section id="results" aria-labelledby="results-title" hidden>
 <h2 id="results-title">History</h2>
 <p id="empty" hidden>No history matches this search.</p>
@@ -108,6 +114,8 @@ function clearRows() {
 }
 function clearWorkspace() {
   clearRows();
+  el('attempt').reset();
+  el('attempt-result').replaceChildren();
   el('workspace').hidden = true;
   el('coverage').textContent = '';
   el('filters').reset();
@@ -211,6 +219,25 @@ async function page(query,pages) {
   el('results').hidden = false;
   message('');
 }
+el('attempt').onsubmit = event => {
+  event.preventDefault();
+  act(event.submitter,async () => {
+    const output = el('attempt-result');
+    output.replaceChildren();
+    const query = new URLSearchParams(new FormData(el('attempt')));
+    const {items} = await api('/audit-trail/attempt?' + query);
+    if (!items.length) output.textContent = 'No attempt found.';
+    for (const item of items) {
+      const line = document.createElement('p');
+      const actor = item.ActorUserID == null ? 'No verified user' : 'User ' + item.ActorUserID;
+      line.textContent = [item.OccurredAt, item.Outcome, item.ReasonCode, item.ActionTarget,
+                          actor, item.ActingRoleCode, item.ServiceActor, item.TechnicalAccount, item.EvidenceSource]
+        .filter(Boolean).join(' · ');
+      output.append(line);
+    }
+    message('');
+  });
+};
 el('filters').onsubmit = event => {
   event.preventDefault();
   act(event.submitter,async () => {

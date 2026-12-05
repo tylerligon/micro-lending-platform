@@ -339,7 +339,7 @@ class Release:
         self.sql("INSERT INTO build_admin.BuildRun VALUES "
                  f"(0x{self.run_id},{sql_text(self.provenance['tag'])},"
                  f"{sql_text(self.provenance['commit'])},{sql_text(ODS)},{sql_time(self.started)},"
-                 f"NULL,'running',{environment});")
+                 f"NULL,'running',JSON_SET({environment},'$.installer_account',USER()));")
         self.recording = True
         for step in self.steps:
             self.insert_step(step)
