@@ -163,6 +163,7 @@ async function main() {
     }
     await signOut();
 
+    assert.equal((await page.request.get(origin + '/session')).status(),401);
     await signIn('/marketplace','lender2');
     const closingPage = await filter('600','600','3');
     assert.equal(closingPage.items[0].PendingTotal,'450.00');
@@ -184,6 +185,12 @@ async function main() {
     const sameReceipt = await direct(contributionPath(id),{amount:'350.00'},lost.reference);
     assert.equal(sameReceipt.status,201);
     assert.deepEqual(sameReceipt.body,lost.body);
+    await page.getByRole('link',{name:'Loans I funded',exact:true}).click();
+    const funded = page.getByRole('table',{name:'Loans I funded',exact:true});
+    await funded.getByRole('link',{name:closing.receipt.loanID,exact:true}).click();
+    const schedule = page.getByRole('table',{name:'Complete schedule',exact:true});
+    await schedule.waitFor();
+    assert.equal(await schedule.locator('tbody tr').count(),3);
     console.log(JSON.stringify({id,loan:closing.receipt.loanID}));
   } finally {
     await browser.close();
