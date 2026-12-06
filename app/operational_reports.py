@@ -68,7 +68,6 @@ def wire(row):
             for key, value in row.items()}
 
 
-
 def make_reader():
     secret = secrets.token_bytes(32)
 

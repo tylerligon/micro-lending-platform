@@ -10,4 +10,5 @@ if [[ -n ${MYSQL_ADMIN_USER:-} ]]; then client+=("--user=$MYSQL_ADMIN_USER"); fi
 ready=$("${client[@]}" -Ns -e "SELECT COUNT(*)=1 AND MAX(CHARACTER_MAXIMUM_LENGTH)=16 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='IndicatorValue' AND COLUMN_NAME='ValueCode'")
 [[ $ready == 1 ]] || { echo 'Expected the predecessor reference catalogue' >&2; exit 1; }
 "${client[@]}" < database/02_programmability/063_reference_domains.sql
+MYSQL_DATABASE="$db" bash build/upgrade_workflow_actions.sh
 "${client[@]}" < database/05_validation/010_object_validation.sql

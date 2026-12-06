@@ -158,7 +158,7 @@ Reject unknown filters; never accept actor IDs, scope overrides or client AsOf.
 | `/delinquency` | borrowerID, loanID, minDaysPastDue; days desc, loanID | RQ-05; participant/Administrator/Auditor scoped |
 | `/reports/monthly` | monthFrom/monthTo (inclusive); month ascending | RQ-06; Administrator/Auditor |
 | `/review-queue` | category, submittedFrom/submittedTo; oldest state time, requestID | RQ-07; Administrator/Auditor with redaction |
-| `/reports/financing-history` | exactly one requestID/loanID, inclusive UTC from/to, exact eventType and outcome; time, eventID | RQ-08; signed Administrator/Auditor access with current all-request and all-loan read permission |
+| `/history` | exactly one requestID/loanID, UTC from/until, exact eventType and outcome, ordered by time and event ID | Signed Administrator/Auditor access under current request and loan permissions |
 
 FRD §10 is the exact field allowlist for each RQ; these references are part of this
 contract. No ORM/base-table dump is a response schema. Private owner/reviewer inputs
@@ -969,12 +969,7 @@ once using a Pending commitment existence check and a lookup of its latest note 
 Administrator drill-down checks current review permission before decrypting
 frozen data under the existing lending gateway trust boundary.
 
-RQ-08 signs the role, target, filters and page boundary on the Lending database
-connection. MySQL resolves the request/loan pair under the current role grants
-and selects the page before attaching changes and repayment allocations.
-Auditors retain the database operation ID and correlation while the database
-masks caller-supplied operation references. The separate Audit Trail continues
-to show field-grain history and exact-correlation attempt lookup.
+RQ-08 uses the signed [Financing cycle events](Audit_Trail.md#financing-cycle-events) reader in Audit Trail. The database resolves the current role and returns an ordered page of related events with role-scoped changes and financial context.
 
 Candidate indexes beyond PK/UNIQUE/FK support: LoanRequest(BorrowerID,RequestState),
 LoanRequest(RequestState,FundingDeadlineAt,RequestID), FundingCommitment(RequestID,

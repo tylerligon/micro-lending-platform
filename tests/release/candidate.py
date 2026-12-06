@@ -200,7 +200,7 @@ def check_published_upgrade(directory, prior, candidate, clean_grants):
               'publication, warehouse, grant parity and safe repeat refusal',flush=True)
 
 
-def check_versioned_upgrade(directory, prior, tag, commit, reference, evidence):
+def check_versioned_upgrade(directory, prior, tag, commit, reference, evidence, clean_grants):
     predecessor = 'c966c71c7216553e0d2cf028de0af9ee140c5454'
     prior_tag = 'scratch-before-object-versioning'
     subprocess.run(['git', '-C', str(prior), 'tag', prior_tag, predecessor], check=True)
@@ -216,7 +216,6 @@ def check_versioned_upgrade(directory, prior, tag, commit, reference, evidence):
             financial = ('User', 'LoanRequest', 'RequestEvaluation', 'FundingCommitment',
                          'Loan', 'Installment', 'Repayment', 'RepaymentAllocation', 'AuditEvent', 'AuditChange')
             passwords = json.loads((build/'private-service-credentials.json').read_text())
-            grants = service_grants(root, passwords)
             prior_count = sum(len(original[key]) for key in financial)
             assert prior_count > 0
             if label.endswith('-drift'):
@@ -244,7 +243,7 @@ def check_versioned_upgrade(directory, prior, tag, commit, reference, evidence):
                 assert registered==(('passed',),), state
                 actual, reported = before_after(root)
                 assert {key: actual[key] for key in financial} == {key: original[key] for key in financial}
-                assert reported == reporting and service_grants(root, passwords)==grants
+                assert reported == reporting and service_grants(root, passwords)==clean_grants
                 definitions = json.loads(reference.read_text())
                 assert json.loads((result_dir/'objects-after.json').read_text())==definitions
                 new, changed, unchanged = rows(root, """SELECT SUM(PriorSHA256 IS NULL),
@@ -395,7 +394,7 @@ def main():
         check_signed_upgrade(directory, prior, candidate, clean_grants)
         check_published_upgrade(directory, prior, candidate, clean_grants)
         check_versioned_upgrade(directory, prior, args.tag, args.commit,
-                                clean/'built'/'object-versions.json', args.evidence_dir)
+                                clean/'built'/'object-versions.json', args.evidence_dir, clean_grants)
         for harness in ('tests/reporting/operational_live.py','tests/borrower_repayment/live.py'):
             subprocess.run([sys.executable,harness],cwd=candidate,check=True,timeout=240)
 

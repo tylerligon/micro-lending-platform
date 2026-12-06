@@ -50,12 +50,68 @@ demo instructions and regression tests.
    Reporting. Give Reporting and the operator a separate `REPORTING_RUN_TOKEN`.
    Select quarters covering the seed and the UTC day of the demo. The example uses
    the evaluator's 2026 quarter set.
-
    Set `LENDING_EXPIRY_MYSQL_USER` and `LENDING_EXPIRY_MYSQL_PASSWORD` from the
    provisioned `funding_expiry_worker` account. Lending runs expiry at startup
    and every 60 seconds while configured. On an existing signed ODS, apply the
    [workflow add-on upgrade](Credit_Workflow.md#setup-and-request-contract)
    before starting this version.
+
+   For the socket-only evaluator, set `EVALUATOR_HOME` to the same private
+   directory in each terminal. Keep shell tracing off. In the installer terminal,
+   create the following local files once and reuse them on restart.
+
+   ```bash
+   (umask 077; "$PYTHON_BIN" - "$EVALUATOR_HOME/run" <<'PY'
+import base64, json, pathlib, secrets, sys
+root = pathlib.Path(sys.argv[1])
+with (root / 'private-financial-keys.json').open('x') as keys:
+    json.dump({'current':'local','keys':{'local':base64.b64encode(secrets.token_bytes(32)).decode()}}, keys)
+with (root / 'private-tokens.json').open('x') as tokens:
+    json.dump({'extract':secrets.token_urlsafe(32),'run':secrets.token_urlsafe(32)}, tokens)
+PY
+   )
+   ```
+
+   Define the following in the **Lending** and **Reporting** Bash terminals.
+   The helper reads a single value into the assignment that calls it.
+
+   ```bash
+   export PYTHON_BIN="$EVALUATOR_HOME/venv/bin/python" MYSQL_UNIX_SOCKET="$EVALUATOR_HOME/mysql.sock"
+   export ENTITLEMENTS_DATABASE=micro_lending_midterm_demo
+   cred() { "$PYTHON_BIN" -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$EVALUATOR_HOME/run/private-$1.json" "$2"; }
+   export REPORTING_EXTRACT_TOKEN=$(cred tokens extract)
+   ```
+
+   In the **Lending** terminal set `MYSQL_BASE` as in the evaluator guide.
+   Provision its console login path with the generated `console_operator`
+   password at the interactive prompt. The CLI and the signed Python connection
+   use the same scoped MySQL identity.
+
+   ```bash
+   export MYSQL_BIN="$MYSQL_BASE/bin/mysql"
+   export MYSQL_TEST_LOGIN_FILE="$EVALUATOR_HOME/console.login" MYSQL_LOGIN_PATH=cs437_console
+   "$MYSQL_BASE/bin/mysql_config_editor" set --login-path="$MYSQL_LOGIN_PATH" --user=console_operator --socket="$MYSQL_UNIX_SOCKET" --password
+   for pair in ':console_operator' 'INTAKE_:borrower_gateway' 'CREDIT_:credit_gateway' 'REPAYMENT_:repay_gateway'; do
+       prefix="LENDING_${pair%%:*}" account="${pair#*:}"
+       export "${prefix}MYSQL_USER=$account" "${prefix}MYSQL_PASSWORD=$(cred service-credentials "$account")"
+       export "${prefix}DELEGATION_KEY_HEX=$(cred delegation-keys "$account")"
+   done
+   export LENDING_ASSESSMENT_MYSQL_USER=assessment_worker LENDING_ASSESSMENT_MYSQL_PASSWORD=$(cred service-credentials assessment_worker)
+   export LENDING_INTAKE_KEYRING="$EVALUATOR_HOME/run/private-financial-keys.json" LENDING_CREDIT_KEYRING="$EVALUATOR_HOME/run/private-financial-keys.json"
+   export LENDING_EXPIRY_MYSQL_USER=funding_expiry_worker LENDING_EXPIRY_MYSQL_PASSWORD=$(cred service-credentials funding_expiry_worker)
+   export ODS_USER=quarterly_extract ODS_PASSWORD=$(cred service-credentials quarterly_extract)
+   export ENTITLEMENTS_LOG_DIR="$EVALUATOR_HOME/lending-logs"
+   ```
+
+   In the **Reporting** terminal set the following after the common definitions.
+   **Dashboard** needs just the Python interpreter and Lending URL.
+
+   ```bash
+   export REPORT_USER=quarterly_publish REPORT_PASSWORD=$(cred service-credentials quarterly_publish)
+   export BI_USER=quarterly_auditor BI_PASSWORD=$(cred service-credentials quarterly_auditor)
+   export REPORTING_RUN_TOKEN=$(cred tokens run)
+   ```
+
 4. Start the processes in separate terminals from the repository root using
    the configured Python interpreter.
 
@@ -86,7 +142,7 @@ clears the in-memory sign-in sessions, so sign in again. The [partner run sheet]
 gives expected receipts, attribution and replay checks from a fresh build.
 
 The [credit workflow guide](Credit_Workflow.md) covers the review, contribution,
-activation and cancellation APIs, their private key ring, and the recurring expiry schedule.
+activation and cancellation APIs, their private key ring, and the expiry worker grant.
 
 The [borrower intake guide](Borrower_Intake.md) covers the workspace, its separate
 intake and assessment grants, and the browser acceptance test.

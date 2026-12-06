@@ -54,17 +54,6 @@ td ul{margin:0;padding-left:1.1rem;min-width:13rem}
 <a href="?view=installments">Installment worklist</a><a href="?view=delinquency">Delinquency exceptions</a>
 </nav>
 <h2 id="report-title"></h2>
-<form id="history-filters" hidden>
-<label><span id="history-role-label">History role</span><select name="role" aria-labelledby="history-role-label"><option>Administrator</option><option>Auditor</option></select></label>
-<label><span id="history-target-label">Search by</span><select name="target" aria-labelledby="history-target-label"><option value="requestID">Request ID</option><option value="loanID">Loan ID</option></select></label>
-<label>Request or loan ID <input name="id" inputmode="numeric" pattern="[1-9][0-9]{0,19}" required></label>
-<label>From (UTC) <input name="from" placeholder="2026-12-05T10:00:00Z"></label>
-<label>To (UTC) <input name="to" placeholder="2026-12-05T11:00:00Z"></label>
-<label>Event type <input name="eventType" maxlength="40" placeholder="RepaymentPosted"></label>
-<label><span id="history-outcome-label">Outcome</span><select name="outcome" aria-labelledby="history-outcome-label"><option value="">All outcomes</option>
-<option>Success</option><option>Denied</option><option>Failed</option><option>Interrupted</option></select></label>
-<button>Search financing history</button>
-</form>
 <form id="lender-filters" hidden>
 <label>Borrower ID <input name="borrowerID" inputmode="numeric" pattern="[1-9][0-9]{0,19}"></label>
 <label>Loan ID <input name="loanID" inputmode="numeric" pattern="[1-9][0-9]{0,19}"></label>
@@ -106,9 +95,8 @@ async function session(data) {
       el('content').hidden = false;
       el('monthly-panel').hidden = true;
       el('report-panel').hidden = false;
-      el('lender-nav').hidden = view === 'history';
-      el('lender-filters').hidden = view === 'history' || view === 'schedule';
-      el('history-filters').hidden = view !== 'history';
+      el('lender-nav').hidden = false;
+      el('lender-filters').hidden = view === 'schedule';
       el('report-title').textContent = activeReport[0];
       if (view === 'schedule') await loadReport({}, 'Lender');
       if (view === 'funded') await loadReport({}, 'Lender');
@@ -223,39 +211,6 @@ function loanLink(row) {
   return link;
 }
 
-function eventDetails(row) {
-  const list = document.createElement('ul');
-  const values = Object.entries(row.Changes).map(([field, change]) =>
-    field + ': ' + (change.old ?? '—') + ' → ' + (change.new ?? '—'));
-  for (const [installment, amount] of Object.entries(row.Allocations)) {
-    values.push('Installment ' + installment + ': $' + amount);
-  }
-  if (row.EvaluationID) values.push('Evaluation ' + row.EvaluationID +
-    ' · ' + (row.EvaluationResult || 'Pending') + (row.Decision ? ' · ' + row.Decision : ''));
-  if (row.ReasonCode) values.push(row.ReasonCode);
-  for (const value of values) {
-    const item = document.createElement('li');
-    item.textContent = value;
-    list.append(item);
-  }
-  return list.childElementCount ? list : null;
-}
-
-function renderHistory(page) {
-  el('report-summary').textContent = 'Request ' + page.RequestID +
-    (page.LoanID ? ' · Loan ' + page.LoanID : '') + ' · ' + page.RoleClass;
-  reportTable('Financing events', [
-    ['Event ID','AuditEventID'], ['Time (UTC)','OccurredAt'], ['Event','EventType'], ['Outcome','Outcome'],
-    ['Actor / role', row => [row.ActorUserID, row.ActingRoleCode, row.ServiceActor,
-      row.InitiatingUserID && 'Initiated by ' + row.InitiatingUserID, row.TechnicalAccount].filter(Boolean).join(' · ')],
-    ['Affected record', row => row.SubjectType + ' ' + row.SubjectKey],
-    ['Correlation','ContextID'],
-    ['Operation reference', row => row.OperationReference ??
-      (row.ReferenceRedacted ? 'Redacted' + (row.OperationID ? ' · operation ' + row.OperationID : '') : null)],
-    ['Changes and context',eventDetails]
-  ], page.items);
-}
-
 function renderLender(page) {
   if (view === 'funded') {
     reportTable('Loans I funded', [
@@ -305,26 +260,19 @@ async function loadReport(query, role) {
   if (view === 'schedule' && !/^[1-9][0-9]{0,19}$/.test(loan ?? '')) throw Error('Enter a valid loan ID.');
   const endpoint = view === 'schedule' ? '/loans/' + loan + '/schedule' : activeReport[1];
   const page = await call(endpoint + '?' + new URLSearchParams(query), {headers:{'X-Acting-Role':role}});
-  if (view === 'history') renderHistory(page);
-  else renderLender(page);
+  renderLender(page);
   reportNext(view === 'funded' ? 'More commitments' : 'Next page', page.nextCursor,
     () => loadReport({...query, cursor:page.nextCursor}, role));
   reportNext('More funded loans', page.nextLoanCursor, () => loadReport({...query, loanCursor:page.nextLoanCursor}, role));
   reportNext('Older repayments', page.nextBeforePayment, () => loadReport({beforePayment:page.nextBeforePayment}, role));
 }
 
-el('history-filters').onsubmit = event => {
-  event.preventDefault();
-  const {role, target, id, ...fields} = Object.fromEntries(new FormData(event.currentTarget));
-  const query = Object.fromEntries(Object.entries(fields).filter(([,value]) => value !== ''));
-  act(() => loadReport({...query, [target]:id}, role));
-};
 el('lender-filters').onsubmit = event => {
   event.preventDefault();
   const fields = new FormData(event.currentTarget);
   act(() => loadReport(Object.fromEntries([...fields].filter(([,value]) => value !== '')), 'Lender'));
 };
-for (const name of ['history-filters', 'lender-filters']) el(name).onchange = clearReport;
+el('lender-filters').onchange = clearReport;
 el('login').onsubmit = event => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(event.currentTarget));
