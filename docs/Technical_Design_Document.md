@@ -1,5 +1,7 @@
 # Micro-Lending Platform — Technical Design Document
 
+**Final deployment.** Reporting consumes Lending’s private snapshot API. The professor also accepts Lending-owned, published read-only views plus a change journal for bulk extraction. Business-owned lists live in reference tables; internal build-stage outcomes are enforced by SQL CHECK constraints. See the [service deployment](Service_Deployment.md) and [coded-domain inventory](Coded_Domains.md). The design counts and implementation notes below describe earlier milestones; the [follow-up evidence](../CS437-acceptance-evidence/README.md) identifies the tested release.
+
 > **Table-driven workflow amendment:** [Current implementation](Table_Driven_Workflows.md) supersedes the no-workflow-table assumption for existing request commands. The extended build now has 20 tables, 136 columns and 33 FKs. Procedure-owned transactions remain authoritative for implemented actions.
 
 > **Model scope:** The lending dictionary below is the original 15-table baseline. [Entitlements](Entitlements.md) adds two tables and [request workflows](Table_Driven_Workflows.md) adds three; the current executable build has 20 tables, 136 columns and 33 FKs. Current implementation/test status is maintained in the linked contracts and README.
@@ -88,7 +90,7 @@ the person for the action and target. MySQL records the signed-in person and UTC
 timestamp alongside the change. Preserve the technical account separately and
 distinguish scheduled work from user-initiated work. The instructor accepts a
 private service account and recommends trigger-backed audit as an additional
-guarantee. The local FR-47 pilot also verifies a database-bound delegation proof.
+guarantee. The current protected write paths use database-verifiable delegation. The signed operations and service-session reads are listed in [Delegated Identity](Delegated_Identity.md).
 
 [Application_Design.drawio](diagrams/Application_Design.drawio) has two editable views:
 [architecture and transaction data flow](diagrams/04-application-flow.svg) and
@@ -1168,7 +1170,7 @@ parameter matches this context when set. A connection without a human context re
 its technical identity only in the temporal version. The private service credential
 is trusted to carry the application identity, consistent with FR-47. [Repayment](evidence/repayment-posting.md) · [Temporal SQL](evidence/temporal-history.md)
 
-**FR-47 pilot, December 2.** The dedicated repayment and role-to-asset wrappers verify a one-use HMAC bound to the MySQL checkout, current action and arguments. The delegated repayment records the verified human on its payment, allocation and loan versions. The dashboard and other writers retain the boundaries documented above. The instructor accepted application authentication and server-side authorization with database audit; the pilot supplies additional verification. [Current split-service proof format, registration and test evidence](Delegated_Identity.md)
+**Historical FR-47 pilot, December 2.** The dedicated repayment and role-to-asset wrappers verify a one-use HMAC bound to the MySQL checkout, current action and arguments. The delegated repayment records the verified human on its payment, allocation and loan versions. The later integrated release extends signed delegation to borrower intake, credit, configuration and audit reads. Some read procedures still receive identity through the private service session. The instructor accepted application authentication and server-side authorization with database audit; the pilot supplies additional verification. [Current split-service proof format, registration and test evidence](Delegated_Identity.md)
 
 ### 8.3 Quarterly extraction and publication
 
@@ -1179,7 +1181,7 @@ captures affected keys inside the business transaction. DuckDB stores one curren
 fact per business key and aggregates in SQL. The reporting database serves
 platform-wide summaries to local Administrator and Auditor BI accounts.
 The console and extractor share the `ENTITLEMENTS_DATABASE` setting. For the
-verified clean build both use `micro_lending_dev` on one MySQL server.
+seeded evaluator build both use `micro_lending_midterm_demo` on one MySQL server. The unseeded development build uses `micro_lending_dev`.
 
 | Grain | Dashboard ODS source and approved extract | DuckDB target and transformation | Reporting output |
 | --- | --- | --- | --- |

@@ -30,6 +30,7 @@ SUITES = {
     'review': 'tests/review/live.py',
     'workflow-actions': 'tests/workflow_actions/live.py',
     'market': 'tests/marketplace/live.py',
+    'stored-domains': 'tests/domains/live.py',
     'control-capture': 'tests/audit_trail/control_capture.py',
     'audit': 'tests/audit_trail/live.py',
     'overdue': 'tests/delinquency/live.py',

@@ -33,7 +33,7 @@ END //
 CREATE PROCEDURE sp_require_permission(IN p_User BIGINT UNSIGNED,IN p_Role VARCHAR(16),
  IN p_Permission VARCHAR(40),IN p_Target BIGINT UNSIGNED,OUT p_Selected VARCHAR(16))
 BEGIN
- DECLARE v_Lock VARCHAR(16); DECLARE v_Status VARCHAR(16);
+ DECLARE v_Lock VARCHAR(16); DECLARE v_Status VARCHAR(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin;
  SET p_Selected=NULL;
  -- The private HTTP service supplies this value from its authenticated session.
  IF @ml_signed_in_user IS NOT NULL AND NOT (p_User <=> @ml_signed_in_user) THEN

@@ -47,6 +47,5 @@ if [[ $report == 1 ]]; then
     sed -n '/^-- Publication capture starts here/,$p' database/quarterly_reporting.sql |
         "${client[@]}" --database=micro_lending_reporting
 fi
-MYSQL_DATABASE="$db" LENDING_MYSQL_USER="$runtime" bash build/upgrade_financing_history.sh
 MYSQL_DATABASE="$db" bash build/upgrade_workflow_actions.sh
 "${client[@]}" < database/05_validation/010_object_validation.sql

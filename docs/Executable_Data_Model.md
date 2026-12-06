@@ -167,7 +167,7 @@ constraints the stores enforce.
 - **ControlChange** One entry per captured control-table mutation, with the row key, safe change images, technical account, correlation and UTC time.
 - **DashboardFinancialDay** One UTC day with activation and repayment revision counters.
 - **DashboardSubmissionDay** One UTC day with a submission-page revision counter.
-- **IndicatorValue** One configured choice per (IndicatorCode, ValueCode). Active codes gate new installment selections.
+- **IndicatorValue** One configured choice per (IndicatorCode, ValueCode). Active registered codes gate new selections.
 - **TemporalCoverage** Singleton baseline timestamp. History capture requires this prerequisite.
 - **TemporalReaderBinding** Maps a dedicated MySQL reader account to its authorized application User.
 

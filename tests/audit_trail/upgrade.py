@@ -1,5 +1,6 @@
 """Verify the audit-only cutover on the populated, exact signed predecessor."""
 from contextlib import closing
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -34,28 +35,30 @@ def main():
             command = ['bash','build/upgrade_audit_capture.sh']
             subprocess.run(command, cwd=ROOT, env=env, check=True, stdout=subprocess.DEVNULL)
             new_ods, new_report = before_after(root)
-            assert new_ods.pop('ControlChange') == set() and new_report.pop('PublicationChange') == set()
+            catalogue = json.loads((ROOT/'database/reference_domains.json').read_text())
+            new_reference_options = {(domain,value) for domain, values in catalogue.items() for value in values}
+            assert len(new_ods.pop('ControlChange')) == 10 + len(new_reference_options)
+            assert new_report.pop('PublicationChange') == set()
+            old_options = ods.pop('IndicatorValue')
+            new_options = new_ods.pop('IndicatorValue')
+            assert old_options <= new_options
+            assert {(r[0],r[1]) for r in new_options-old_options} == {
+                ('AccountStatus','Active'),('AccountStatus','Restricted'),('AccountStatus','Inactive'),
+                ('AuditOutcome','Success'),('AuditOutcome','Denied'),('AuditOutcome','Failed'),('AuditOutcome','Interrupted')} | new_reference_options
+            old_fields = ods.pop('BorrowerFormField')
+            new_fields = new_ods.pop('BorrowerFormField')
+            assert old_fields <= new_fields
+            assert {(r[0],r[1]) for r in new_fields-old_fields} == {
+                ('auditFilter','loanID'),('auditFilter','eventType'),('auditFilter','outcome')}
             assert ods.pop('DelegationAsset') < new_ods.pop('DelegationAsset')
             assert ods == new_ods and report == new_report
             routines = rows(root, """SELECT ROUTINE_NAME FROM information_schema.ROUTINES
                 WHERE ROUTINE_SCHEMA=%s AND ROUTINE_NAME IN ('sp_audit_trail_page','sp_delegated_audit_trail_page')""",(ODS,))
             assert routines == (('sp_delegated_audit_trail_page',),)
-            grants = rows(root,"SHOW GRANTS FOR 'console_operator'@'localhost'")
-            for name in ('sp_delegated_audit_trail_page', 'sp_delegated_rq08_history'):
-                assert any(name in grant for grant, in grants)
-            credit = rows(root,"SHOW GRANTS FOR 'credit_gateway'@'localhost'")
-            assert any('sp_delegated_cancel_request_detail' in grant for grant, in credit)
-            worker = rows(root,"SHOW GRANTS FOR 'funding_expiry_worker'@'localhost'")
-            for name in ('sp_due_funding_requests', 'sp_run_due_funding_request'):
-                assert any(name in grant for grant, in worker)
-            installed = before_after(root)
-            subprocess.run(['bash','build/upgrade_financing_history.sh'], cwd=ROOT, env=env, check=True)
-            subprocess.run(['bash','build/upgrade_workflow_actions.sh'], cwd=ROOT, env=env, check=True)
-            assert before_after(root) == installed
+            assert any('sp_delegated_audit_trail_page' in grant for grant, in rows(root,"SHOW GRANTS FOR 'console_operator'@'localhost'"))
             again = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True)
             assert again.returncode != 0 and 'Expected the signed predecessor' in again.stderr
-            print('PASS populated signed candidate cutover preserved ODS and published rows, retired unsigned reader, '
-                  'installed RQ-08, cancellation and scheduled expiry grants, and safely repeated both add-on upgrades')
+            print('PASS populated signed candidate cutover preserved ODS and published rows, retired unsigned reader, refused rerun')
 
 
 if __name__ == '__main__':

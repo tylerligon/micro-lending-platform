@@ -9,6 +9,7 @@ import platform
 import re
 import secrets
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -23,6 +24,8 @@ CREATE_ODS = "database/00_create_database.sql"
 SCHEMA = "database/schema.sql"
 ENVIRONMENT = "tests/sql/environment.sql"
 REGISTRY = "build/release_registry.sql"
+OBJECT_REGISTRY = "build/object_version_registry.sql"
+OBJECT_VERSIONS = "build/object_versions.py"
 REPORT_SQL = "database/quarterly_reporting.sql"
 QUARTERLY_SOURCE = "database/02_programmability/013_quarterly_source.sql"
 FIXTURE = "database/04_seed/020_midterm_sample_data.sql"
@@ -71,6 +74,21 @@ TOTALS = [(QUARTERS[0], 0, 0, 0), (QUARTERS[1], 0, 0, 0),
 
 class BuildError(Exception):
     """An operator-safe diagnostic."""
+
+
+class BuildInterrupted(BuildError):
+    """An operator signal stopped the build."""
+
+    def __init__(self, signum):
+        self.signum = signum
+        super().__init__(f"Interrupted by {signal.Signals(signum).name}. Inspect any partial DDL before retrying.")
+
+
+def interrupt(signum, _frame):
+    # The shell may forward a signal that also reached this process directly.
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    raise BuildInterrupted(signum)
 
 
 def require(condition, diagnostic):
@@ -139,10 +157,21 @@ class Release:
             print(line, file=log)
         print(line, flush=True)
 
+    def audit(self, event, **details):
+        entry = {"build_id": self.run_id, "time": now(), "event": event, **details}
+        # A synced start identifies the last attempted stage even if no handler can run.
+        with (self.output / "build-audit.jsonl").open("a", encoding="utf-8") as journal:
+            print(json.dumps(entry), file=journal)
+            journal.flush()
+            os.fsync(journal.fileno())
+
     def write_json(self, filename, value):
         target = self.output / filename
         temporary = target.with_suffix(".tmp")
-        temporary.write_text(json.dumps(value, indent=2) + "\n")
+        with temporary.open("w", encoding="utf-8") as file:
+            print(json.dumps(value, indent=2), file=file)
+            file.flush()
+            os.fsync(file.fileno())
         temporary.replace(target)
 
     def source(self, name):
@@ -178,11 +207,16 @@ class Release:
                  f"'{step['outcome']}',{error});")
 
     def stage(self, name, action, *args):
-        self.log(f"START {name}")
+        number = len(self.steps) + 1
         started = now()
-        error = None
+        self.audit("stage-started", number=number, name=name,
+                   sha256=self.sources.get(name, {}).get("sha256"))
+        self.log(f"START {name}")
+        error = stopped = None
         try:
             value = action(*args)
+        except BuildInterrupted as exc:
+            error, stopped = str(exc), exc
         except BuildError as exc:
             error = str(exc)
         except subprocess.TimeoutExpired:
@@ -190,16 +224,27 @@ class Release:
         except pymysql.MySQLError as exc:
             code = exc.args[0] if exc.args and isinstance(exc.args[0], int) else "unknown"
             error = f"MySQL service error {code}. Check the socket and scoped grants for this step."
-        except (OSError, ValueError, KeyError, TypeError, duckdb.Error) as exc:
+        except Exception as exc:
             error = f"{type(exc).__name__}. Check the tagged step, output permissions and available disk space."
-        entry = {"number": len(self.steps) + 1, "name": name,
+        entry = {"number": number, "name": name,
                  "sha256": self.sources.get(name, {}).get("sha256"),
                  "started": started, "finished": now(),
                  "outcome": "failed" if error else "passed", "error": error}
         self.steps.append(entry)
+        self.audit("stage-finished", **entry)
         self.log(f"FAIL {name}: {error}" if error else f"PASS {name}")
         if self.recording:
-            self.insert_step(entry)
+            try:
+                self.insert_step(entry)
+            except BuildInterrupted:
+                raise
+            except (BuildError, subprocess.TimeoutExpired) as exc:
+                self.audit("registry-write-failed", number=number, name=name)
+                self.log(f"FAIL build registry step write for {name}. Inspect the file audit.")
+                if not error:
+                    raise BuildError("The registry could not record the completed step.") from exc
+        if stopped:
+            raise stopped
         if error:
             raise BuildError(error)
         return value
@@ -260,7 +305,8 @@ class Release:
             self.additional_grants[EXPIRY_GRANTS] = ODS
             self.credentials["funding_expiry_worker"] = secrets.token_urlsafe(30)
         extras = (ENVIRONMENT, REGISTRY, REPORT_SQL, FIXTURE, CONSOLE_GRANTS, QUARTERLY_GRANTS,
-                  LOADER, "app/ods_snapshot.py", REQUIREMENTS, "build/evaluate_release.sh", "build/release_build.py")
+                  LOADER, "app/ods_snapshot.py", REQUIREMENTS, "build/evaluate_release.sh",
+                  "build/release_build.py", OBJECT_REGISTRY, OBJECT_VERSIONS)
         for name in (*manifest, *extras, *self.additional_grants):
             self.source(name)
         self.ods_create = Path(CREATE_ODS).read_text().replace(
@@ -455,13 +501,22 @@ class Release:
                           for store, version in stores)
         self.sql(f"INSERT INTO build_admin.StoreVersion VALUES {values};")
 
+    def stamp_objects(self):
+        snapshot = self.output / "object-versions.json"
+        result = subprocess.run(
+            [sys.executable, "-I", OBJECT_VERSIONS, self.run_id, self.provenance["commit"],
+             str(self.warehouse), str(snapshot)],
+            capture_output=True, text=True, timeout=60)
+        require(result.returncode == 0, "Installed object definitions could not be verified and registered.")
+        self.evidence["object_versions"] = len(json.loads(snapshot.read_text())["objects"])
+
     def build(self):
         before_fixture, after_fixture, validation = self.stage(MANIFEST, self.preflight_sources)
         self.stage("preflight/tools-and-config", self.preflight_tools)
         self.stage("preflight/mysql-and-empty-targets", self.preflight_mysql)
         self.stage(CREATE_ODS, self.sql, self.ods_create)
         self.stage(REGISTRY, self.apply, REGISTRY)
-        self.register_start()
+        self.stage("register/build-run", self.register_start)
         self.stage(ENVIRONMENT, self.verify_environment)
         for name in before_fixture[1:]:
             self.stage(name, self.apply, name, ODS)
@@ -483,13 +538,19 @@ class Release:
         self.stage("validate/ods-fixture-and-key-lookup", self.verify_ods)
         self.stage(LOADER, self.load)
         self.stage("validate/warehouse-and-report-readers", self.verify_analytics)
+        self.stage("register/verified-object-versions", self.stamp_objects)
         self.stage("register/verified-store-versions", self.stamp_stores)
 
     def run(self):
         outcome = "failed"
+        stop_signal = None
+        self.audit("run-started", **self.provenance)
         try:
             self.build()
             outcome = "passed"
+        except BuildInterrupted as exc:
+            stop_signal = exc.signum
+            self.log(f"BUILD INTERRUPTED. {exc}")
         except (BuildError, subprocess.TimeoutExpired):
             self.log("BUILD FAILED. Repair the reported stage, then retry on fresh targets and a new output path.")
         finally:
@@ -498,17 +559,24 @@ class Release:
                 try:
                     self.sql(f"UPDATE build_admin.BuildRun SET Outcome='{outcome}', FinishedAt={sql_time(finished)} "
                              f"WHERE BuildRunID=0x{self.run_id};")
-                except (BuildError, subprocess.TimeoutExpired):
+                except (BuildError, subprocess.TimeoutExpired) as exc:
                     outcome = "failed"
+                    if isinstance(exc, BuildInterrupted):
+                        stop_signal = exc.signum
+                    self.audit("registry-finalization-failed")
                     self.log("FAIL build registry finalization. File evidence is authoritative for this run.")
+            self.audit("run-finished", outcome=outcome,
+                       signal=signal.Signals(stop_signal).name if stop_signal else None)
             self.write_json("build-record.json", {**self.provenance, "build_id": self.run_id,
                                                  "outcome": outcome, "started": self.started,
                                                  "finished": finished, "versions": self.versions,
                                                  "steps": self.steps, "validation": self.evidence})
         if outcome == "passed":
             self.log(f"BUILD PASSED {self.provenance['tag']} {self.provenance['commit']} ({self.run_id})")
-        return 0 if outcome == "passed" else 1
+        return 128 + stop_signal if stop_signal else int(outcome != "passed")
 
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGINT, interrupt)
+    signal.signal(signal.SIGTERM, interrupt)
     sys.exit(Release(*sys.argv[1:]).run())

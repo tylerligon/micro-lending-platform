@@ -5610,7 +5610,7 @@
         <mxCell id="ods-support.IndicatorValue.column.ValueCode.name" value="ValueCode" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.IndicatorValue.column.ValueCode">
           <mxGeometry as="geometry" x="14" y="0" width="256" height="26" />
         </mxCell>
-        <mxCell id="ods-support.IndicatorValue.column.ValueCode.type" value="varchar(16)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.IndicatorValue.column.ValueCode">
+        <mxCell id="ods-support.IndicatorValue.column.ValueCode.type" value="varchar(64)" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.IndicatorValue.column.ValueCode">
           <mxGeometry as="geometry" x="278" y="0" width="411" height="26" />
         </mxCell>
         <mxCell id="ods-support.IndicatorValue.column.ValueCode.flags" value="PK" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.IndicatorValue.column.ValueCode">
@@ -5652,7 +5652,7 @@
         <mxCell id="ods-support.IndicatorValue.column.IsActive.flags" value="" style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=10;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.IndicatorValue.column.IsActive">
           <mxGeometry as="geometry" x="695" y="0" width="81" height="26" />
         </mxCell>
-        <mxCell id="ods-support.IndicatorValue.details" value="PK  (IndicatorCode, ValueCode)&#10;One configured choice per (IndicatorCode, ValueCode). Active codes gate new installment&#10;selections." style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.IndicatorValue">
+        <mxCell id="ods-support.IndicatorValue.details" value="PK  (IndicatorCode, ValueCode)&#10;One configured choice per (IndicatorCode, ValueCode). Active registered codes gate new&#10;selections." style="shape=text;whiteSpace=wrap;html=0;rounded=0;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=14;fontColor=#183247;align=left;verticalAlign=middle;fontStyle=0;" vertex="1" parent="ods-support.IndicatorValue">
           <mxGeometry as="geometry" x="14" y="217" width="762" height="63" />
         </mxCell>
         <mxCell id="ods-support.LendingFormField" value="" style="shape=rectangle;whiteSpace=wrap;html=0;rounded=0;fillColor=white;strokeColor=#235983;strokeWidth=1.5;fontFamily=DejaVu Sans;fontSize=18;fontColor=#183247;align=center;verticalAlign=middle;fontStyle=0;" vertex="1" parent="1">

@@ -1,0 +1,11 @@
+2026-12-05T20:15:16.948686+00:00 BUILD PASSED scratch-evaluator-followup-delivery f9a4b48988b98cc7e30807ad7b2094161bbadc75 (b995a9dc67374b058b9afe83a5f051d8)
+catalogued {'tables': 58, 'columns': 468, 'keys': 150, 'checks': 79, 'routines': 138, 'triggers': 120, 'IndicatorValue': 184, 'BorrowerFormField': 47, 'RequestWorkflowTransition': 14, 'RequestWorkflowAction': 12, 'RolePermission': 28, 'grants': 15, 'warehouse columns': 33, 'warehouse constraints': 37}
+seed (('demo1', 'Active', 1), ('demo6', 'Active', 1)) ((501, 1),)
+history report procedures (('sp_delegated_rq08_history',),)
+PASS documented role-specific credential provisioning recorded both bootstrap events
+PASS borrower: 501/3, operation 2005, balance 525.00, exact replay 201 and altered replay 409
+PASS Auditor dashboard displayed exact repayment 501/3 for $25.00
+PASS publication Q4 47500 cents, repeated publication unchanged
+PASS signed event report independently identified the new borrower repayment
+PASS independent stops and restarts, persisted publication and reauthentication
+PASS distinct SQL connection verified receipt, attribution and correlation ((2005, 1, 'repay_gateway@localhost', 1, 1),)

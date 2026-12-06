@@ -42,15 +42,8 @@ a typed financing link, use Audit Trail's exact-correlation lookup.
 
 ## Upgrade
 
-For an existing signed `main` database, run the report-only installer before
-restarting Lending with the updated app. It adds the routine and its EXECUTE
-grant and can be rerun after an interrupted installation. It uses the same
-`MYSQL_DATABASE`, `MYSQL_LOGIN_PATH`, `MYSQL_UNIX_SOCKET` and
-`LENDING_MYSQL_USER` settings as the signed Audit Trail upgrade.
-
-```bash
-bash build/upgrade_financing_history.sh
-```
+For the financing event history, use the signed Audit Trail rollout in
+[Audit Trail](Audit_Trail.md). The operational report page links to that screen.
 
 For a populated database built at `4280c8d`, stop callers and workers, and
 make a restorable backup. Set `MYSQL_DATABASE`, `MYSQL_LOGIN_PATH`, and

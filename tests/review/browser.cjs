@@ -238,10 +238,10 @@ async function main() {
     try {
       await admin.goto(origin + '/');
       const classes = admin.getByLabel('Role class',{exact:true});
-      await classes.waitFor();
+      await classes.getByRole('option',{name:'Auditor',exact:true}).waitFor({state:'attached'});
       assert.deepEqual(await classes.locator('option').allTextContents(), ['Borrower','Lender','Administrator','Auditor']);
-      assert((await admin.getByLabel('Permission from matrix',{exact:true}).locator('option').allTextContents())
-        .includes('request.review'));
+      const permissions = admin.getByLabel('Permission from matrix',{exact:true});
+      await permissions.getByRole('option',{name:'request.review',exact:true}).waitFor({state:'attached'});
     } finally {
       await admin.close();
     }

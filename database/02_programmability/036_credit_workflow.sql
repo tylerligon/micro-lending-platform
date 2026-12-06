@@ -68,7 +68,7 @@ prepare_credit: BEGIN
     DECLARE v_State,v_NextState,v_ReceiptAction VARCHAR(20);
     DECLARE v_Role VARCHAR(16);
     DECLARE v_Event VARCHAR(40);
-    DECLARE v_OwnerStatus VARCHAR(16);
+    DECLARE v_OwnerStatus VARCHAR(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin;
     DECLARE v_Deadline,v_Time DATETIME(6);
     DECLARE v_Amount,v_OldAmount,v_Principal,v_Pending,v_Burden DECIMAL(18,2);
     DECLARE v_Term SMALLINT UNSIGNED;

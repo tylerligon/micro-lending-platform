@@ -9,11 +9,12 @@ import subprocess
 import sys
 import tempfile
 
+import pymysql
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests/services'))
 from live import ODS, api, connect, denied, install, login, process, rows, server, service_ports
 from security import hash_password
-from financing_history import exercise_history, save_evidence
 
 
 def fixtures(port, root):
@@ -21,7 +22,7 @@ def fixtures(port, root):
     admin = login(port, 'audit-admin')
     lender = login(port, 'lender1')
     api(port, '/borrower/profile', 'POST',
-        {'monthlyIncome':'1500.00','externalObligations':'19.37','expectedVersion':None}, borrower)
+        {'monthlyIncome':'1500.00','externalObligations':'0.00','expectedVersion':None}, borrower)
 
     def draft(title):
         return api(port, '/borrower/requests', 'POST',
@@ -39,6 +40,9 @@ def fixtures(port, root):
     request_id = target['RequestID']
     edited = api(port, f'/borrower/requests/{request_id}/edit', 'POST',
                  {'expectedVersion':'0','purpose':'<b>Fictional repairs</b>','principal':'600','installmentCount':'3'}, borrower)
+    stale = api(port,f'/borrower/requests/{request_id}/edit','POST',
+                {'expectedVersion':'0','purpose':'Stale edit','principal':'600','installmentCount':'3'},
+                borrower,status=409)
     review(submit(edited), 'Approve', 'Eligible for audit test.')
     funded = api(port, f'/requests/{request_id}/contributions', 'POST',
                  {'amount':'600'}, dict(lender, **{'Idempotency-Key':'audit-funding'}), status=201)
@@ -67,7 +71,19 @@ def fixtures(port, root):
         WHERE LoanID=%s AND RepaymentNumber=1 AND InstallmentNumber=2""", (loan,))
     denied_payment = api(port, '/repayments', 'POST', {'loan_id': loan, 'amount':'9999.00',
                          'reference':'private-rejected-reference'}, borrower, status=400)
-    return {'attemptId': denied_payment['error']['attempt_context_id'], 'requestId':request_id,'loanId':loan,'editAt':edit_at,'allocationAt':allocation_at,
+    rows(root, "INSERT INTO IndicatorValue VALUES ('AuditEventType','Manual-review','Manual review opened',280,1)")
+    rows(root, "INSERT INTO IndicatorValue VALUES ('AuditOutcome','Needs-review','Pending review',50,1)")
+    rows(root, """INSERT INTO AuditEvent
+        (EventType,Outcome,ActorUserID,TechnicalAccount,SubjectType,SubjectKey,ContextID,ReasonCode)
+        VALUES ('Manual-review','Needs-review',70,USER(),'Attempt',%s,UUID_TO_BIN(UUID()),'INVALID_INPUT')""",
+         ('EditDraft/' + request_id,))
+    outcome_id = str(rows(root, 'SELECT LAST_INSERT_ID()')[0][0])
+    rows(root, """UPDATE IndicatorValue SET Label='Needs manual review'
+        WHERE IndicatorCode='AuditOutcome' AND ValueCode='Needs-review'""")
+    # Force a real page boundary using append-only notes on this financing cycle.
+    for index in range(21):
+        api(port, '/notes', 'POST', {'loanID':loan,'noteText':f'History page check {index}'},admin,status=201)
+    return {'outcomeId':outcome_id, 'staleId':stale['error']['attempt_context_id'],'attemptId': denied_payment['error']['attempt_context_id'], 'requestId':request_id,'loanId':loan,'editAt':edit_at,'allocationAt':allocation_at,
             'rejectedId':rejected_id,'rejectedAt':rejected_at,'reason':reason,'nullableId':fix['RequestID']}
 
 
@@ -91,18 +107,8 @@ def exercise(directory, sock, root):
                LENDING_CREDIT_MYSQL_USER='credit_gateway')
     with process(directory, 'lending', port, 'app/lending_service.py', env):
         sample = {**fixtures(port,root),'password':password}
-        evidence = exercise_history(port, sock, root, sample)
-    # Keep the two browser suites within the same per-process login budget used
-    # by production, and prove the repeat read with an already-authorized session.
-    with process(directory, 'lending', port, 'app/lending_service.py', env):
-        auditor = {**login(port, 'auditor'), 'X-Acting-Role': 'Auditor'}
-        history_url = '/reports/financing-history?requestID=' + sample['requestId']
-        api(port, history_url, headers=auditor)
         subprocess.run(['node',str(ROOT / 'tests/audit_trail/browser.cjs'),str(port)], cwd=ROOT,
                        input=json.dumps(sample) + '\n',text=True,check=True,timeout=160)
-        api(port, history_url, headers=auditor, status=403)
-        evidence['auditorAfterReadRevocation'] = 403
-        save_evidence(evidence)
     assert rows(root, """SELECT COUNT(*) FROM AuditEvent
         WHERE ActorUserID=5 AND Outcome='Denied' AND SubjectKey='/audit-trail/search'""")[0][0] >= 1
 
@@ -124,6 +130,19 @@ def main():
                 denied(gateway,'SELECT * FROM v_temporal_fields')
                 denied(gateway,'UPDATE LoanRequestHistory SET TerminalReason=NULL')
             exercise(directory,sock,root)
+            rows(root, """UPDATE IndicatorValue SET IsActive=0
+                WHERE IndicatorCode='AuditEventType' AND ValueCode='Manual-review'""")
+            try:
+                rows(root, """INSERT INTO AuditEvent
+                    (EventType,Outcome,TechnicalAccount,SubjectType,SubjectKey,ContextID)
+                    VALUES ('Manual-review','Success',USER(),'Attempt','test',UUID_TO_BIN(UUID()))""")
+            except pymysql.MySQLError as exc:
+                assert exc.args == (1644, 'AuditEventType reference option unavailable'), exc
+            else:
+                raise AssertionError('Retired audit event type was accepted')
+            assert rows(root, "SELECT COUNT(*) FROM AuditEvent WHERE EventType='Manual-review'") == ((1,),)
+    print('PASS audit event membership reads reference data and retirement preserved history')
+    print('PASS RQ-08 request/loan roots, live linked denial, filters, paging, report UI and role redaction')
     print('PASS Audit Trail browser search, bounded pages, roles, temporal redaction, as-of and revocation')
 
 

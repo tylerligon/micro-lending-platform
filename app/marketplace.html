@@ -35,7 +35,7 @@ td[data-money]{white-space:nowrap;font-variant-numeric:tabular-nums}
 <body>
 <header>
 <h1>Lender marketplace</h1>
-<div class="actions"><a href="/">Home</a><a href="/operational-reports?view=funded">Loans I funded</a><button id="logout" class="secondary" hidden>Sign out</button></div>
+<div class="actions"><a href="/">Home</a><button id="logout" class="secondary" hidden>Sign out</button></div>
 </header>
 <p role="status" id="status" aria-live="polite"></p>
 <section id="signin" hidden>
@@ -160,16 +160,18 @@ function handleError(problem) {
   }
   message(messages[code] || 'The request could not be completed. Refresh to try again.', true);
 }
-function setBusy(value) {
-  busy = value;
-  for (const button of document.querySelectorAll('button')) button.disabled = busy || (Boolean(pending) && el('rows').contains(button));
+function updateButtons() {
+  for (const button of document.querySelectorAll('button')) {
+    button.disabled = busy || (Boolean(pending) && el('rows').contains(button));
+  }
 }
 async function act(task) {
   if (busy) return;
-  setBusy(true);
+  busy = true;
+  updateButtons();
   try { await task(); }
   catch (problem) { handleError(problem); }
-  finally { setBusy(false); }
+  finally { busy = false; updateButtons(); }
 }
 function appendCells(row, values, moneyColumns = []) {
   for (const [index,value] of values.entries()) {
@@ -182,6 +184,7 @@ function appendCells(row, values, moneyColumns = []) {
 function fundingForm() {
   const target = pending || selected;
   el('contribution').hidden = !target;
+  updateButtons();
   if (!target) return;
   el('contribution-title').textContent = (pending ? 'Confirm contribution to request #' : 'Fund request #') + target.id;
   el('contribution-info').textContent = pending ?
@@ -192,7 +195,6 @@ function fundingForm() {
   input.value = pending?.amount || '';
   el('confirm').textContent = pending ? 'Retry same contribution' : 'Submit contribution';
   el('close').hidden = Boolean(pending);
-  for (const control of el('rows').querySelectorAll('button')) control.disabled = busy || Boolean(pending);
 }
 async function load(after = null) {
   const search = new URLSearchParams(filters);
@@ -328,17 +330,13 @@ el('login').onsubmit = event => {
     message('Signed in.');
   });
 };
-act(async () => {
-  let session;
-  try { session = await api('/session'); }
-  catch (problem) {
-    if (problem.error?.code !== 'NOT_AUTHENTICATED') throw problem;
-    showSignIn();
-    return;
-  }
+api('/session').then(session => act(async () => {
   csrf = session.csrf;
   el('logout').hidden = false;
   await start();
+})).catch(problem => {
+  if (problem.error?.code === 'NOT_AUTHENTICATED') showSignIn();
+  else handleError(problem);
 });
 </script>
 </body>

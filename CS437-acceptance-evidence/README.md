@@ -1,5 +1,9 @@
 # CS 437 acceptance verification
 
+**Current measured revision: `f9a4b48`.** All 26 suites passed. RQ-08 now supports event and outcome filters on request or loan history. The workbook counts 47 of 47 functional cases and 48 of 54 checklist items fulfilled; six checklist items retain partial credit. The independent rehearsal still needs both partners’ sign-off. [Run manifest](followup/run.json) · [Audit report](followup/audit.log) · [Seeded repayment rehearsal](followup/seeded-walkthrough.log) · [Definition versioning](followup/object-versions.log)
+
+## Earlier verification at fd56525
+
 **December 5, 2026.** All 25 suites exited zero at `fd565257a60019dbb3f1125f17ebb5edf5fb540e`, checked out from the local tag `scratch-cs437-acceptance-2`. The [FRD matrix](frd-cases.md) covers 47 cases and the [checklist matrix](checklist.md) covers 54 criteria. Each row records the previous workbook rating, current assessment and supporting records. The [run manifest](run.json) gives each command, elapsed time and exit code.
 
 | Check | Observed result |

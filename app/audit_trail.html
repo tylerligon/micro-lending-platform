@@ -65,6 +65,13 @@ td[data-id]{font-variant-numeric:tabular-nums;min-width:7rem}
 </section>
 <section aria-labelledby="attempt-title">
 <h2 id="attempt-title">Failed or denied attempt</h2>
+<section><h2>Financing cycle events</h2>
+<form id="cycle"><p>Choose one request or loan. Filter by exact event type or outcome and a UTC time range.</p>
+<div class="fields" id="cycle-fields"></div><button>Find events</button></form>
+<p id="cycle-count" aria-live="polite"></p><div class="scroll"><table>
+<thead><tr><th>Event / UTC time</th><th>Actor / role</th><th>Action / outcome</th><th>Subject</th>
+<th>Operation</th><th>Changes and context</th></tr></thead><tbody id="cycle-rows"></tbody></table></div>
+<button type="button" id="cycle-next" hidden>More events</button></section>
 <form id="attempt"><label>Attempt correlation ID <input name="context" pattern="[0-9a-fA-F]{32}" maxlength="32" required></label>
 <button>Find attempt</button></form>
 <div id="attempt-result" aria-live="polite"></div>
@@ -93,6 +100,7 @@ const messages = {
   AUDIT_UNAVAILABLE:'Temporal history is currently unavailable.',
   INVALID_INPUT:'Check the request ID, record key, or UTC search filters.'
 };
+let cycleQuery, cycleAfter;
 let csrf, busy = false, search, cursors = [], nextAfter;
 function message(text, error = false) {
   el('status').textContent = text;
@@ -114,6 +122,7 @@ function clearRows() {
 }
 function clearWorkspace() {
   clearRows();
+  clearCycle();
   el('attempt').reset();
   el('attempt-result').replaceChildren();
   el('workspace').hidden = true;
@@ -170,7 +179,11 @@ async function start() {
   source.options = result.tables.map(name => ({label:name,value:name}));
   LendingForm.render(el('record-fields'), fields.filter(field => recordFields.includes(field.name)), {},
     {ids:{table:'source'}, blank:{table:'All source tables'}});
-  LendingForm.render(el('audit-fields'), fields.filter(field => !recordFields.includes(field.name)), {},
+  const cycleOnly = ['loanID','eventType','outcome'];
+  const cycleFields = fields.filter(f => [...cycleOnly,'requestId','from','until'].includes(f.name));
+  LendingForm.render(el('cycle-fields'),cycleFields.map(f => ({...f,
+    name:f.name === 'requestId' ? 'requestID' : f.name, label:'Event search · ' + f.label})));
+  LendingForm.render(el('audit-fields'), fields.filter(field => !recordFields.includes(field.name) && !cycleOnly.includes(field.name)), {},
     {ids:{mode:'mode'}, labelIds:{from:'from-label',until:'until-label',at:'at-label'}});
   el('mode').removeAttribute('name');
   el('mode').onchange = updateMode;
@@ -219,6 +232,40 @@ async function page(query,pages) {
   el('results').hidden = false;
   message('');
 }
+function clearCycle() {
+  cycleQuery = cycleAfter = null;
+  el('cycle-rows').replaceChildren();
+  el('cycle-count').textContent = '';
+  el('cycle-next').hidden = true;
+}
+async function cyclePage(query, after) {
+  const params = new URLSearchParams(query);
+  if (after) params.set('after',after);
+  const result = await api('/history?' + params);
+  for (const item of result.items) {
+    const row = document.createElement('tr');
+    const join = (...parts) => parts.filter(value => value != null).join(' · ');
+    cell(row,join(item.AuditEventID,item.OccurredAt));
+    cell(row,join(item.ActorUserID,item.ActingRoleCode,item.ServiceActor,item.InitiatingUserID && ('Initiated by user ' + item.InitiatingUserID),item.TechnicalAccount));
+    cell(row,join(item.EventType,item.OutcomeLabel,item.ReasonCode));
+    cell(row,join(item.SubjectType,item.SubjectKey));
+    cell(row,join(item.OperationID,item.OperationReference));
+    cell(row,join(item.ContextID,item.Decision,item.EvaluationResult,item.TransactionAmount,
+      ...Object.entries(item.Changes).map(([field,v]) => field + ': ' + (v.old ?? 'NULL') + ' → ' + (v.new ?? 'NULL'))));
+    el('cycle-rows').append(row);
+  }
+  cycleQuery = query;
+  cycleAfter = result.nextAfter;
+  el('cycle-next').hidden = !cycleAfter;
+  el('cycle-count').textContent = el('cycle-rows').rows.length + ' events shown';
+}
+el('cycle').onsubmit = e => {
+  e.preventDefault();
+  clearCycle();
+  const query = [...new FormData(e.target)].filter(([,value]) => value !== '');
+  act(e.submitter,() => cyclePage(query,null));
+};
+el('cycle-next').onclick = () => act(el('cycle-next'),() => cyclePage(cycleQuery,cycleAfter));
 el('attempt').onsubmit = event => {
   event.preventDefault();
   act(event.submitter,async () => {

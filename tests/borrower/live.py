@@ -63,7 +63,7 @@ def check_preset_write(directory, sock, root, request):
              "INSERT INTO IndicatorValue VALUES ('D1Installments','4','Four installments',25,1)")
     before = request_evidence(root, request)
     for state in ('EquipmentRepair', 'draft'):
-        rejected(root, (3819, "Check constraint 'LoanRequest_chk_4' is violated."),
+        rejected(root, (1644, "RequestState reference option unavailable"),
                  'UPDATE LoanRequest SET RequestState=%s WHERE RequestID=%s', (state, request))
     request_count = rows(root, 'SELECT COUNT(*) FROM LoanRequest')
     key = bytes.fromhex(json.loads((directory / 'delegation-env.json').read_text())['LENDING_INTAKE_DELEGATION_KEY_HEX'])
@@ -126,8 +126,10 @@ def exercise(directory, sock, root, password):
                 send(password)
                 phase('presets-before')
                 publish_preset(root)
+                rows(root, "UPDATE BorrowerFormField SET IsRequired=1 WHERE FormCode='draft' AND FieldCode='purposePreset'")
                 send('preset-published')
                 preset_id = phase('preset-draft')
+                rows(root, "UPDATE BorrowerFormField SET IsRequired=0 WHERE FormCode='draft' AND FieldCode='purposePreset'")
                 before = check_preset_write(directory, sock, root, preset_id)
                 # Remove only the label in this disposable catalogue. The retained D1 term stays valid.
                 rows(root, "DELETE FROM IndicatorValue WHERE IndicatorCode='D1Installments' AND ValueCode='6'")

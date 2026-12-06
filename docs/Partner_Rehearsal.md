@@ -8,36 +8,13 @@ credentials, cookies, CSRF headers and service secrets private.
 
 The evaluator seed includes Borrower `demo1` (user 1), Administrator `demo5`
 (user 5), Auditor `demo6` (user 6), and active loan **501** owned by `demo1`.
-On the disposable evaluator’s passwordless bootstrap socket, set an initial
-password for `demo1` as below. Use the existing
-`app/provision_admin.py 6 --role Auditor` with the **installer** login path
-for `demo6`. The direct borrower setup is for the fictional fixture.
+Use the installer terminal from the evaluator build to provision initial application
+passwords. The command checks active membership and records a redacted password
+provisioning event. Keep the Lending runtime login in its own terminal.
 
 ```sh
-"$PYTHON_BIN" - <<'PY'
-from contextlib import closing
-from getpass import getpass
-import os
-import sys
-
-import pymysql
-
-sys.path.insert(0, 'app')
-from security import hash_password
-
-password = getpass('New fictional Borrower password: ')
-if not password or password != getpass('Confirm password: '):
-    raise SystemExit('Passwords are empty or differ')
-with closing(pymysql.connect(unix_socket=os.environ['MYSQL_UNIX_SOCKET'],
-                            user='root', database='micro_lending_midterm_demo')) as db:
-    with db.cursor() as cursor:
-        cursor.execute("""UPDATE `User` SET PasswordHash=%s
-            WHERE UserID=1 AND LoginName='demo1' AND PasswordHash='fixture-not-a-login'""",
-            (hash_password(password),))
-        if cursor.rowcount != 1:
-            raise SystemExit('Expected an untouched fictional Borrower')
-    db.commit()
-PY
+"$PYTHON_BIN" app/provision_admin.py 1 --role Borrower
+"$PYTHON_BIN" app/provision_admin.py 6 --role Auditor
 ```
 
 | Step | Pass check |
@@ -50,6 +27,12 @@ PY
 | Both | Restart Lending, sign in again, and confirm the dashboard and Reporting refresh recover. Recheck the published receipt total and record each process lifecycle outcome. |
 
 Use the [refresh and publication commands](Service_Deployment.md#setup-and-start).
+
+During the demo, point out that Reporting uses Lending’s private snapshot API,
+which keeps the service boundary clear. Lending can also publish read-only views
+and maintain a change journal. That approach can reduce latency and pagination
+overhead for bulk reads.
+
 For attribution, use the installer on the disposable ODS and substitute fresh receipt
 IDs if you have already written to the fixture.
 
@@ -63,9 +46,9 @@ SELECT VerifiedUserID, TechnicalAccount, ValidFrom, HEX(CorrelationID) AS correl
 FROM RepaymentHistory
 WHERE LoanID = 501 AND RepaymentNumber = 3;
 
-SELECT COUNT(*) AS receipt_count
-FROM OperationReceipt
-WHERE CallerUserID = 1 AND OperationID = 2005;
+SELECT r.OperationID, r.CallerUserID, r.ActionCode, p.Amount
+FROM Repayment p JOIN OperationReceipt r USING (OperationID)
+WHERE p.LoanID = 501 AND p.RepaymentNumber = 3;
 ```
 
 Pass requires one success event, one history row and one receipt. Both attribution

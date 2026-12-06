@@ -25,7 +25,7 @@ td ul{margin:0;padding-left:1.1rem;min-width:13rem}
 <header>
 <h1>Operational reports</h1>
 <nav><a href="/">Administration</a><a href="/review-queue">Review and stalled-funding queue</a>
-<a href="/operational-reports?view=history">Financing history</a>
+<a href="/audit-trail">Financing history</a>
 <button id="logout" hidden>Sign out</button></nav>
 </header>
 <section id="signin" hidden>
@@ -81,7 +81,6 @@ const el = id => document.getElementById(id);
 let csrf, filters, cursor, busy = false;
 const locationParams = new URLSearchParams(location.search);
 const reportViews = {
-  history: ['Financing history', '/reports/financing-history'],
   funded: ['Loans I funded', '/lender/participation'],
   installments: ['Installment worklist', '/reports/installments'],
   delinquency: ['Delinquency exceptions', '/reports/delinquency'],

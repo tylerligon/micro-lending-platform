@@ -1,17 +1,10 @@
 # CS 437 partner handoff
 
-The December 5 workbook and acceptance matrix record the run of 25 suites at
-`fd56525`. Main now includes Tyler’s automatic assessment, the three independently
-runnable services, the AC-20 financing history report, Administrator cancellation
-and recurring funding expiry. The workbook describes the earlier run and still
-lists AC-20 as open.
+All 26 verification suites passed at `f9a4b48`. The workbook records 48 fulfilled and six partial checklist items, and 47 fulfilled functional acceptance cases.
 
-Use the [financing history guide](docs/Operational_Reports.md) and the
-[credit workflow guide](docs/Credit_Workflow.md) to exercise these changes.
-The browser regressions also cover signing out after a marketplace refresh and
-reopening a request after filtering the review queue.
+**Principle 11.** The professor confirmed that business-owned lists and choices operations or report users must inspect or change without a release belong in reference tables. Internal build and execution states may use SQL `CHECK` constraints. See the [coded-domain inventory and verification](docs/Coded_Domains.md).
 
-**Next joint task:** follow the [partner rehearsal](docs/Partner_Rehearsal.md) from a clean clone and record the two sign-offs.
+**Next joint task:** follow the [partner rehearsal](docs/Partner_Rehearsal.md) from a clean clone and record the two sign-offs. AC-20 passed with the [event-level financing report](docs/Audit_Trail.md#financing-cycle-events) and a live regression in `tests/audit_trail/live.py`.
 
 - [Completion workbook](CS437-acceptance.xlsx)
 - [Executed tests and remaining gaps](CS437-acceptance-evidence/README.md)

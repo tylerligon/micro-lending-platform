@@ -83,6 +83,10 @@ async function main() {
     assert.deepEqual(await presetOptions(), [
       ['HomeRepairs','Home repairs'], ['EquipmentRepair','Equipment repair'], ['CourseMaterials','Course materials']
     ]);
+    assert.equal(await presets.inputValue(), '');
+    assert.equal(await presets.evaluate(el => el.required && el.validity.valueMissing), true);
+    const missing = await direct('/borrower/requests',{purpose:'Custom text',principal:'600',installmentCount:'6'});
+    assert.deepEqual([missing.status,missing.body.field],[422,'purposePreset']);
     for (const purposePreset of ['equipmentrepair', 'Unregistered']) {
       const invalid = await direct('/borrower/requests', {
         purposePreset, principal:'600', installmentCount:'6'

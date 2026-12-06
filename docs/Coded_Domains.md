@@ -12,12 +12,47 @@ guards. Governing definitions and lifecycle are summarized here.
 | Queue category | The existing `PendingReview` and `OpenFunding` predicates and active `ReviewQueueCategory` rows determine filter choices and membership. The queue preserves existing entries and shows an unmapped label if a lookup row is missing. |
 | Other labelled screen choices | `OversightTarget`, `RoleClass`, `PermissionScope` and `AuditMode` supply labels and order for fixed handler or policy values. Role codes and permission codes come directly from `Role` and `Permission`. Monthly report role options are the caller's active grants. |
 | Request lifecycle, action, outcome event and enabled flag | `RequestWorkflowState`, `RequestWorkflowAction` and `RequestWorkflowTransition` define named, versioned edges for implemented handlers. Stored state and terminal protection are enforced on `LoanRequest`. `NotCreated` is a rule source only. Worker states and handler eligibility remain checked during execution. |
-| Account status, membership, role class and permission grants | `User`, `Role`, `UserRole`, `Permission` and `RolePermission` plus SQL membership checks and authorization ceilings. Status and role codes are canonical. Membership active state is derived from the revocation timestamp. Inactive may transition to Active through the status setter. |
-| Financial policy, evaluation, receipt, commitment, loan and payment condition | Fixed schema constraints and the implementing business routines. Evaluation kind/result and decision are separate domains with NULL for incomplete/inapplicable fields. Receipt actions identify implemented idempotent commands. Commitment and loan transitions are consequences of activation, expiration, cancellation or schedule completion. Delinquency is derived from overdue principal and evaluation time. |
-| Audit and operational codes | `AuditEvent` and `AuditChange` SQL constraints, implemented event emitters and the [audit catalogue](diagrams/audit-catalogue.json). Internal attempt, service-actor, error, checkpoint and batch codes identify executable outcomes. Dashboard and reporting request filters retain bounded service-specific contracts. |
+| Stored account status | `IndicatorValue('AccountStatus', ...)` controls storage. The status command enforces the five transitions in FRD §8.2, the current version, a reason, live-participation protection and last-admin protection. Only implemented statuses grant access. |
+| Membership, role class and permission grants | `Role`, `UserRole`, `Permission` and `RolePermission` supply the effective grants and their authorization ceilings. Membership activity is derived from the revocation timestamp. |
+| Financial policy, evaluation, receipt, commitment, loan and payment condition | Stored values listed below use reference tables. Schema constraints and business routines enforce valid combinations and transitions. Evaluation kind/result and decision are separate domains with NULL for incomplete/inapplicable fields. Receipt actions identify implemented idempotent commands. Commitment and loan transitions are consequences of activation, expiration, cancellation or schedule completion. Delinquency is derived from overdue principal and evaluation time. |
+| Stored audit outcome | `IndicatorValue('AuditOutcome', ...)` controls storage. Published outcome codes must fit the one-to-twelve-character filter and storage contract. Every outcome other than exact `Success` requires a reason. Emitters choose the outcome for the operation and operational roles retain append-only access. |
+| Other audit and operational codes | `AuditEvent` and `AuditChange` use the stored references below for catalogue-backed fields. SQL constraints, implemented event emitters and the [audit catalogue](diagrams/audit-catalogue.json) govern their use. Internal attempt, error, checkpoint and batch codes identify executable outcomes. Dashboard and reporting request filters retain bounded service-specific contracts. |
 
 New catalogue rows installed on upgrade are additive. Preserving existing
 code identities and labels retains the expected display for populated stores.
+The stored-domain cutover seeds seven options and validates historical rows before it removes the two legacy membership CHECKs. New or changed values require an exact, active option. A retained value remains valid when another field changes. A publisher can change labels, order and activity, and keeps each published identifier for historical interpretation. A locking read serializes a new selection against retirement. On an installation with control capture, catalogue edits are recorded in `ControlChange`. [Cutover SQL](../database/02_programmability/062_stored_domains.sql), [populated upgrade](../build/upgrade_stored_domains.sh), [MySQL regression](../tests/domains/live.py)
+
+## Stored reference domains
+
+The current manifest installs active-code guards for stored business,
+entitlement, form and audit values. Each guard locks the matching option while
+validating the new value. An unchanged retired code can remain on an existing
+row. The populated cutover checks existing values before it installs the
+guards. Built-in valid combinations, authorization ceilings, executable
+workflow edges, privacy rules and numeric limits continue to apply.
+
+| Stored fields | Reference authority |
+| --- | --- |
+| Role class, effective scope and the four supported scopes on `Permission` | `RoleClass` and `PermissionScope` in `IndicatorValue`. Role and permission identities retain their own tables. |
+| Request policy and state, evaluation kind and decision | `LoanPolicy`, `RequestState`, `EvaluationKind` and `EvaluationDecision`. Existing request workflow tables define executable transitions. Pass/Fail derives from recorded facts. |
+| Receipt action, commitment state, loan state and observed condition | `ReceiptAction`, `CommitmentState`, `LoanState`, `ObservedCondition`. Financial routines continue to determine valid effects. |
+| Audit event type, subject type, service actor and reason | `AuditEventType`, `AuditSubjectType`, `AuditServiceActor`, `AuditReason`. The event report loads active event types from metadata. Historical API queries can filter by an exact retired code. |
+| Audit changed field and stored field kinds | `AuditField`, `FormFieldType`, `RepaymentFieldKind`. The privacy allowlist and implemented form renderers bound their use. |
+
+The professor confirmed that Principle 11 requires reference tables for
+business-owned lists and for choices operations or report users must inspect
+or change without a release. Internal build and execution states may use SQL
+`CHECK` constraints. Temporal, control and publication operations, delegation
+operation identifiers, and installer outcomes are internal execution protocols
+bound by schema and producer behavior. Boolean flags, computed results and
+private cursor values follow their existing type or derivation.
+
+Run `python build/generate_reference_domains.py --check` to compare the
+migration with the reference vocabulary and binding specification. The
+populated cutover is `build/upgrade_reference_domains.sh`. [Seed catalogue](../database/reference_domains.json) ·
+[Storage guard generator](../build/generate_reference_domains.py) ·
+[Live event and filter test](../tests/audit_trail/live.py)
+
 The following baseline inventory records the original constraints and source
 references before the release form coverage was expanded.
 
@@ -98,5 +133,5 @@ The versioned [audit catalogue](diagrams/audit-catalogue.json) defines the event
 3. **Normalize entitlement metadata where it replaces duplication.** Decide whether to use a role-class and scope catalogue plus one supported-scope row per permission/class pair. Define how those ceilings bind to effective grants, which permissions work for restricted accounts, and whether console sessions share that policy. Preserve existing role keys, memberships, grant history, and the protected access-administrator path. Resolve console selectors against the allowed metadata and retain the account status trigger when migrating the catalogue. [Requirements §8.2](Functional_Requirements_Document.md#82-controlled-state-transitions), [status setter](../database/02_programmability/030_procedures.sql#L352-L405)
 4. **Version D1 as terms with historical meaning.** Decide when to select a policy and what drafts store if a new version is introduced. Consider a policy version row and allowed-term child rows so values, principal limits, and deadline rules travel together. Keep submitted terms and snapshots tied to the version actually used.
 5. **Keep behavior with the command or derivation.** Decide which evaluation, commitment, loan, and receipt domains merit catalogue entries for labels or references. Keep authorization, transition checks, date rules, computed results, generated uniqueness markers, and receipt-to-operation binding enforceable at their actual write paths. Decide how unfinished lifecycle handlers and their tests will be introduced before enabling corresponding rule rows.
-6. **Choose how to enforce and consume the audit contract.** Decide whether the JSON remains the source for generated DDL and fixture checks or whether versioned database metadata owns the lists. Define where event/outcome/subject/actor/field relationships, redaction, and display permissions are enforced. Resolve the `PlatformBurdenCipher` allowlist/redaction mismatch and define how HTTP error mapping relates to the recorded audit reason. Plan for append-only history and existing code values.
+6. **Choose how to enforce and consume the audit contract.** Decide whether the JSON remains the source for generated DDL and fixture checks or whether versioned database metadata owns the lists. Define where event/outcome/subject/actor/field relationships, redaction, and display permissions are enforced. Preserve the distinction between emitted audit fields and defensive redaction entries such as `PlatformBurdenCipher` and define how HTTP error mapping relates to the recorded audit reason. Plan for append-only history and existing code values.
 7. **Require fresh-build and upgrade parity.** Inventory distinct stored values and nulls before adopting FKs or replacing CHECKs. Plan how to handle unexpected codes, preserve identities and timestamps, and recover from partially applied DDL. Verify both build paths using schema and command tests, fixture validation, and isolated HTTP integration. Include mixed-case and unknown values, synthetic-source rejection as a stored value, retired codes, stale toggles, scoped grants, and audit rollback. The schema walkthrough's negative examples are commented and must be exercised deliberately. [Manifest](../database/manifest.txt), [schema walkthrough](../tests/sql/schema.sql#L139-L141), [entitlement migration](../database/migrations/020_entitlements.sql), [workflow migration](../database/migrations/030_request_workflow.sql), [integration](../tests/entitlements/integration.py)
