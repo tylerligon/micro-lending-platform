@@ -1,8 +1,10 @@
 # CS 437 partner handoff
 
-The published acceptance record covers the combined candidate. All 25 verification suites passed at `fd56525`. The workbook records 47 fulfilled and seven partial checklist items. Tyler’s automatic assessment and the three independently runnable services are included.
+All 26 verification suites passed at `f9a4b48`. The workbook records 48 fulfilled and six partial checklist items, and 47 fulfilled functional acceptance cases.
 
-**Next joint task:** follow the [partner rehearsal](docs/Partner_Rehearsal.md) from a clean clone and record the two sign-offs. AC-20 was open in that record. This review branch adds the [event-level financing report](docs/Audit_Trail.md#financing-cycle-events) and a live regression in `tests/audit_trail/live.py`.
+**Principle 11.** The professor confirmed that business-owned lists and choices operations or report users must inspect or change without a release belong in reference tables. Internal build and execution states may use SQL `CHECK` constraints. See the [coded-domain inventory and verification](docs/Coded_Domains.md).
+
+**Next joint task:** follow the [partner rehearsal](docs/Partner_Rehearsal.md) from a clean clone and record the two sign-offs. AC-20 passed with the [event-level financing report](docs/Audit_Trail.md#financing-cycle-events) and a live regression in `tests/audit_trail/live.py`.
 
 - [Completion workbook](CS437-acceptance.xlsx)
 - [Executed tests and remaining gaps](CS437-acceptance-evidence/README.md)

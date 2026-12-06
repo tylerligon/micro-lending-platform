@@ -27,6 +27,12 @@ provisioning event. Keep the Lending runtime login in its own terminal.
 | Both | Restart Lending, sign in again, and confirm the dashboard and Reporting refresh recover. Recheck the published receipt total and record each process lifecycle outcome. |
 
 Use the [refresh and publication commands](Service_Deployment.md#setup-and-start).
+
+During the demo, point out that Reporting uses Lending’s private snapshot API,
+which keeps the service boundary clear. Lending can also publish read-only views
+and maintain a change journal. That approach can reduce latency and pagination
+overhead for bulk reads.
+
 For attribution, use the installer on the disposable ODS and substitute fresh receipt
 IDs if you have already written to the fixture.
 

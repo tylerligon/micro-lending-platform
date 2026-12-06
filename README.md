@@ -10,7 +10,7 @@ and local observability.
 
 1. Use a full Git clone. In the [evaluator guide](docs/Evaluator_Build.md), select the commit, create a private local tag, and build the seeded MySQL ODS, DuckDB warehouse and MySQL reporting schema on an empty instance.
 2. Start Lending, Dashboard and Reporting with the [service runbook](docs/Service_Deployment.md). Provision the fictional users and follow the [partner rehearsal](docs/Partner_Rehearsal.md) for a payment, replay, drill-down and publication.
-3. Run the [release checks](docs/Evaluator_Build.md#run-the-complete-acceptance-suite) to exercise the build, populated upgrades, roles and browser journeys. The [published acceptance records](CS437-acceptance-evidence/README.md) measure `fd56525`. The [testing index](docs/Testing_Index.md) links cases to their evidence.
+3. Run the [release checks](docs/Evaluator_Build.md#run-the-complete-acceptance-suite) to exercise the build, populated upgrades, roles and browser journeys. The [published acceptance records](CS437-acceptance-evidence/README.md) cover `f9a4b48` and retain the earlier `fd56525` results. The [testing index](docs/Testing_Index.md) links cases to their evidence.
 
 ## Current review documents
 

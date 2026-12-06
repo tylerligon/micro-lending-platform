@@ -1,0 +1,6 @@
+  SELECT * FROM LoanRequestHistory -> denied (1142)
+  SELECT * FROM v_temporal_fields -> denied (1142)
+  UPDATE LoanRequestHistory SET TerminalReason=NULL -> denied (1142)
+PASS audit event membership reads reference data and retirement preserved history
+PASS RQ-08 request/loan roots, live linked denial, filters, paging, report UI and role redaction
+PASS Audit Trail browser search, bounded pages, roles, temporal redaction, as-of and revocation

@@ -1,5 +1,7 @@
 # Micro-Lending Platform — Technical Design Document
 
+**Final deployment.** Reporting consumes Lending’s private snapshot API. The professor also accepts Lending-owned, published read-only views plus a change journal for bulk extraction. Business-owned lists live in reference tables; internal build-stage outcomes are enforced by SQL CHECK constraints. See the [service deployment](Service_Deployment.md) and [coded-domain inventory](Coded_Domains.md). The design counts and implementation notes below describe earlier milestones; the [follow-up evidence](../CS437-acceptance-evidence/README.md) identifies the tested release.
+
 > **Table-driven workflow amendment:** [Current implementation](Table_Driven_Workflows.md) supersedes the no-workflow-table assumption for existing request commands. The extended build now has 20 tables, 136 columns and 33 FKs. Procedure-owned transactions remain authoritative for implemented actions.
 
 > **Model scope:** The lending dictionary below is the original 15-table baseline. [Entitlements](Entitlements.md) adds two tables and [request workflows](Table_Driven_Workflows.md) adds three; the current executable build has 20 tables, 136 columns and 33 FKs. Current implementation/test status is maintained in the linked contracts and README.

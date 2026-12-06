@@ -1,0 +1,200 @@
+{
+  "tag": "scratch-evaluator-followup-delivery",
+  "commit": "f9a4b48988b98cc7e30807ad7b2094161bbadc75",
+  "suites": {
+    "accounts": {
+      "command": [
+        "tests/entitlements/integration.py"
+      ],
+      "exit": 0,
+      "seconds": 20.78
+    },
+    "units": {
+      "command": [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/entitlements",
+        "-v"
+      ],
+      "exit": 0,
+      "seconds": 0.21
+    },
+    "design": {
+      "command": [
+        "docs/diagrams/tools/validate_erd.py"
+      ],
+      "exit": 0,
+      "seconds": 0.2
+    },
+    "financial": {
+      "command": [
+        "tests/dashboard/live_financial.py"
+      ],
+      "exit": 0,
+      "seconds": 18.72
+    },
+    "repay": {
+      "command": [
+        "tests/repayments/live.py"
+      ],
+      "exit": 0,
+      "seconds": 4.8
+    },
+    "temporal": {
+      "command": [
+        "tests/temporal/run.py",
+        "--mysql-home",
+        "/private/tmp/mysql-8.0.46-macos15-arm64",
+        "--with-repayment"
+      ],
+      "exit": 0,
+      "seconds": 9.25
+    },
+    "quarterly": {
+      "command": [
+        "tests/reporting/live_quarterly.py"
+      ],
+      "exit": 0,
+      "seconds": 3.6
+    },
+    "oracle": {
+      "command": [
+        "tests/reporting/check_quarterly.py"
+      ],
+      "exit": 0,
+      "seconds": 0.03
+    },
+    "release-safety": {
+      "command": [
+        "tests/release/check_release.py"
+      ],
+      "exit": 0,
+      "seconds": 16.86
+    },
+    "services": {
+      "command": [
+        "tests/services/live.py"
+      ],
+      "exit": 0,
+      "seconds": 4.66
+    },
+    "credit": {
+      "command": [
+        "tests/credit/live.py"
+      ],
+      "exit": 0,
+      "seconds": 6.7
+    },
+    "assessment": {
+      "command": [
+        "tests/assessment/disposable.py"
+      ],
+      "exit": 0,
+      "seconds": 4.63
+    },
+    "exposure": {
+      "command": [
+        "tests/assessment/live_credit.py"
+      ],
+      "exit": 0,
+      "seconds": 5.65
+    },
+    "recovery": {
+      "command": [
+        "tests/assessment/live_recovery.py"
+      ],
+      "exit": 0,
+      "seconds": 3.78
+    },
+    "borrower": {
+      "command": [
+        "tests/borrower/live.py"
+      ],
+      "exit": 0,
+      "seconds": 7.7
+    },
+    "review": {
+      "command": [
+        "tests/review/live.py"
+      ],
+      "exit": 0,
+      "seconds": 12.65
+    },
+    "market": {
+      "command": [
+        "tests/marketplace/live.py"
+      ],
+      "exit": 0,
+      "seconds": 11.81
+    },
+    "stored-domains": {
+      "command": [
+        "tests/domains/live.py"
+      ],
+      "exit": 0,
+      "seconds": 3.83
+    },
+    "control-capture": {
+      "command": [
+        "tests/audit_trail/control_capture.py"
+      ],
+      "exit": 0,
+      "seconds": 2.81
+    },
+    "audit": {
+      "command": [
+        "tests/audit_trail/live.py"
+      ],
+      "exit": 0,
+      "seconds": 8.85
+    },
+    "overdue": {
+      "command": [
+        "tests/delinquency/live.py"
+      ],
+      "exit": 0,
+      "seconds": 7.81
+    },
+    "notes": {
+      "command": [
+        "tests/oversight_notes/live.py"
+      ],
+      "exit": 0,
+      "seconds": 9.92
+    },
+    "identity": {
+      "command": [
+        "tests/identity/live.py"
+      ],
+      "exit": 0,
+      "seconds": 5.06
+    },
+    "outcomes": {
+      "command": [
+        "tests/observability/lending_outcomes.py"
+      ],
+      "exit": 0,
+      "seconds": 18.0
+    },
+    "tls": {
+      "command": [
+        "tests/release/protected_connections.py"
+      ],
+      "exit": 0,
+      "seconds": 4.13
+    },
+    "candidate": {
+      "command": [
+        "tests/release/candidate.py",
+        "scratch-evaluator-followup-delivery",
+        "f9a4b48988b98cc7e30807ad7b2094161bbadc75",
+        "--evidence-dir",
+        "/private/tmp/cs437-followup/final-acceptance/build"
+      ],
+      "exit": 0,
+      "seconds": 44.29
+    }
+  }
+}

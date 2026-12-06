@@ -14,9 +14,9 @@ guards. Governing definitions and lifecycle are summarized here.
 | Request lifecycle, action, outcome event and enabled flag | `RequestWorkflowState`, `RequestWorkflowAction` and `RequestWorkflowTransition` define named, versioned edges for implemented handlers. Stored state and terminal protection are enforced on `LoanRequest`. `NotCreated` is a rule source only. Worker states and handler eligibility remain checked during execution. |
 | Stored account status | `IndicatorValue('AccountStatus', ...)` controls storage. The status command enforces the five transitions in FRD §8.2, the current version, a reason, live-participation protection and last-admin protection. Only implemented statuses grant access. |
 | Membership, role class and permission grants | `Role`, `UserRole`, `Permission` and `RolePermission` supply the effective grants and their authorization ceilings. Membership activity is derived from the revocation timestamp. |
-| Financial policy, evaluation, receipt, commitment, loan and payment condition | Fixed schema constraints and the implementing business routines. Evaluation kind/result and decision are separate domains with NULL for incomplete/inapplicable fields. Receipt actions identify implemented idempotent commands. Commitment and loan transitions are consequences of activation, expiration, cancellation or schedule completion. Delinquency is derived from overdue principal and evaluation time. |
+| Financial policy, evaluation, receipt, commitment, loan and payment condition | Stored values listed below use reference tables. Schema constraints and business routines enforce valid combinations and transitions. Evaluation kind/result and decision are separate domains with NULL for incomplete/inapplicable fields. Receipt actions identify implemented idempotent commands. Commitment and loan transitions are consequences of activation, expiration, cancellation or schedule completion. Delinquency is derived from overdue principal and evaluation time. |
 | Stored audit outcome | `IndicatorValue('AuditOutcome', ...)` controls storage. Published outcome codes must fit the one-to-twelve-character filter and storage contract. Every outcome other than exact `Success` requires a reason. Emitters choose the outcome for the operation and operational roles retain append-only access. |
-| Other audit and operational codes | `AuditEvent` and `AuditChange` SQL constraints, implemented event emitters and the [audit catalogue](diagrams/audit-catalogue.json). Internal attempt, service-actor, error, checkpoint and batch codes identify executable outcomes. Dashboard and reporting request filters retain bounded service-specific contracts. |
+| Other audit and operational codes | `AuditEvent` and `AuditChange` use the stored references below for catalogue-backed fields. SQL constraints, implemented event emitters and the [audit catalogue](diagrams/audit-catalogue.json) govern their use. Internal attempt, error, checkpoint and batch codes identify executable outcomes. Dashboard and reporting request filters retain bounded service-specific contracts. |
 
 New catalogue rows installed on upgrade are additive. Preserving existing
 code identities and labels retains the expected display for populated stores.
@@ -39,11 +39,13 @@ workflow edges, privacy rules and numeric limits continue to apply.
 | Audit event type, subject type, service actor and reason | `AuditEventType`, `AuditSubjectType`, `AuditServiceActor`, `AuditReason`. The event report loads active event types from metadata. Historical API queries can filter by an exact retired code. |
 | Audit changed field and stored field kinds | `AuditField`, `FormFieldType`, `RepaymentFieldKind`. The privacy allowlist and implemented form renderers bound their use. |
 
-Temporal, control and publication operations, delegation operation identifiers,
-and installer outcomes are internal execution protocols bound by schema and
-producer behavior. Boolean flags, computed results and private cursor values
-follow their existing type or derivation. Whether Principle 11 also calls for
-reference tables for those internal protocol codes remains a course decision.
+The professor confirmed that Principle 11 requires reference tables for
+business-owned lists and for choices operations or report users must inspect
+or change without a release. Internal build and execution states may use SQL
+`CHECK` constraints. Temporal, control and publication operations, delegation
+operation identifiers, and installer outcomes are internal execution protocols
+bound by schema and producer behavior. Boolean flags, computed results and
+private cursor values follow their existing type or derivation.
 
 Run `python build/generate_reference_domains.py --check` to compare the
 migration with the reference vocabulary and binding specification. The
