@@ -8,8 +8,22 @@ and local observability.
 
 ## Start here for evaluation
 
+**Presenting live?** Use the [interview README and presenter script](docs/INTERVIEW_README.md)
+for video-aligned commands, clicks, expected results and speaking notes: the
+$25 seeded payment and $505 loan. Anuvik presents the first 50% through approval;
+Tyler presents the harder second 50% from funding onward, with one handoff.
+For the compact version, open [demo commands and links only](docs/DEMO_COMMANDS_README.md).
+
+For one-terminal local demo setup and background service control, use the
+[demo launcher](docs/Demo_Launcher.md): `bash demo.sh build YOUR_RELEASE_TAG`,
+then `bash demo.sh start`. Build includes one-time website password setup;
+start/stop/restart reuse the saved data. MySQL 8 and Python 3.12+ are required.
+After password setup, `bash demo.sh snapshot baseline` saves your starting point;
+`bash demo.sh restore baseline` resets practice changes while retaining the saved
+passwords. Both stop the demo first; run `bash demo.sh start` afterward.
+
 1. Use a full Git clone. In the [evaluator guide](docs/Evaluator_Build.md), select the commit, create a private local tag, and build the seeded MySQL ODS, DuckDB warehouse and MySQL reporting schema on an empty instance.
-2. Start Lending, Dashboard and Reporting with the [service runbook](docs/Service_Deployment.md). Provision the fictional users and follow the [partner rehearsal](docs/Partner_Rehearsal.md) for a payment, replay, drill-down and publication.
+2. Start Lending, Dashboard and Reporting with the [service runbook](docs/Service_Deployment.md). From the installer environment, run `bash build/setup_demo_passwords.sh --login-path "$MYSQL_LOGIN_PATH"` to set missing website passwords for the four demo roles; reruns keep existing passwords. Follow the [partner rehearsal](docs/Partner_Rehearsal.md) for setup details, a payment, replay, drill-down and publication.
 3. Run the [release checks](docs/Evaluator_Build.md#run-the-complete-acceptance-suite) to exercise the build, populated upgrades, roles and browser journeys. The [published acceptance records](CS437-acceptance-evidence/README.md) cover `f9a4b48` and retain the earlier `fd56525` results. The [testing index](docs/Testing_Index.md) links cases to their evidence.
 
 ## Current review documents
