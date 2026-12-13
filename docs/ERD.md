@@ -2,7 +2,7 @@
 
 > **Executable release:** The [physical data model](Executable_Data_Model.md) covers the installed MySQL ODS,
 > DuckDB warehouse, and MySQL publication schema. The lending dictionary below describes the original
-> 15-entity design.
+> 15-entity design. For a walkthrough, open the [compact release relationship diagrams](Release_Relationships_Visuals.md).
 
 **Baseline:** FRD 1.2 · TDD 1.2 · October 19, 2026.
 **Original lending model:** 15 entities, 114 attributes, 27 foreign-key constraints.

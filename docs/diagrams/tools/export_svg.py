@@ -5,6 +5,7 @@ shapes fail explicitly. Native draw.io exports can also replace these exports.
 """
 from pathlib import Path
 import hashlib
+import json
 import xml.etree.ElementTree as ET
 
 from executable_model import PAGES
@@ -41,16 +42,24 @@ def text_into(parent,cell,x,y,w,h,st):
     parent.append(t)
 
 def export(path):
-    path=Path(path); raw=path.read_bytes(); mx=ET.fromstring(raw)
-    pages=mx.findall('diagram')
-    import json
-    model=json.loads(path.with_name('model.json').read_text())
-    names={p['id']:p['export'] for p in model['pages']+model.get('design_pages',[])}
-    names.update({page_id: svg for page_id, _, svg, _ in PAGES})
-    outputs=[]
+    path = Path(path)
+    raw = path.read_bytes()
+    pages = ET.fromstring(raw).findall('diagram')
+    names = {}
+    if any(page.get('data-export') is None for page in pages):
+        model = json.loads(path.with_name('model.json').read_text())
+        names = {page['id']: page['export'] for page in model['pages'] + model.get('design_pages', [])}
+        names.update({page_id: svg for page_id, _, svg, _ in PAGES})
+
+    exports = {}
     for page in pages:
-        outputs.append(export_page(path,raw,page,names[page.get('id')]))
-    return outputs
+        filename = page.get('data-export')
+        if filename is None:
+            filename = names[page.get('id')]
+        if Path(filename).name != filename or not filename.endswith('.svg') or filename in exports:
+            raise ValueError(f'Invalid or duplicate SVG filename {filename!r} in {path}')
+        exports[filename] = page
+    return [export_page(path, raw, page, filename) for filename, page in exports.items()]
 
 def export_page(path,raw,page,filename):
     graph=page.find('mxGraphModel'); root=graph.find('root')

@@ -96,6 +96,8 @@ guarantee. The current protected write paths use database-verifiable delegation.
 [architecture and transaction data flow](diagrams/04-application-flow.svg) and
 [basic UI wireframes](diagrams/05-wireframes.svg). These are **application-design views,
 not additional ERDs or implemented screens**. TDD §§2.1–2.3 are their explanation.
+See the [release architecture and reporting drawings](Release_Architecture_Visuals.md)
+for the implemented process boundaries and data flow.
 The first shows the earlier single-process design baseline for the
 prepare→decrypt→calculate→write→commit sequence. The second sketches the borrower,
 lender and oversight workspaces. The diagram depicts the earlier combined process. Retain same-origin HTTPS, no direct browser DB access, fictional money and no external

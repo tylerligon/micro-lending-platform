@@ -1,0 +1,748 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram data-export="20-ods-financing-relationships.svg" id="20-ods-financing-relationships" name="Lending ODS · financing relationships">
+    <mxGraphModel page="1" grid="1" gridSize="10" pageWidth="1540" pageHeight="925">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Lending ODS · financing relationships" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=38;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="50" y="32" width="1440" height="51" />
+        </mxCell>
+        <mxCell id="subtitle" value="Numbers at each end show participation under the installed foreign key. PK columns are shown in each table." vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=20;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="50" y="94" width="1440" height="34" />
+        </mxCell>
+        <mxCell id="User" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="50" y="180" width="270" height="88" />
+        </mxCell>
+        <mxCell id="User.title" value="User" vertex="1" parent="User" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="240" height="28" />
+        </mxCell>
+        <mxCell id="User.details" value="PK (UserID)" vertex="1" parent="User" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="240" height="44" />
+        </mxCell>
+        <mxCell id="LoanRequest" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="430" y="180" width="270" height="88" />
+        </mxCell>
+        <mxCell id="LoanRequest.title" value="LoanRequest" vertex="1" parent="LoanRequest" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="240" height="28" />
+        </mxCell>
+        <mxCell id="LoanRequest.details" value="PK (RequestID)" vertex="1" parent="LoanRequest" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="240" height="44" />
+        </mxCell>
+        <mxCell id="Loan" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="810" y="180" width="270" height="88" />
+        </mxCell>
+        <mxCell id="Loan.title" value="Loan" vertex="1" parent="Loan" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="240" height="28" />
+        </mxCell>
+        <mxCell id="Loan.details" value="PK (LoanID)" vertex="1" parent="Loan" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="240" height="44" />
+        </mxCell>
+        <mxCell id="Installment" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="1190" y="180" width="300" height="88" />
+        </mxCell>
+        <mxCell id="Installment.title" value="Installment" vertex="1" parent="Installment" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="270" height="28" />
+        </mxCell>
+        <mxCell id="Installment.details" value="PK (LoanID, InstallmentNumber)" vertex="1" parent="Installment" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="270" height="44" />
+        </mxCell>
+        <mxCell id="BorrowerProfile" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="50" y="420" width="270" height="88" />
+        </mxCell>
+        <mxCell id="BorrowerProfile.title" value="BorrowerProfile" vertex="1" parent="BorrowerProfile" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="240" height="28" />
+        </mxCell>
+        <mxCell id="BorrowerProfile.details" value="PK (UserID)" vertex="1" parent="BorrowerProfile" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="240" height="44" />
+        </mxCell>
+        <mxCell id="RequestEvaluation" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="430" y="420" width="270" height="88" />
+        </mxCell>
+        <mxCell id="RequestEvaluation.title" value="RequestEvaluation" vertex="1" parent="RequestEvaluation" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="240" height="28" />
+        </mxCell>
+        <mxCell id="RequestEvaluation.details" value="PK (EvaluationID)" vertex="1" parent="RequestEvaluation" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="240" height="44" />
+        </mxCell>
+        <mxCell id="Repayment" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="810" y="420" width="270" height="88" />
+        </mxCell>
+        <mxCell id="Repayment.title" value="Repayment" vertex="1" parent="Repayment" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="240" height="28" />
+        </mxCell>
+        <mxCell id="Repayment.details" value="PK (LoanID, RepaymentNumber)" vertex="1" parent="Repayment" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="240" height="44" />
+        </mxCell>
+        <mxCell id="RepaymentAllocation" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="1190" y="420" width="300" height="106" />
+        </mxCell>
+        <mxCell id="RepaymentAllocation.title" value="RepaymentAllocation" vertex="1" parent="RepaymentAllocation" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="270" height="28" />
+        </mxCell>
+        <mxCell id="RepaymentAllocation.details" value="PK (LoanID, RepaymentNumber,&#10;InstallmentNumber)" vertex="1" parent="RepaymentAllocation" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="270" height="62" />
+        </mxCell>
+        <mxCell id="OperationReceipt" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="50" y="665" width="270" height="88" />
+        </mxCell>
+        <mxCell id="OperationReceipt.title" value="OperationReceipt" vertex="1" parent="OperationReceipt" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="240" height="28" />
+        </mxCell>
+        <mxCell id="OperationReceipt.details" value="PK (OperationID)" vertex="1" parent="OperationReceipt" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="240" height="44" />
+        </mxCell>
+        <mxCell id="FundingCommitment" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="430" y="665" width="270" height="88" />
+        </mxCell>
+        <mxCell id="FundingCommitment.title" value="FundingCommitment" vertex="1" parent="FundingCommitment" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="240" height="28" />
+        </mxCell>
+        <mxCell id="FundingCommitment.details" value="PK (CommitmentID)" vertex="1" parent="FundingCommitment" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="240" height="44" />
+        </mxCell>
+        <mxCell id="LoanRequest.BorrowerID" edge="1" parent="1" source="User" target="LoanRequest" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="LoanRequest.BorrowerID.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="315" y="195" width="60" height="24" />
+        </mxCell>
+        <mxCell id="LoanRequest.BorrowerID.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="377" y="195" width="60" height="24" />
+        </mxCell>
+        <mxCell id="LoanRequest.BorrowerID.field" value="BorrowerID" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="320" y="236" width="110" height="23" />
+        </mxCell>
+        <mxCell id="Loan.RequestID" edge="1" parent="1" source="LoanRequest" target="Loan" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="Loan.RequestID.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="695" y="195" width="60" height="24" />
+        </mxCell>
+        <mxCell id="Loan.RequestID.child" value="0..1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="757" y="195" width="60" height="24" />
+        </mxCell>
+        <mxCell id="Loan.RequestID.field" value="RequestID" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="700" y="236" width="110" height="23" />
+        </mxCell>
+        <mxCell id="Installment.LoanID" edge="1" parent="1" source="Loan" target="Installment" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="Installment.LoanID.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1075" y="195" width="60" height="24" />
+        </mxCell>
+        <mxCell id="Installment.LoanID.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1137" y="195" width="60" height="24" />
+        </mxCell>
+        <mxCell id="Installment.LoanID.field" value="LoanID" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1080" y="236" width="110" height="23" />
+        </mxCell>
+        <mxCell id="BorrowerProfile.UserID" edge="1" parent="1" source="User" target="BorrowerProfile" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="BorrowerProfile.UserID.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="185" y="274" width="60" height="24" />
+        </mxCell>
+        <mxCell id="BorrowerProfile.UserID.child" value="0..1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="185" y="389" width="60" height="24" />
+        </mxCell>
+        <mxCell id="BorrowerProfile.UserID.field" value="UserID" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="193" y="326" width="77" height="23" />
+        </mxCell>
+        <mxCell id="RequestEvaluation.RequestID" edge="1" parent="1" source="LoanRequest" target="RequestEvaluation" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="RequestEvaluation.RequestID.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="565" y="274" width="60" height="24" />
+        </mxCell>
+        <mxCell id="RequestEvaluation.RequestID.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="565" y="389" width="60" height="24" />
+        </mxCell>
+        <mxCell id="RequestEvaluation.RequestID.field" value="RequestID" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="565" y="326" width="102" height="23" />
+        </mxCell>
+        <mxCell id="Repayment.LoanID" edge="1" parent="1" source="Loan" target="Repayment" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="Repayment.LoanID.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="945" y="274" width="60" height="24" />
+        </mxCell>
+        <mxCell id="Repayment.LoanID.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="945" y="389" width="60" height="24" />
+        </mxCell>
+        <mxCell id="Repayment.LoanID.field" value="LoanID" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="948" y="326" width="85" height="23" />
+        </mxCell>
+        <mxCell id="RepaymentAllocation.LoanID-InstallmentNumber" edge="1" parent="1" source="Installment" target="RepaymentAllocation" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="RepaymentAllocation.LoanID-InstallmentNumber.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1340" y="274" width="60" height="24" />
+        </mxCell>
+        <mxCell id="RepaymentAllocation.LoanID-InstallmentNumber.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1340" y="389" width="60" height="24" />
+        </mxCell>
+        <mxCell id="RepaymentAllocation.LoanID-InstallmentNumber.field" value="LoanID + InstallmentNumber" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1103" y="326" width="232" height="23" />
+        </mxCell>
+        <mxCell id="RepaymentAllocation.LoanID-RepaymentNumber" edge="1" parent="1" source="Repayment" target="RepaymentAllocation" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.41509433962264153;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="RepaymentAllocation.LoanID-RepaymentNumber.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1075" y="436" width="60" height="24" />
+        </mxCell>
+        <mxCell id="RepaymentAllocation.LoanID-RepaymentNumber.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1137" y="436" width="60" height="24" />
+        </mxCell>
+        <mxCell id="FundingCommitment.EvaluationID" edge="1" parent="1" source="RequestEvaluation" target="FundingCommitment" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="FundingCommitment.EvaluationID.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="565" y="514" width="60" height="24" />
+        </mxCell>
+        <mxCell id="FundingCommitment.EvaluationID.child" value="0..1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="565" y="634" width="60" height="24" />
+        </mxCell>
+        <mxCell id="FundingCommitment.EvaluationID.field" value="EvaluationID" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="569" y="566" width="116" height="23" />
+        </mxCell>
+        <mxCell id="FundingCommitment.OperationID" edge="1" parent="1" source="OperationReceipt" target="FundingCommitment" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="FundingCommitment.OperationID.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="315" y="680" width="60" height="24" />
+        </mxCell>
+        <mxCell id="FundingCommitment.OperationID.child" value="0..1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="377" y="680" width="60" height="24" />
+        </mxCell>
+        <mxCell id="FundingCommitment.OperationID.field" value="OperationID" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="320" y="721" width="110" height="23" />
+        </mxCell>
+        <mxCell id="FundingCommitment.RequestID" edge="1" parent="1" source="LoanRequest" target="FundingCommitment" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.9185185185185185;exitY=1.0;entryX=1.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="678" y="312" />
+              <mxPoint x="745" y="312" />
+              <mxPoint x="745" y="709" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="FundingCommitment.RequestID.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="624" y="274" width="60" height="24" />
+        </mxCell>
+        <mxCell id="FundingCommitment.RequestID.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="698" y="716" width="60" height="24" />
+        </mxCell>
+        <mxCell id="FundingCommitment.RequestID.field" value="RequestID" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="749" y="566" width="93" height="23" />
+        </mxCell>
+        <mxCell id="allocation.join" value="Allocation also references Repayment by (LoanID, RepaymentNumber)." vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="810" y="536" width="680" height="27" />
+        </mxCell>
+        <mxCell id="rules" value="The credit workflow creates a Loan only after full funding. Exactly 3 or 6 installments is a transaction rule." vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=20;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="50" y="805" width="1440" height="40" />
+        </mxCell>
+        <mxCell id="scope" value="Selected financing links. The physical ERD contains the complete columns, relationship inventory, and constraints." vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=20;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="50" y="855" width="1440" height="40" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram data-export="21-ods-controls-relationships.svg" id="21-ods-controls-relationships" name="Lending ODS · access and audit relationships">
+    <mxGraphModel page="1" grid="1" gridSize="10" pageWidth="1540" pageHeight="850">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Lending ODS · access and audit relationships" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=38;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="50" y="32" width="1440" height="51" />
+        </mxCell>
+        <mxCell id="subtitle" value="Selected controls. Each connector is an installed foreign key. Key columns are shown in each table." vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=20;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="50" y="94" width="1440" height="34" />
+        </mxCell>
+        <mxCell id="User" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="50" y="180" width="270" height="88" />
+        </mxCell>
+        <mxCell id="User.title" value="User" vertex="1" parent="User" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="240" height="28" />
+        </mxCell>
+        <mxCell id="User.details" value="PK (UserID)" vertex="1" parent="User" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="240" height="44" />
+        </mxCell>
+        <mxCell id="UserRole" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="430" y="180" width="270" height="88" />
+        </mxCell>
+        <mxCell id="UserRole.title" value="UserRole" vertex="1" parent="UserRole" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="240" height="28" />
+        </mxCell>
+        <mxCell id="UserRole.details" value="PK (UserRoleID)" vertex="1" parent="UserRole" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="240" height="44" />
+        </mxCell>
+        <mxCell id="Role" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="810" y="180" width="270" height="88" />
+        </mxCell>
+        <mxCell id="Role.title" value="Role" vertex="1" parent="Role" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="240" height="28" />
+        </mxCell>
+        <mxCell id="Role.details" value="PK (RoleCode)" vertex="1" parent="Role" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="240" height="44" />
+        </mxCell>
+        <mxCell id="RolePermission" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="1190" y="180" width="300" height="88" />
+        </mxCell>
+        <mxCell id="RolePermission.title" value="RolePermission" vertex="1" parent="RolePermission" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="270" height="28" />
+        </mxCell>
+        <mxCell id="RolePermission.details" value="PK (RoleCode, PermissionCode)" vertex="1" parent="RolePermission" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="270" height="44" />
+        </mxCell>
+        <mxCell id="AuditEvent" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="50" y="430" width="270" height="88" />
+        </mxCell>
+        <mxCell id="AuditEvent.title" value="AuditEvent" vertex="1" parent="AuditEvent" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="240" height="28" />
+        </mxCell>
+        <mxCell id="AuditEvent.details" value="PK (AuditEventID)" vertex="1" parent="AuditEvent" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="240" height="44" />
+        </mxCell>
+        <mxCell id="AuditChange" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="430" y="430" width="270" height="88" />
+        </mxCell>
+        <mxCell id="AuditChange.title" value="AuditChange" vertex="1" parent="AuditChange" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="240" height="28" />
+        </mxCell>
+        <mxCell id="AuditChange.details" value="PK (AuditEventID, FieldName)" vertex="1" parent="AuditChange" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="240" height="44" />
+        </mxCell>
+        <mxCell id="DelegationAsset" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="810" y="430" width="300" height="106" />
+        </mxCell>
+        <mxCell id="DelegationAsset.title" value="DelegationAsset" vertex="1" parent="DelegationAsset" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="270" height="28" />
+        </mxCell>
+        <mxCell id="DelegationAsset.details" value="PK (PermissionCode, Asset,&#10;Operation)" vertex="1" parent="DelegationAsset" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="270" height="62" />
+        </mxCell>
+        <mxCell id="Permission" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="1190" y="430" width="300" height="88" />
+        </mxCell>
+        <mxCell id="Permission.title" value="Permission" vertex="1" parent="Permission" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="270" height="28" />
+        </mxCell>
+        <mxCell id="Permission.details" value="PK (PermissionCode)" vertex="1" parent="Permission" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="270" height="44" />
+        </mxCell>
+        <mxCell id="other" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="50" y="650" width="405" height="125" />
+        </mxCell>
+        <mxCell id="other.title" value="Audit context" vertex="1" parent="other" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="375" height="28" />
+        </mxCell>
+        <mxCell id="other.details" value="Acting role, initiator and operation&#10;are independent optional references." vertex="1" parent="other" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="375" height="81" />
+        </mxCell>
+        <mxCell id="delegation" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="515" y="650" width="480" height="125" />
+        </mxCell>
+        <mxCell id="delegation.title" value="Delegation and control records" vertex="1" parent="delegation" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="450" height="28" />
+        </mxCell>
+        <mxCell id="delegation.details" value="Signer, checkout and phase use technical keys.&#10;ControlChange records captured configuration writes." vertex="1" parent="delegation" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="450" height="81" />
+        </mxCell>
+        <mxCell id="policy" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="1050" y="650" width="440" height="125" />
+        </mxCell>
+        <mxCell id="policy.title" value="Workflow and field metadata" vertex="1" parent="policy" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="410" height="28" />
+        </mxCell>
+        <mxCell id="policy.details" value="Workflow policy links actions to permissions and states.&#10;Field definitions and indicator values drive the forms." vertex="1" parent="policy" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="410" height="81" />
+        </mxCell>
+        <mxCell id="UserRole.UserID" edge="1" parent="1" source="User" target="UserRole" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="UserRole.UserID.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="315" y="195" width="60" height="24" />
+        </mxCell>
+        <mxCell id="UserRole.UserID.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="377" y="195" width="60" height="24" />
+        </mxCell>
+        <mxCell id="UserRole.UserID.field" value="UserID" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="320" y="236" width="110" height="23" />
+        </mxCell>
+        <mxCell id="UserRole.RoleCode" edge="1" parent="1" source="Role" target="UserRole" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.0;exitY=0.5;entryX=1.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="UserRole.RoleCode.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="757" y="195" width="60" height="24" />
+        </mxCell>
+        <mxCell id="UserRole.RoleCode.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="695" y="195" width="60" height="24" />
+        </mxCell>
+        <mxCell id="UserRole.RoleCode.field" value="RoleCode" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="700" y="236" width="110" height="23" />
+        </mxCell>
+        <mxCell id="RolePermission.RoleCode" edge="1" parent="1" source="Role" target="RolePermission" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="RolePermission.RoleCode.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1075" y="195" width="60" height="24" />
+        </mxCell>
+        <mxCell id="RolePermission.RoleCode.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1137" y="195" width="60" height="24" />
+        </mxCell>
+        <mxCell id="RolePermission.RoleCode.field" value="RoleCode" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1080" y="236" width="110" height="23" />
+        </mxCell>
+        <mxCell id="RolePermission.PermissionCode" edge="1" parent="1" source="Permission" target="RolePermission" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=0.0;entryX=0.5;entryY=1.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="RolePermission.PermissionCode.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1340" y="400" width="60" height="24" />
+        </mxCell>
+        <mxCell id="RolePermission.PermissionCode.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1340" y="275" width="60" height="24" />
+        </mxCell>
+        <mxCell id="RolePermission.PermissionCode.field" value="PermissionCode" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1344" y="330" width="140" height="23" />
+        </mxCell>
+        <mxCell id="DelegationAsset.PermissionCode" edge="1" parent="1" source="Permission" target="DelegationAsset" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.0;exitY=0.5;entryX=1.0;entryY=0.41509433962264153;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="DelegationAsset.PermissionCode.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1140" y="445" width="60" height="24" />
+        </mxCell>
+        <mxCell id="DelegationAsset.PermissionCode.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1100" y="445" width="60" height="24" />
+        </mxCell>
+        <mxCell id="AuditEvent.ActorUserID" edge="1" parent="1" source="User" target="AuditEvent" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="AuditEvent.ActorUserID.parent" value="0..1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="185" y="275" width="60" height="24" />
+        </mxCell>
+        <mxCell id="AuditEvent.ActorUserID.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="185" y="400" width="60" height="24" />
+        </mxCell>
+        <mxCell id="AuditEvent.ActorUserID.field" value="ActorUserID" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="190" y="331" width="116" height="23" />
+        </mxCell>
+        <mxCell id="AuditChange.AuditEventID" edge="1" parent="1" source="AuditEvent" target="AuditChange" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="AuditChange.AuditEventID.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="315" y="445" width="60" height="24" />
+        </mxCell>
+        <mxCell id="AuditChange.AuditEventID.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="377" y="445" width="60" height="24" />
+        </mxCell>
+        <mxCell id="AuditChange.AuditEventID.field" value="AuditEventID" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=15;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="320" y="486" width="110" height="23" />
+        </mxCell>
+        <mxCell id="asset.join" value="DelegationAsset joins to Permission on PermissionCode." vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="810" y="549" width="680" height="27" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram data-export="22-ods-history-relationships.svg" id="22-ods-history-relationships" name="Lending ODS · typed history mirrors">
+    <mxGraphModel page="1" grid="1" gridSize="10" pageWidth="1540" pageHeight="850">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Lending ODS · typed history mirrors" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=38;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="50" y="32" width="1440" height="51" />
+        </mxCell>
+        <mxCell id="subtitle" value="Dashed lines show capture from a live table into its typed mirror. These links are maintained by triggers." vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=20;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="50" y="94" width="1440" height="34" />
+        </mxCell>
+        <mxCell id="BorrowerProfile" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="50" y="166" width="244" height="82" />
+        </mxCell>
+        <mxCell id="BorrowerProfile.title" value="BorrowerProfile" vertex="1" parent="BorrowerProfile" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="214" height="28" />
+        </mxCell>
+        <mxCell id="BorrowerProfile.details" value="Live row" vertex="1" parent="BorrowerProfile" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="214" height="38" />
+        </mxCell>
+        <mxCell id="BorrowerProfileHistory" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="421" y="166" width="318" height="82" />
+        </mxCell>
+        <mxCell id="BorrowerProfileHistory.title" value="BorrowerProfileHistory" vertex="1" parent="BorrowerProfileHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="288" height="28" />
+        </mxCell>
+        <mxCell id="BorrowerProfileHistory.details" value="PK (HistoryID)" vertex="1" parent="BorrowerProfileHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="288" height="38" />
+        </mxCell>
+        <mxCell id="BorrowerProfile.capture" edge="1" parent="1" source="BorrowerProfile" target="BorrowerProfileHistory" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=1;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="BorrowerProfile.label" value="Capture" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="304" y="179" width="104" height="23" />
+        </mxCell>
+        <mxCell id="LoanRequest" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="50" y="289" width="244" height="82" />
+        </mxCell>
+        <mxCell id="LoanRequest.title" value="LoanRequest" vertex="1" parent="LoanRequest" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="214" height="28" />
+        </mxCell>
+        <mxCell id="LoanRequest.details" value="Live row" vertex="1" parent="LoanRequest" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="214" height="38" />
+        </mxCell>
+        <mxCell id="LoanRequestHistory" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="421" y="289" width="318" height="82" />
+        </mxCell>
+        <mxCell id="LoanRequestHistory.title" value="LoanRequestHistory" vertex="1" parent="LoanRequestHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="288" height="28" />
+        </mxCell>
+        <mxCell id="LoanRequestHistory.details" value="PK (HistoryID)" vertex="1" parent="LoanRequestHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="288" height="38" />
+        </mxCell>
+        <mxCell id="LoanRequest.capture" edge="1" parent="1" source="LoanRequest" target="LoanRequestHistory" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=1;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="LoanRequest.label" value="Capture" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="304" y="302" width="104" height="23" />
+        </mxCell>
+        <mxCell id="RequestEvaluation" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="50" y="412" width="244" height="82" />
+        </mxCell>
+        <mxCell id="RequestEvaluation.title" value="RequestEvaluation" vertex="1" parent="RequestEvaluation" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="214" height="28" />
+        </mxCell>
+        <mxCell id="RequestEvaluation.details" value="Live row" vertex="1" parent="RequestEvaluation" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="214" height="38" />
+        </mxCell>
+        <mxCell id="RequestEvaluationHistory" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="421" y="412" width="318" height="82" />
+        </mxCell>
+        <mxCell id="RequestEvaluationHistory.title" value="RequestEvaluationHistory" vertex="1" parent="RequestEvaluationHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="288" height="28" />
+        </mxCell>
+        <mxCell id="RequestEvaluationHistory.details" value="PK (HistoryID)" vertex="1" parent="RequestEvaluationHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="288" height="38" />
+        </mxCell>
+        <mxCell id="RequestEvaluation.capture" edge="1" parent="1" source="RequestEvaluation" target="RequestEvaluationHistory" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=1;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="RequestEvaluation.label" value="Capture" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="304" y="425" width="104" height="23" />
+        </mxCell>
+        <mxCell id="FundingCommitment" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="50" y="535" width="244" height="82" />
+        </mxCell>
+        <mxCell id="FundingCommitment.title" value="FundingCommitment" vertex="1" parent="FundingCommitment" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="214" height="28" />
+        </mxCell>
+        <mxCell id="FundingCommitment.details" value="Live row" vertex="1" parent="FundingCommitment" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="214" height="38" />
+        </mxCell>
+        <mxCell id="FundingCommitmentHistory" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="421" y="535" width="318" height="82" />
+        </mxCell>
+        <mxCell id="FundingCommitmentHistory.title" value="FundingCommitmentHistory" vertex="1" parent="FundingCommitmentHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="288" height="28" />
+        </mxCell>
+        <mxCell id="FundingCommitmentHistory.details" value="PK (HistoryID)" vertex="1" parent="FundingCommitmentHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="288" height="38" />
+        </mxCell>
+        <mxCell id="FundingCommitment.capture" edge="1" parent="1" source="FundingCommitment" target="FundingCommitmentHistory" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=1;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="FundingCommitment.label" value="Capture" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="304" y="548" width="104" height="23" />
+        </mxCell>
+        <mxCell id="Loan" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="810" y="166" width="244" height="82" />
+        </mxCell>
+        <mxCell id="Loan.title" value="Loan" vertex="1" parent="Loan" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="214" height="28" />
+        </mxCell>
+        <mxCell id="Loan.details" value="Live row" vertex="1" parent="Loan" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="214" height="38" />
+        </mxCell>
+        <mxCell id="LoanHistory" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="1181" y="166" width="318" height="82" />
+        </mxCell>
+        <mxCell id="LoanHistory.title" value="LoanHistory" vertex="1" parent="LoanHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="288" height="28" />
+        </mxCell>
+        <mxCell id="LoanHistory.details" value="PK (HistoryID)" vertex="1" parent="LoanHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="288" height="38" />
+        </mxCell>
+        <mxCell id="Loan.capture" edge="1" parent="1" source="Loan" target="LoanHistory" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=1;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="Loan.label" value="Capture" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1064" y="179" width="104" height="23" />
+        </mxCell>
+        <mxCell id="Installment" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="810" y="289" width="244" height="82" />
+        </mxCell>
+        <mxCell id="Installment.title" value="Installment" vertex="1" parent="Installment" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="214" height="28" />
+        </mxCell>
+        <mxCell id="Installment.details" value="Live row" vertex="1" parent="Installment" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="214" height="38" />
+        </mxCell>
+        <mxCell id="InstallmentHistory" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="1181" y="289" width="318" height="82" />
+        </mxCell>
+        <mxCell id="InstallmentHistory.title" value="InstallmentHistory" vertex="1" parent="InstallmentHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="288" height="28" />
+        </mxCell>
+        <mxCell id="InstallmentHistory.details" value="PK (HistoryID)" vertex="1" parent="InstallmentHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="288" height="38" />
+        </mxCell>
+        <mxCell id="Installment.capture" edge="1" parent="1" source="Installment" target="InstallmentHistory" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=1;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="Installment.label" value="Capture" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1064" y="302" width="104" height="23" />
+        </mxCell>
+        <mxCell id="Repayment" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="810" y="412" width="244" height="82" />
+        </mxCell>
+        <mxCell id="Repayment.title" value="Repayment" vertex="1" parent="Repayment" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="214" height="28" />
+        </mxCell>
+        <mxCell id="Repayment.details" value="Live row" vertex="1" parent="Repayment" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="214" height="38" />
+        </mxCell>
+        <mxCell id="RepaymentHistory" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="1181" y="412" width="318" height="82" />
+        </mxCell>
+        <mxCell id="RepaymentHistory.title" value="RepaymentHistory" vertex="1" parent="RepaymentHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="288" height="28" />
+        </mxCell>
+        <mxCell id="RepaymentHistory.details" value="PK (HistoryID)" vertex="1" parent="RepaymentHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="288" height="38" />
+        </mxCell>
+        <mxCell id="Repayment.capture" edge="1" parent="1" source="Repayment" target="RepaymentHistory" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=1;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="Repayment.label" value="Capture" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1064" y="425" width="104" height="23" />
+        </mxCell>
+        <mxCell id="RepaymentAllocation" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="810" y="535" width="244" height="82" />
+        </mxCell>
+        <mxCell id="RepaymentAllocation.title" value="RepaymentAllocation" vertex="1" parent="RepaymentAllocation" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="214" height="28" />
+        </mxCell>
+        <mxCell id="RepaymentAllocation.details" value="Live row" vertex="1" parent="RepaymentAllocation" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="214" height="38" />
+        </mxCell>
+        <mxCell id="RepaymentAllocationHistory" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="1181" y="535" width="318" height="82" />
+        </mxCell>
+        <mxCell id="RepaymentAllocationHistory.title" value="RepaymentAllocationHistory" vertex="1" parent="RepaymentAllocationHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="288" height="28" />
+        </mxCell>
+        <mxCell id="RepaymentAllocationHistory.details" value="PK (HistoryID)" vertex="1" parent="RepaymentAllocationHistory" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="288" height="38" />
+        </mxCell>
+        <mxCell id="RepaymentAllocation.capture" edge="1" parent="1" source="RepaymentAllocation" target="RepaymentAllocationHistory" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=1;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="RepaymentAllocation.label" value="Capture" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1064" y="548" width="104" height="23" />
+        </mxCell>
+        <mxCell id="coverage" value="Validity intervals are [ValidFrom, ValidTo). OpenMarker allows one open version per business key." vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=20;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="50" y="680" width="1440" height="34" />
+        </mxCell>
+        <mxCell id="continuity" value="PriorHistoryID links versions in capture logic. Copied business keys can remain in history after the live row is gone." vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=20;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="50" y="731" width="1440" height="34" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram data-export="23-evaluator-build-registry.svg" id="23-evaluator-build-registry" name="Evaluator MySQL · build registry">
+    <mxGraphModel page="1" grid="1" gridSize="10" pageWidth="1540" pageHeight="760">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Evaluator MySQL · build registry" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=38;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="50" y="32" width="1440" height="51" />
+        </mxCell>
+        <mxCell id="subtitle" value="The dedicated build_admin schema records installation and verification evidence for the release runner." vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=20;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="50" y="94" width="1440" height="34" />
+        </mxCell>
+        <mxCell id="BuildRun" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="548" y="175" width="444" height="112" />
+        </mxCell>
+        <mxCell id="BuildRun.title" value="BuildRun" vertex="1" parent="BuildRun" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="414" height="28" />
+        </mxCell>
+        <mxCell id="BuildRun.details" value="PK (BuildRunID)&#10;Tag, resolved SHA and outcome" vertex="1" parent="BuildRun" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="414" height="68" />
+        </mxCell>
+        <mxCell id="BuildStep" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="50" y="450" width="430" height="140" />
+        </mxCell>
+        <mxCell id="BuildStep.title" value="BuildStep" vertex="1" parent="BuildStep" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="400" height="28" />
+        </mxCell>
+        <mxCell id="BuildStep.details" value="PK (BuildRunID, StepNumber)&#10;Unique (BuildRunID, ScriptPath)&#10;Script hash and execution outcome" vertex="1" parent="BuildStep" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="400" height="96" />
+        </mxCell>
+        <mxCell id="StoreVersion" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="548" y="450" width="444" height="140" />
+        </mxCell>
+        <mxCell id="StoreVersion.title" value="StoreVersion" vertex="1" parent="StoreVersion" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="414" height="28" />
+        </mxCell>
+        <mxCell id="StoreVersion.details" value="PK (BuildRunID, StoreName)&#10;Engine version and verification time" vertex="1" parent="StoreVersion" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="414" height="96" />
+        </mxCell>
+        <mxCell id="BuildObjectVersion" value="" vertex="1" parent="1" style="shape=rectangle;rounded=0;fillColor=#eef5f9;strokeColor=#235983;strokeWidth=1.5;">
+          <mxGeometry as="geometry" x="1060" y="450" width="430" height="140" />
+        </mxCell>
+        <mxCell id="BuildObjectVersion.title" value="BuildObjectVersion" vertex="1" parent="BuildObjectVersion" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=21;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="9" width="400" height="28" />
+        </mxCell>
+        <mxCell id="BuildObjectVersion.details" value="PK (BuildRunID, StoreName, ObjectSchema,&#10;ObjectKind, ObjectName)&#10;Prior and observed definition hashes" vertex="1" parent="BuildObjectVersion" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=17;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="15" y="40" width="400" height="96" />
+        </mxCell>
+        <mxCell id="BuildStep.run" edge="1" parent="1" source="BuildRun" target="BuildStep" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.0;exitY=0.49107142857142855;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="265" y="230" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BuildStep.run.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="485" y="202" width="60" height="24" />
+        </mxCell>
+        <mxCell id="BuildStep.run.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="265" y="420" width="60" height="24" />
+        </mxCell>
+        <mxCell id="StoreVersion.run" edge="1" parent="1" source="BuildRun" target="StoreVersion" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="StoreVersion.run.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="770" y="291" width="60" height="24" />
+        </mxCell>
+        <mxCell id="StoreVersion.run.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="770" y="420" width="60" height="24" />
+        </mxCell>
+        <mxCell id="BuildObjectVersion.run" edge="1" parent="1" source="BuildRun" target="BuildObjectVersion" style="html=0;edgeStyle=segmentEdgeStyle;endArrow=none;startArrow=none;strokeColor=#235983;strokeWidth=2;dashed=0;exitPerimeter=0;entryPerimeter=0;exitX=1.0;exitY=0.49107142857142855;entryX=0.5;entryY=0.0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1275" y="230" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BuildObjectVersion.run.parent" value="1" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="998" y="202" width="60" height="24" />
+        </mxCell>
+        <mxCell id="BuildObjectVersion.run.child" value="0..N" vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=center;fontSize=17;fontColor=#183247;fontStyle=1;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="1275" y="420" width="60" height="24" />
+        </mxCell>
+        <mxCell id="registry.rule" value="Each child references BuildRun through BuildRunID. Verified object versions are selected from passed build runs." vertex="1" parent="1" style="shape=text;html=0;whiteSpace=wrap;align=left;fontSize=20;fontColor=#183247;fontStyle=0;fontFamily=Arial;">
+          <mxGeometry as="geometry" x="50" y="650" width="1440" height="38" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

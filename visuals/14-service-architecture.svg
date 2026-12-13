@@ -1,0 +1,254 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="897" viewBox="0 0 1440 897" data-source="Release_Architecture.drawio" data-source-sha256="4d49741f9bd84280d6c6aaad9d0b5a687f71bdf86057792b76b4f013f93b219e" data-page-id="release-service-architecture" role="img" aria-label="Service architecture">
+  <title>Service architecture</title>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#235983" />
+    </marker>
+  </defs>
+  <g data-cell-id="heading">
+    <text x="48.0" y="70.0" font-family="Arial" font-size="42.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="48.0" dy="0">Service architecture</tspan>
+    </text>
+  </g>
+  <g data-cell-id="description">
+    <text x="50.0" y="104.0" font-family="Arial" font-size="21.0" fill="#49627a" text-anchor="start">
+      <tspan x="50.0" dy="0">Single-host classroom deployment with independent Lending, Dashboard and Reporting processes</tspan>
+    </text>
+  </g>
+  <g data-cell-id="browser">
+    <rect stroke="#b8cbdc" fill="#f5f8fb" stroke-width="1.5" x="50.0" y="134.0" width="852.0" height="104.0" />
+  </g>
+  <g data-cell-id="browser-title">
+    <text x="69.0" y="174.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="69.0" dy="0">Browser workspaces</tspan>
+    </text>
+  </g>
+  <g data-cell-id="browser-body">
+    <text x="69.0" y="208.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="69.0" dy="0">Role-gated lending screens and the daily dashboard use the same hostname for session cookies.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="operator">
+    <rect stroke="#b8cbdc" fill="#f5f8fb" stroke-width="1.5" x="1058.0" y="134.0" width="332.0" height="104.0" />
+  </g>
+  <g data-cell-id="operator-title">
+    <text x="1077.0" y="174.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="1077.0" dy="0">Reporting operator</tspan>
+    </text>
+  </g>
+  <g data-cell-id="operator-body">
+    <text x="1077.0" y="208.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="1077.0" dy="0">Run token for load and report APIs.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="dashboard">
+    <rect stroke="#b8cbdc" fill="#eaf3fa" stroke-width="1.5" x="50.0" y="327.0" width="340.0" height="192.0" />
+  </g>
+  <g data-cell-id="dashboard-label">
+    <text x="69.0" y="358.0" font-family="Arial" font-size="16.0" fill="#245984" text-anchor="start" font-weight="bold">
+      <tspan x="69.0" dy="0">HTTP · 8766</tspan>
+    </text>
+  </g>
+  <g data-cell-id="dashboard-title">
+    <text x="69.0" y="394.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="69.0" dy="0">Dashboard</tspan>
+    </text>
+  </g>
+  <g data-cell-id="dashboard-body">
+    <text x="69.0" y="428.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="69.0" dy="0">Serves the daily UI.</tspan>
+      <tspan x="69.0" dy="23.75">Forwards only session, sign-in</tspan>
+      <tspan x="69.0" dy="23.75">and dashboard requests.</tspan>
+      <tspan x="69.0" dy="23.75">No database credentials.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="lending">
+    <rect stroke="#b8cbdc" fill="#eaf3fa" stroke-width="1.5" x="544.0" y="327.0" width="354.0" height="192.0" />
+  </g>
+  <g data-cell-id="lending-label">
+    <text x="563.0" y="358.0" font-family="Arial" font-size="16.0" fill="#245984" text-anchor="start" font-weight="bold">
+      <tspan x="563.0" dy="0">HTTP · 8765</tspan>
+    </text>
+  </g>
+  <g data-cell-id="lending-title">
+    <text x="563.0" y="394.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="563.0" dy="0">Lending</tspan>
+    </text>
+  </g>
+  <g data-cell-id="lending-body">
+    <text x="563.0" y="428.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="563.0" dy="0">Owns sessions, role-gated APIs,</tspan>
+      <tspan x="563.0" dy="23.75">controlled writes, audit reads,</tspan>
+      <tspan x="563.0" dy="23.75">dashboard queries and the</tspan>
+      <tspan x="563.0" dy="23.75">private quarterly extract.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="reporting">
+    <rect stroke="#b8cbdc" fill="#eaf3fa" stroke-width="1.5" x="1058.0" y="327.0" width="332.0" height="192.0" />
+  </g>
+  <g data-cell-id="reporting-label">
+    <text x="1077.0" y="358.0" font-family="Arial" font-size="16.0" fill="#245984" text-anchor="start" font-weight="bold">
+      <tspan x="1077.0" dy="0">HTTP · 8767</tspan>
+    </text>
+  </g>
+  <g data-cell-id="reporting-title">
+    <text x="1077.0" y="394.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="1077.0" dy="0">Reporting</tspan>
+    </text>
+  </g>
+  <g data-cell-id="reporting-body">
+    <text x="1077.0" y="428.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="1077.0" dy="0">Fetches the scoped snapshot.</tspan>
+      <tspan x="1077.0" dy="23.75">Loads DuckDB, publishes totals</tspan>
+      <tspan x="1077.0" dy="23.75">and reads the published view.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="workers">
+    <rect stroke="#b8cbdc" fill="#f3f7fb" stroke-width="1.5" x="50.0" y="647.0" width="333.0" height="184.0" />
+  </g>
+  <g data-cell-id="workers-title">
+    <text x="69.0" y="687.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="69.0" dy="0">Background work</tspan>
+    </text>
+  </g>
+  <g data-cell-id="workers-body">
+    <text x="69.0" y="721.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="69.0" dy="0">Inside Lending when configured</tspan>
+      <tspan x="69.0" dy="23.75">• Assessment recovery and expiry</tspan>
+      <tspan x="69.0" dy="23.75">Separate supervised process</tspan>
+      <tspan x="69.0" dy="23.75">• Daily delinquency worker</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods">
+    <rect stroke="#b8cbdc" fill="#f3f7fb" stroke-width="1.5" x="443.0" y="647.0" width="400.0" height="184.0" />
+  </g>
+  <g data-cell-id="ods-title">
+    <text x="462.0" y="687.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="462.0" dy="0">MySQL lending ODS</tspan>
+    </text>
+  </g>
+  <g data-cell-id="ods-body">
+    <text x="462.0" y="721.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="462.0" dy="0">Lending tables, procedures and triggers</tspan>
+      <tspan x="462.0" dy="23.75">Audit events, typed history and projections</tspan>
+      <tspan x="462.0" dy="23.75">Scoped gateways, workers and extractor</tspan>
+    </text>
+  </g>
+  <g data-cell-id="duckdb">
+    <rect stroke="#b8cbdc" fill="#f3f7fb" stroke-width="1.5" x="873.0" y="647.0" width="230.0" height="184.0" />
+  </g>
+  <g data-cell-id="duckdb-title">
+    <text x="892.0" y="687.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="892.0" dy="0">DuckDB</tspan>
+    </text>
+  </g>
+  <g data-cell-id="duckdb-body">
+    <text x="892.0" y="721.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="892.0" dy="0">Persistent warehouse</tspan>
+      <tspan x="892.0" dy="23.75">Facts, change IDs,</tspan>
+      <tspan x="892.0" dy="23.75">verified batches</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication">
+    <rect stroke="#b8cbdc" fill="#f3f7fb" stroke-width="1.5" x="1122.0" y="647.0" width="268.0" height="184.0" />
+  </g>
+  <g data-cell-id="publication-title">
+    <text x="1141.0" y="687.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="1141.0" dy="0">MySQL reporting</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication-body">
+    <text x="1141.0" y="721.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="1141.0" dy="0">Separate schema</tspan>
+      <tspan x="1141.0" dy="23.75">Publisher writes totals.</tspan>
+      <tspan x="1141.0" dy="23.75">BI reader sees the view.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="browser-dashboard">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="220.4,238.0 220.0,327.0" />
+  </g>
+  <g data-cell-id="browser-lending">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="718.82,238.0 718.5928,327.0" />
+  </g>
+  <g data-cell-id="operator-reporting">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="1224.0,238.0 1224.0,327.0" />
+  </g>
+  <g data-cell-id="dashboard-lending">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="390.0,430.68 544.0,430.68" />
+  </g>
+  <g data-cell-id="reporting-lending">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="1058.0,430.68 898.0,430.68" />
+  </g>
+  <g data-cell-id="lending-ods">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="643.12,519.0 643.0,647.0" />
+  </g>
+  <g data-cell-id="workers-ods">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="383.0,739.0 443.0,739.0" />
+  </g>
+  <g data-cell-id="reporting-duckdb">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="1131.04,519.0 1131.04,554.0 988.0,554.0 988.0,647.0" />
+  </g>
+  <g data-cell-id="reporting-mysql">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="1263.84,519.0 1263.60048,647.0" />
+  </g>
+  <g data-cell-id="browser-dashboard-label">
+    <text x="234.0" y="286.0" font-family="Arial" font-size="18.0" fill="#29465f" text-anchor="start">
+      <tspan x="234.0" dy="0">Daily dashboard</tspan>
+    </text>
+  </g>
+  <g data-cell-id="browser-lending-label">
+    <text x="740.0" y="286.0" font-family="Arial" font-size="18.0" fill="#29465f" text-anchor="start">
+      <tspan x="740.0" dy="0">Lending screens</tspan>
+    </text>
+  </g>
+  <g data-cell-id="operator-reporting-label">
+    <text x="1240.0" y="279.0" font-family="Arial" font-size="18.0" fill="#29465f" text-anchor="start">
+      <tspan x="1240.0" dy="0">Load / read</tspan>
+      <tspan x="1240.0" dy="22.5">HTTP APIs</tspan>
+    </text>
+  </g>
+  <g data-cell-id="dashboard-lending-label">
+    <text x="467.5" y="382.0" font-family="Arial" font-size="16.0" fill="#49627a" text-anchor="middle">
+      <tspan x="467.5" dy="0">Allowlisted HTTP</tspan>
+    </text>
+  </g>
+  <g data-cell-id="dashboard-lending-route">
+    <text x="467.5" y="405.0" font-family="Arial" font-size="14.0" fill="#49627a" text-anchor="middle">
+      <tspan x="467.5" dy="0">Dashboard → Lending</tspan>
+    </text>
+  </g>
+  <g data-cell-id="reporting-lending-label">
+    <text x="978.0" y="382.0" font-family="Arial" font-size="16.0" fill="#49627a" text-anchor="middle">
+      <tspan x="978.0" dy="0">Private snapshot</tspan>
+    </text>
+  </g>
+  <g data-cell-id="reporting-lending-route">
+    <text x="978.0" y="405.0" font-family="Arial" font-size="14.0" fill="#49627a" text-anchor="middle">
+      <tspan x="978.0" dy="0">Reporting → Lending</tspan>
+    </text>
+  </g>
+  <g data-cell-id="lending-ods-label">
+    <text x="666.0" y="569.0" font-family="Arial" font-size="17.0" fill="#29465f" text-anchor="start">
+      <tspan x="666.0" dy="0">Scoped MySQL routines</tspan>
+      <tspan x="666.0" dy="21.25">and read projections</tspan>
+    </text>
+  </g>
+  <g data-cell-id="reporting-duckdb-label">
+    <text x="1001.0" y="592.0" font-family="Arial" font-size="17.0" fill="#29465f" text-anchor="start">
+      <tspan x="1001.0" dy="0">Local file</tspan>
+    </text>
+  </g>
+  <g data-cell-id="reporting-mysql-label">
+    <text x="1282.0" y="565.0" font-family="Arial" font-size="17.0" fill="#29465f" text-anchor="start">
+      <tspan x="1282.0" dy="0">Publisher /</tspan>
+      <tspan x="1282.0" dy="21.25">BI connections</tspan>
+    </text>
+  </g>
+  <g data-cell-id="architecture-footer">
+    <text x="50.0" y="868.0" font-family="Arial" font-size="19.0" fill="#49627a" text-anchor="start">
+      <tspan x="50.0" dy="0">Each HTTP process exposes GET /healthz. The previous quarterly publication remains readable when Lending stops.</tspan>
+    </text>
+  </g>
+</svg>

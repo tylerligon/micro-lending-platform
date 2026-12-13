@@ -1,0 +1,238 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="26.0.0" type="device">
+  <diagram id="release-delegated-identity-audit" name="Delegated identity and audit" data-export="18-delegated-identity-audit.svg">
+    <mxGraphModel page="1" pageScale="1" grid="0" guides="1" pageWidth="1440" pageHeight="910" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="heading" value="Delegated identity and audit" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=42;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="48" y="28" width="1344" height="54.5" as="geometry" />
+        </mxCell>
+        <mxCell id="description" value="A protected Lending command carries the verified person, the actual MySQL login and the action correlation." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=21;fontColor=#49627a;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="50" y="83" width="1340" height="28.25" as="geometry" />
+        </mxCell>
+        <mxCell id="browser-header" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#eaf3fa;" parent="1" vertex="1">
+          <mxGeometry x="50" y="143" width="272" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="browser-title" value="Browser" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=23;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="65" y="156" width="242" height="30.75" as="geometry" />
+        </mxCell>
+        <mxCell id="browser-caption" value="Signed-in session cookie" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=16;fontColor=#49627a;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="65" y="191" width="242" height="22.0" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#b8cbdc;" parent="1" vertex="1">
+          <mxGeometry x="185" y="227" width="2" height="402" as="geometry" />
+        </mxCell>
+        <mxCell id="lending-header" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#eaf3fa;" parent="1" vertex="1">
+          <mxGeometry x="406" y="143" width="272" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="lending-title" value="Lending backend" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=23;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="421" y="156" width="242" height="30.75" as="geometry" />
+        </mxCell>
+        <mxCell id="lending-caption" value="Session supplies the person" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=16;fontColor=#49627a;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="421" y="191" width="242" height="22.0" as="geometry" />
+        </mxCell>
+        <mxCell id="lending" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#b8cbdc;" parent="1" vertex="1">
+          <mxGeometry x="541" y="227" width="2" height="402" as="geometry" />
+        </mxCell>
+        <mxCell id="mysql-header" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#eaf3fa;" parent="1" vertex="1">
+          <mxGeometry x="762" y="143" width="272" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="mysql-title" value="MySQL delegation" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=23;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="777" y="156" width="242" height="30.75" as="geometry" />
+        </mxCell>
+        <mxCell id="mysql-caption" value="Actual login from USER()" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=16;fontColor=#49627a;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="777" y="191" width="242" height="22.0" as="geometry" />
+        </mxCell>
+        <mxCell id="mysql" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#b8cbdc;" parent="1" vertex="1">
+          <mxGeometry x="897" y="227" width="2" height="402" as="geometry" />
+        </mxCell>
+        <mxCell id="routine-header" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#eaf3fa;" parent="1" vertex="1">
+          <mxGeometry x="1118" y="143" width="272" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="routine-title" value="Business routine" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=23;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1133" y="156" width="242" height="30.75" as="geometry" />
+        </mxCell>
+        <mxCell id="routine-caption" value="Definer supplies SQL privileges" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=16;fontColor=#49627a;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="1133" y="191" width="242" height="22.0" as="geometry" />
+        </mxCell>
+        <mxCell id="routine" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#b8cbdc;" parent="1" vertex="1">
+          <mxGeometry x="1253" y="227" width="2" height="402" as="geometry" />
+        </mxCell>
+        <mxCell id="command" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=1;exitY=0.11940298507462686;exitDx=0;exitDy=0;entryX=0;entryY=0.11940298507462686;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="browser" target="lending">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="command-label" value="Protected command with CSRF →" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=center;verticalAlign=top;fontFamily=Arial;fontSize=15;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="190" y="251" width="348" height="20.75" as="geometry" />
+        </mxCell>
+        <mxCell id="open" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=1;exitY=0.2263681592039801;exitDx=0;exitDy=0;entryX=0;entryY=0.2263681592039801;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="lending" target="mysql">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="open-label" value="Scoped connection requests a challenge →" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=center;verticalAlign=top;fontFamily=Arial;fontSize=15;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="546" y="294" width="348" height="20.75" as="geometry" />
+        </mxCell>
+        <mxCell id="challenge" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=0;exitY=0.3333333333333333;exitDx=0;exitDy=0;entryX=1;entryY=0.3333333333333333;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="mysql" target="lending">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="challenge-label" value="← One-use challenge, valid for 30 seconds" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=center;verticalAlign=top;fontFamily=Arial;fontSize=15;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="546" y="337" width="348" height="20.75" as="geometry" />
+        </mxCell>
+        <mxCell id="proof" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=1;exitY=0.44029850746268656;exitDx=0;exitDy=0;entryX=0;entryY=0.44029850746268656;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="lending" target="mysql">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="proof-label" value="Proof binds actor, action, context and arguments →" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=center;verticalAlign=top;fontFamily=Arial;fontSize=15;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="546" y="380" width="348" height="20.75" as="geometry" />
+        </mxCell>
+        <mxCell id="verified" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=1;exitY=0.5472636815920398;exitDx=0;exitDy=0;entryX=0;entryY=0.5472636815920398;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="mysql" target="routine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="verified-label" value="Verified person on the same DB connection →" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=center;verticalAlign=top;fontFamily=Arial;fontSize=15;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="902" y="423" width="348" height="20.75" as="geometry" />
+        </mxCell>
+        <mxCell id="decision" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=0;exitY=0.654228855721393;exitDx=0;exitDy=0;entryX=1;entryY=0.654228855721393;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="routine" target="mysql">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="decision-label" value="← Outcome after live checks for role and scope" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=center;verticalAlign=top;fontFamily=Arial;fontSize=15;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="902" y="466" width="348" height="20.75" as="geometry" />
+        </mxCell>
+        <mxCell id="result" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=0;exitY=0.7611940298507462;exitDx=0;exitDy=0;entryX=1;entryY=0.7611940298507462;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="mysql" target="lending">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="result-label" value="← Return result with action correlation" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=center;verticalAlign=top;fontFamily=Arial;fontSize=15;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="546" y="509" width="348" height="20.75" as="geometry" />
+        </mxCell>
+        <mxCell id="receipt" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=0;exitY=0.8681592039800995;exitDx=0;exitDy=0;entryX=1;entryY=0.8681592039800995;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="lending" target="browser">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="receipt-label" value="← Return outcome or financial receipt" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=center;verticalAlign=top;fontFamily=Arial;fontSize=15;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="190" y="552" width="348" height="20.75" as="geometry" />
+        </mxCell>
+        <mxCell id="phases" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#f3f7fb;" parent="1" vertex="1">
+          <mxGeometry x="50" y="671" width="660" height="177" as="geometry" />
+        </mxCell>
+        <mxCell id="phases-title" value="Follow-up phases use fresh proof" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="69" y="687" width="622" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="phases-body" value="Credit and submission reserve one connection and transaction.&#10;The next call uses the same actor and correlation, a fresh proof,&#10;the original transaction event and the stored prepared-state digest." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="69" y="726" width="622" height="73.25" as="geometry" />
+        </mxCell>
+        <mxCell id="commit" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#f3f7fb;" parent="1" vertex="1">
+          <mxGeometry x="730" y="671" width="660" height="177" as="geometry" />
+        </mxCell>
+        <mxCell id="commit-title" value="Business effects and required audit commit together" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="749" y="687" width="622" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="commit-body" value="Success audit and history retain the verified person, actual login,&#10;database UTC time and correlation wherever applicable.&#10;Required capture failure rolls back the write and its success evidence." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="749" y="726" width="622" height="73.25" as="geometry" />
+        </mxCell>
+        <mxCell id="identity-note" value="A valid proof identifies the person. The database still makes the authorization decision using the current grants." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#49627a;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="50" y="869" width="1340" height="25.75" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="release-audit-history-failure" name="Audit outcomes and history reads" data-export="19-audit-history-failure.svg">
+    <mxGraphModel page="1" pageScale="1" grid="0" guides="1" pageWidth="1440" pageHeight="1006" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="heading" value="Audit outcomes and history reads" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=42;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="48" y="28" width="1344" height="54.5" as="geometry" />
+        </mxCell>
+        <mxCell id="description" value="Audit events capture business decisions. Typed history captures the temporal record versions that committed." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=21;fontColor=#49627a;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="50" y="83" width="1340" height="28.25" as="geometry" />
+        </mxCell>
+        <mxCell id="preverify" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#ddc9a4;fillColor=#fff9ee;" parent="1" vertex="1">
+          <mxGeometry x="50" y="141" width="420" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="preverify-title" value="Invalid or missing proof" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="69" y="157" width="382" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="preverify-body" value="A denial caught by the SQL wrapper&#10;records the actual MySQL login and a&#10;database-generated correlation. Human&#10;identity remains unverified." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="69" y="196" width="382" height="97.0" as="geometry" />
+        </mxCell>
+        <mxCell id="rollback" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#ddc9a4;fillColor=#fff9ee;" parent="1" vertex="1">
+          <mxGeometry x="510" y="141" width="420" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="rollback-title" value="Verified write rolls back" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="529" y="157" width="382" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="rollback-body" value="Business, history and success records&#10;roll back. A separate transaction can&#10;retain verified actor, login and correlation&#10;in a denied or failed attempt." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="529" y="196" width="382" height="97.0" as="geometry" />
+        </mxCell>
+        <mxCell id="eligibility" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#ddc9a4;fillColor=#fff9ee;" parent="1" vertex="1">
+          <mxGeometry x="970" y="141" width="420" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="eligibility-title" value="Eligibility check denies credit" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="989" y="157" width="382" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="eligibility-body" value="The credit workflow can commit the&#10;protected evaluation and denial while&#10;leaving the requested financial effect&#10;unapplied." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="989" y="196" width="382" height="97.0" as="geometry" />
+        </mxCell>
+        <mxCell id="fallback" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#f1f5f9;" parent="1" vertex="1">
+          <mxGeometry x="50" y="395" width="660" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="fallback-title" value="Fallback when database audit is unavailable" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="69" y="411" width="622" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="fallback-body" value="Lending can retain a sanitized local attempt with the app-session&#10;actor and observation time. It carries no database login.&#10;Exact-context lookup checks MySQL authorization first." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="69" y="450" width="622" height="73.25" as="geometry" />
+        </mxCell>
+        <mxCell id="worker" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#f1f5f9;" parent="1" vertex="1">
+          <mxGeometry x="730" y="395" width="660" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="worker-title" value="Technical jobs and human initiators" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="749" y="411" width="622" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="worker-body" value="Pure scheduled work uses a scoped worker login and no person.&#10;A service outcome can have a separate verified initiator,&#10;such as the lender whose final contribution activates a loan." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="749" y="450" width="622" height="73.25" as="geometry" />
+        </mxCell>
+        <mxCell id="read-gate" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#eaf3fa;" parent="1" vertex="1">
+          <mxGeometry x="50" y="611" width="1340" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="read-gate-heading" value="Audit Trail reader" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="69" y="625" width="1302" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="read-gate-detail" value="Each signed page needs one active Administrator or Auditor role with both all-request and all-loan read scope." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="69" y="663" width="1302" height="25.75" as="geometry" />
+        </mxCell>
+        <mxCell id="temporal" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#f3f7fb;" parent="1" vertex="1">
+          <mxGeometry x="50" y="751" width="420" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="temporal-title" value="Typed history and as-of" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="69" y="767" width="382" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="temporal-body" value="Eight mirrors feed the timeline.&#10;Read a bounded page of safe old/new&#10;values or the version valid at a UTC&#10;instant. Its end time is exclusive.&#10;Financial envelopes are withheld." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="69" y="806" width="382" height="120.75" as="geometry" />
+        </mxCell>
+        <mxCell id="cycle" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#f3f7fb;" parent="1" vertex="1">
+          <mxGeometry x="510" y="751" width="420" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="cycle-title" value="Financing cycle events" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="529" y="767" width="382" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="cycle-body" value="Resolve events from a request or loan.&#10;Project the actor, actual login, initiator,&#10;outcome and permitted field changes.&#10;Auditors see redacted references and&#10;terminal explanations." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="529" y="806" width="382" height="120.75" as="geometry" />
+        </mxCell>
+        <mxCell id="attempt" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#f3f7fb;" parent="1" vertex="1">
+          <mxGeometry x="970" y="751" width="420" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="attempt-title" value="Failed or denied attempt" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="989" y="767" width="382" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="attempt-body" value="Look up the exact attempt correlation.&#10;Read the safe database result first.&#10;If absent, check matching local fallback&#10;after MySQL authorizes the lookup." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="989" y="806" width="382" height="97.0" as="geometry" />
+        </mxCell>
+        <mxCell id="read-temporal" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=0.15671641791044777;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="read-gate" target="temporal">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="read-cycle" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="read-gate" target="cycle">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="read-attempt" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=0.8432835820895522;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="read-gate" target="attempt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

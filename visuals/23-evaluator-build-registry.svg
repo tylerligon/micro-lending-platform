@@ -1,0 +1,122 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="760" viewBox="0 0 1540 760" data-source="Release_Relationships.drawio" data-source-sha256="3b3c5b284c615ab41e25dcccba19c79d53414308c67f94658eb25cfb464c74c3" data-page-id="23-evaluator-build-registry" role="img" aria-label="Evaluator MySQL · build registry">
+  <title>Evaluator MySQL · build registry</title>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#235983" />
+    </marker>
+  </defs>
+  <g data-cell-id="title">
+    <text x="50.0" y="71.75" font-family="Arial" font-size="38.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="50.0" dy="0">Evaluator MySQL · build registry</tspan>
+    </text>
+  </g>
+  <g data-cell-id="subtitle">
+    <text x="50.0" y="118.5" font-family="Arial" font-size="20.0" fill="#183247" text-anchor="start">
+      <tspan x="50.0" dy="0">The dedicated build_admin schema records installation and verification evidence for the release runner.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BuildRun">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="548.0" y="175.0" width="444.0" height="112.0" />
+  </g>
+  <g data-cell-id="BuildRun.title">
+    <text x="563.0" y="205.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="563.0" dy="0">BuildRun</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BuildRun.details">
+    <text x="563.0" y="244.75" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="563.0" dy="0">PK (BuildRunID)</tspan>
+      <tspan x="563.0" dy="21.25">Tag, resolved SHA and outcome</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BuildStep">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="50.0" y="450.0" width="430.0" height="140.0" />
+  </g>
+  <g data-cell-id="BuildStep.title">
+    <text x="65.0" y="480.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="65.0" dy="0">BuildStep</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BuildStep.details">
+    <text x="65.0" y="523.125" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="65.0" dy="0">PK (BuildRunID, StepNumber)</tspan>
+      <tspan x="65.0" dy="21.25">Unique (BuildRunID, ScriptPath)</tspan>
+      <tspan x="65.0" dy="21.25">Script hash and execution outcome</tspan>
+    </text>
+  </g>
+  <g data-cell-id="StoreVersion">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="548.0" y="450.0" width="444.0" height="140.0" />
+  </g>
+  <g data-cell-id="StoreVersion.title">
+    <text x="563.0" y="480.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="563.0" dy="0">StoreVersion</tspan>
+    </text>
+  </g>
+  <g data-cell-id="StoreVersion.details">
+    <text x="563.0" y="533.75" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="563.0" dy="0">PK (BuildRunID, StoreName)</tspan>
+      <tspan x="563.0" dy="21.25">Engine version and verification time</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BuildObjectVersion">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1060.0" y="450.0" width="430.0" height="140.0" />
+  </g>
+  <g data-cell-id="BuildObjectVersion.title">
+    <text x="1075.0" y="480.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1075.0" dy="0">BuildObjectVersion</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BuildObjectVersion.details">
+    <text x="1075.0" y="523.125" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="1075.0" dy="0">PK (BuildRunID, StoreName, ObjectSchema,</tspan>
+      <tspan x="1075.0" dy="21.25">ObjectKind, ObjectName)</tspan>
+      <tspan x="1075.0" dy="21.25">Prior and observed definition hashes</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BuildStep.run">
+    <polyline stroke="#235983" fill="none" stroke-width="2" points="548.0,230.0 265.0,230.0 265.0,450.0" />
+  </g>
+  <g data-cell-id="BuildStep.run.parent">
+    <text x="515.0" y="220.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="515.0" dy="0">1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BuildStep.run.child">
+    <text x="295.0" y="438.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="295.0" dy="0">0..N</tspan>
+    </text>
+  </g>
+  <g data-cell-id="StoreVersion.run">
+    <polyline stroke="#235983" fill="none" stroke-width="2" points="770.0,287.0 770.0,450.0" />
+  </g>
+  <g data-cell-id="StoreVersion.run.parent">
+    <text x="800.0" y="309.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="800.0" dy="0">1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="StoreVersion.run.child">
+    <text x="800.0" y="438.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="800.0" dy="0">0..N</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BuildObjectVersion.run">
+    <polyline stroke="#235983" fill="none" stroke-width="2" points="992.0,230.0 1275.0,230.0 1275.0,450.0" />
+  </g>
+  <g data-cell-id="BuildObjectVersion.run.parent">
+    <text x="1028.0" y="220.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="1028.0" dy="0">1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BuildObjectVersion.run.child">
+    <text x="1305.0" y="438.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="1305.0" dy="0">0..N</tspan>
+    </text>
+  </g>
+  <g data-cell-id="registry.rule">
+    <text x="50.0" y="676.5" font-family="Arial" font-size="20.0" fill="#183247" text-anchor="start">
+      <tspan x="50.0" dy="0">Each child references BuildRun through BuildRunID. Verified object versions are selected from passed build runs.</tspan>
+    </text>
+  </g>
+</svg>

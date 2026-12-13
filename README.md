@@ -277,12 +277,20 @@ retains historical findings, resolutions and the proposed durable worker design.
 
 ## Diagram and source organization
 
+The [release visual inventory](visuals/README.md) links the current deployment, quarterly data flow,
+financing lifecycle, audit sequences, relationship overviews, and seeded browser screens. The editable
+release sheets and matching SVGs live in [docs/diagrams](docs/diagrams).
+
 | Editable source | Exports |
 | --- | --- |
+| [Release_Architecture.drawio](docs/diagrams/Release_Architecture.drawio) | [Current service boundaries and quarterly reporting flow](docs/Release_Architecture_Visuals.md) |
+| [Financing_Lifecycle.drawio](docs/diagrams/Financing_Lifecycle.drawio) | [Financing states, delinquency conditions, and workflow policy](docs/Financing_Lifecycle_Visuals.md) |
+| [Release_Audit_Flow.drawio](docs/diagrams/Release_Audit_Flow.drawio) | [Delegated identity and audit outcomes](docs/Release_Audit_Visuals.md) |
+| [Release_Relationships.drawio](docs/diagrams/Release_Relationships.drawio) | [Compact ODS financing, access and audit, typed history, and evaluator registry ERDs](docs/Release_Relationships_Visuals.md) |
 | [Micro_Lending_ERD.drawio](docs/diagrams/Micro_Lending_ERD.drawio) | Three baseline SVGs and six [physical schema SVGs](docs/Executable_Data_Model.md) for the ODS, warehouse and publication |
-| [Application_Design.drawio](docs/diagrams/Application_Design.drawio) | Proposed full-system flow and wireframes |
-| [Entitlements.drawio](docs/diagrams/Entitlements.drawio) | [Entitlement extension](docs/diagrams/06-entitlements.svg) |
-| [Request_Workflow.drawio](docs/diagrams/Request_Workflow.drawio) | [Workflow extension](docs/diagrams/07-request-workflow.svg) |
+| [Application_Design.drawio](docs/diagrams/Application_Design.drawio) | Original single-process proposal and initial wireframes |
+| [Entitlements.drawio](docs/diagrams/Entitlements.drawio) | [Original entitlement extension](docs/diagrams/06-entitlements.svg) |
+| [Request_Workflow.drawio](docs/diagrams/Request_Workflow.drawio) | [Original workflow extension](docs/diagrams/07-request-workflow.svg) |
 
 The initial reviewed design package was imported from the team repository at
 [39c00d7](https://github.com/anuvikdas/CS-437-Database-Systems-Implementation/commit/39c00d7558166178393ce3d549aabb4e3f17b724).

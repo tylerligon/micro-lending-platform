@@ -1,0 +1,362 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1110" viewBox="0 0 1760 1110" data-source="Financing_Lifecycle.drawio" data-source-sha256="3ab3b2956c39ae06c55e897bd30fab7638ecbe7a2df8af1d1bdc303fbffe113f" data-page-id="financing-lifecycle" role="img" aria-label="Financing lifecycle">
+  <title>Financing lifecycle</title>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#235983" />
+    </marker>
+  </defs>
+  <g data-cell-id="title">
+    <text x="52.0" y="83.875" font-family="Arial" font-size="45.0" fill="#183148" text-anchor="start" font-weight="bold">
+      <tspan x="52.0" dy="0">Financing lifecycle</tspan>
+    </text>
+  </g>
+  <g data-cell-id="caption">
+    <text x="52.0" y="120.25" font-family="Arial" font-size="22.0" fill="#48637A" text-anchor="start">
+      <tspan x="52.0" dy="0">A request reaches Funded when its loan activates. Repayment advances the loan and refreshes a separate delinquency observation.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="request-band">
+    <rect stroke="none" fill="#F3F7FB" stroke-width="1.5" x="52.0" y="150.0" width="1656.0" height="397.0" />
+  </g>
+  <g data-cell-id="request-title">
+    <text x="78.0" y="183.25" font-family="Arial" font-size="18.0" fill="#235983" text-anchor="start" font-weight="bold">
+      <tspan x="78.0" dy="0">REQUEST  /  LoanRequest.RequestState</tspan>
+    </text>
+  </g>
+  <g data-cell-id="loan-band">
+    <rect stroke="none" fill="#F3F7FB" stroke-width="1.5" x="52.0" y="566.0" width="1656.0" height="180.0" />
+  </g>
+  <g data-cell-id="loan-title">
+    <text x="78.0" y="599.25" font-family="Arial" font-size="18.0" fill="#235983" text-anchor="start" font-weight="bold">
+      <tspan x="78.0" dy="0">LOAN  /  Loan.LoanState</tspan>
+    </text>
+  </g>
+  <g data-cell-id="condition-band">
+    <rect stroke="none" fill="#F3F7FB" stroke-width="1.5" x="52.0" y="766.0" width="1656.0" height="284.0" />
+  </g>
+  <g data-cell-id="condition-title">
+    <text x="78.0" y="799.25" font-family="Arial" font-size="18.0" fill="#235983" text-anchor="start" font-weight="bold">
+      <tspan x="78.0" dy="0">OBSERVATION  /  Loan.ObservedCondition</tspan>
+    </text>
+  </g>
+  <g data-cell-id="not-created">
+    <rect stroke="#B8CBDD" fill="#FFFFFF" stroke-width="1.5" stroke-dasharray="6 4" x="78.0" y="239.0" width="200.0" height="80.0" />
+  </g>
+  <g data-cell-id="not-created-name">
+    <text x="178.0" y="272.375" font-family="Arial" font-size="25.0" fill="#48637A" text-anchor="middle" font-weight="bold">
+      <tspan x="178.0" dy="0">NotCreated</tspan>
+    </text>
+  </g>
+  <g data-cell-id="not-created-detail">
+    <text x="178.0" y="303.375" font-family="Arial" font-size="17.0" fill="#48637A" text-anchor="middle">
+      <tspan x="178.0" dy="0">Rule source only</tspan>
+    </text>
+  </g>
+  <g data-cell-id="draft">
+    <rect stroke="#B8CBDD" fill="#FFFFFF" stroke-width="1.5" x="334.0" y="239.0" width="210.0" height="80.0" />
+  </g>
+  <g data-cell-id="draft-name">
+    <text x="439.0" y="272.375" font-family="Arial" font-size="25.0" fill="#183148" text-anchor="middle" font-weight="bold">
+      <tspan x="439.0" dy="0">Draft</tspan>
+    </text>
+  </g>
+  <g data-cell-id="draft-detail">
+    <text x="439.0" y="303.375" font-family="Arial" font-size="17.0" fill="#48637A" text-anchor="middle">
+      <tspan x="439.0" dy="0">Edit keeps Draft</tspan>
+    </text>
+  </g>
+  <g data-cell-id="submitted">
+    <rect stroke="#B8CBDD" fill="#FFFFFF" stroke-width="1.5" x="604.0" y="239.0" width="214.0" height="80.0" />
+  </g>
+  <g data-cell-id="submitted-name">
+    <text x="711.0" y="272.375" font-family="Arial" font-size="25.0" fill="#183148" text-anchor="middle" font-weight="bold">
+      <tspan x="711.0" dy="0">Submitted</tspan>
+    </text>
+  </g>
+  <g data-cell-id="submitted-detail">
+    <text x="711.0" y="303.375" font-family="Arial" font-size="17.0" fill="#48637A" text-anchor="middle">
+      <tspan x="711.0" dy="0">Frozen assessment inputs</tspan>
+    </text>
+  </g>
+  <g data-cell-id="pending-review">
+    <rect stroke="#B8CBDD" fill="#FFFFFF" stroke-width="1.5" x="878.0" y="239.0" width="210.0" height="80.0" />
+  </g>
+  <g data-cell-id="pending-review-name">
+    <text x="983.0" y="272.375" font-family="Arial" font-size="25.0" fill="#183148" text-anchor="middle" font-weight="bold">
+      <tspan x="983.0" dy="0">PendingReview</tspan>
+    </text>
+  </g>
+  <g data-cell-id="pending-review-detail">
+    <text x="983.0" y="303.375" font-family="Arial" font-size="17.0" fill="#48637A" text-anchor="middle">
+      <tspan x="983.0" dy="0">Administrator decision</tspan>
+    </text>
+  </g>
+  <g data-cell-id="open-funding">
+    <rect stroke="#B8CBDD" fill="#E8F2FA" stroke-width="1.5" x="1148.0" y="239.0" width="220.0" height="80.0" />
+  </g>
+  <g data-cell-id="open-funding-name">
+    <text x="1258.0" y="272.375" font-family="Arial" font-size="25.0" fill="#235983" text-anchor="middle" font-weight="bold">
+      <tspan x="1258.0" dy="0">OpenFunding</tspan>
+    </text>
+  </g>
+  <g data-cell-id="open-funding-detail">
+    <text x="1258.0" y="303.375" font-family="Arial" font-size="17.0" fill="#48637A" text-anchor="middle">
+      <tspan x="1258.0" dy="0">Partial funding stays open</tspan>
+    </text>
+  </g>
+  <g data-cell-id="funded">
+    <rect stroke="#B8CBDD" fill="#E3F4EE" stroke-width="1.5" x="1455.0" y="239.0" width="218.0" height="80.0" />
+  </g>
+  <g data-cell-id="funded-name">
+    <text x="1564.0" y="272.375" font-family="Arial" font-size="25.0" fill="#126052" text-anchor="middle" font-weight="bold">
+      <tspan x="1564.0" dy="0">Funded</tspan>
+    </text>
+  </g>
+  <g data-cell-id="funded-detail">
+    <text x="1564.0" y="303.375" font-family="Arial" font-size="17.0" fill="#48637A" text-anchor="middle">
+      <tspan x="1564.0" dy="0">Terminal request state</tspan>
+    </text>
+  </g>
+  <g data-cell-id="create">
+    <polyline stroke="#235983" fill="none" stroke-width="2" marker-end="url(#arrow)" points="278.0,279.0 334.0,279.0" />
+  </g>
+  <g data-cell-id="create-label">
+    <text x="306.0" y="230.875" font-family="Arial" font-size="17.0" fill="#235983" text-anchor="middle" font-weight="bold">
+      <tspan x="306.0" dy="0">Create draft</tspan>
+    </text>
+  </g>
+  <g data-cell-id="submit">
+    <polyline stroke="#235983" fill="none" stroke-width="2" marker-end="url(#arrow)" points="544.0,279.0 604.0,279.0" />
+  </g>
+  <g data-cell-id="submit-label">
+    <text x="574.0" y="230.875" font-family="Arial" font-size="17.0" fill="#235983" text-anchor="middle" font-weight="bold">
+      <tspan x="574.0" dy="0">Submit</tspan>
+    </text>
+  </g>
+  <g data-cell-id="pass">
+    <polyline stroke="#235983" fill="none" stroke-width="2" marker-end="url(#arrow)" points="818.0,279.0 878.0,279.0" />
+  </g>
+  <g data-cell-id="pass-label">
+    <text x="848.0" y="230.875" font-family="Arial" font-size="17.0" fill="#235983" text-anchor="middle" font-weight="bold">
+      <tspan x="848.0" dy="0">Assessment passes</tspan>
+    </text>
+  </g>
+  <g data-cell-id="approve">
+    <polyline stroke="#235983" fill="none" stroke-width="2" marker-end="url(#arrow)" points="1088.0,279.0 1148.0,279.0" />
+  </g>
+  <g data-cell-id="approve-label">
+    <text x="1118.0" y="230.875" font-family="Arial" font-size="17.0" fill="#235983" text-anchor="middle" font-weight="bold">
+      <tspan x="1118.0" dy="0">Admin approves</tspan>
+    </text>
+  </g>
+  <g data-cell-id="fund-exact">
+    <polyline stroke="#235983" fill="none" stroke-width="2" marker-end="url(#arrow)" points="1368.0,279.0 1455.0,279.0" />
+  </g>
+  <g data-cell-id="fund-exact-label">
+    <text x="1411.0" y="230.875" font-family="Arial" font-size="17.0" fill="#235983" text-anchor="middle" font-weight="bold">
+      <tspan x="1411.0" dy="0">Full principal before deadline</tspan>
+    </text>
+  </g>
+  <g data-cell-id="cancelled">
+    <rect stroke="#B8CBDD" fill="#FFF3DC" stroke-width="1.5" x="334.0" y="422.0" width="210.0" height="76.0" />
+  </g>
+  <g data-cell-id="cancelled-name">
+    <text x="439.0" y="455.375" font-family="Arial" font-size="25.0" fill="#805315" text-anchor="middle" font-weight="bold">
+      <tspan x="439.0" dy="0">Cancelled</tspan>
+    </text>
+  </g>
+  <g data-cell-id="cancelled-detail">
+    <text x="439.0" y="484.375" font-family="Arial" font-size="17.0" fill="#48637A" text-anchor="middle">
+      <tspan x="439.0" dy="0">Release pending funds</tspan>
+    </text>
+  </g>
+  <g data-cell-id="cancel-draft">
+    <polyline stroke="#235983" fill="none" stroke-width="2" marker-end="url(#arrow)" points="439.0,319.0 439.0,422.0" />
+  </g>
+  <g data-cell-id="cancel-by">
+    <text x="456.0" y="367.375" font-family="Arial" font-size="17.0" fill="#235983" text-anchor="start" font-weight="bold">
+      <tspan x="456.0" dy="0">Owner or Administrator</tspan>
+    </text>
+  </g>
+  <g data-cell-id="cancel-other-sources">
+    <text x="339.0" y="521.5" font-family="Arial" font-size="16.0" fill="#48637A" text-anchor="start">
+      <tspan x="339.0" dy="0">Also from Submitted, PendingReview, or OpenFunding. OpenFunding must be before its UTC deadline.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="rejected">
+    <rect stroke="#B8CBDD" fill="#FFF3DC" stroke-width="1.5" x="726.0" y="422.0" width="246.0" height="76.0" />
+  </g>
+  <g data-cell-id="rejected-name">
+    <text x="849.0" y="455.375" font-family="Arial" font-size="25.0" fill="#805315" text-anchor="middle" font-weight="bold">
+      <tspan x="849.0" dy="0">Rejected</tspan>
+    </text>
+  </g>
+  <g data-cell-id="rejected-detail">
+    <text x="849.0" y="484.375" font-family="Arial" font-size="17.0" fill="#48637A" text-anchor="middle">
+      <tspan x="849.0" dy="0">Assessment or review</tspan>
+    </text>
+  </g>
+  <g data-cell-id="fail">
+    <polyline stroke="#235983" fill="none" stroke-width="2" marker-end="url(#arrow)" points="681.04,319.0 681.0,395.0 775.0,395.0 775.2,422.0" />
+  </g>
+  <g data-cell-id="fail-caption">
+    <text x="690.0" y="350.875" font-family="Arial" font-size="17.0" fill="#235983" text-anchor="start" font-weight="bold">
+      <tspan x="690.0" dy="0">Assessment fails</tspan>
+    </text>
+  </g>
+  <g data-cell-id="reject">
+    <polyline stroke="#235983" fill="none" stroke-width="2" marker-end="url(#arrow)" points="983.0,319.0 983.0,395.0 928.0,395.0 927.72,422.0" />
+  </g>
+  <g data-cell-id="reject-caption">
+    <text x="992.0" y="382.875" font-family="Arial" font-size="17.0" fill="#235983" text-anchor="start" font-weight="bold">
+      <tspan x="992.0" dy="0">Admin rejects</tspan>
+    </text>
+  </g>
+  <g data-cell-id="expired">
+    <rect stroke="#B8CBDD" fill="#FFF3DC" stroke-width="1.5" x="1148.0" y="422.0" width="220.0" height="76.0" />
+  </g>
+  <g data-cell-id="expired-name">
+    <text x="1258.0" y="455.375" font-family="Arial" font-size="25.0" fill="#805315" text-anchor="middle" font-weight="bold">
+      <tspan x="1258.0" dy="0">Expired</tspan>
+    </text>
+  </g>
+  <g data-cell-id="expired-detail">
+    <text x="1258.0" y="484.375" font-family="Arial" font-size="17.0" fill="#48637A" text-anchor="middle">
+      <tspan x="1258.0" dy="0">Release pending funds</tspan>
+    </text>
+  </g>
+  <g data-cell-id="expire">
+    <polyline stroke="#235983" fill="none" stroke-width="2" marker-end="url(#arrow)" points="1258.0,319.0 1258.0,422.0" />
+  </g>
+  <g data-cell-id="expire-caption">
+    <text x="1275.0" y="373.25" font-family="Arial" font-size="17.0" fill="#235983" text-anchor="start" font-weight="bold">
+      <tspan x="1275.0" dy="0">Expiry worker</tspan>
+      <tspan x="1275.0" dy="21.25">UTC deadline reached</tspan>
+    </text>
+  </g>
+  <g data-cell-id="active">
+    <rect stroke="#B8CBDD" fill="#E8F2FA" stroke-width="1.5" x="1455.0" y="629.0" width="218.0" height="80.0" />
+  </g>
+  <g data-cell-id="active-name">
+    <text x="1564.0" y="662.375" font-family="Arial" font-size="25.0" fill="#235983" text-anchor="middle" font-weight="bold">
+      <tspan x="1564.0" dy="0">Active</tspan>
+    </text>
+  </g>
+  <g data-cell-id="active-detail">
+    <text x="1564.0" y="693.375" font-family="Arial" font-size="17.0" fill="#48637A" text-anchor="middle">
+      <tspan x="1564.0" dy="0">Partial payment stays here</tspan>
+    </text>
+  </g>
+  <g data-cell-id="repaid">
+    <rect stroke="#B8CBDD" fill="#E3F4EE" stroke-width="1.5" x="1045.0" y="629.0" width="230.0" height="80.0" />
+  </g>
+  <g data-cell-id="repaid-name">
+    <text x="1160.0" y="662.375" font-family="Arial" font-size="25.0" fill="#126052" text-anchor="middle" font-weight="bold">
+      <tspan x="1160.0" dy="0">Repaid</tspan>
+    </text>
+  </g>
+  <g data-cell-id="repaid-detail">
+    <text x="1160.0" y="693.375" font-family="Arial" font-size="17.0" fill="#48637A" text-anchor="middle">
+      <tspan x="1160.0" dy="0">Zero outstanding principal</tspan>
+    </text>
+  </g>
+  <g data-cell-id="activate">
+    <polyline stroke="#235983" fill="none" stroke-width="2" marker-end="url(#arrow)" points="1564.0,319.0 1564.0,629.0" />
+  </g>
+  <g data-cell-id="activate-caption">
+    <text x="1544.0" y="488.75" font-family="Arial" font-size="18.0" fill="#235983" text-anchor="end" font-weight="bold">
+      <tspan x="1544.0" dy="0">Same transaction</tspan>
+    </text>
+  </g>
+  <g data-cell-id="settle">
+    <polyline stroke="#235983" fill="none" stroke-width="2" marker-end="url(#arrow)" points="1455.0,669.0 1275.0,669.0" />
+  </g>
+  <g data-cell-id="settle-label">
+    <text x="1365.0" y="646.875" font-family="Arial" font-size="17.0" fill="#235983" text-anchor="middle" font-weight="bold">
+      <tspan x="1365.0" dy="0">Final allocation</tspan>
+    </text>
+  </g>
+  <g data-cell-id="commit-activation">
+    <text x="78.0" y="639.875" font-family="Arial" font-size="21.0" fill="#183148" text-anchor="start" font-weight="bold">
+      <tspan x="78.0" dy="0">Activation commits the loan, schedule, and pending commitments together.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="commit-payment">
+    <text x="78.0" y="671.25" font-family="Arial" font-size="19.0" fill="#48637A" text-anchor="start">
+      <tspan x="78.0" dy="0">Repayment allocates oldest due installments first. The final allocation trigger</tspan>
+      <tspan x="78.0" dy="23.75">sets Repaid and commits with the payment receipt and audit.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="loan-direction">
+    <text x="1673.0" y="730.125" font-family="Arial" font-size="15.0" fill="#48637A" text-anchor="end">
+      <tspan x="1673.0" dy="0">The linked request remains Funded after settlement.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="current">
+    <rect stroke="#B8CBDD" fill="#E3F4EE" stroke-width="1.5" x="78.0" y="854.0" width="272.0" height="96.0" />
+  </g>
+  <g data-cell-id="current-name">
+    <text x="214.0" y="887.375" font-family="Arial" font-size="25.0" fill="#126052" text-anchor="middle" font-weight="bold">
+      <tspan x="214.0" dy="0">Current</tspan>
+    </text>
+  </g>
+  <g data-cell-id="current-detail">
+    <text x="214.0" y="926.375" font-family="Arial" font-size="17.0" fill="#48637A" text-anchor="middle">
+      <tspan x="214.0" dy="0">Overdue principal = 0</tspan>
+    </text>
+  </g>
+  <g data-cell-id="delinquent">
+    <rect stroke="#B8CBDD" fill="#FFF3DC" stroke-width="1.5" x="681.0" y="854.0" width="272.0" height="96.0" />
+  </g>
+  <g data-cell-id="delinquent-name">
+    <text x="817.0" y="887.375" font-family="Arial" font-size="25.0" fill="#805315" text-anchor="middle" font-weight="bold">
+      <tspan x="817.0" dy="0">Delinquent</tspan>
+    </text>
+  </g>
+  <g data-cell-id="delinquent-detail">
+    <text x="817.0" y="926.375" font-family="Arial" font-size="17.0" fill="#48637A" text-anchor="middle">
+      <tspan x="817.0" dy="0">Overdue principal &gt; 0</tspan>
+    </text>
+  </g>
+  <g data-cell-id="observe-overdue">
+    <polyline stroke="#235983" fill="none" stroke-width="2" marker-end="url(#arrow)" points="350.0,878.96 681.0,878.96" />
+  </g>
+  <g data-cell-id="observe-overdue-label">
+    <text x="515.0" y="860.875" font-family="Arial" font-size="17.0" fill="#235983" text-anchor="middle" font-weight="bold">
+      <tspan x="515.0" dy="0">Check observes overdue principal</tspan>
+    </text>
+  </g>
+  <g data-cell-id="observe-clear">
+    <polyline stroke="#235983" fill="none" stroke-width="2" marker-end="url(#arrow)" points="681.0,924.08 350.0,924.08" />
+  </g>
+  <g data-cell-id="observe-clear-label">
+    <text x="515.0" y="950.875" font-family="Arial" font-size="17.0" fill="#235983" text-anchor="middle" font-weight="bold">
+      <tspan x="515.0" dy="0">Check or payment finds zero overdue</tspan>
+    </text>
+  </g>
+  <g data-cell-id="observation-utc">
+    <text x="1005.0" y="850.0" font-family="Arial" font-size="20.0" fill="#183148" text-anchor="start" font-weight="bold">
+      <tspan x="1005.0" dy="0">Overdue means unpaid principal due before today in UTC.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="observation-sources">
+    <text x="1005.0" y="889.375" font-family="Arial" font-size="19.0" fill="#48637A" text-anchor="start">
+      <tspan x="1005.0" dy="0">Activation starts Current. A daily worker, an Administrator check,</tspan>
+      <tspan x="1005.0" dy="23.75">or a repayment refreshes the observation. Only condition changes</tspan>
+      <tspan x="1005.0" dy="23.75">produce DelinquencyChanged on an Active loan.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="observation-settle">
+    <text x="1005.0" y="977.25" font-family="Arial" font-size="19.0" fill="#48637A" text-anchor="start">
+      <tspan x="1005.0" dy="0">Settlement stores Current with the completion observation. A later</tspan>
+      <tspan x="1005.0" dy="23.75">check of a Repaid loan leaves that observation intact.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="audit-footer">
+    <text x="52.0" y="1085.25" font-family="Arial" font-size="18.0" fill="#48637A" text-anchor="start">
+      <tspan x="52.0" dy="0">Authorized Administrators and Auditors can open Financing cycle events using the request ID or the resulting loan ID.</tspan>
+    </text>
+  </g>
+</svg>

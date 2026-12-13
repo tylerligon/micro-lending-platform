@@ -1,0 +1,315 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="26.0.0" type="device">
+  <diagram id="release-service-architecture" name="Service architecture" data-export="14-service-architecture.svg">
+    <mxGraphModel page="1" pageScale="1" grid="0" guides="1" pageWidth="1440" pageHeight="897" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="heading" value="Service architecture" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=42;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="48" y="28" width="1344" height="54.5" as="geometry" />
+        </mxCell>
+        <mxCell id="description" value="Single-host classroom deployment with independent Lending, Dashboard and Reporting processes" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=21;fontColor=#49627a;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="50" y="83" width="1340" height="28.25" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#f5f8fb;" parent="1" vertex="1">
+          <mxGeometry x="50" y="134" width="852" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="browser-title" value="Browser workspaces" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="69" y="150" width="814" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="browser-body" value="Role-gated lending screens and the daily dashboard use the same hostname for session cookies." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="69" y="189" width="814" height="25.75" as="geometry" />
+        </mxCell>
+        <mxCell id="operator" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#f5f8fb;" parent="1" vertex="1">
+          <mxGeometry x="1058" y="134" width="332" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="operator-title" value="Reporting operator" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1077" y="150" width="294" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="operator-body" value="Run token for load and report APIs." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="1077" y="189" width="294" height="25.75" as="geometry" />
+        </mxCell>
+        <mxCell id="dashboard" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#eaf3fa;" parent="1" vertex="1">
+          <mxGeometry x="50" y="327" width="340" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="dashboard-label" value="HTTP · 8766" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=16;fontColor=#245984;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="69" y="342" width="302" height="22.0" as="geometry" />
+        </mxCell>
+        <mxCell id="dashboard-title" value="Dashboard" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="69" y="370" width="302" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="dashboard-body" value="Serves the daily UI.&#10;Forwards only session, sign-in&#10;and dashboard requests.&#10;No database credentials." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="69" y="409" width="302" height="97.0" as="geometry" />
+        </mxCell>
+        <mxCell id="lending" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#eaf3fa;" parent="1" vertex="1">
+          <mxGeometry x="544" y="327" width="354" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="lending-label" value="HTTP · 8765" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=16;fontColor=#245984;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="563" y="342" width="316" height="22.0" as="geometry" />
+        </mxCell>
+        <mxCell id="lending-title" value="Lending" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="563" y="370" width="316" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="lending-body" value="Owns sessions, role-gated APIs,&#10;controlled writes, audit reads,&#10;dashboard queries and the&#10;private quarterly extract." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="563" y="409" width="316" height="97.0" as="geometry" />
+        </mxCell>
+        <mxCell id="reporting" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#eaf3fa;" parent="1" vertex="1">
+          <mxGeometry x="1058" y="327" width="332" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="reporting-label" value="HTTP · 8767" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=16;fontColor=#245984;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1077" y="342" width="294" height="22.0" as="geometry" />
+        </mxCell>
+        <mxCell id="reporting-title" value="Reporting" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1077" y="370" width="294" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="reporting-body" value="Fetches the scoped snapshot.&#10;Loads DuckDB, publishes totals&#10;and reads the published view." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="1077" y="409" width="294" height="73.25" as="geometry" />
+        </mxCell>
+        <mxCell id="workers" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#f3f7fb;" parent="1" vertex="1">
+          <mxGeometry x="50" y="647" width="333" height="184" as="geometry" />
+        </mxCell>
+        <mxCell id="workers-title" value="Background work" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="69" y="663" width="295" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="workers-body" value="Inside Lending when configured&#10;• Assessment recovery and expiry&#10;Separate supervised process&#10;• Daily delinquency worker" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="69" y="702" width="295" height="97.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ods" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#f3f7fb;" parent="1" vertex="1">
+          <mxGeometry x="443" y="647" width="400" height="184" as="geometry" />
+        </mxCell>
+        <mxCell id="ods-title" value="MySQL lending ODS" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="462" y="663" width="362" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ods-body" value="Lending tables, procedures and triggers&#10;Audit events, typed history and projections&#10;Scoped gateways, workers and extractor" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="462" y="702" width="362" height="73.25" as="geometry" />
+        </mxCell>
+        <mxCell id="duckdb" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#f3f7fb;" parent="1" vertex="1">
+          <mxGeometry x="873" y="647" width="230" height="184" as="geometry" />
+        </mxCell>
+        <mxCell id="duckdb-title" value="DuckDB" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="892" y="663" width="192" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="duckdb-body" value="Persistent warehouse&#10;Facts, change IDs,&#10;verified batches" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="892" y="702" width="192" height="73.25" as="geometry" />
+        </mxCell>
+        <mxCell id="publication" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#f3f7fb;" parent="1" vertex="1">
+          <mxGeometry x="1122" y="647" width="268" height="184" as="geometry" />
+        </mxCell>
+        <mxCell id="publication-title" value="MySQL reporting" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1141" y="663" width="230" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="publication-body" value="Separate schema&#10;Publisher writes totals.&#10;BI reader sees the view." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="1141" y="702" width="230" height="73.25" as="geometry" />
+        </mxCell>
+        <mxCell id="browser-dashboard" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="browser" target="dashboard">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="browser-lending" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=0.785;exitY=1;exitDx=0;exitDy=0;entryX=0.4932;entryY=0;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="browser" target="lending">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="operator-reporting" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="operator" target="reporting">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="dashboard-lending" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=1;exitY=0.54;exitDx=0;exitDy=0;entryX=0;entryY=0.54;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="dashboard" target="lending">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reporting-lending" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=0;exitY=0.54;exitDx=0;exitDy=0;entryX=1;entryY=0.54;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="reporting" target="lending">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lending-ods" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=0.28;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="lending" target="ods">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="workers-ods" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="workers" target="ods">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reporting-duckdb" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=0.22;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="reporting" target="duckdb">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1131.04" y="554" />
+              <mxPoint x="988" y="554" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reporting-mysql" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=0.62;exitY=1;exitDx=0;exitDy=0;entryX=0.52836;entryY=0;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="reporting" target="publication">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="browser-dashboard-label" value="Daily dashboard" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=18;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="234" y="268" width="224" height="24.5" as="geometry" />
+        </mxCell>
+        <mxCell id="browser-lending-label" value="Lending screens" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=18;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="740" y="268" width="200" height="24.5" as="geometry" />
+        </mxCell>
+        <mxCell id="operator-reporting-label" value="Load / read&#10;HTTP APIs" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=18;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="1240" y="261" width="150" height="47.0" as="geometry" />
+        </mxCell>
+        <mxCell id="dashboard-lending-label" value="Allowlisted HTTP" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=center;verticalAlign=top;fontFamily=Arial;fontSize=16;fontColor=#49627a;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="392" y="366" width="151" height="22.0" as="geometry" />
+        </mxCell>
+        <mxCell id="dashboard-lending-route" value="Dashboard → Lending" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=center;verticalAlign=top;fontFamily=Arial;fontSize=14;fontColor=#49627a;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="392" y="391" width="151" height="19.5" as="geometry" />
+        </mxCell>
+        <mxCell id="reporting-lending-label" value="Private snapshot" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=center;verticalAlign=top;fontFamily=Arial;fontSize=16;fontColor=#49627a;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="898" y="366" width="160" height="22.0" as="geometry" />
+        </mxCell>
+        <mxCell id="reporting-lending-route" value="Reporting → Lending" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=center;verticalAlign=top;fontFamily=Arial;fontSize=14;fontColor=#49627a;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="898" y="391" width="160" height="19.5" as="geometry" />
+        </mxCell>
+        <mxCell id="lending-ods-label" value="Scoped MySQL routines&#10;and read projections" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=17;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="666" y="552" width="204" height="44.5" as="geometry" />
+        </mxCell>
+        <mxCell id="reporting-duckdb-label" value="Local file" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=17;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="1001" y="575" width="103" height="23.25" as="geometry" />
+        </mxCell>
+        <mxCell id="reporting-mysql-label" value="Publisher /&#10;BI connections" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=17;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="1282" y="548" width="108" height="44.5" as="geometry" />
+        </mxCell>
+        <mxCell id="architecture-footer" value="Each HTTP process exposes GET /healthz. The previous quarterly publication remains readable when Lending stops." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#49627a;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="50" y="849" width="1340" height="25.75" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="release-quarterly-reporting" name="Quarterly reporting flow" data-export="15-quarterly-reporting-flow.svg">
+    <mxGraphModel page="1" pageScale="1" grid="0" guides="1" pageWidth="1440" pageHeight="919" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="heading" value="Quarterly reporting flow" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=42;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="48" y="28" width="1344" height="54.5" as="geometry" />
+        </mxCell>
+        <mxCell id="description" value="Operator starts a refresh with POST /v1/loads. The Reporting process publishes one reconciled batch at a time." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=21;fontColor=#49627a;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="50" y="83" width="1340" height="28.25" as="geometry" />
+        </mxCell>
+        <mxCell id="snapshot" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#eaf3fa;" parent="1" vertex="1">
+          <mxGeometry x="50" y="146" width="400" height="462" as="geometry" />
+        </mxCell>
+        <mxCell id="snapshot-role" value="1 · LENDING AND MYSQL ODS" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=16;fontColor=#245984;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="71" y="165" width="358" height="22.0" as="geometry" />
+        </mxCell>
+        <mxCell id="snapshot-heading" value="Read one consistent snapshot" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=25;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="71" y="197" width="358" height="33.25" as="geometry" />
+        </mxCell>
+        <mxCell id="warehouse" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#f3f7fb;" parent="1" vertex="1">
+          <mxGeometry x="520" y="146" width="400" height="462" as="geometry" />
+        </mxCell>
+        <mxCell id="warehouse-role" value="2 · REPORTING AND DUCKDB" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=16;fontColor=#245984;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="541" y="165" width="358" height="22.0" as="geometry" />
+        </mxCell>
+        <mxCell id="warehouse-heading" value="Load and reconcile facts" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=25;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="541" y="197" width="358" height="33.25" as="geometry" />
+        </mxCell>
+        <mxCell id="publish" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#eaf3fa;" parent="1" vertex="1">
+          <mxGeometry x="990" y="146" width="400" height="462" as="geometry" />
+        </mxCell>
+        <mxCell id="publish-role" value="3 · REPORTING AND MYSQL" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=16;fontColor=#245984;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1011" y="165" width="358" height="22.0" as="geometry" />
+        </mxCell>
+        <mxCell id="publish-heading" value="Publish one verified batch" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=25;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1011" y="197" width="358" height="33.25" as="geometry" />
+        </mxCell>
+        <mxCell id="activation-heading" value="QuarterlyActivation" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=20;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="71" y="254" width="358" height="27.0" as="geometry" />
+        </mxCell>
+        <mxCell id="activation-body" value="One row per loan activation.&#10;ActivatedAt and funded principal." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="71" y="283" width="358" height="49.5" as="geometry" />
+        </mxCell>
+        <mxCell id="repayment-heading" value="QuarterlyRepayment" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=20;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="71" y="338" width="358" height="27.0" as="geometry" />
+        </mxCell>
+        <mxCell id="repayment-body" value="One row per (loan, repayment number).&#10;PostedAt and posted principal." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="71" y="367" width="358" height="49.5" as="geometry" />
+        </mxCell>
+        <mxCell id="journal-heading" value="QuarterlyChange" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=20;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="71" y="422" width="358" height="27.0" as="geometry" />
+        </mxCell>
+        <mxCell id="journal-body" value="Visible change IDs carry affected keys,&#10;including repeat keys and deletions." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="71" y="451" width="358" height="49.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cutoff-heading" value="Consistent read" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=20;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="71" y="506" width="358" height="27.0" as="geometry" />
+        </mxCell>
+        <mxCell id="cutoff-body" value="One UTC cutoff label, source identity&#10;and independent ODS quarter totals." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="71" y="535" width="358" height="49.5" as="geometry" />
+        </mxCell>
+        <mxCell id="refresh-heading" value="Refresh by journal ID" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=20;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="541" y="254" width="358" height="27.0" as="geometry" />
+        </mxCell>
+        <mxCell id="refresh-body" value="First load copies all facts. Later loads&#10;use visible IDs absent from seen_changes.&#10;Replace or remove affected fact keys." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="541" y="283" width="358" height="73.25" as="geometry" />
+        </mxCell>
+        <mxCell id="reconcile-heading" value="Reconcile by UTC quarter" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=20;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="541" y="366" width="358" height="27.0" as="geometry" />
+        </mxCell>
+        <mxCell id="reconcile-body" value="Compare complete fact rows and totals&#10;against the ODS. Aggregate both grains&#10;independently and use integer cents." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="541" y="395" width="358" height="73.25" as="geometry" />
+        </mxCell>
+        <mxCell id="save-heading" value="Commit verified warehouse batch" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=20;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="541" y="478" width="358" height="27.0" as="geometry" />
+        </mxCell>
+        <mxCell id="save-body" value="Save facts, seen IDs and quarter rows&#10;with the batch ID and cutoff in one&#10;DuckDB transaction." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="541" y="507" width="358" height="73.25" as="geometry" />
+        </mxCell>
+        <mxCell id="lock-heading" value="Lock the publication singleton" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=20;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1011" y="254" width="358" height="27.0" as="geometry" />
+        </mxCell>
+        <mxCell id="lock-body" value="Check the predecessor or verify that&#10;this batch already committed." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="1011" y="283" width="358" height="49.5" as="geometry" />
+        </mxCell>
+        <mxCell id="publish-transaction-heading" value="Replace totals and advance pointer" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=20;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1011" y="338" width="358" height="27.0" as="geometry" />
+        </mxCell>
+        <mxCell id="publish-transaction-body" value="Replace QuarterlyTotals and update&#10;QuarterlyPublication in one transaction.&#10;Verify rows and cutoff before commit." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="1011" y="367" width="358" height="73.25" as="geometry" />
+        </mxCell>
+        <mxCell id="expose-heading" value="Read the committed view" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=20;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="1011" y="450" width="358" height="27.0" as="geometry" />
+        </mxCell>
+        <mxCell id="expose-body" value="GET /v1/quarters uses the BI login to&#10;read PublishedQuarterly. Acknowledge&#10;publication in DuckDB after commit." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="1011" y="479" width="358" height="73.25" as="geometry" />
+        </mxCell>
+        <mxCell id="snapshot-to-warehouse" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="snapshot" target="warehouse">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="warehouse-to-publication" value="" style="edgeStyle=segmentEdgeStyle;rounded=0;html=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#245984;strokeWidth=2.2;endArrow=block;endFill=1;" parent="1" edge="1" source="warehouse" target="publish">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="snapshot-arrow-label" value="HTTP →" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=center;verticalAlign=top;fontFamily=Arial;fontSize=16;fontColor=#245984;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="452" y="345" width="66" height="22.0" as="geometry" />
+        </mxCell>
+        <mxCell id="publication-arrow-label" value="SQL →" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=center;verticalAlign=top;fontFamily=Arial;fontSize=16;fontColor=#245984;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="922" y="345" width="66" height="22.0" as="geometry" />
+        </mxCell>
+        <mxCell id="recovery-heading" value="Failure and replay behavior" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=28;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="50" y="643" width="1340" height="37.0" as="geometry" />
+        </mxCell>
+        <mxCell id="fail-load" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#ddc9a4;fillColor=#fff9ee;" parent="1" vertex="1">
+          <mxGeometry x="50" y="697" width="423" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="fail-load-title" value="Warehouse load fails" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="69" y="713" width="385" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="fail-load-body" value="Roll back facts, seen IDs and the new&#10;batch. Keep the prior publication." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="69" y="752" width="385" height="49.5" as="geometry" />
+        </mxCell>
+        <mxCell id="fail-publish" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#ddc9a4;fillColor=#fff9ee;" parent="1" vertex="1">
+          <mxGeometry x="508" y="697" width="423" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="fail-publish-title" value="Publication fails" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="527" y="713" width="385" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="fail-publish-body" value="Keep the old report. Retry the verified&#10;pending batch before a new extract." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="527" y="752" width="385" height="49.5" as="geometry" />
+        </mxCell>
+        <mxCell id="replay" value="" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;strokeWidth=1.5;strokeColor=#b8cbdc;fillColor=#f1f5f9;" parent="1" vertex="1">
+          <mxGeometry x="966" y="697" width="424" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="replay-title" value="Replay and acknowledgment" style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=24;fontColor=#132c45;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="985" y="713" width="386" height="32.0" as="geometry" />
+        </mxCell>
+        <mxCell id="replay-body" value="With unchanged input, keep the batch.&#10;If MySQL already committed, verify it&#10;and restore the DuckDB acknowledgment." style="text;shape=text;html=0;whiteSpace=wrap;overflow=visible;spacing=0;align=left;verticalAlign=top;fontFamily=Arial;fontSize=19;fontColor=#29465f;fontStyle=0;" parent="1" vertex="1">
+          <mxGeometry x="985" y="752" width="386" height="73.25" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

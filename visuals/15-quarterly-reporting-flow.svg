@@ -1,0 +1,238 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="919" viewBox="0 0 1440 919" data-source="Release_Architecture.drawio" data-source-sha256="4d49741f9bd84280d6c6aaad9d0b5a687f71bdf86057792b76b4f013f93b219e" data-page-id="release-quarterly-reporting" role="img" aria-label="Quarterly reporting flow">
+  <title>Quarterly reporting flow</title>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#235983" />
+    </marker>
+  </defs>
+  <g data-cell-id="heading">
+    <text x="48.0" y="70.0" font-family="Arial" font-size="42.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="48.0" dy="0">Quarterly reporting flow</tspan>
+    </text>
+  </g>
+  <g data-cell-id="description">
+    <text x="50.0" y="104.0" font-family="Arial" font-size="21.0" fill="#49627a" text-anchor="start">
+      <tspan x="50.0" dy="0">Operator starts a refresh with POST /v1/loads. The Reporting process publishes one reconciled batch at a time.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="snapshot">
+    <rect stroke="#b8cbdc" fill="#eaf3fa" stroke-width="1.5" x="50.0" y="146.0" width="400.0" height="462.0" />
+  </g>
+  <g data-cell-id="snapshot-role">
+    <text x="71.0" y="181.0" font-family="Arial" font-size="16.0" fill="#245984" text-anchor="start" font-weight="bold">
+      <tspan x="71.0" dy="0">1 · LENDING AND MYSQL ODS</tspan>
+    </text>
+  </g>
+  <g data-cell-id="snapshot-heading">
+    <text x="71.0" y="222.0" font-family="Arial" font-size="25.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="71.0" dy="0">Read one consistent snapshot</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse">
+    <rect stroke="#b8cbdc" fill="#f3f7fb" stroke-width="1.5" x="520.0" y="146.0" width="400.0" height="462.0" />
+  </g>
+  <g data-cell-id="warehouse-role">
+    <text x="541.0" y="181.0" font-family="Arial" font-size="16.0" fill="#245984" text-anchor="start" font-weight="bold">
+      <tspan x="541.0" dy="0">2 · REPORTING AND DUCKDB</tspan>
+    </text>
+  </g>
+  <g data-cell-id="warehouse-heading">
+    <text x="541.0" y="222.0" font-family="Arial" font-size="25.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="541.0" dy="0">Load and reconcile facts</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publish">
+    <rect stroke="#b8cbdc" fill="#eaf3fa" stroke-width="1.5" x="990.0" y="146.0" width="400.0" height="462.0" />
+  </g>
+  <g data-cell-id="publish-role">
+    <text x="1011.0" y="181.0" font-family="Arial" font-size="16.0" fill="#245984" text-anchor="start" font-weight="bold">
+      <tspan x="1011.0" dy="0">3 · REPORTING AND MYSQL</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publish-heading">
+    <text x="1011.0" y="222.0" font-family="Arial" font-size="25.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="1011.0" dy="0">Publish one verified batch</tspan>
+    </text>
+  </g>
+  <g data-cell-id="activation-heading">
+    <text x="71.0" y="274.0" font-family="Arial" font-size="20.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="71.0" dy="0">QuarterlyActivation</tspan>
+    </text>
+  </g>
+  <g data-cell-id="activation-body">
+    <text x="71.0" y="302.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="71.0" dy="0">One row per loan activation.</tspan>
+      <tspan x="71.0" dy="23.75">ActivatedAt and funded principal.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="repayment-heading">
+    <text x="71.0" y="358.0" font-family="Arial" font-size="20.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="71.0" dy="0">QuarterlyRepayment</tspan>
+    </text>
+  </g>
+  <g data-cell-id="repayment-body">
+    <text x="71.0" y="386.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="71.0" dy="0">One row per (loan, repayment number).</tspan>
+      <tspan x="71.0" dy="23.75">PostedAt and posted principal.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="journal-heading">
+    <text x="71.0" y="442.0" font-family="Arial" font-size="20.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="71.0" dy="0">QuarterlyChange</tspan>
+    </text>
+  </g>
+  <g data-cell-id="journal-body">
+    <text x="71.0" y="470.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="71.0" dy="0">Visible change IDs carry affected keys,</tspan>
+      <tspan x="71.0" dy="23.75">including repeat keys and deletions.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="cutoff-heading">
+    <text x="71.0" y="526.0" font-family="Arial" font-size="20.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="71.0" dy="0">Consistent read</tspan>
+    </text>
+  </g>
+  <g data-cell-id="cutoff-body">
+    <text x="71.0" y="554.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="71.0" dy="0">One UTC cutoff label, source identity</tspan>
+      <tspan x="71.0" dy="23.75">and independent ODS quarter totals.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="refresh-heading">
+    <text x="541.0" y="274.0" font-family="Arial" font-size="20.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="541.0" dy="0">Refresh by journal ID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="refresh-body">
+    <text x="541.0" y="302.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="541.0" dy="0">First load copies all facts. Later loads</tspan>
+      <tspan x="541.0" dy="23.75">use visible IDs absent from seen_changes.</tspan>
+      <tspan x="541.0" dy="23.75">Replace or remove affected fact keys.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="reconcile-heading">
+    <text x="541.0" y="386.0" font-family="Arial" font-size="20.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="541.0" dy="0">Reconcile by UTC quarter</tspan>
+    </text>
+  </g>
+  <g data-cell-id="reconcile-body">
+    <text x="541.0" y="414.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="541.0" dy="0">Compare complete fact rows and totals</tspan>
+      <tspan x="541.0" dy="23.75">against the ODS. Aggregate both grains</tspan>
+      <tspan x="541.0" dy="23.75">independently and use integer cents.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="save-heading">
+    <text x="541.0" y="498.0" font-family="Arial" font-size="20.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="541.0" dy="0">Commit verified warehouse batch</tspan>
+    </text>
+  </g>
+  <g data-cell-id="save-body">
+    <text x="541.0" y="526.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="541.0" dy="0">Save facts, seen IDs and quarter rows</tspan>
+      <tspan x="541.0" dy="23.75">with the batch ID and cutoff in one</tspan>
+      <tspan x="541.0" dy="23.75">DuckDB transaction.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="lock-heading">
+    <text x="1011.0" y="274.0" font-family="Arial" font-size="20.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="1011.0" dy="0">Lock the publication singleton</tspan>
+    </text>
+  </g>
+  <g data-cell-id="lock-body">
+    <text x="1011.0" y="302.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="1011.0" dy="0">Check the predecessor or verify that</tspan>
+      <tspan x="1011.0" dy="23.75">this batch already committed.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publish-transaction-heading">
+    <text x="1011.0" y="358.0" font-family="Arial" font-size="20.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="1011.0" dy="0">Replace totals and advance pointer</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publish-transaction-body">
+    <text x="1011.0" y="386.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="1011.0" dy="0">Replace QuarterlyTotals and update</tspan>
+      <tspan x="1011.0" dy="23.75">QuarterlyPublication in one transaction.</tspan>
+      <tspan x="1011.0" dy="23.75">Verify rows and cutoff before commit.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="expose-heading">
+    <text x="1011.0" y="470.0" font-family="Arial" font-size="20.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="1011.0" dy="0">Read the committed view</tspan>
+    </text>
+  </g>
+  <g data-cell-id="expose-body">
+    <text x="1011.0" y="498.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="1011.0" dy="0">GET /v1/quarters uses the BI login to</tspan>
+      <tspan x="1011.0" dy="23.75">read PublishedQuarterly. Acknowledge</tspan>
+      <tspan x="1011.0" dy="23.75">publication in DuckDB after commit.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="snapshot-to-warehouse">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="450.0,377.0 520.0,377.0" />
+  </g>
+  <g data-cell-id="warehouse-to-publication">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="920.0,377.0 990.0,377.0" />
+  </g>
+  <g data-cell-id="snapshot-arrow-label">
+    <text x="485.0" y="361.0" font-family="Arial" font-size="16.0" fill="#245984" text-anchor="middle">
+      <tspan x="485.0" dy="0">HTTP →</tspan>
+    </text>
+  </g>
+  <g data-cell-id="publication-arrow-label">
+    <text x="955.0" y="361.0" font-family="Arial" font-size="16.0" fill="#245984" text-anchor="middle">
+      <tspan x="955.0" dy="0">SQL →</tspan>
+    </text>
+  </g>
+  <g data-cell-id="recovery-heading">
+    <text x="50.0" y="671.0" font-family="Arial" font-size="28.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="50.0" dy="0">Failure and replay behavior</tspan>
+    </text>
+  </g>
+  <g data-cell-id="fail-load">
+    <rect stroke="#ddc9a4" fill="#fff9ee" stroke-width="1.5" x="50.0" y="697.0" width="423.0" height="165.0" />
+  </g>
+  <g data-cell-id="fail-load-title">
+    <text x="69.0" y="737.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="69.0" dy="0">Warehouse load fails</tspan>
+    </text>
+  </g>
+  <g data-cell-id="fail-load-body">
+    <text x="69.0" y="771.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="69.0" dy="0">Roll back facts, seen IDs and the new</tspan>
+      <tspan x="69.0" dy="23.75">batch. Keep the prior publication.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="fail-publish">
+    <rect stroke="#ddc9a4" fill="#fff9ee" stroke-width="1.5" x="508.0" y="697.0" width="423.0" height="165.0" />
+  </g>
+  <g data-cell-id="fail-publish-title">
+    <text x="527.0" y="737.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="527.0" dy="0">Publication fails</tspan>
+    </text>
+  </g>
+  <g data-cell-id="fail-publish-body">
+    <text x="527.0" y="771.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="527.0" dy="0">Keep the old report. Retry the verified</tspan>
+      <tspan x="527.0" dy="23.75">pending batch before a new extract.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="replay">
+    <rect stroke="#b8cbdc" fill="#f1f5f9" stroke-width="1.5" x="966.0" y="697.0" width="424.0" height="165.0" />
+  </g>
+  <g data-cell-id="replay-title">
+    <text x="985.0" y="737.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="985.0" dy="0">Replay and acknowledgment</tspan>
+    </text>
+  </g>
+  <g data-cell-id="replay-body">
+    <text x="985.0" y="771.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="985.0" dy="0">With unchanged input, keep the batch.</tspan>
+      <tspan x="985.0" dy="23.75">If MySQL already committed, verify it</tspan>
+      <tspan x="985.0" dy="23.75">and restore the DuckDB acknowledgment.</tspan>
+    </text>
+  </g>
+</svg>

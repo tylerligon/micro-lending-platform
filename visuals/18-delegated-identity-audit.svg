@@ -1,0 +1,183 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="910" viewBox="0 0 1440 910" data-source="Release_Audit_Flow.drawio" data-source-sha256="919193c59e739327a121b22e67fb178a753867e51141eb5072b14f9907114974" data-page-id="release-delegated-identity-audit" role="img" aria-label="Delegated identity and audit">
+  <title>Delegated identity and audit</title>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#235983" />
+    </marker>
+  </defs>
+  <g data-cell-id="heading">
+    <text x="48.0" y="70.0" font-family="Arial" font-size="42.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="48.0" dy="0">Delegated identity and audit</tspan>
+    </text>
+  </g>
+  <g data-cell-id="description">
+    <text x="50.0" y="104.0" font-family="Arial" font-size="21.0" fill="#49627a" text-anchor="start">
+      <tspan x="50.0" dy="0">A protected Lending command carries the verified person, the actual MySQL login and the action correlation.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="browser-header">
+    <rect stroke="#b8cbdc" fill="#eaf3fa" stroke-width="1.5" x="50.0" y="143.0" width="272.0" height="84.0" />
+  </g>
+  <g data-cell-id="browser-title">
+    <text x="65.0" y="179.0" font-family="Arial" font-size="23.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="65.0" dy="0">Browser</tspan>
+    </text>
+  </g>
+  <g data-cell-id="browser-caption">
+    <text x="65.0" y="207.0" font-family="Arial" font-size="16.0" fill="#49627a" text-anchor="start">
+      <tspan x="65.0" dy="0">Signed-in session cookie</tspan>
+    </text>
+  </g>
+  <g data-cell-id="browser">
+    <rect stroke="#b8cbdc" fill="#b8cbdc" stroke-width="1.5" x="185.0" y="227.0" width="2.0" height="402.0" />
+  </g>
+  <g data-cell-id="lending-header">
+    <rect stroke="#b8cbdc" fill="#eaf3fa" stroke-width="1.5" x="406.0" y="143.0" width="272.0" height="84.0" />
+  </g>
+  <g data-cell-id="lending-title">
+    <text x="421.0" y="179.0" font-family="Arial" font-size="23.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="421.0" dy="0">Lending backend</tspan>
+    </text>
+  </g>
+  <g data-cell-id="lending-caption">
+    <text x="421.0" y="207.0" font-family="Arial" font-size="16.0" fill="#49627a" text-anchor="start">
+      <tspan x="421.0" dy="0">Session supplies the person</tspan>
+    </text>
+  </g>
+  <g data-cell-id="lending">
+    <rect stroke="#b8cbdc" fill="#b8cbdc" stroke-width="1.5" x="541.0" y="227.0" width="2.0" height="402.0" />
+  </g>
+  <g data-cell-id="mysql-header">
+    <rect stroke="#b8cbdc" fill="#eaf3fa" stroke-width="1.5" x="762.0" y="143.0" width="272.0" height="84.0" />
+  </g>
+  <g data-cell-id="mysql-title">
+    <text x="777.0" y="179.0" font-family="Arial" font-size="23.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="777.0" dy="0">MySQL delegation</tspan>
+    </text>
+  </g>
+  <g data-cell-id="mysql-caption">
+    <text x="777.0" y="207.0" font-family="Arial" font-size="16.0" fill="#49627a" text-anchor="start">
+      <tspan x="777.0" dy="0">Actual login from USER()</tspan>
+    </text>
+  </g>
+  <g data-cell-id="mysql">
+    <rect stroke="#b8cbdc" fill="#b8cbdc" stroke-width="1.5" x="897.0" y="227.0" width="2.0" height="402.0" />
+  </g>
+  <g data-cell-id="routine-header">
+    <rect stroke="#b8cbdc" fill="#eaf3fa" stroke-width="1.5" x="1118.0" y="143.0" width="272.0" height="84.0" />
+  </g>
+  <g data-cell-id="routine-title">
+    <text x="1133.0" y="179.0" font-family="Arial" font-size="23.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="1133.0" dy="0">Business routine</tspan>
+    </text>
+  </g>
+  <g data-cell-id="routine-caption">
+    <text x="1133.0" y="207.0" font-family="Arial" font-size="16.0" fill="#49627a" text-anchor="start">
+      <tspan x="1133.0" dy="0">Definer supplies SQL privileges</tspan>
+    </text>
+  </g>
+  <g data-cell-id="routine">
+    <rect stroke="#b8cbdc" fill="#b8cbdc" stroke-width="1.5" x="1253.0" y="227.0" width="2.0" height="402.0" />
+  </g>
+  <g data-cell-id="command">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="187.0,275.0 541.0,275.0" />
+  </g>
+  <g data-cell-id="command-label">
+    <text x="364.0" y="266.0" font-family="Arial" font-size="15.0" fill="#29465f" text-anchor="middle">
+      <tspan x="364.0" dy="0">Protected command with CSRF →</tspan>
+    </text>
+  </g>
+  <g data-cell-id="open">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="543.0,318.0 897.0,318.0" />
+  </g>
+  <g data-cell-id="open-label">
+    <text x="720.0" y="309.0" font-family="Arial" font-size="15.0" fill="#29465f" text-anchor="middle">
+      <tspan x="720.0" dy="0">Scoped connection requests a challenge →</tspan>
+    </text>
+  </g>
+  <g data-cell-id="challenge">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="897.0,361.0 543.0,361.0" />
+  </g>
+  <g data-cell-id="challenge-label">
+    <text x="720.0" y="352.0" font-family="Arial" font-size="15.0" fill="#29465f" text-anchor="middle">
+      <tspan x="720.0" dy="0">← One-use challenge, valid for 30 seconds</tspan>
+    </text>
+  </g>
+  <g data-cell-id="proof">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="543.0,404.0 897.0,404.0" />
+  </g>
+  <g data-cell-id="proof-label">
+    <text x="720.0" y="395.0" font-family="Arial" font-size="15.0" fill="#29465f" text-anchor="middle">
+      <tspan x="720.0" dy="0">Proof binds actor, action, context and arguments →</tspan>
+    </text>
+  </g>
+  <g data-cell-id="verified">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="899.0,447.0 1253.0,447.0" />
+  </g>
+  <g data-cell-id="verified-label">
+    <text x="1076.0" y="438.0" font-family="Arial" font-size="15.0" fill="#29465f" text-anchor="middle">
+      <tspan x="1076.0" dy="0">Verified person on the same DB connection →</tspan>
+    </text>
+  </g>
+  <g data-cell-id="decision">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="1253.0,490.0 899.0,490.0" />
+  </g>
+  <g data-cell-id="decision-label">
+    <text x="1076.0" y="481.0" font-family="Arial" font-size="15.0" fill="#29465f" text-anchor="middle">
+      <tspan x="1076.0" dy="0">← Outcome after live checks for role and scope</tspan>
+    </text>
+  </g>
+  <g data-cell-id="result">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="897.0,533.0 543.0,533.0" />
+  </g>
+  <g data-cell-id="result-label">
+    <text x="720.0" y="524.0" font-family="Arial" font-size="15.0" fill="#29465f" text-anchor="middle">
+      <tspan x="720.0" dy="0">← Return result with action correlation</tspan>
+    </text>
+  </g>
+  <g data-cell-id="receipt">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="541.0,576.0 187.0,576.0" />
+  </g>
+  <g data-cell-id="receipt-label">
+    <text x="364.0" y="567.0" font-family="Arial" font-size="15.0" fill="#29465f" text-anchor="middle">
+      <tspan x="364.0" dy="0">← Return outcome or financial receipt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="phases">
+    <rect stroke="#b8cbdc" fill="#f3f7fb" stroke-width="1.5" x="50.0" y="671.0" width="660.0" height="177.0" />
+  </g>
+  <g data-cell-id="phases-title">
+    <text x="69.0" y="711.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="69.0" dy="0">Follow-up phases use fresh proof</tspan>
+    </text>
+  </g>
+  <g data-cell-id="phases-body">
+    <text x="69.0" y="745.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="69.0" dy="0">Credit and submission reserve one connection and transaction.</tspan>
+      <tspan x="69.0" dy="23.75">The next call uses the same actor and correlation, a fresh proof,</tspan>
+      <tspan x="69.0" dy="23.75">the original transaction event and the stored prepared-state digest.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="commit">
+    <rect stroke="#b8cbdc" fill="#f3f7fb" stroke-width="1.5" x="730.0" y="671.0" width="660.0" height="177.0" />
+  </g>
+  <g data-cell-id="commit-title">
+    <text x="749.0" y="711.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="749.0" dy="0">Business effects and required audit commit together</tspan>
+    </text>
+  </g>
+  <g data-cell-id="commit-body">
+    <text x="749.0" y="745.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="749.0" dy="0">Success audit and history retain the verified person, actual login,</tspan>
+      <tspan x="749.0" dy="23.75">database UTC time and correlation wherever applicable.</tspan>
+      <tspan x="749.0" dy="23.75">Required capture failure rolls back the write and its success evidence.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="identity-note">
+    <text x="50.0" y="888.0" font-family="Arial" font-size="19.0" fill="#49627a" text-anchor="start">
+      <tspan x="50.0" dy="0">A valid proof identifies the person. The database still makes the authorization decision using the current grants.</tspan>
+    </text>
+  </g>
+</svg>

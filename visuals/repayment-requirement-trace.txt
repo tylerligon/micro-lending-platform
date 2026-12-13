@@ -1,0 +1,2 @@
+FR-17/18/20/21 → sp_post_repayment + trg_allocation_after_insert
+              → tests/repayments/live.py → executed log + source revision

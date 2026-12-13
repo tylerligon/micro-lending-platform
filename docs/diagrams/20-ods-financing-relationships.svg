@@ -1,0 +1,359 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="925" viewBox="0 0 1540 925" data-source="Release_Relationships.drawio" data-source-sha256="3b3c5b284c615ab41e25dcccba19c79d53414308c67f94658eb25cfb464c74c3" data-page-id="20-ods-financing-relationships" role="img" aria-label="Lending ODS · financing relationships">
+  <title>Lending ODS · financing relationships</title>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#235983" />
+    </marker>
+  </defs>
+  <g data-cell-id="title">
+    <text x="50.0" y="71.75" font-family="Arial" font-size="38.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="50.0" dy="0">Lending ODS · financing relationships</tspan>
+    </text>
+  </g>
+  <g data-cell-id="subtitle">
+    <text x="50.0" y="118.5" font-family="Arial" font-size="20.0" fill="#183247" text-anchor="start">
+      <tspan x="50.0" dy="0">Numbers at each end show participation under the installed foreign key. PK columns are shown in each table.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="User">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="50.0" y="180.0" width="270.0" height="88.0" />
+  </g>
+  <g data-cell-id="User.title">
+    <text x="65.0" y="210.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="65.0" dy="0">User</tspan>
+    </text>
+  </g>
+  <g data-cell-id="User.details">
+    <text x="65.0" y="248.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="65.0" dy="0">PK (UserID)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="LoanRequest">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="430.0" y="180.0" width="270.0" height="88.0" />
+  </g>
+  <g data-cell-id="LoanRequest.title">
+    <text x="445.0" y="210.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="445.0" dy="0">LoanRequest</tspan>
+    </text>
+  </g>
+  <g data-cell-id="LoanRequest.details">
+    <text x="445.0" y="248.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="445.0" dy="0">PK (RequestID)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Loan">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="810.0" y="180.0" width="270.0" height="88.0" />
+  </g>
+  <g data-cell-id="Loan.title">
+    <text x="825.0" y="210.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="825.0" dy="0">Loan</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Loan.details">
+    <text x="825.0" y="248.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="825.0" dy="0">PK (LoanID)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Installment">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1190.0" y="180.0" width="300.0" height="88.0" />
+  </g>
+  <g data-cell-id="Installment.title">
+    <text x="1205.0" y="210.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1205.0" dy="0">Installment</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Installment.details">
+    <text x="1205.0" y="248.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="1205.0" dy="0">PK (LoanID, InstallmentNumber)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BorrowerProfile">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="50.0" y="420.0" width="270.0" height="88.0" />
+  </g>
+  <g data-cell-id="BorrowerProfile.title">
+    <text x="65.0" y="450.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="65.0" dy="0">BorrowerProfile</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BorrowerProfile.details">
+    <text x="65.0" y="488.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="65.0" dy="0">PK (UserID)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RequestEvaluation">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="430.0" y="420.0" width="270.0" height="88.0" />
+  </g>
+  <g data-cell-id="RequestEvaluation.title">
+    <text x="445.0" y="450.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="445.0" dy="0">RequestEvaluation</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RequestEvaluation.details">
+    <text x="445.0" y="488.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="445.0" dy="0">PK (EvaluationID)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Repayment">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="810.0" y="420.0" width="270.0" height="88.0" />
+  </g>
+  <g data-cell-id="Repayment.title">
+    <text x="825.0" y="450.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="825.0" dy="0">Repayment</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Repayment.details">
+    <text x="825.0" y="488.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="825.0" dy="0">PK (LoanID, RepaymentNumber)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RepaymentAllocation">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1190.0" y="420.0" width="300.0" height="106.0" />
+  </g>
+  <g data-cell-id="RepaymentAllocation.title">
+    <text x="1205.0" y="450.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1205.0" dy="0">RepaymentAllocation</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RepaymentAllocation.details">
+    <text x="1205.0" y="486.75" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="1205.0" dy="0">PK (LoanID, RepaymentNumber,</tspan>
+      <tspan x="1205.0" dy="21.25">InstallmentNumber)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="OperationReceipt">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="50.0" y="665.0" width="270.0" height="88.0" />
+  </g>
+  <g data-cell-id="OperationReceipt.title">
+    <text x="65.0" y="695.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="65.0" dy="0">OperationReceipt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="OperationReceipt.details">
+    <text x="65.0" y="733.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="65.0" dy="0">PK (OperationID)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitment">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="430.0" y="665.0" width="270.0" height="88.0" />
+  </g>
+  <g data-cell-id="FundingCommitment.title">
+    <text x="445.0" y="695.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="445.0" dy="0">FundingCommitment</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitment.details">
+    <text x="445.0" y="733.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="445.0" dy="0">PK (CommitmentID)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="LoanRequest.BorrowerID">
+    <polyline stroke="#235983" fill="none" stroke-width="2" points="320.0,224.0 430.0,224.0" />
+  </g>
+  <g data-cell-id="LoanRequest.BorrowerID.parent">
+    <text x="345.0" y="213.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="345.0" dy="0">1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="LoanRequest.BorrowerID.child">
+    <text x="407.0" y="213.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="407.0" dy="0">0..N</tspan>
+    </text>
+  </g>
+  <g data-cell-id="LoanRequest.BorrowerID.field">
+    <text x="375.0" y="253.125" font-family="Arial" font-size="15.0" fill="#183247" text-anchor="middle">
+      <tspan x="375.0" dy="0">BorrowerID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Loan.RequestID">
+    <polyline stroke="#235983" fill="none" stroke-width="2" points="700.0,224.0 810.0,224.0" />
+  </g>
+  <g data-cell-id="Loan.RequestID.parent">
+    <text x="725.0" y="213.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="725.0" dy="0">1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Loan.RequestID.child">
+    <text x="787.0" y="213.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="787.0" dy="0">0..1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Loan.RequestID.field">
+    <text x="755.0" y="253.125" font-family="Arial" font-size="15.0" fill="#183247" text-anchor="middle">
+      <tspan x="755.0" dy="0">RequestID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Installment.LoanID">
+    <polyline stroke="#235983" fill="none" stroke-width="2" points="1080.0,224.0 1190.0,224.0" />
+  </g>
+  <g data-cell-id="Installment.LoanID.parent">
+    <text x="1105.0" y="213.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="1105.0" dy="0">1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Installment.LoanID.child">
+    <text x="1167.0" y="213.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="1167.0" dy="0">0..N</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Installment.LoanID.field">
+    <text x="1135.0" y="253.125" font-family="Arial" font-size="15.0" fill="#183247" text-anchor="middle">
+      <tspan x="1135.0" dy="0">LoanID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BorrowerProfile.UserID">
+    <polyline stroke="#235983" fill="none" stroke-width="2" points="185.0,268.0 185.0,420.0" />
+  </g>
+  <g data-cell-id="BorrowerProfile.UserID.parent">
+    <text x="215.0" y="292.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="215.0" dy="0">1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BorrowerProfile.UserID.child">
+    <text x="215.0" y="407.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="215.0" dy="0">0..1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BorrowerProfile.UserID.field">
+    <text x="231.5" y="343.125" font-family="Arial" font-size="15.0" fill="#183247" text-anchor="middle">
+      <tspan x="231.5" dy="0">UserID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RequestEvaluation.RequestID">
+    <polyline stroke="#235983" fill="none" stroke-width="2" points="565.0,268.0 565.0,420.0" />
+  </g>
+  <g data-cell-id="RequestEvaluation.RequestID.parent">
+    <text x="595.0" y="292.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="595.0" dy="0">1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RequestEvaluation.RequestID.child">
+    <text x="595.0" y="407.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="595.0" dy="0">0..N</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RequestEvaluation.RequestID.field">
+    <text x="616.0" y="343.125" font-family="Arial" font-size="15.0" fill="#183247" text-anchor="middle">
+      <tspan x="616.0" dy="0">RequestID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Repayment.LoanID">
+    <polyline stroke="#235983" fill="none" stroke-width="2" points="945.0,268.0 945.0,420.0" />
+  </g>
+  <g data-cell-id="Repayment.LoanID.parent">
+    <text x="975.0" y="292.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="975.0" dy="0">1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Repayment.LoanID.child">
+    <text x="975.0" y="407.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="975.0" dy="0">0..N</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Repayment.LoanID.field">
+    <text x="990.5" y="343.125" font-family="Arial" font-size="15.0" fill="#183247" text-anchor="middle">
+      <tspan x="990.5" dy="0">LoanID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RepaymentAllocation.LoanID-InstallmentNumber">
+    <polyline stroke="#235983" fill="none" stroke-width="2" points="1340.0,268.0 1340.0,420.0" />
+  </g>
+  <g data-cell-id="RepaymentAllocation.LoanID-InstallmentNumber.parent">
+    <text x="1370.0" y="292.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="1370.0" dy="0">1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RepaymentAllocation.LoanID-InstallmentNumber.child">
+    <text x="1370.0" y="407.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="1370.0" dy="0">0..N</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RepaymentAllocation.LoanID-InstallmentNumber.field">
+    <text x="1219.0" y="343.125" font-family="Arial" font-size="15.0" fill="#183247" text-anchor="middle">
+      <tspan x="1219.0" dy="0">LoanID + InstallmentNumber</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RepaymentAllocation.LoanID-RepaymentNumber">
+    <polyline stroke="#235983" fill="none" stroke-width="2" points="1080.0,464.0 1190.0,464.0" />
+  </g>
+  <g data-cell-id="RepaymentAllocation.LoanID-RepaymentNumber.parent">
+    <text x="1105.0" y="454.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="1105.0" dy="0">1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RepaymentAllocation.LoanID-RepaymentNumber.child">
+    <text x="1167.0" y="454.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="1167.0" dy="0">0..N</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitment.EvaluationID">
+    <polyline stroke="#235983" fill="none" stroke-width="2" points="565.0,508.0 565.0,665.0" />
+  </g>
+  <g data-cell-id="FundingCommitment.EvaluationID.parent">
+    <text x="595.0" y="532.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="595.0" dy="0">1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitment.EvaluationID.child">
+    <text x="595.0" y="652.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="595.0" dy="0">0..1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitment.EvaluationID.field">
+    <text x="627.0" y="583.125" font-family="Arial" font-size="15.0" fill="#183247" text-anchor="middle">
+      <tspan x="627.0" dy="0">EvaluationID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitment.OperationID">
+    <polyline stroke="#235983" fill="none" stroke-width="2" points="320.0,709.0 430.0,709.0" />
+  </g>
+  <g data-cell-id="FundingCommitment.OperationID.parent">
+    <text x="345.0" y="698.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="345.0" dy="0">1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitment.OperationID.child">
+    <text x="407.0" y="698.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="407.0" dy="0">0..1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitment.OperationID.field">
+    <text x="375.0" y="738.125" font-family="Arial" font-size="15.0" fill="#183247" text-anchor="middle">
+      <tspan x="375.0" dy="0">OperationID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitment.RequestID">
+    <polyline stroke="#235983" fill="none" stroke-width="2" points="678.0,268.0 678.0,312.0 745.0,312.0 745.0,709.0 700.0,709.0" />
+  </g>
+  <g data-cell-id="FundingCommitment.RequestID.parent">
+    <text x="654.0" y="292.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="654.0" dy="0">1</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitment.RequestID.child">
+    <text x="728.0" y="734.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle" font-weight="bold">
+      <tspan x="728.0" dy="0">0..N</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitment.RequestID.field">
+    <text x="795.5" y="583.125" font-family="Arial" font-size="15.0" fill="#183247" text-anchor="middle">
+      <tspan x="795.5" dy="0">RequestID</tspan>
+    </text>
+  </g>
+  <g data-cell-id="allocation.join">
+    <text x="810.0" y="555.875" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="810.0" dy="0">Allocation also references Repayment by (LoanID, RepaymentNumber).</tspan>
+    </text>
+  </g>
+  <g data-cell-id="rules">
+    <text x="50.0" y="832.5" font-family="Arial" font-size="20.0" fill="#183247" text-anchor="start">
+      <tspan x="50.0" dy="0">The credit workflow creates a Loan only after full funding. Exactly 3 or 6 installments is a transaction rule.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="scope">
+    <text x="50.0" y="882.5" font-family="Arial" font-size="20.0" fill="#183247" text-anchor="start">
+      <tspan x="50.0" dy="0">Selected financing links. The physical ERD contains the complete columns, relationship inventory, and constraints.</tspan>
+    </text>
+  </g>
+</svg>

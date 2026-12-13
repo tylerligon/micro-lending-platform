@@ -1,0 +1,2 @@
+MySQL ODS → Lending snapshot API → DuckDB facts/batches
+          → MySQL reporting → PublishedQuarterly query

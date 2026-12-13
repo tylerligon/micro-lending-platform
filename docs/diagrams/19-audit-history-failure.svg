@@ -1,0 +1,170 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1006" viewBox="0 0 1440 1006" data-source="Release_Audit_Flow.drawio" data-source-sha256="919193c59e739327a121b22e67fb178a753867e51141eb5072b14f9907114974" data-page-id="release-audit-history-failure" role="img" aria-label="Audit outcomes and history reads">
+  <title>Audit outcomes and history reads</title>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#235983" />
+    </marker>
+  </defs>
+  <g data-cell-id="heading">
+    <text x="48.0" y="70.0" font-family="Arial" font-size="42.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="48.0" dy="0">Audit outcomes and history reads</tspan>
+    </text>
+  </g>
+  <g data-cell-id="description">
+    <text x="50.0" y="104.0" font-family="Arial" font-size="21.0" fill="#49627a" text-anchor="start">
+      <tspan x="50.0" dy="0">Audit events capture business decisions. Typed history captures the temporal record versions that committed.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="preverify">
+    <rect stroke="#ddc9a4" fill="#fff9ee" stroke-width="1.5" x="50.0" y="141.0" width="420.0" height="222.0" />
+  </g>
+  <g data-cell-id="preverify-title">
+    <text x="69.0" y="181.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="69.0" dy="0">Invalid or missing proof</tspan>
+    </text>
+  </g>
+  <g data-cell-id="preverify-body">
+    <text x="69.0" y="215.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="69.0" dy="0">A denial caught by the SQL wrapper</tspan>
+      <tspan x="69.0" dy="23.75">records the actual MySQL login and a</tspan>
+      <tspan x="69.0" dy="23.75">database-generated correlation. Human</tspan>
+      <tspan x="69.0" dy="23.75">identity remains unverified.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="rollback">
+    <rect stroke="#ddc9a4" fill="#fff9ee" stroke-width="1.5" x="510.0" y="141.0" width="420.0" height="222.0" />
+  </g>
+  <g data-cell-id="rollback-title">
+    <text x="529.0" y="181.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="529.0" dy="0">Verified write rolls back</tspan>
+    </text>
+  </g>
+  <g data-cell-id="rollback-body">
+    <text x="529.0" y="215.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="529.0" dy="0">Business, history and success records</tspan>
+      <tspan x="529.0" dy="23.75">roll back. A separate transaction can</tspan>
+      <tspan x="529.0" dy="23.75">retain verified actor, login and correlation</tspan>
+      <tspan x="529.0" dy="23.75">in a denied or failed attempt.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="eligibility">
+    <rect stroke="#ddc9a4" fill="#fff9ee" stroke-width="1.5" x="970.0" y="141.0" width="420.0" height="222.0" />
+  </g>
+  <g data-cell-id="eligibility-title">
+    <text x="989.0" y="181.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="989.0" dy="0">Eligibility check denies credit</tspan>
+    </text>
+  </g>
+  <g data-cell-id="eligibility-body">
+    <text x="989.0" y="215.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="989.0" dy="0">The credit workflow can commit the</tspan>
+      <tspan x="989.0" dy="23.75">protected evaluation and denial while</tspan>
+      <tspan x="989.0" dy="23.75">leaving the requested financial effect</tspan>
+      <tspan x="989.0" dy="23.75">unapplied.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="fallback">
+    <rect stroke="#b8cbdc" fill="#f1f5f9" stroke-width="1.5" x="50.0" y="395.0" width="660.0" height="175.0" />
+  </g>
+  <g data-cell-id="fallback-title">
+    <text x="69.0" y="435.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="69.0" dy="0">Fallback when database audit is unavailable</tspan>
+    </text>
+  </g>
+  <g data-cell-id="fallback-body">
+    <text x="69.0" y="469.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="69.0" dy="0">Lending can retain a sanitized local attempt with the app-session</tspan>
+      <tspan x="69.0" dy="23.75">actor and observation time. It carries no database login.</tspan>
+      <tspan x="69.0" dy="23.75">Exact-context lookup checks MySQL authorization first.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="worker">
+    <rect stroke="#b8cbdc" fill="#f1f5f9" stroke-width="1.5" x="730.0" y="395.0" width="660.0" height="175.0" />
+  </g>
+  <g data-cell-id="worker-title">
+    <text x="749.0" y="435.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="749.0" dy="0">Technical jobs and human initiators</tspan>
+    </text>
+  </g>
+  <g data-cell-id="worker-body">
+    <text x="749.0" y="469.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="749.0" dy="0">Pure scheduled work uses a scoped worker login and no person.</tspan>
+      <tspan x="749.0" dy="23.75">A service outcome can have a separate verified initiator,</tspan>
+      <tspan x="749.0" dy="23.75">such as the lender whose final contribution activates a loan.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="read-gate">
+    <rect stroke="#b8cbdc" fill="#eaf3fa" stroke-width="1.5" x="50.0" y="611.0" width="1340.0" height="90.0" />
+  </g>
+  <g data-cell-id="read-gate-heading">
+    <text x="69.0" y="649.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="69.0" dy="0">Audit Trail reader</tspan>
+    </text>
+  </g>
+  <g data-cell-id="read-gate-detail">
+    <text x="69.0" y="682.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="69.0" dy="0">Each signed page needs one active Administrator or Auditor role with both all-request and all-loan read scope.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="temporal">
+    <rect stroke="#b8cbdc" fill="#f3f7fb" stroke-width="1.5" x="50.0" y="751.0" width="420.0" height="220.0" />
+  </g>
+  <g data-cell-id="temporal-title">
+    <text x="69.0" y="791.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="69.0" dy="0">Typed history and as-of</tspan>
+    </text>
+  </g>
+  <g data-cell-id="temporal-body">
+    <text x="69.0" y="825.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="69.0" dy="0">Eight mirrors feed the timeline.</tspan>
+      <tspan x="69.0" dy="23.75">Read a bounded page of safe old/new</tspan>
+      <tspan x="69.0" dy="23.75">values or the version valid at a UTC</tspan>
+      <tspan x="69.0" dy="23.75">instant. Its end time is exclusive.</tspan>
+      <tspan x="69.0" dy="23.75">Financial envelopes are withheld.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="cycle">
+    <rect stroke="#b8cbdc" fill="#f3f7fb" stroke-width="1.5" x="510.0" y="751.0" width="420.0" height="220.0" />
+  </g>
+  <g data-cell-id="cycle-title">
+    <text x="529.0" y="791.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="529.0" dy="0">Financing cycle events</tspan>
+    </text>
+  </g>
+  <g data-cell-id="cycle-body">
+    <text x="529.0" y="825.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="529.0" dy="0">Resolve events from a request or loan.</tspan>
+      <tspan x="529.0" dy="23.75">Project the actor, actual login, initiator,</tspan>
+      <tspan x="529.0" dy="23.75">outcome and permitted field changes.</tspan>
+      <tspan x="529.0" dy="23.75">Auditors see redacted references and</tspan>
+      <tspan x="529.0" dy="23.75">terminal explanations.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="attempt">
+    <rect stroke="#b8cbdc" fill="#f3f7fb" stroke-width="1.5" x="970.0" y="751.0" width="420.0" height="220.0" />
+  </g>
+  <g data-cell-id="attempt-title">
+    <text x="989.0" y="791.0" font-family="Arial" font-size="24.0" fill="#132c45" text-anchor="start" font-weight="bold">
+      <tspan x="989.0" dy="0">Failed or denied attempt</tspan>
+    </text>
+  </g>
+  <g data-cell-id="attempt-body">
+    <text x="989.0" y="825.0" font-family="Arial" font-size="19.0" fill="#29465f" text-anchor="start">
+      <tspan x="989.0" dy="0">Look up the exact attempt correlation.</tspan>
+      <tspan x="989.0" dy="23.75">Read the safe database result first.</tspan>
+      <tspan x="989.0" dy="23.75">If absent, check matching local fallback</tspan>
+      <tspan x="989.0" dy="23.75">after MySQL authorizes the lookup.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="read-temporal">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="260.0,701.0 260.0,751.0" />
+  </g>
+  <g data-cell-id="read-cycle">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="720.0,701.0 720.0,751.0" />
+  </g>
+  <g data-cell-id="read-attempt">
+    <polyline stroke="#245984" fill="none" stroke-width="2.2" marker-end="url(#arrow)" points="1180.0,701.0 1180.0,751.0" />
+  </g>
+</svg>

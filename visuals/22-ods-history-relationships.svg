@@ -1,0 +1,302 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="850" viewBox="0 0 1540 850" data-source="Release_Relationships.drawio" data-source-sha256="3b3c5b284c615ab41e25dcccba19c79d53414308c67f94658eb25cfb464c74c3" data-page-id="22-ods-history-relationships" role="img" aria-label="Lending ODS · typed history mirrors">
+  <title>Lending ODS · typed history mirrors</title>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#235983" />
+    </marker>
+  </defs>
+  <g data-cell-id="title">
+    <text x="50.0" y="71.75" font-family="Arial" font-size="38.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="50.0" dy="0">Lending ODS · typed history mirrors</tspan>
+    </text>
+  </g>
+  <g data-cell-id="subtitle">
+    <text x="50.0" y="118.5" font-family="Arial" font-size="20.0" fill="#183247" text-anchor="start">
+      <tspan x="50.0" dy="0">Dashed lines show capture from a live table into its typed mirror. These links are maintained by triggers.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BorrowerProfile">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="50.0" y="166.0" width="244.0" height="82.0" />
+  </g>
+  <g data-cell-id="BorrowerProfile.title">
+    <text x="65.0" y="196.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="65.0" dy="0">BorrowerProfile</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BorrowerProfile.details">
+    <text x="65.0" y="231.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="65.0" dy="0">Live row</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BorrowerProfileHistory">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="421.0" y="166.0" width="318.0" height="82.0" />
+  </g>
+  <g data-cell-id="BorrowerProfileHistory.title">
+    <text x="436.0" y="196.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="436.0" dy="0">BorrowerProfileHistory</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BorrowerProfileHistory.details">
+    <text x="436.0" y="231.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="436.0" dy="0">PK (HistoryID)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="BorrowerProfile.capture">
+    <polyline stroke="#235983" fill="none" stroke-width="2" stroke-dasharray="6 4" points="294.0,207.0 421.0,207.0" />
+  </g>
+  <g data-cell-id="BorrowerProfile.label">
+    <text x="356.0" y="196.875" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle">
+      <tspan x="356.0" dy="0">Capture</tspan>
+    </text>
+  </g>
+  <g data-cell-id="LoanRequest">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="50.0" y="289.0" width="244.0" height="82.0" />
+  </g>
+  <g data-cell-id="LoanRequest.title">
+    <text x="65.0" y="319.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="65.0" dy="0">LoanRequest</tspan>
+    </text>
+  </g>
+  <g data-cell-id="LoanRequest.details">
+    <text x="65.0" y="354.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="65.0" dy="0">Live row</tspan>
+    </text>
+  </g>
+  <g data-cell-id="LoanRequestHistory">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="421.0" y="289.0" width="318.0" height="82.0" />
+  </g>
+  <g data-cell-id="LoanRequestHistory.title">
+    <text x="436.0" y="319.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="436.0" dy="0">LoanRequestHistory</tspan>
+    </text>
+  </g>
+  <g data-cell-id="LoanRequestHistory.details">
+    <text x="436.0" y="354.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="436.0" dy="0">PK (HistoryID)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="LoanRequest.capture">
+    <polyline stroke="#235983" fill="none" stroke-width="2" stroke-dasharray="6 4" points="294.0,330.0 421.0,330.0" />
+  </g>
+  <g data-cell-id="LoanRequest.label">
+    <text x="356.0" y="319.875" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle">
+      <tspan x="356.0" dy="0">Capture</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RequestEvaluation">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="50.0" y="412.0" width="244.0" height="82.0" />
+  </g>
+  <g data-cell-id="RequestEvaluation.title">
+    <text x="65.0" y="442.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="65.0" dy="0">RequestEvaluation</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RequestEvaluation.details">
+    <text x="65.0" y="477.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="65.0" dy="0">Live row</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RequestEvaluationHistory">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="421.0" y="412.0" width="318.0" height="82.0" />
+  </g>
+  <g data-cell-id="RequestEvaluationHistory.title">
+    <text x="436.0" y="442.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="436.0" dy="0">RequestEvaluationHistory</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RequestEvaluationHistory.details">
+    <text x="436.0" y="477.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="436.0" dy="0">PK (HistoryID)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RequestEvaluation.capture">
+    <polyline stroke="#235983" fill="none" stroke-width="2" stroke-dasharray="6 4" points="294.0,453.0 421.0,453.0" />
+  </g>
+  <g data-cell-id="RequestEvaluation.label">
+    <text x="356.0" y="442.875" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle">
+      <tspan x="356.0" dy="0">Capture</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitment">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="50.0" y="535.0" width="244.0" height="82.0" />
+  </g>
+  <g data-cell-id="FundingCommitment.title">
+    <text x="65.0" y="565.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="65.0" dy="0">FundingCommitment</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitment.details">
+    <text x="65.0" y="600.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="65.0" dy="0">Live row</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitmentHistory">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="421.0" y="535.0" width="318.0" height="82.0" />
+  </g>
+  <g data-cell-id="FundingCommitmentHistory.title">
+    <text x="436.0" y="565.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="436.0" dy="0">FundingCommitmentHistory</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitmentHistory.details">
+    <text x="436.0" y="600.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="436.0" dy="0">PK (HistoryID)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="FundingCommitment.capture">
+    <polyline stroke="#235983" fill="none" stroke-width="2" stroke-dasharray="6 4" points="294.0,576.0 421.0,576.0" />
+  </g>
+  <g data-cell-id="FundingCommitment.label">
+    <text x="356.0" y="565.875" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle">
+      <tspan x="356.0" dy="0">Capture</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Loan">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="810.0" y="166.0" width="244.0" height="82.0" />
+  </g>
+  <g data-cell-id="Loan.title">
+    <text x="825.0" y="196.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="825.0" dy="0">Loan</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Loan.details">
+    <text x="825.0" y="231.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="825.0" dy="0">Live row</tspan>
+    </text>
+  </g>
+  <g data-cell-id="LoanHistory">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1181.0" y="166.0" width="318.0" height="82.0" />
+  </g>
+  <g data-cell-id="LoanHistory.title">
+    <text x="1196.0" y="196.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1196.0" dy="0">LoanHistory</tspan>
+    </text>
+  </g>
+  <g data-cell-id="LoanHistory.details">
+    <text x="1196.0" y="231.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="1196.0" dy="0">PK (HistoryID)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Loan.capture">
+    <polyline stroke="#235983" fill="none" stroke-width="2" stroke-dasharray="6 4" points="1054.0,207.0 1181.0,207.0" />
+  </g>
+  <g data-cell-id="Loan.label">
+    <text x="1116.0" y="196.875" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle">
+      <tspan x="1116.0" dy="0">Capture</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Installment">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="810.0" y="289.0" width="244.0" height="82.0" />
+  </g>
+  <g data-cell-id="Installment.title">
+    <text x="825.0" y="319.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="825.0" dy="0">Installment</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Installment.details">
+    <text x="825.0" y="354.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="825.0" dy="0">Live row</tspan>
+    </text>
+  </g>
+  <g data-cell-id="InstallmentHistory">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1181.0" y="289.0" width="318.0" height="82.0" />
+  </g>
+  <g data-cell-id="InstallmentHistory.title">
+    <text x="1196.0" y="319.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1196.0" dy="0">InstallmentHistory</tspan>
+    </text>
+  </g>
+  <g data-cell-id="InstallmentHistory.details">
+    <text x="1196.0" y="354.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="1196.0" dy="0">PK (HistoryID)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Installment.capture">
+    <polyline stroke="#235983" fill="none" stroke-width="2" stroke-dasharray="6 4" points="1054.0,330.0 1181.0,330.0" />
+  </g>
+  <g data-cell-id="Installment.label">
+    <text x="1116.0" y="319.875" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle">
+      <tspan x="1116.0" dy="0">Capture</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Repayment">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="810.0" y="412.0" width="244.0" height="82.0" />
+  </g>
+  <g data-cell-id="Repayment.title">
+    <text x="825.0" y="442.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="825.0" dy="0">Repayment</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Repayment.details">
+    <text x="825.0" y="477.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="825.0" dy="0">Live row</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RepaymentHistory">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1181.0" y="412.0" width="318.0" height="82.0" />
+  </g>
+  <g data-cell-id="RepaymentHistory.title">
+    <text x="1196.0" y="442.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1196.0" dy="0">RepaymentHistory</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RepaymentHistory.details">
+    <text x="1196.0" y="477.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="1196.0" dy="0">PK (HistoryID)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="Repayment.capture">
+    <polyline stroke="#235983" fill="none" stroke-width="2" stroke-dasharray="6 4" points="1054.0,453.0 1181.0,453.0" />
+  </g>
+  <g data-cell-id="Repayment.label">
+    <text x="1116.0" y="442.875" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle">
+      <tspan x="1116.0" dy="0">Capture</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RepaymentAllocation">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="810.0" y="535.0" width="244.0" height="82.0" />
+  </g>
+  <g data-cell-id="RepaymentAllocation.title">
+    <text x="825.0" y="565.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="825.0" dy="0">RepaymentAllocation</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RepaymentAllocation.details">
+    <text x="825.0" y="600.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="825.0" dy="0">Live row</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RepaymentAllocationHistory">
+    <rect stroke="#235983" fill="#eef5f9" stroke-width="1.5" x="1181.0" y="535.0" width="318.0" height="82.0" />
+  </g>
+  <g data-cell-id="RepaymentAllocationHistory.title">
+    <text x="1196.0" y="565.875" font-family="Arial" font-size="21.0" fill="#183247" text-anchor="start" font-weight="bold">
+      <tspan x="1196.0" dy="0">RepaymentAllocationHistory</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RepaymentAllocationHistory.details">
+    <text x="1196.0" y="600.375" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="start">
+      <tspan x="1196.0" dy="0">PK (HistoryID)</tspan>
+    </text>
+  </g>
+  <g data-cell-id="RepaymentAllocation.capture">
+    <polyline stroke="#235983" fill="none" stroke-width="2" stroke-dasharray="6 4" points="1054.0,576.0 1181.0,576.0" />
+  </g>
+  <g data-cell-id="RepaymentAllocation.label">
+    <text x="1116.0" y="565.875" font-family="Arial" font-size="17.0" fill="#183247" text-anchor="middle">
+      <tspan x="1116.0" dy="0">Capture</tspan>
+    </text>
+  </g>
+  <g data-cell-id="coverage">
+    <text x="50.0" y="704.5" font-family="Arial" font-size="20.0" fill="#183247" text-anchor="start">
+      <tspan x="50.0" dy="0">Validity intervals are [ValidFrom, ValidTo). OpenMarker allows one open version per business key.</tspan>
+    </text>
+  </g>
+  <g data-cell-id="continuity">
+    <text x="50.0" y="755.5" font-family="Arial" font-size="20.0" fill="#183247" text-anchor="start">
+      <tspan x="50.0" dy="0">PriorHistoryID links versions in capture logic. Copied business keys can remain in history after the live row is gone.</tspan>
+    </text>
+  </g>
+</svg>
