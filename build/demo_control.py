@@ -397,7 +397,10 @@ class Demo:
         if name in PORTS:
             with socket.socket() as probe:
                 try:
+                    # Match the HTTP servers so closed connections do not block a restart.
+                    probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
                     probe.bind(('127.0.0.1', PORTS[name]))
+                    probe.listen()
                 except OSError:
                     raise DemoError(f'Port {PORTS[name]} is occupied. No existing process was stopped.') from None
         with (self.home / 'logs' / f'{name}.log').open('a') as output:

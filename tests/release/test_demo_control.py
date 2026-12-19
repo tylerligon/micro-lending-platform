@@ -3,6 +3,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import socket
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -104,6 +105,35 @@ class DemoControlTests(unittest.TestCase):
                 with self.assertRaises(control.DemoError):
                     demo.start('lending')
             stop.assert_called_once_with('lending')
+
+    def test_restart_reuses_port_after_a_connection_closes(self):
+        with tempfile.TemporaryDirectory() as directory, socket.socket() as server:
+            home = Path(directory)
+            (home / 'logs').mkdir()
+            demo = control.Demo(home)
+            demo.config = {'source': directory}
+            server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            server.bind(('127.0.0.1', 0))
+            server.listen()
+            address = server.getsockname()
+
+            process = Mock(pid=23456)
+            process.poll.return_value = None
+            with patch.dict(control.PORTS, {'reporting': address[1]}), \
+                    patch.object(control, 'fingerprint', return_value='reporting process'), \
+                    patch.object(control.subprocess, 'Popen', return_value=process) as spawn:
+                with self.assertRaisesRegex(control.DemoError, 'Port .* is occupied'):
+                    demo.spawn('reporting', ['reporting'], {})
+                spawn.assert_not_called()
+
+                with socket.create_connection(address, timeout=2) as client:
+                    with server.accept()[0] as connection:
+                        connection.shutdown(socket.SHUT_WR)
+                        self.assertEqual(client.recv(1), b'')
+                server.close()
+
+                self.assertIs(demo.spawn('reporting', ['reporting'], {}), process)
+                spawn.assert_called_once()
 
     def test_private_json_is_written_without_group_or_other_access(self):
         with tempfile.TemporaryDirectory() as directory:
