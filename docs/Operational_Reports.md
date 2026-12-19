@@ -75,4 +75,4 @@ runs the operational fixture and the independent Lending, Dashboard and Reportin
 browser flow from the tagged archive.
 
 Run `"$PYTHON_BIN" tests/services/live.py` separately for the process stop and
-restart checks. Use the [partner run sheet](Partner_Rehearsal.md) for manual sign-off.
+restart checks. Use the [demo walkthrough](Demo_Walkthrough.md) for manual verification.

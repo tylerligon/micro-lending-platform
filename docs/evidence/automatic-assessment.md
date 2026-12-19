@@ -4,15 +4,9 @@ Source: `f2b85ac` plus the assessment implementation in the same commit as this
 file, on `main`. MySQL 26.7.0. No remote push or development-data migration was
 performed. [Implementation, worker contract and commands](../Assessment.md).
 
-## Handoff audit
+## Integration checks
 
-The second download, `2.md`, is the December 1 handoff (also present as repository
-`handoff.md`). It references an older `8fb8b54` checkout. The December 2 handoff
-references `f2b85ac`; `git pull --ff-only origin main` now obtained that revision.
-Both assign FR-08/AC-04 and reserve administrator review for the partner.
-
-The earlier local `89b8e52` implementation was not on main. Its arithmetic,
-transaction and retry code were reused, but these gaps needed correction:
+The implemented worker addresses the following FR-08 and AC-04 requirements.
 
 - Read/decrypt/finish must hold one reserved connection and an active prepare
   transaction; a saved snapshot alone is insufficient evidence of that protocol.

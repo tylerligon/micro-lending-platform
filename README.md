@@ -8,26 +8,20 @@ and local observability.
 
 ## Start here for evaluation
 
-1. Use a full Git clone. In the [evaluator guide](docs/Evaluator_Build.md), select the commit, create a private local tag, and build the seeded MySQL ODS, DuckDB warehouse and MySQL reporting schema on an empty instance.
-2. Start Lending, Dashboard and Reporting with the [service runbook](docs/Service_Deployment.md). Provision the fictional users and follow the [partner rehearsal](docs/Partner_Rehearsal.md) for a payment, replay, drill-down and publication.
-3. Run the [release checks](docs/Evaluator_Build.md#run-the-complete-acceptance-suite) to exercise the build, populated upgrades, roles and browser journeys. The [published acceptance records](CS437-acceptance-evidence/README.md) cover `f9a4b48` and retain the earlier `fd56525` results. The [testing index](docs/Testing_Index.md) links cases to their evidence.
+1. Clone the full Git repository and follow the [evaluator build guide](docs/Evaluator_Build.md) to select the submitted revision. The build uses Python 3.12+ and Oracle MySQL 8. It installs the seeded MySQL ODS, DuckDB warehouse and MySQL reporting schema on a fresh local instance.
+2. Use the [one-terminal demo launcher](docs/Demo_Launcher.md) for the build, website password setup and service controls, or start the services individually with the [deployment runbook](docs/Service_Deployment.md). Follow the [demo walkthrough](docs/Demo_Walkthrough.md) to verify a payment, replay, audit history, publication and service recovery.
+3. Run the [acceptance suite](docs/Evaluator_Build.md#run-the-complete-acceptance-suite) for the selected revision. Review the [acceptance workbook](CS437-acceptance.xlsx), [recorded results](CS437-acceptance-evidence/README.md) and [seeded browser walkthrough](docs/evidence/current-screenshots.md) for their tested revisions.
 
-## Current review documents
+## Submission deliverables
 
-| Document | Purpose |
+| Deliverable | Location |
 | --- | --- |
-| [Professor follow-up responses, questions 1–24](docs/Midterm_Followup_Responses.md) | Consolidated answers, contribution timeline and current evidence |
-| [Functional Requirements Document](docs/Functional_Requirements_Document.md) | Business requirements and full-release acceptance criteria |
-| [Technical Design Document](docs/Technical_Design_Document.md) | Lending design baseline and current implementation amendments |
-| [Entitlements and administration](docs/Entitlements.md) | Roles, scoped permissions, authentication, audit and operational boundaries |
-| [Table-driven request workflows](docs/Table_Driven_Workflows.md) | Implemented state/action/transition rules, demonstration and upgrade instructions |
-| [ERD guide](docs/ERD.md) | Original lending model and linked entitlement/workflow extensions |
-| [Milestones](docs/Milestones.md) | Dated historical implementation and verification records |
-
-`docs/` holds the maintained FRD/TDD; superseded root copies are retained only in Git
-history. The consolidated response document replaces the earlier partial answer set.
-[Course handouts](docs/course) are instructor references. Editable diagrams and SVGs
-are source/export pairs, not competing specifications.
+| Functional requirements | [FRD](docs/Functional_Requirements_Document.md) |
+| Technical design and traceability | [TDD](docs/Technical_Design_Document.md) and [testing index](docs/Testing_Index.md) |
+| Editable data model | [Draw.io ERD](docs/diagrams/Micro_Lending_ERD.drawio), [executable data model](docs/Executable_Data_Model.md) and [release visual inventory](visuals/README.md) |
+| Schema build | [Database build script](build/build_database.sh) and [ordered SQL manifest](database/manifest.txt) |
+| Repository build and initialization | [Exact-tag evaluator script](build/evaluate_release.sh) and [installation guide](docs/Evaluator_Build.md) |
+| Review and demonstration evidence | [Professor follow-up responses](docs/Midterm_Followup_Responses.md), [demo walkthrough](docs/Demo_Walkthrough.md) and [performance results](docs/evidence/scale-ac28-ac47.md) |
 
 ## Implemented scope
 
@@ -61,8 +55,6 @@ shows allocations, receipts and the current balance. The [Audit Trail](docs/Audi
 shows searchable changes and as-of detail. The [delinquency checks](docs/Delinquency.md)
 run daily and on demand. Repayment also updates the condition. The [oversight notes screen](docs/Oversight_Notes.md)
 lets Administrators append dated notes and corrections to requests or loans. Auditors can read note history.
-Release verification remains open.
-[Completion plan](docs/Final_Completion_Plan.md)
 
 ## Validation
 
@@ -81,10 +73,11 @@ then rerun the check. Use that interpreter for the suites below.
 
 ```bash
 "$PYTHON_BIN" -m unittest discover -s tests/entitlements -v
+"$PYTHON_BIN" -m unittest discover -s tests/release -p 'test_demo_control.py' -v
 "$PYTHON_BIN" docs/diagrams/tools/validate_erd.py
 ```
 
-- **Python unit tests.** All nine console helper tests passed at the published acceptance revision. The identity and service suites exercise the delegated path against MySQL.
+- **Python unit tests.** Cover console helpers, demo password provisioning, and launcher process and snapshot controls. The identity and service suites exercise delegated access against MySQL.
 - **Design validator.** A passing run includes 57 targeted
   audit-contract cases. It checks the original 15-entity lending model, fixture and
   reference calculations, and diagram export consistency. Its count reflects

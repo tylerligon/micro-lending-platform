@@ -107,7 +107,7 @@ For a direct check as the reporting Auditor, get that account’s generated pass
   -e 'SELECT quarter, activated_count, funded_principal_cents, repaid_principal_cents, batch_id, source_cutoff FROM PublishedQuarterly ORDER BY quarter'
 ```
 
-The current fiction has zero values in 2026-Q1 and Q2. Q3 has two activations, 150000 funded cents and 30000 repaid cents. Q4 has 45000 repaid cents and zero activations or funded cents. The release smoke compares both readers’ rows and publication stamps with DuckDB and the hand-calculated fixture. The fictional users start with placeholder password hashes. The [partner run sheet](Partner_Rehearsal.md) covers local sign-in provisioning for the manual rehearsal. Follow the [service runbook](Service_Deployment.md) to apply the evaluator credentials to the three processes.
+The current fiction has zero values in 2026-Q1 and Q2. Q3 has two activations, 150000 funded cents and 30000 repaid cents. Q4 has 45000 repaid cents and zero activations or funded cents. The release smoke compares both readers’ rows and publication stamps with DuckDB and the hand-calculated fixture. The fictional users start with placeholder password hashes. The [demo walkthrough](Demo_Walkthrough.md) covers local sign-in provisioning for the manual rehearsal. Follow the [service runbook](Service_Deployment.md) to apply the evaluator credentials to the three processes.
 
 When finished with a server started for this exercise, shut it down through its private socket and remove the temporary login path. Keep the output directory if you still need the evidence.
 
@@ -210,5 +210,5 @@ export CHROMIUM_BIN=/path/to/chrome
 ```
 
 The output directory must be new. Check `run.json` for each command and exit
-code. The release harness creates independent test fixtures. Use the partner
-rehearsal to verify the actual evaluator seed and its generated credentials.
+code. The release harness creates independent test fixtures. Use the demo
+walkthrough to verify the actual evaluator seed and its generated credentials.

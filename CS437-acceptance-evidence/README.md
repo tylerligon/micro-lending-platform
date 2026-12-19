@@ -1,6 +1,8 @@
 # CS 437 acceptance verification
 
-**Current measured revision: `f9a4b48`.** All 26 suites passed. RQ-08 now supports event and outcome filters on request or loan history. The workbook counts 47 of 47 functional cases and 48 of 54 checklist items fulfilled; six checklist items retain partial credit. The independent rehearsal still needs both partners’ sign-off. [Run manifest](followup/run.json) · [Audit report](followup/audit.log) · [Seeded repayment rehearsal](followup/seeded-walkthrough.log) · [Definition versioning](followup/object-versions.log)
+**December 5 follow-up at `f9a4b48`.** All 26 suites passed. RQ-08 supports event and outcome filters on request or loan history. The workbook counts 47 of 47 functional cases and 48 of 54 checklist items fulfilled, with six partial. The two-person sign-off was pending at this revision. [Run manifest](followup/run.json) · [Audit report](followup/audit.log) · [Seeded repayment rehearsal](followup/seeded-walkthrough.log) · [Definition versioning](followup/object-versions.log)
+
+The later [seeded browser walkthrough](../docs/evidence/current-screenshots.md) records the December 12 clean build and end-to-end demonstration at `e626ef5`.
 
 ## Earlier verification at fd56525
 
@@ -29,21 +31,20 @@ git tag "$tag" "$sha"
 test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$sha"
 ```
 
-On the verification host, the recorded environment selects MySQL Community 8.0.46, Python 3.12.11, DuckDB 1.4.3, PyMySQL 1.1.2, Playwright and Chrome. The following runs against new disposable fixtures. Supply a new output directory on every invocation.
+Set up MySQL Community 8.0.46, Python 3.12.11, DuckDB 1.4.3, PyMySQL 1.1.2,
+Playwright and Chrome using the [evaluator environment instructions](../docs/Evaluator_Build.md#run-the-complete-acceptance-suite).
+Run this command from the historical checkout with a new output directory.
 
 ```sh
-source /tmp/cs437-ops.9qiTF2/test-env.sh
-export PATH="${NODE_BIN%/*}:$PATH"
-"$cs437_python" tests/release/verify_acceptance.py "$tag" "$sha" ../cs437-verification-results --jobs 3
+"$PYTHON_BIN" tests/release/verify_acceptance.py "$tag" "$sha" ../cs437-verification-results --jobs 3
 ```
 
-On another machine, use `docs/Evaluator_Build.md`, `docs/Operational_Reports.md` and `docs/Service_Deployment.md` from the recovered checkout. Install the pinned Python requirements and Node Playwright, select the installed browser, and export `MYSQLD_BIN`, `MYSQL_CLIENT_BIN`, `NODE_BIN`, `NODE_PATH` and `CHROMIUM_BIN`. Run the same Python command with the configured interpreter. The tests start native MySQL on private sockets and services on loopback ports. The [raw per-suite commands](run.json) are relative to the recovered repository. Give the candidate script a fresh evidence directory if running it individually.
+The [suite manifest](run.json) records the commands relative to the historical checkout.
+The [demo walkthrough](../docs/Demo_Walkthrough.md) describes the seeded payment and publication check.
 
-## Partner rehearsal and remaining work
+## Historical checklist status at fd56525
 
-Anuvik and Tyler should follow **`docs/Partner_Rehearsal.md` in the recovered checkout** after building the exact tag using `docs/Evaluator_Build.md`. Use separate fictional borrower and auditor sessions. On a fresh seed, the $25 payment on loan 501 should return receipt 501/3, leave $525 outstanding and increase quarterly repayment by 2,500 cents once. Stop and restart each service as directed, match the receipt’s actor, technical login and correlation across the database and dashboard, and record the UTC date and each partner’s sign-off. The previous independent walkthrough is documented in `docs/evidence/independent-rehearsal.md` at its recorded input SHA.
+The [historical checklist matrix](checklist.md) records the partial criteria at this revision. The subsequent follow-up added the RQ-08 financing history filters and verified installer failure evidence for the supported build paths.
 
-Seven checklist rows remain partial. The TDD still has a dated identity example and evaluator schema name (DOC-03). Its traceability and lending report are incomplete for RQ-08 (DOC-05 and LND-08). The field timeline and correlation lookup pass, but the complete event-level report by request or loan with type/outcome filters is still open (AC-20). Some protected reads continue to trust the private service session (SEC-01). Post-rollback evidence was demonstrated for the tested paths. Exhaustive failure recording for all state-changing paths, including installer edits, is unverified (AUD-02). Shared-repository contribution evidence and the two-person walkthrough are pending (DOC-07 and REL-10). The team owns official tagging, publishing and any course-specific deployment or grading confirmations.
-
-**Provenance.** The input was `5b414a31f4a128025605c515095a0746f94bf83f`. The completed handbacks were metadata `ca0a68d3e9749cc2f1d486ffed834f16ca613d36`, audit `39569e69e3489930aeaeb414f486f4054e946e35`, and diagrams/rehearsal `a80dc7deefc46d6db41815a7a22328592b9edb9f`. The bundle contains all three as ancestors. The final verification uses the combined source. [Starting workbook assessments](baseline-matrix.md)
+**Provenance.** The verified revision combines metadata `ca0a68d3e9749cc2f1d486ffed834f16ca613d36`, audit `39569e69e3489930aeaeb414f486f4054e946e35` and diagrams and walkthrough `a80dc7deefc46d6db41815a7a22328592b9edb9f`, based on `5b414a31f4a128025605c515095a0746f94bf83f`. [Starting workbook assessments](baseline-matrix.md)
 

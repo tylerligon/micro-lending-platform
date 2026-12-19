@@ -10,10 +10,9 @@
 Version: **1.2** · October 19, 2026 · Requirements baseline: **FRD 1.2**  
 Course: CS 437 Database Systems Implementation
 
-Start with [ERD and interview walkthrough](ERD.md). The [reusable work prompt](ERD_Work_Prompt.md)
-records the approved lending simplification. This document combines the full-release
-blueprint with implementation amendments. Account/request SQL and an administration
-application are implemented and integration-tested; later financial handlers remain planned.
+Start with the [ERD guide](ERD.md) and the [executable data model](Executable_Data_Model.md).
+The design baseline below records the original model and its amendments. The
+[testing index](Testing_Index.md) maps requirements to implemented checks and evidence.
 
 ## 1. Scope and source decisions
 

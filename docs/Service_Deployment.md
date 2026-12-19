@@ -138,7 +138,7 @@ and the increment in the quarterly total. Stop Dashboard and exercise Lending an
 Reporting. Stop Reporting and browse the daily dashboard. Stop Lending and show
 that Reporting still serves the last published totals. A new extract then fails
 cleanly until Lending returns. Restart the processes in any order. Lending restart
-clears the in-memory sign-in sessions, so sign in again. The [partner run sheet](Partner_Rehearsal.md)
+clears the in-memory sign-in sessions, so sign in again. The [demo walkthrough](Demo_Walkthrough.md)
 gives expected receipts, attribution and replay checks from a fresh build.
 
 The [credit workflow guide](Credit_Workflow.md) covers the review, contribution,

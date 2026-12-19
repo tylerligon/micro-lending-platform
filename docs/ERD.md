@@ -11,7 +11,7 @@
 Start with page 1 to explain the business, then use pages 2–3 to answer key/column
 questions. The full [TDD dictionary](Technical_Design_Document.md#4-complete-application-data-dictionary)
 supplies column meanings and constraints. [FRD](Functional_Requirements_Document.md)
-defines the behavior; the [reusable prompt](ERD_Work_Prompt.md) records the revision brief.
+defines the behavior.
 
 The deployment split and actor capture reuse the existing schema. The eight temporal
 mirrors retain their typed business columns, validity periods and keys. Their existing

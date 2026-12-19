@@ -51,5 +51,5 @@ test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$RELEASE_SHA"
 ```
 
 Run the [installed model command](../ERD.md#verify-the-executable-model) while the
-exact evaluator build’s MySQL instance is still running, and use the [partner run sheet](../Partner_Rehearsal.md)
+exact evaluator build’s MySQL instance is still running, and use the [demo walkthrough](../Demo_Walkthrough.md)
 to repeat the service checks by hand.
